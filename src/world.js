@@ -67,7 +67,7 @@ function endArea(){
       pv+=p.count;o.parent.remove(o)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1));
     const b=new THREE.Mesh(geo,list[0].material);b.castShadow=list[0].castShadow;b.receiveShadow=list[0].receiveShadow;b.matrixAutoUpdate=false;g.add(b)}
-  g.visible=false;scene.add(g);building=null;root=scene;
+  boardMesh(building);g.visible=false;scene.add(g);building=null;root=scene;
 }
 
 /* ---------- building blocks ---------- */
@@ -176,7 +176,19 @@ function lantern(x,y,z,power,range){cyl(.08,.1,.2,M.lamp,x,y,z,null,8).castShado
 /* places you spend points */
 function ammoCrate(x,z){soft(1.4,.8,.8,M.army,x,.4,z,null,.05);box(1.42,.1,.82,M.lamp,x,.55,z).castShadow=false;for(let i=0;i<3;i++)soft(.3,.2,.18,M.metal,x-.4+i*.4,.88,z,null,.04);collider(1.4,0,.8,.8,x,z);building.crate={x,z}}
 const qGlow=new THREE.MeshBasicMaterial({color:0x4fc4f5,toneMapped:false});
-function mysteryBox(x,z){solid(1.8,.8,.9,M.wood,x,z);box(1.84,.1,.94,M.metal,x,.75,z);for(const s of[-.9,.9])box(.08,.82,.96,M.rust,x+s,.4,z);for(const s of[-.45,.45])for(const d of[-.46,.46])box(.16,.22,.02,qGlow,x+s,.42,z+d).castShadow=false;building.box={x,z};glowAt(x,1.8,z,0x55c8ff,.9,9)}
+function mysteryBox(x,z){const g=group(x,z,0);
+  /* a long iron bound chest: plank sides, rivets, chains, and something bright inside */
+  for(const s of[-1,1]){for(let i=0;i<3;i++)box(1.9,.2,.07,i%2?M.dark:M.wood,0,.17+i*.215,s*.42,g);for(let i=0;i<3;i++)box(.07,.2,.8,i%2?M.wood:M.dark,s*.93,.17+i*.215,0,g)}
+  box(1.98,.07,.98,M.dark,0,.04,0,g);for(const s of[-1,1]){box(1.98,.05,.09,M.rust,0,.72,s*.43,g);box(.09,.05,.96,M.rust,s*.94,.72,0,g);for(const t of[-1,1]){box(.12,.74,.12,M.rust,s*.92,.38,t*.41,g);orb(.028,M.metal,s*.92,.6,t*.48,g);orb(.028,M.metal,s*.92,.16,t*.48,g)}for(const t of[-.48,.48]){box(.07,.7,.02,M.rust,t,.38,s*.465,g);for(const y of[.15,.38,.61])orb(.018,M.metal,t,y,s*.478,g)}
+    const h=put(new THREE.TorusGeometry(.11,.018,8,16,Math.PI),M.metal,s*.985,.45,0,g);h.rotation.set(0,Math.PI/2,Math.PI)}
+  for(const d of[-1,1]){const c=signs.get('boxmark')||(()=>{const m=new THREE.MeshBasicMaterial({map:canvasTex(128,(k,w)=>{k.clearRect(0,0,w,w);k.fillStyle='#7fe0ff';k.font='bold 118px Impact,Georgia,serif';k.textAlign='center';k.textBaseline='middle';k.fillText('?',64,70)}),transparent:true,toneMapped:false,depthWrite:false});signs.set('boxmark',m);return m})();for(const a of[-.7,0,.7]){const p=put(new THREE.PlaneGeometry(a?.3:.44,a?.3:.44),c,a,.39,d*.485,g);if(d<0)p.rotation.y=Math.PI;p.castShadow=false}}
+  box(1.76,.02,.76,qGlow,0,.5,0,g).castShadow=false;
+  const lid=new THREE.Group();lid.userData.live=true;lid.position.set(x,.75,z-.46);root.add(lid);for(let i=0;i<4;i++)box(1.94,.07,.245,i%2?M.dark:M.wood,0,.04+(i===1||i===2?.05:0),.12+i*.235,lid);for(const t of[-.75,0,.75]){box(.09,.1,.97,M.rust,t,.075,.46,lid);for(const u of[.12,.46,.8])orb(.022,M.metal,t,.13,u,lid)}box(.2,.2,.04,M.metal,0,-.02,.95,lid);building.lid=lid;
+  /* light that spills out when it opens, and a faint beam so you can find it */
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.75,.45,9,18,1,true),new THREE.MeshBasicMaterial({map:beamTex,color:0x58c8ff,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(x,5.3,z);beam.userData.live=true;root.add(beam);building.beam=beam;
+  collider(1.95,0,.75,.95,x,z);for(let i=0;i<5;i++)cyl(.03,.035,.06+sr()*.1,M.paper,x-1.2+sr()*.2,.05,z+.5-i*.2,null,8);halo(x-1.12,.2,z,.6,0xffa850);
+  building.box={x,z};glowAt(x,1.4,z+.2,0x55c8ff,1,9,.1)}
+const beamTex=canvasTex(64,(g,s)=>{const k=g.createLinearGradient(0,0,0,s);k.addColorStop(0,'#000');k.addColorStop(1,'#fff');g.fillStyle=k;g.fillRect(0,0,s,s)});
 /* doors: bought with points */
 const DOORS=[],LADDERS=[];
 function door(o){const d=Object.assign({area:AREAS.length-1,open:false,mesh:new THREE.Group()},o);d.mesh.userData.live=true;root.add(d.mesh);const keep=root;root=d.mesh;const alongX=d.w>=d.d,L=Math.max(d.w,d.d);
@@ -186,6 +198,8 @@ function door(o){const d=Object.assign({area:AREAS.length-1,open:false,mesh:new 
   else{box(L,2.3,.08,d.m||M.wood,0,1.15,0,g);for(const s of[-1,1])for(const y of[.6,1.65]){box(L*.34,.8,.1,M.dark,s*L*.22,y,0,g)}orb(.05,M.chrome,L*.4,1.05,.08,g);orb(.05,M.chrome,L*.4,1.05,-.08,g)}
   root=keep;d.mesh.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   d.col=collider(d.w,0,d.look?9:3.2,d.d,d.x,d.z,{noClimb:true,shot:d.look==='gate'?(d.tall||1.2):3});DOORS.push(d);return d}
+const std0=bumpy(siding,.03,{roughness:.8});
+//@include perks.js
 //@include home.js
 //@include front.js
 
@@ -213,7 +227,11 @@ function heading(z,t){ /* angle a zombie should walk to reach its target */
   if(best<0)return Math.atan2(t.z-z.z,t.x-z.x);
   return Math.atan2(GZ+((best/NX|0)+0.5)*CELL-z.z,GX+(best%NX+0.5)*CELL-z.x);
 }
-function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;const w=AREAS[d.area].walls;w.splice(w.indexOf(d.col),1);d.mesh.visible=false;if(d.area===area)buildGrid();sound(90,0.7,'sawtooth',0.18,40)}
+function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;const w=AREAS[d.area].walls;w.splice(w.indexOf(d.col),1);d.swing=0;if(d.area===area)buildGrid();d.look==='debris'?S.crash(d.x,d.z):S.creak(d.x,d.z)}
+/* bought doors swing on their hinge, blockades get thrown aside */
+function doorTick(dt){for(const d of DOORS){if(!d.open||d.swing>=1)continue;d.swing=Math.min(1,d.swing+dt*(d.look==='debris'?.9:1.5));const m=d.mesh,u=d.swing,e=u*u*(3-2*u);
+  if(d.look==='debris'){m.position.set(0,-e*3.4,0);if(u===1)m.visible=false}
+  else{const ax=d.w>=d.d,L=Math.max(d.w,d.d)/2,hx=ax?d.x-L:d.x,hz=ax?d.z:d.z-L,a=e*1.75*(d.dir||1);m.rotation.y=a;m.position.set(hx-(hx*Math.cos(a)+hz*Math.sin(a)),0,hz-(-hx*Math.sin(a)+hz*Math.cos(a)))}}}
 
 /* ---------- the live area: lights, sky, weather ---------- */
 const areaHooks=[],CRATE={x:0,z:0},BOX={x:0,z:0},POOL=[];

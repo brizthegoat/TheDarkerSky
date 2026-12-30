@@ -7,7 +7,7 @@ const MAP=['############################','##########xxxxxxxx##########','######
 '####3##################4####','##ccccc##############wwwww##','##ccccc##...####...##wwwww##','##ccccc...#.####.#...wwwww##','##ccccc##.#.####.#.##wwwww##','##ccccc##...####...##wwwww##','##########1######2##########','##########bbbbbbbb##########','##########bbbbbbbb##########','##########bbbbbbbb##########','############################'];
 const MX=-56,MZ=-60,cx=c=>MX+c*4+2,cz=r=>MZ+r*4+2,mapAt=(c,r)=>(MAP[r]||'')[c]||'#';
 beginArea({name:'front',bounds:[-57,57,-61,45],spawn:[0,37,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
-  spawns:[[-14,29],[13,29],[0,28.5],[-14.6,37.6],[14,36],[-18,10],[-10,10],[-18,22],[-19,14],[10,10],[18,10],[10,22],[20,14],[-44,6],[-29.5,7],[-46.6,19],[-33,23],[-38,14],[30,6],[44,6],[31,22],[45,22],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-26],[20,-26],[0,-4],[-10,-14],[12,-16],[0,-26],[-2,-32],[-14,-54],[14,-54],[-17,-46],[17,-46],[0,-40]]});
+spawns:[[-14.6,37.6],[14,36],[-10,10],[10,10],[-33.5,7],[30,6],[-46.6,17],[44,21],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-24],[20,-25],[0,-4],[-10,-14],[12,-16],[-24,-18],[30,-16],[-14,-54],[14,-54],[-17,-41],[17,-41]]});
 /* ground: flat where you walk, steep earth banks everywhere else */
 (function(){const pad=36,nx=112+pad*2,nz=104+pad*2,g=new THREE.PlaneGeometry(nx,nz,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,open=(x,z)=>mapAt(Math.floor((x-MX)/4),Math.floor((z-MZ)/4))!=='#';
   for(let i=0;i<p.count;i++){const x=Math.round(p.getX(i)+MX+56),z=Math.round(p.getZ(i)+MZ+52);let d=9;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const q=Math.hypot(a,b);if(q<d&&(open(x+a+.01,z+b+.01)||open(x+a-.01,z+b-.01)||open(x+a+.01,z+b-.01)||open(x+a-.01,z+b+.01)))d=q}
@@ -45,7 +45,8 @@ for(const[x,z]of[[-15.6,33],[15.4,33],[0,28.3]])lantern(x,2,z,.8,10);
 for(const[c,r]of[[9,17],[11,19],[8,18],[18,17],[16,19],[19,18],[10,20],[17,20],[13,7],[9,19],[18,19]]){const X=cx(c),Zc=cz(r);lantern(X+(sr()<.5?-1.75:1.75)*(mapAt(c-1,r)==='#'?1:1),1.85,Zc,.85,9)}
 /* supports overhead and dugout doors in the walls */
 for(const[x,z,ry]of[[-18,10,0],[-10,20,Math.PI/2],[18,10,0],[10,20,Math.PI/2],[-2,-31,Math.PI/2]]){const g=group(x,z,ry);for(const s of[-1,1])box(.2,2.6,.2,M.dark,0,1.3,s*1.75,g);box(.24,.24,4.2,M.dark,0,2.65,0,g);box(1.5,.08,4.4,M.wood,.2,2.8,0,g);for(let i=0;i<6;i++)put(BAG,M.bag,.2,2.95,-1.7+i*.66,g).rotation.y=Math.PI/2}
-for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2*3+Math.PI],[-14,23.93,Math.PI],[14,23.93,Math.PI]]){const g=group(x,z,ry);box(1.3,1.95,.05,M.black,0,.98,.09,g);for(const s of[-1,1])box(.18,2.1,.2,M.wood,s*.72,1.05,.12,g);box(1.7,.2,.24,M.wood,0,2.12,.12,g);box(1.1,.4,.03,M.canvas,-.05,1.7,.14,g)}
+for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,34.4,Math.PI/2],[15.93,34.4,-Math.PI/2],[9,28.07,0],[-47.85,12,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],[-43.8,-14,Math.PI/2],[43.8,-12,-Math.PI/2],[-14,-27.8,0],[24,-27.8,0],[-19.7,-46,Math.PI/2],[19.7,-46,-Math.PI/2]])entry({x:x+Math.sin(ry)*.1,z:z+Math.cos(ry)*.1,ry,w:1.4,y0:.25,y1:1.95,out:1.5,look:'dugout'});
+perkMachine(0,12.6,28.8,0);perkMachine(3,-47,19.2,Math.PI/2);perkMachine(1,28.7,19.4,Math.PI/2);perkMachine(4,47.2,6.6,-Math.PI/2);perkMachine(2,6,-27.1,0);
 for(const[x,z,s,m]of[[-19.4,9,.8],[-8.7,16,.7,M.army],[19.4,9,.8],[8.7,16,.7,M.army],[-11.3,23.3,.8],[19.2,23.2,.9]])crate(x,z,s,m);
 const cross=(x,z,h)=>{const g=group(x,z,sr()*.6-.3);g.rotation.z=(sr()-.5)*.25;box(.1,1.2,.08,M.dark,0,.6,0,g);box(.6,.1,.08,M.dark,0,.88,0,g);if(h){const b=put(new THREE.SphereGeometry(.15,12,6,0,TAU,0,Math.PI/2),M.army,0,1.17,0,g);cyl(.2,.2,.015,M.army,0,1.17,0,g,14)}};
 
@@ -124,5 +125,5 @@ for(const[x,z,s,o]of[[-20,-14,22,.1],[18,-18,24,.1],[0,-46,18,.09],[-38,14,14,.0
   B(13,8,10,0,34,0,g);B(8,13,8,0,43,0,g);B(9.4,1.2,9.4,0,49.5,0,g);const c=new THREE.Mesh(new THREE.ConeGeometry(6.4,12,4),m);c.position.set(0,56,0);c.rotation.y=Math.PI/4;g.add(c);for(const s of[-1,1]){B(2,6,2,s*5.6,41,0,g);B(1.4,3,.4,s*1.6,45,4.1,g,eye)}B(3,1.4,.5,0,34.5,5.1,g,eye);
   const legs=[];for(const[x,z]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const h=new THREE.Group();h.position.set(x*6,32,z*3.5);g.add(h);B(3,17,3,0,-8,0,h);const k=new THREE.Group();k.position.y=-16;h.add(k);B(2.2,16,2.2,0,-7,0,k);B(4.6,2,5.4,0,-15,0,k);legs.push([h,k,x*z])}
   let step=0;keep.ticks.push(t=>{const u=t*.055%2,dir=u<1?1:-1,q=u<1?u:2-u;g.position.set(-90+q*180,-2+Math.abs(Math.sin(t*1.1))*.9,-118);g.rotation.y=dir*.5;g.rotation.z=Math.sin(t*1.1)*.02;for(const[h,k,s]of legs){const a=Math.sin(t*1.1+(s>0?0:Math.PI));h.rotation.z=a*.24*dir;k.rotation.z=-Math.max(0,a)*.34*dir}
-    const n=Math.floor(t*1.1/Math.PI);if(n!==step){step=n;if(running&&!paused){sound(42,.7,'sine',.16,24);mv.dip+=.02}}})})();
+    const n=Math.floor(t*1.1/Math.PI);if(n!==step){step=n;if(running&&!paused){S.walker();mv.dip+=.02}}})})();
 endArea();
