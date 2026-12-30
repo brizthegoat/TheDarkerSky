@@ -38,6 +38,8 @@ const M={
  metal:std({color:0x8a9096,metalness:0.7,roughness:0.4}),chrome:std({color:0xb8c0c6,metalness:0.6,roughness:0.25}),black:std({color:0x14161a,roughness:0.6}),rust:bumpy(ironTex,0.03,{metalness:0.35,roughness:0.7}),rubber:std({color:0x111112,roughness:0.95}),
  white2:std({color:0xc8ccca,roughness:0.3}),red:std({color:0x8a1f18,roughness:0.5}),green:std({color:0x33502c,roughness:0.8}),yellow:std({color:0xa8842a,roughness:0.6}),orange:std({color:0xb9541c,roughness:0.6}),teal:std({color:0x2c6a6c,roughness:0.5}),
  bread:std({color:0x9a6430,roughness:0.9}),meat:std({color:0x7c3f1c,roughness:0.5}),cheese:std({color:0xc98f35,roughness:0.6}),
+ chain:std({map:(()=>{const c=canvasTex(64,(g,s)=>{g.clearRect(0,0,s,s);g.strokeStyle='#a9b0b4';g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(s,s);g.moveTo(s,0);g.lineTo(0,s);g.stroke()});return c})(),alphaTest:.4,side:THREE.DoubleSide,metalness:.4,roughness:.5}),
+ hay:bumpy(streaks('#a88a48','#6a5220','#d0b068',700,1),.03,{roughness:1}),plank2:bumpy(streaks('#b08a5a','#7a5630','#d0aa78',300),.01,{roughness:.8}),
  void:new THREE.MeshBasicMaterial({color:0x020202}),
  leaf:bumpy(canvasTex(512,(g,s)=>{g.fillStyle='#2c2a1c';g.fillRect(0,0,s,s);for(let i=0;i<5200;i++){g.fillStyle=['#3d3a24','#1d1c12','#4c4226','#2f3a22','#5a4a2a'][i%5];g.globalAlpha=.25+sr()*.5;g.beginPath();g.ellipse(sr()*s,sr()*s,1.5+sr()*5,1+sr()*2.4,sr()*3,0,TAU);g.fill()}g.globalAlpha=1}),0.03,{roughness:1}),
  mud:bumpy(mudTex,0.08,{roughness:0.92}),wet:std({color:0x16130f,roughness:0.08,metalness:0.2}),bag:bumpy(bagTex,0.02,{roughness:1}),
@@ -139,6 +141,8 @@ function deadTree(x,z,s,m){const g=group(x,z,sr()*TAU);g.scale.setScalar(s);cons
   (function grow(px,py,pz,a,lean,len,r,d){const ex=px+Math.cos(a)*Math.sin(lean)*len,ey=py+Math.cos(lean)*len,ez=pz+Math.sin(a)*Math.sin(lean)*len;rod(px,py,pz,ex,ey,ez,r,b,g);if(d)for(let i=0;i<(d>1?3:2);i++)grow(ex,ey,ez,a+(sr()-0.5)*3.4,lean+0.15+sr()*0.6,len*(0.55+sr()*0.25),r*0.55,d-1)})(0,4.2,0,sr()*TAU,0.15,1.9,0.12,2);
   for(let i=0;i<3;i++){const a=sr()*TAU,y=2+sr()*2;rod(0,y,0,Math.cos(a)*1.4,y+0.9,Math.sin(a)*1.4,0.05,b,g)}}
 function bush(x,z,s){const q=[];for(let k=0;k<14;k++){const a=sr()*TAU,c=Math.cos(a),d=Math.sin(a),w=0.42,r=0.55+sr()*0.35,y=0.05+sr()*0.35;q.push([[-d*w,y,c*w],[d*w,y,-c*w],[c*r+d*w,y+0.45+sr()*0.4,d*r-c*w],[c*r-d*w,y+0.45+sr()*0.4,d*r+c*w]])}cards(q,M.needles,x,z,0,s)}
+/* a wall of thorns, leaves and dead branches, too thick to push through */
+function bramble(x0,z0,x1,z1,s){const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/.95));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n+(sr()-.5)*.3,z=z0+(z1-z0)*i/n+(sr()-.5)*.3;bush(x,z,(s||1)*(1.35+sr()*.75));if(i%2===0){const a=sr()*TAU;rod(x,0,z,x+Math.cos(a)*1.1,1.1+sr()*1.1,z+Math.sin(a)*1.1,.025,M.bark);rod(x,.2,z,x-Math.cos(a)*.9,1.5+sr()*.7,z+Math.sin(a)*.5,.02,M.bark)}}}
 function tufts(n,pick,m,size){const q=[];for(let i=0;i<n;i++){const p=pick();if(!p)continue;const a=sr()*Math.PI,s=(size||0.34)*(0.6+sr()*0.8);for(const b of[a,a+1.57]){const c=Math.cos(b)*s,d=Math.sin(b)*s;q.push([[p[0]-c,0,p[1]-d],[p[0]+c,0,p[1]+d],[p[0]+c,s*1.7,p[1]+d],[p[0]-c,s*1.7,p[1]-d]])}}
   const b=cards(q,m||M.tuft,0,0,0,1);b.castShadow=false;b.geometry.attributes.normal.array.forEach((_,i,a)=>a[i]=i%3===1?1:0)}
 
@@ -215,6 +219,7 @@ function door(o){const d=Object.assign({area:AREAS.length-1,open:false,mesh:new 
   const g=group(d.x,d.z,alongX?0:Math.PI/2);
   if(d.look==='gate'){const h=d.tall||1.25;for(let i=0;i<=L/.2;i++)box(.13,h+(d.tall?0:Math.sin(i/(L/.2)*Math.PI)*.18),.05,d.m||M.white,-L/2+.06+i*(L-.12)/(L/.2),h/2+.05,0,g);for(const y of[.35,h-.2])box(L,.1,.09,d.m||M.white,0,y,0,g)}
   else if(d.look==='debris'){for(let i=0;i<9;i++){const b=box(L*(.7+sr()*.35),.24,.1,i%3?M.wood:M.dark,(sr()-.5)*.4,.3+i*.26,(sr()-.5)*.35,g);b.rotation.z=(sr()-.5)*.5}for(let i=0;i<4;i++){const b=box(.18,2.9,.18,M.dark,-L/2+.3+i*(L-.6)/3,1.35,0,g);b.rotation.z=(sr()-.5)*.35}for(let i=0;i<7;i++)put(BAG,M.bag,(sr()-.5)*L*.8,.13+(i%2)*.2,.4*(i%3-1),g);sandbags(d.x,d.z+(alongX?.5:0),L*.8,2,alongX?0:Math.PI/2,0,true)}
+  else if(d.look==='roots'){for(let i=0;i<26;i++){const x=(sr()-.5)*L,h=1.6+sr()*1.8,b=(sr()-.5)*1.3;rod(x,-.1,(sr()-.5)*.5,x+b*.5,h*.55,(sr()-.5)*.5,.07+sr()*.05,M.bark,g);rod(x+b*.5,h*.55,0,x+b,h,(sr()-.5)*.5,.04+sr()*.03,M.bark,g)}for(let i=0;i<9;i++)rod(-L/2,.3+i*.3,(sr()-.5)*.4,L/2,.2+i*.3+(sr()-.5)*.8,(sr()-.5)*.4,.05,M.bark,g);for(let i=0;i<7;i++){const q=orb(.05,M.rune,(sr()-.5)*L*.8,.5+sr()*1.7,.28,g);q.castShadow=false}}
   else{box(L,2.3,.08,d.m||M.wood,0,1.15,0,g);for(const s of[-1,1])for(const y of[.6,1.65]){box(L*.34,.8,.1,M.dark,s*L*.22,y,0,g)}orb(.05,M.chrome,L*.4,1.05,.08,g);orb(.05,M.chrome,L*.4,1.05,-.08,g)}
   root=keep;d.mesh.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   d.col=collider(d.w,0,d.look?9:3.2,d.d,d.x,d.z,{noClimb:true,shot:d.look==='gate'?(d.tall||1.2):3});DOORS.push(d);return d}
@@ -248,10 +253,10 @@ function heading(z,t){ /* angle a zombie should walk to reach its target */
   if(best<0)return Math.atan2(t.z-z.z,t.x-z.x);
   return Math.atan2(GZ+((best/NX|0)+0.5)*CELL-z.z,GX+(best%NX+0.5)*CELL-z.x);
 }
-function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;const w=AREAS[d.area].walls;w.splice(w.indexOf(d.col),1);d.swing=0;if(d.area===area)buildGrid();d.look==='debris'?S.crash(d.x,d.z):S.creak(d.x,d.z)}
+function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;const w=AREAS[d.area].walls;w.splice(w.indexOf(d.col),1);d.swing=0;if(d.area===area)buildGrid();d.look==='debris'||d.look==='roots'?S.crash(d.x,d.z):S.creak(d.x,d.z)}
 /* bought doors swing on their hinge, blockades get thrown aside */
-function doorTick(dt){for(const d of DOORS){if(!d.open||d.swing>=1)continue;d.swing=Math.min(1,d.swing+dt*(d.look==='debris'?.9:1.5));const m=d.mesh,u=d.swing,e=u*u*(3-2*u);
-  if(d.look==='debris'){m.position.set(0,-e*3.4,0);if(u===1)m.visible=false}
+function doorTick(dt){for(const d of DOORS){if(!d.open||d.swing>=1)continue;d.swing=Math.min(1,d.swing+dt*(d.look==='debris'||d.look==='roots'?.6:1.5));const m=d.mesh,u=d.swing,e=u*u*(3-2*u);
+  if(d.look==='debris'||d.look==='roots'){m.position.set(0,-e*3.4,0);if(u===1)m.visible=false}
   else{const ax=d.w>=d.d,L=Math.max(d.w,d.d)/2,hx=ax?d.x-L:d.x,hz=ax?d.z:d.z-L,a=e*1.75*(d.dir||1);m.rotation.y=a;m.position.set(hx-(hx*Math.cos(a)+hz*Math.sin(a)),0,hz-(-hx*Math.sin(a)+hz*Math.cos(a)))}}}
 
 /* ---------- the live area: lights, sky, weather ---------- */
@@ -260,13 +265,15 @@ for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffffff,0,10,1.6);scene.add(l
 const sky=new THREE.Mesh(new THREE.SphereGeometry(260,32,20),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;scene.add(sky);
 const ASH=700,ashGeo=new THREE.BufferGeometry(),ashPos=new Float32Array(ASH*3);for(let i=0;i<ASH*3;i++)ashPos[i]=Math.random()*30;ashGeo.setAttribute('position',new THREE.BufferAttribute(ashPos,3));
 const ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xb8aca0,size:.045,transparent:true,opacity:.75}));ash.frustumCulled=false;scene.add(ash);
-let worldT=0,poolT=0;
+let worldT=0,poolT=0,baseFog=.02;
+/* fog bank that rolls through the war woods now and then. The host decides when */
+const haze={on:0,k:1,next:70};
 /* graphics levels. Auto steps between them by watching the frame rate */
 const LEVELS={high:{view:150,lights:8,shadow:2048,every:1,scale:1.25},medium:{view:115,lights:6,shadow:1536,every:2,scale:1},low:{view:80,lights:4,shadow:1024,every:3,scale:.8}};
 const GFX=Object.assign({},LEVELS.high);
 function setArea(n){
   area=n;const a=AREAS[n];walls=a.walls;AREAS.forEach((b,i)=>b.group.visible=i===n);
-  scene.background.set(a.fog);scene.fog.color.set(a.fog);scene.fog.density=a.density*(GFX.view<100?1.25:1);hemi.color.set(a.hemi[0]);hemi.groundColor.set(a.hemi[1]);hemi.intensity=a.hemi[2];moon.color.set(a.sun[0]);moon.intensity=a.sun[1];sky.material.map=a.sky;sky.material.needsUpdate=true;ash.visible=!!a.ash;
+  scene.background.set(a.fog);scene.fog.color.set(a.fog);baseFog=a.density*(GFX.view<100?1.25:1);scene.fog.density=baseFog;haze.k=1;hemi.color.set(a.hemi[0]);hemi.groundColor.set(a.hemi[1]);hemi.intensity=a.hemi[2];moon.color.set(a.sun[0]);moon.intensity=a.sun[1];sky.material.map=a.sky;sky.material.needsUpdate=true;ash.visible=!!a.ash;
   Object.assign(CRATE,a.crate);Object.assign(BOX,a.box);for(const h of areaHooks)h();
   for(const p of POOL){p.src=null;p.l.intensity=0}poolT=0;buildGrid();
 }
@@ -275,6 +282,7 @@ function ambience(dt,at){
   const a=AREAS[area];worldT+=dt;sky.position.set(at.x,0,at.z);
   /* the shadow box follows the player in whole steps so edges do not shimmer */
   const sx=Math.round(at.x/2)*2,sz=Math.round(at.z/2)*2;sunDir.set(a.sun[2],a.sun[3],a.sun[4]);moon.position.set(sx,0,sz).add(sunDir);moon.target.position.set(sx,0,sz);
+  haze.k+=((haze.on>0&&area===2?3.6:1)-haze.k)*Math.min(1,dt*.35);scene.fog.density=baseFog*haze.k;
   poolT-=dt;
   if(poolT<=0){poolT=.2;for(const c of a.chunks)c.visible=Math.hypot(c.userData.cx-at.x,c.userData.cz-at.z)-c.userData.cr<GFX.view;const near=a.lamps.map(l=>[l,Math.hypot(l.x-at.x,l.z-at.z)-l.range*.6]).filter(q=>q[1]<34).sort((p,q)=>p[1]-q[1]).slice(0,GFX.lights).map(q=>q[0]);
     for(const p of POOL)p.keep=near.includes(p.src);const free=near.filter(l=>!POOL.some(p=>p.src===l));

@@ -59,7 +59,7 @@ function makeGun(id){
     for(const s of[-1,1]){const f=slab3([[-.08,.04],[-.13,.1],[-.05,.052]],.006,brass,g,.002);f.position.x=s*.024}slab3([[-.03,-.01],[-.07,-.14],[-.12,-.13],[-.09,-.01]],.038,grip,g,.009);guard(-.0,-.02);tube(.014,.07,zap,-.045,-.06,mag);tube(.018,.012,steel,-.045,-.022,mag);tube(.018,.012,steel,-.045,-.098,mag);B(.03,.02,.03,dark,0,.055,.07,slide);irons(-.1,.08,.082);u.sight=.088;u.muzzle=-.31;u.magAt.set(0,-.06,-.06);u.rest.set(-.022,-.1,.05);u.elbow.set(-.24,-.33,.4);u.charge.set(0,.06,.07);u.travel=.02}
   const gripZ={pistol:.09,smg:.145,rifle:.135,shotgun:.16,ballista:.14,lmg:.165,ray:.08}[id]||u.gz;
   const rh=hand(g,.008,-.085,gripZ,.15,-.32,gripZ+.36,1),lh=hand(g,u.rest.x,u.rest.y,u.rest.z,u.elbow.x,u.elbow.y,u.elbow.z,-1);rh.rotation.x=.25;
-  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:id==='ray'?0x9dffa8:id==='coil'?0x9fd8ff:0xffd27a,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.3,.3,1);f.position.set(0,.01,u.muzzle-.05);f.visible=false;g.add(f);u.flash=f;
+  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:id==='ray'?0x9dffa8:id==='coil'||id==='lamp'?0x9fd8ff:0xffd27a,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.3,.3,1);f.position.set(0,.01,u.muzzle-.05);f.visible=false;g.add(f);u.flash=f;
   Object.assign(u,{mag,slide,pump,cover,rh,lh,rh0:rh.position.clone(),cover0:cover.position.clone()});g.userData=u;g.visible=false;cam.add(g);return g;
 }
 const MODELS=Object.fromEntries(Object.keys(GUNS).map(k=>[k,makeGun(k)]));

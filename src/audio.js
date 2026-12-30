@@ -55,6 +55,14 @@ function ring(d,r,at,modes,v){for(const[f,t,m]of modes){const w=6.283*f*(1+nz()*
 function hitNoise(d,r,at,cut,t,v){let a=0;const k=1-Math.exp(-6.283*cut/r),o=at*r|0;for(let i=0;o+i<d.length&&i<t*7*r;i++){a+=(nz()-a)*k;d[o+i]+=a*Math.exp(-i/(t*r))*v}}
 /* thin rustle made of many tiny snaps */
 function grains(d,r,from_,to_,n,cut,v){for(let g=0;g<n;g++){const t=from_+(to_-from_)*Math.random(),s=Math.sin((t-from_)/(to_-from_)*Math.PI);let a=0,b=0;const o=t*r|0,k=1-Math.exp(-6.283*cut*(.6+Math.random()*.8)/r),q=(.0015+Math.random()*.005)*r;for(let i=0;i<q*6&&o+i<d.length;i++){const x=nz();a+=(x-a)*k;b+=(a-b)*.12;d[o+i]+=(a-b)*Math.exp(-i/q)*v*s*(.4+Math.random()*.2)}}}
+/* flying saucer pew: a tone that dives while it wobbles, with a rubbery ring behind it */
+const PEW=()=>sample(.5,(d,r)=>{let a=0,b=0,c=0;const j=1+nz()*.05;for(let i=0;i<d.length;i++){const t=i/r,f=(170+2500*Math.exp(-t/.052))*j*(1+.07*Math.sin(6.283*46*t)*Math.min(1,t*25));a+=6.283*f/r;b+=6.283*f*1.503/r;c+=6.283*(68+150*Math.exp(-t/.05))/r;const e=Math.min(1,t/.0015)*Math.exp(-t/.12);
+  d[i]=Math.tanh((Math.sin(a+1.7*Math.sin(b)*Math.exp(-t/.09))*1.5+Math.sin(a*.5)*.5)*1.5)*e+Math.sin(c)*.75*Math.exp(-t/.08)+nz()*.28*Math.exp(-t/.007)}
+  for(const[s,v]of[[.085,.32],[.17,.16],[.255,.08]]){const o=s*r|0;for(let i=d.length-1;i>=o;i--)d[i]+=d[i-o]*v}});
+/* and what it does when it lands: a bubble of something bursting backwards */
+const ALIEN=()=>sample(1.1,(d,r)=>{let a=0,b=0,l=0;for(let i=0;i<d.length;i++){const t=i/r,w=Math.sin(6.283*(9+26*t)*t),f=90+420*Math.exp(-t/.11)+130*w*Math.exp(-t/.35);a+=6.283*f/r;b+=6.283*(f*2.76+40*w)/r;l+=(nz()-l)*(1-Math.exp(-6.283*(300+3800*Math.exp(-t/.07))/r));
+  d[i]=Math.tanh((Math.sin(a+2.4*Math.sin(b*.5)*Math.exp(-t/.25))*1.1*Math.exp(-t/.26)+Math.sin(b)*.4*Math.exp(-t/.12)+l*3.2*Math.exp(-t/.09))*1.4)*Math.min(1,t/.002)}
+  for(let k=0;k<11;k++){const o=(.12+Math.random()*.6)*r|0,f0=240+Math.random()*700,n=(.05+Math.random()*.06)*r|0;let q=0;for(let i=0;i<n&&o+i<d.length;i++){const u=i/n;q+=6.283*f0*(1+1.6*u)/r;d[o+i]+=Math.sin(q)*Math.sin(u*Math.PI)*.3*(1-k/16)}}});
 const PLANK=()=>sample(.42,(d,r)=>{hitNoise(d,r,0,4200,.005,2.6);hitNoise(d,r,0,900,.03,4.2);ring(d,r,0,[[92,.06,1.1],[168,.055,1.2],[283,.045,1.2],[447,.03,1],[716,.018,.7],[1120,.009,.45]],1);hitNoise(d,r,.021,2600,.008,1.2)});
 const STONES=()=>sample(.5,(d,r)=>{for(let k=0;k<5;k++){const t=k?.03+Math.random()*.26:0,v=k?.3+Math.random()*.4:1;hitNoise(d,r,t,1800,.006,1.4*v);hitNoise(d,r,t,380,.028,1.8*v);ring(d,r,t,[[95+Math.random()*50,.04,1],[610+Math.random()*500,.008,.3]],v)}grains(d,r,.05,.45,40,3200,.8)});
 const STEP_={
@@ -68,7 +76,8 @@ const STEP_={
 const quiet=f=>(...a)=>{if(ac)f(...a)};
 const S={
  shot:quiet((id,to)=>{if(id==='coil'){N(0,.05,.9,'highpass',2500,1800,1,to);thump(0,.35,.8,150,34,to);for(let i=0;i<9;i++)N(.01+Math.random()*.3,.03,.35,'bandpass',900+Math.random()*3600,700,4,to);N(0,.8,.4,'lowpass',2200,180,1,wet);return}
-   if(id==='ray'){N(0,.35,.35,'bandpass',2600,260,3,to);thump(0,.3,.5,230,38,to);N(.02,.5,.14,'highpass',5000,2500,1,to);N(0,.7,.3,'lowpass',1800,200,1,wet);return}
+   if(id==='ray'){play(bank('pew',4,PEW),1,jit(1,.05),to||blast_);if(!to)play(bank('pew',4,PEW),.35,.97,wet);return}
+   if(id==='lamp'){N(0,.5,.7,'bandpass',500,2400,1.4,to,.04);thump(0,.45,.9,95,42,to);for(let i=0;i<6;i++)N(.05+i*.05,.09,.25,'bandpass',jit(900,.4),500,7,to);N(.05,1.1,.45,'lowpass',1500,200,1,wet);return}
    const q=(GUNS[id]||{}).snd||[GUNFIRE[id]?id:'pistol',1],g=GUNFIRE[q[0]],b=bank('gun-'+q[0],3,()=>gunshot(g));play(b,g.vol,jit(q[1],.035),to||blast_);if(!to)play(b,g.vol*.35,.9,wet)}),
  dry:quiet(()=>clack(0,.16,1.5)),
  magOut:quiet(()=>{clack(0,.16,.9);N(.03,.11,.08,'bandpass',1500,900,2)}),
@@ -93,6 +102,9 @@ const S={
  snarl:quiet((x,z)=>throat({dur:.5,f:[jit(130,.15),jit(185,.15),90],vol:.85,breath:.9,rough:34,growl:.28,size:1.04,att:.08},from(x,z,7))),
  die:quiet((x,z)=>{const to=from(x,z,8);throat({dur:jit(.75,.2),f:[jit(150,.2),jit(115,.2),52],vol:.65,breath:1,rough:26,growl:.2,att:.06},to);thump(.45,.14,.3,95,45,to)}),
  wood:quiet((x,z)=>{const to=from(x,z,14);N(0,.035,1.8,'bandpass',jit(1500,.2),800,1.5,to);N(.03,.16,1.6,'bandpass',jit(620,.2),260,3,to);for(let i=0;i<5;i++)N(.03+Math.random()*.2,.018,.3,'bandpass',900+Math.random()*2200,900,5,to);thump(0,.1,.6,170,70,to)}),
+ alien:quiet((x,z)=>{const to=from(x,z,14);play(bank('alien',4,ALIEN),1.5,jit(1,.1),to);play(bank('alien',4,ALIEN),.3,.8,wet)}),
+ wisp:quiet((x,z)=>{const to=from(x,z,14);thump(0,.5,.8,120,34,to);N(0,.6,.7,'bandpass',1400,260,1,to);for(let i=0;i<7;i++)N(.05+Math.random()*.5,.12,.3,'bandpass',jit(1100,.5),600,8,to)}),
+ crackle:quiet((x,z)=>{const to=from(x,z,12);for(let i=0;i<16;i++)N(Math.random()*.45,.025,.5,'highpass',2200+Math.random()*3500,1600,2,to);thump(0,.2,.5,190,60,to)}),
  bell:quiet((x,z)=>{const to=from(x,z,20);for(const[f,v]of[[164,.5],[328,.3],[392,.25],[655,.16],[985,.08]])thump(0,2.6,v,f,f*.995,to);N(0,.06,.6,'bandpass',2200,900,2,to);S.crash(x,z)}),
  stone:quiet((x,z)=>{const to=from(x,z,14);N(0,1.2,.5,'lowpass',420,160,1,to,.2);thump(.9,.4,.8,70,34,to);thump(0,1.8,.35,98,99,to)}),
  scrap:quiet((x,z)=>{const to=from(x,z,10);for(const t of[0,.16,.34]){clack(t,.5,.55+Math.random()*.3,to);thump(t,.1,.5,170,80,to);N(t,.12,.3,'bandpass',1900+Math.random()*900,900,5,to)}}),

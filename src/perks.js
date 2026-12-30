@@ -4,8 +4,16 @@ const PERKS=[
  {id:'smokes',name:'Black Lung cigarettes',what:'reload twice as fast',cost:2500,color:0x9a1f1a,lines:['BLACK LUNG','CIGARETTES'],act:'smoke'},
  {id:'vape',name:'Night Fog vape',what:'run faster and longer',cost:2000,color:0x2a7f86,lines:['NIGHT FOG','VAPES'],act:'smoke'},
  {id:'beer',name:"Medic's Lager",what:'revive twice as fast, or get back up once when alone',cost:1500,color:0x3d6b2c,lines:["MEDIC'S",'LAGER'],act:'drink'},
- {id:'shine',name:'Graveyard Moonshine',what:'shoot a third faster',cost:2500,color:0x6a5a9a,lines:['GRAVEYARD','MOONSHINE'],act:'drink'}];
-const WHISKEY=1,SMOKES=2,VAPE=4,BEER=8,SHINE=16;
+ {id:'shine',name:'Graveyard Moonshine',what:'shoot a third faster',cost:2500,color:0x6a5a9a,lines:['GRAVEYARD','MOONSHINE'],act:'drink'},
+ {id:'cigar',name:'Dead Eye Cigars',what:'steadier aim and harder headshots',cost:2000,color:0x8a5a24,lines:['DEAD EYE','CIGARS'],act:'smoke',item:'cigar'},
+ {id:'absinthe',name:'Blast Cap Absinthe',what:'no fall damage, and slams and dives explode',cost:2500,color:0x4f9a3a,lines:['BLAST CAP','ABSINTHE'],act:'drink',item:'flask'},
+ {id:'live',name:'Live Wire Vodka',what:'reloading shocks everything near you',cost:2000,color:0x3f6fc4,lines:['LIVE WIRE','VODKA'],act:'drink',item:'tall'},
+ {id:'mule',name:'Pack Mule Tequila',what:'carry a third gun',cost:3500,color:0xc29a2e,lines:['PACK MULE','TEQUILA'],act:'drink',item:'square'},
+ {id:'wine',name:'Widow Web Wine',what:'zombies that hit you get stuck in webs',cost:3000,color:0x7a1f4a,lines:['WIDOW WEB','WINE'],act:'drink',item:'tall'},
+ {id:'chew',name:'Carrion Chew',what:'kills drop more power ups and spare ammo',cost:2000,color:0x6b6a2a,lines:['CARRION','CHEW'],act:'smoke',item:'tin'},
+ {id:'hookah',name:'Slow Burn Hookah',what:'time slows for the dead when you are nearly down',cost:3000,color:0x2f8a7a,lines:['SLOW BURN','HOOKAH'],act:'smoke',item:'hookah'},
+ {id:'brandy',name:'Blood Brandy',what:'every kill heals you',cost:2500,color:0xa03426,lines:['BLOOD','BRANDY'],act:'drink',item:'square'}];
+const WHISKEY=1,SMOKES=2,VAPE=4,BEER=8,SHINE=16,CIGAR=32,BLAST=64,LIVE=128,MULE=256,WINE=512,CHEW=1024,HOOKAH=2048,BRANDY=4096;
 const css=c=>'#'+c.toString(16).padStart(6,'0');
 /* little drawings for the screen corner */
 function perkIcon(i){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#15120e';g.beginPath();g.arc(32,32,31,0,TAU);g.fill();g.strokeStyle=css(PERKS[i].color);g.lineWidth=5;g.beginPath();g.arc(32,32,28,0,TAU);g.stroke();g.fillStyle='#e8dcc0';g.strokeStyle='#e8dcc0';g.lineWidth=3;
@@ -13,10 +21,20 @@ function perkIcon(i){const c=document.createElement('canvas');c.width=c.height=6
   else if(i===1){g.save();g.translate(32,34);g.rotate(-.5);g.fillRect(-18,-4,26,8);g.fillStyle='#c98a3c';g.fillRect(-18,-4,9,8);g.fillStyle='#ff6a2a';g.fillRect(8,-4,5,8);g.restore();g.globalAlpha=.7;g.beginPath();g.moveTo(46,22);g.quadraticCurveTo(38,16,46,10);g.stroke()}
   else if(i===2){g.fillRect(27,24,10,28);g.fillRect(29,17,6,7);g.fillStyle='#4fd0d8';g.fillRect(30,32,4,9);g.globalAlpha=.6;for(const[x,y,r]of[[40,15,6],[47,20,5],[34,11,4]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle='#e8dcc0';g.fill()}}
   else if(i===3){g.fillStyle='#d99a2e';g.fillRect(20,24,20,26);g.fillStyle='#f3ead2';g.fillRect(18,16,24,10);g.beginPath();g.arc(42,37,8,-1.5,1.5);g.stroke()}
+  else if(PERKS[i].item){const t=PERKS[i].item,c=css(PERKS[i].color);
+    if(t==='cigar'){g.save();g.translate(32,34);g.rotate(-.5);g.fillStyle='#7a4a22';g.fillRect(-20,-6,34,12);g.fillStyle='#d9b04a';g.fillRect(-8,-6,6,12);g.fillStyle='#ff6a2a';g.fillRect(14,-6,5,12);g.restore()}
+    else if(t==='tin'){g.fillStyle=c;g.beginPath();g.ellipse(32,36,18,10,0,0,TAU);g.fill();g.fillStyle='#e8dcc0';g.beginPath();g.ellipse(32,30,18,10,0,0,TAU);g.fill();g.fillStyle=c;g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('CHEW',32,34)}
+    else if(t==='hookah'){g.fillStyle=c;g.beginPath();g.arc(30,44,10,0,TAU);g.fill();g.fillRect(27,20,6,18);g.fillStyle='#e8dcc0';g.fillRect(22,15,16,6);g.strokeStyle='#e8dcc0';g.beginPath();g.moveTo(36,34);g.quadraticCurveTo(54,30,46,48);g.stroke()}
+    else{const w=t==='tall'?14:t==='flask'?22:20,h=t==='tall'?32:24;g.fillRect(28,11,8,12);g.fillRect(32-w/2,52-h,w,h);g.fillStyle=c;g.fillRect(32-w/2+2,52-h*.65,w-4,h*.45)}}
   else{g.strokeRect(21,22,22,29);g.fillStyle='#cfd8ea';g.fillRect(24,32,16,17);g.fillStyle='#e8dcc0';g.fillRect(23,14,18,7);g.font='bold 12px sans-serif';g.fillStyle='#15120e';g.fillText('XX',24,45)}
   return c.toDataURL()}
 /* the thing itself, used on the shelf of the machine and in your hand */
 function perkItem(i,p){
+  const q=PERKS[i],cl=q.color,it=q.item;
+  if(it){if(it==='cigar'){soft(.08,.05,.05,M.wood,0,-.03,0,p,.006);for(let k=0;k<3;k++){const c=cyl(.008,.008,.08,M.dark,-.02+k*.02,.02,0,p,8);cyl(.0085,.0085,.01,M.yellow,-.02+k*.02,.035,0,p,8)}}
+    else if(it==='tin'){cyl(.045,.045,.028,tint(M.metal,cl),0,-.02,0,p,20);cyl(.046,.046,.01,M.paper,0,0,0,p,20)}
+    else if(it==='hookah'){orb(.045,tint(M.glass,cl),0,-.03,0,p,1.1);cyl(.01,.012,.1,M.yellow,0,.05,0,p,10);cyl(.024,.014,.02,M.metal,0,.1,0,p,12);orb(.012,M.ember,0,.115,0,p);const t=put(new THREE.TorusGeometry(.045,.005,6,18,4),M.red,.035,.02,0,p)}
+    else{const tall=it==='tall',sq=it==='square',g_=tint(M.glass,cl);if(sq)soft(.06,.11,.045,g_,0,-.01,0,p,.008);else cyl(tall?.026:.036,tall?.028:.04,tall?.16:.1,g_,0,0,0,p,14);(sq?soft(.05,.075,.036,M.meat,0,-.02,0,p,.006):cyl(tall?.022:.032,tall?.022:.034,tall?.1:.06,tint(M.meat,cl),0,-.02,0,p,12));const y=sq?.065:tall?.1:.07;cyl(.011,.018,.04,g_,0,y,0,p,12);cyl(.013,.013,.022,sq?M.wood:M.black,0,y+.028,0,p,10);sq?box(.062,.05,.047,M.paper,0,-.01,0,p):cyl(tall?.0285:.0405,tall?.0285:.0405,.05,M.paper,0,-.005,0,p,14)}return}
   if(i===0){cyl(.035,.037,.15,tint(M.glass,0x8a4a14),0,0,0,p,14);cyl(.033,.033,.1,M.meat,0,-.02,0,p,12);cyl(.012,.03,.05,tint(M.glass,0x8a4a14),0,.1,0,p,12);cyl(.014,.014,.03,M.black,0,.135,0,p,10);cyl(.0375,.0375,.06,M.paper,0,-.005,0,p,14)}
   else if(i===1){box(.056,.088,.022,M.red,0,-.01,0,p);box(.057,.02,.023,M.white2,0,.024,0,p);for(let k=0;k<3;k++)cyl(.004,.004,.03,M.white2,-.015+k*.012,.045,0,p,8)}
   else if(i===2){soft(.026,.1,.018,M.teal,0,-.01,0,p,.006);cyl(.006,.009,.03,M.black,0,.052,0,p,10);box(.008,.012,.019,M.rune,0,.01,0,p)}

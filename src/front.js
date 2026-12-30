@@ -6,7 +6,7 @@ const MAP=['############################','##########xxxxxxxx##########','######
 '####,,,,,,,,,,,,,,,,,,,,####','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###',
 '####3##################4####','##ccccc##############wwwww##','##ccccc##...####...##wwwww##','##ccccc...#.####.#...wwwww##','##ccccc##.#.####.#.##wwwww##','##ccccc##...####...##wwwww##','##########1######2##########','##########bbbbbbbb##########','##########bbbbbbbb##########','##########bbbbbbbb##########','############################'];
 const MX=-56,MZ=-60,cx=c=>MX+c*4+2,cz=r=>MZ+r*4+2,mapAt=(c,r)=>(MAP[r]||'')[c]||'#';
-beginArea({name:'front',bare:'mud',title:'The front',war:true,bounds:[-57,57,-61,45],spawn:[0,35.5,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
+beginArea({name:'front',bare:'mud',pois:[['Camp',0,34],['Chapel',-38,14],['Tank works',38,14],["No man's land",0,-12],['The dig',0,-46]],title:'The front',war:true,bounds:[-57,57,-61,45],spawn:[0,35.5,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
 spawns:[[-7.6,35.2],[14,33.5],[-10,10],[10,10],[-38,11.2],[30,6],[-38,18.6],[44,21],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-24],[20,-25],[0,-4],[-10,-14],[12,-16],[-24,-18],[30,-16],[-14,-54],[14,-54],[-17,-41],[17,-41]]});
 /* ground: flat where you walk, steep earth banks everywhere else */
 (function(){const pad=36,nx=112+pad*2,nz=104+pad*2,g=new THREE.PlaneGeometry(nx,nz,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,open=(x,z)=>mapAt(Math.floor((x-MX)/4),Math.floor((z-MZ)/4))!=='#';
@@ -49,7 +49,7 @@ for(const[c,r]of[[9,17],[11,19],[8,18],[18,17],[16,19],[19,18],[10,20],[17,20],[
 for(const[x,z,ry]of[[-18,10,0],[-10,20,Math.PI/2],[18,10,0],[10,20,Math.PI/2],[-2,-31,Math.PI/2]]){const g=group(x,z,ry);for(const s of[-1,1])box(.2,2.6,.2,M.dark,0,1.3,s*1.75,g);box(.24,.24,4.2,M.dark,0,2.65,0,g);box(1.5,.08,4.4,M.wood,.2,2.8,0,g);for(let i=0;i<6;i++)put(BAG,M.bag,.2,2.95,-1.7+i*.66,g).rotation.y=Math.PI/2}
 for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,29.8,Math.PI/2],[15.93,34.4,-Math.PI/2],[-47.85,22.4,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],])entry({x:x+Math.sin(ry)*.1,z:z+Math.cos(ry)*.1,ry,w:1.4,y0:.25,y1:1.95,out:1.5,look:'dugout'});
 for(const[x,z,ry]of[[9.5,31.8,0],[-41.6,-14,Math.PI/2],[41.4,-12,-Math.PI/2],[-14,-24.8,0],[24,-26,0],[-7,-8.5,0],[17.4,-46.6,-Math.PI/2],[-17.4,-47,Math.PI/2]])entry({x,z,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
-perkMachine(0,12.6,28.8,0);perkMachine(3,-32.2,23.2,Math.PI);perkMachine(1,28.7,19.4,Math.PI/2);perkMachine(4,47.2,6.6,-Math.PI/2);perkMachine(2,6,-27.1,0);
+perkMachine(4,12.6,28.8,0);perkMachine(9,-32.2,23.2,Math.PI);perkMachine(6,28.7,19.4,Math.PI/2);perkMachine(11,6,-27.1,0);
 for(const[x,z,s,m]of[[-19.4,9,.8],[-8.7,16,.7,M.army],[19.4,9,.8],[8.7,16,.7,M.army],[-11.3,23.3,.8],[19.2,23.2,.9]])crate(x,z,s,m);
 const cross=(x,z,h)=>{const g=group(x,z,sr()*.6-.3);g.rotation.z=(sr()-.5)*.25;box(.1,1.2,.08,M.dark,0,.6,0,g);box(.6,.1,.08,M.dark,0,.88,0,g);if(h){const b=put(new THREE.SphereGeometry(.15,12,6,0,TAU,0,Math.PI/2),M.army,0,1.17,0,g);cyl(.2,.2,.015,M.army,0,1.17,0,g,14)}};
 

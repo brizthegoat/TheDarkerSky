@@ -39,7 +39,7 @@ const rigBits=[[-1.1,-1.1,.5],[1.05,-1.1,.55],[-1.25,.2,.3],[.2,1.55,0],[1.25,.3
 function choose(n){if(draft||!isHost)return;draft=n;between=n===1?6:3;
   if(n===1){startTrip(2,'truck');P.forEach((p,i)=>p.on&&enlist(i))}else{setParts(PARTS.map((q,i)=>({i,s:Math.random()*q.spots.length|0,got:0})));stashRoll=LOOT.map(l=>Math.random()*l.length|0);msg('You burn the letter. Find five parts and build a way out. Hold '+keyName(cfg.key.score)+' to see what is missing',7000);send({t:'say',m:'You dodged the draft. Find five parts and build a way out'})}}
 /* what the army gives you: a rifle or something like it, and one perk */
-function enlist(i){const p=P[i];if(p.enlisted)return;p.enlisted=true;const g=['rifle','smg','shotgun'][Math.random()*3|0],free=[0,1,2,3,4].filter(k=>!(p.perks&1<<k));if(free.length){const k=free[Math.random()*free.length|0];p.perks|=1<<k;p.order.push(k);if(k===0)p.hp=200}if(i===me)takeGun(g);else send({t:'gift',gun:g})}
+function enlist(i){const p=P[i];if(p.enlisted)return;p.enlisted=true;const g=['rifle','smg','shotgun'][Math.random()*3|0],free=PERKS.map((_,k)=>k).filter(k=>!(p.perks&1<<k));if(free.length){const k=free[Math.random()*free.length|0];p.perks|=1<<k;p.order.push(k);if(k===0)p.hp=200}if(i===me)takeGun(g);else send({t:'gift',gun:g})}
 const partNear=p=>area===0&&draft===2?parts.find(q=>!q.got&&Math.hypot(p.x-PARTS[q.i].spots[q.s][0],p.z-PARTS[q.i].spots[q.s][1])<1.9):null;
 const stashNear=p=>area===0&&draft===2?STASH.findIndex((s,i)=>!stashTaken.has(i)&&Math.hypot(p.x-s.x,p.z-s.z)<1.5):-1;
 const rigNear=p=>area===0&&draft===2&&Math.hypot(p.x-RIG.x,p.z-RIG.z)<2;

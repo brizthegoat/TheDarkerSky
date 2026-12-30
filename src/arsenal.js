@@ -12,6 +12,7 @@ Object.assign(GUNS,{
  sweeper:{name:'Street Sweeper',mag:12,res:72,rate:.26,body:26,head:40,kick:.05,spread:.085,reload:3.2,zoom:14,ads:9,move:.92,auto:true,pellets:8,range:20,snd:['shotgun',1.12],w:1},
  buzzcut:{name:'Buzzcut heavy MG',mag:120,res:360,rate:.05,body:38,head:84,kick:.011,spread:.042,reload:4.6,zoom:22,ads:6,move:.8,auto:true,snd:['lmg',1.14],w:1},
  thumper:{name:'Thumper launcher',mag:6,res:30,rate:.7,body:0,head:0,kick:.07,spread:0,reload:3.6,zoom:16,ads:10,move:.9,auto:false,launcher:true,snd:['shotgun',.74],w:1},
+ lamp:{name:'The Lamplighter',mag:12,res:108,rate:.48,body:1000,head:1500,kick:.03,spread:.008,reload:2.4,zoom:20,ads:12,move:1,auto:false,splash:3.2,w:0},
  coil:{name:'Storm coil',mag:14,res:98,rate:.42,body:520,head:760,kick:.03,spread:.006,reload:2.6,zoom:20,ads:12,move:.98,auto:false,chain:5,w:.5}});
 for(const[k,w]of Object.entries({smg:2,rifle:2,shotgun:2,ballista:2,lmg:1.5,ray:.6}))GUNS[k].w=w;
 /* f,b: receiver front and back. hg: handguard. bl,br: barrel length and radius */
@@ -27,6 +28,7 @@ const SPECS={
  sweeper:{f:.2,b:.16,h:.09,w:.06,m:'dark',hg:.12,hm:'metal',bl:.2,br:.017,mag:'drum',big:true,mz:.07,grip:-.11,fore:.27,stock:'wire',vents:4},
  buzzcut:{f:.26,b:.2,h:.1,w:.07,m:'metal',hg:.06,hm:'dark',bl:.4,br:.017,shroud:true,mag:'crate',mz:.1,grip:-.14,stock:'solid',kind:'belt',bipod:true,nose:.06},
  thumper:{f:.09,b:.14,h:.08,w:.056,m:'worn',hg:0,bl:.3,br:.03,cyl6:true,mag:'none',mz:.1,grip:-.1,fore:.3,stock:'solid',kind:'shell',still:true},
+ lamp:{f:.17,b:.15,h:.08,w:.056,m:'brass',hg:.1,hm:'grip',bl:.2,br:.026,mag:'cell',mz:-.03,grip:-.1,stock:'rifle',nose:.04,globe:true},
  coil:{f:.18,b:.16,h:.085,w:.058,m:'brass',hg:0,bl:.3,br:.012,coils:true,mag:'cell',mz:-.02,grip:-.1,stock:'wood',nose:.03}};
 function buildSpec(s,g,u,K){const{B,tube,bore,guard,screw,irons,mag,slide,pump,cover}=K,MT={metal,dark,steel,worn,olive,brass,grip},m=MT[s.m],h=s.h,w=s.w,f=s.f,b=s.b,top=h*.55,end=f+s.hg;
   slab3([[-b,-h*.45],[-b,h*.35],[-b+.025,top],[f-.025,top],[f,h*.36],[f,-h*.42]],w,m,g);B(w*1.04,.006,(f+b)*.8,dark,0,-h*.1,(b-f)/2);for(const z of[-f*.6,b*.5])screw(w/2+.002,-h*.28,z);
@@ -37,6 +39,7 @@ function buildSpec(s,g,u,K){const{B,tube,bore,guard,screw,irons,mag,slide,pump,c
   if(s.gas)tube(.0085,s.hg*.7+.1,dark,h*.44,-(f+s.hg*.55));if(s.tubemag)tube(.0125,s.bl+s.hg,dark,-h*.18,-(f+(s.bl+s.hg)/2-.03));
   if(s.fins)for(let i=0;i<s.fins;i++)tube(s.br*1.7,.005,worn,by,-(end+.02+i*.013));if(s.shroud){tube(.031,s.bl*.62,dark,by,-(end+s.bl*.3));for(let i=0;i<6;i++)for(const a of[0,1.05,2.1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.065,8),M.black);c.position.set(0,by,-(end+.03+i*.036));c.rotation.z=a;g.add(c)}}
   if(s.coils){for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.036-i*.003,.007,8,20),i%2?brass:arcM);t.position.set(0,by,-(end+.04+i*.042));g.add(t)}for(const x of[-1,1])rod(x*.03,by+.02,-end,x*.012,by+.012,-tip+.01,.004,steel,g);const t=new THREE.Mesh(new THREE.SphereGeometry(.02,14,10),arcM);t.position.set(0,by,-tip-.012);g.add(t)}
+  if(s.globe){const q=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),M.glass);q.position.set(0,-h*.75,-(f+.045));q.scale.y=1.2;g.add(q);const e=new THREE.Mesh(new THREE.SphereGeometry(.026,12,9),arcM);e.position.copy(q.position);e.scale.y=1.7;g.add(e);for(const y of[-.06,.06]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.012,14),brass);c.position.set(0,-h*.75+y,-(f+.045));g.add(c)}tube(.036,.03,brass,h*.12,-(f+s.hg+.17));const z_=new THREE.Mesh(new THREE.CircleGeometry(.028,18),arcM);z_.position.set(0,h*.12,-(f+s.hg+.187));z_.rotation.y=Math.PI;g.add(z_)}
   if(s.cyl6){const c=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.13,18),dark);c.rotation.x=Math.PI/2;c.position.set(0,-h*.12,-f+.02);g.add(c);for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.135,12),brass);q.rotation.x=Math.PI/2;q.position.set(Math.cos(i*1.047)*.038,-h*.12+Math.sin(i*1.047)*.038,-f+.02);g.add(q)}}
   if(s.rail)for(let i=0;i<9;i++)B(.022,.007,.009,dark,0,top+.004,b*.5-i*.024);if(s.carry){B(.018,.016,.13,dark,0,top+.036,.0);for(const z of[-.055,.055])B(.014,.034,.016,dark,0,top+.018,z)}
   if(s.grip){const q=s.grip;slab3([[q,-h*.4],[q-.03,-h*.4-.115],[q-.077,-h*.4-.105],[q-.05,-h*.4]],.036,s.m==='dark'||s.m==='metal'?dark:grip,g,.008);guard(-q-.022,-h*.43);u.gz=-q+.035}else{guard(.045,-h*.44);u.gz=.15}

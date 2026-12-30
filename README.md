@@ -4,6 +4,8 @@ Co-op zombies in the browser. Open `index.html` through a web server (or GitHub 
 - `src/game.js` players, zombies, guns, networking, controls
 - `src/world.js` materials, props, lights and the map building kit
 - `src/woods.js` area 3: the war woods, between home and the front
+- `src/woodpois.js` the lumber yard, farm, chapel, ranger station and quarry in the woods
+- `src/hud.js` the map, mini map and on-screen health, names and points
 - `src/story.js` the draft choice, teleporter parts and travel between maps
 - `src/quest.js` the easter egg, its guide and the score screen
 - `src/arsenal.js` stats and models for the extra guns

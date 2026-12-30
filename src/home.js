@@ -4,10 +4,10 @@ const nightSky=canvasTex(1024,(g,s)=>{const k=g.createLinearGradient(0,0,0,s/2);
   
   const m=g.createRadialGradient(660,300,4,660,300,70);m.addColorStop(0,'rgba(200,214,240,.55)');m.addColorStop(1,'rgba(120,150,200,0)');g.fillStyle=m;g.fillRect(560,200,200,200);g.fillStyle='#e6ebf5';g.beginPath();g.ellipse(660,300,9,18,0,0,TAU);g.fill();
   for(let i=0;i<70;i++)softCloud(g,sr()*s,330+sr()*150,30+sr()*70,5+sr()*16,sr()<.5?'#5a6880':'#04070c',.16+sr()*.2);HILLS(g,s,.505,'#070b10')});
-beginArea({name:'home',bare:'grass',bounds:[-70,70,-52,51],spawn:[-.4,10,.95],fog:0x0c121c,density:.017,hemi:[0x8ea6cc,0x2a2018,.5],sun:[0xaec4ee,1,-18,38,-30],sky:nightSky,
+beginArea({name:'home',bare:'grass',pois:[['Your house',0,7],['Backyard',1,18],['Woods',-2,36],['Draft truck',56,-24]],bounds:[-70,70,-52,51],spawn:[-.4,10,.95],fog:0x0c121c,density:.017,hemi:[0x8ea6cc,0x2a2018,.5],sun:[0xaec4ee,1,-18,38,-30],sky:nightSky,
   /* bare ground they can dig out of. Indoors they only come through windows */
   spawns:[[-14,-15],[14,-15],[-14,-3],[13,-4],[0,-14],[-12,5],[-33,-36],[34,-37],[-33,-21],[33,-21],[-12,-37],[9.5,-36],[-25,-24],[0,-33],[-62,-36],[62,-37],[-60,-22],[37,-24],[-45,-10],[45,-12],[-27,-7],[34,-5],[-58,-10],[60,-8],
-   [-14,18],[13,17],[-24,26],[24.5,29],[-24,46],[19.5,46.5],[5,27.5],[-14,40],[8,46],[3,22]]});
+   [-14,18],[13,17],[-23.4,27.4],[24.5,29],[-24,46],[19.5,46.5],[5,27.5],[-14,40],[8,46],[3,22]]});
 {const q=new Float32Array(1500*3);for(let i=0;i<1500;i++){const a=sr()*TAU,y=.12+sr()*.88,r=Math.sqrt(1-y*y);q.set([Math.cos(a)*r*235,y*235,Math.sin(a)*r*235],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q,3));const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xb8c4dc,size:1.3,sizeAttenuation:false,fog:false,transparent:true,opacity:.75,depthWrite:false}));st.userData.live=true;root.add(st)}
 {const gr=put(new THREE.PlaneGeometry(260,260),M.grass,0,0,0);gr.rotation.x=-Math.PI/2;gr.castShadow=false}
 
@@ -145,7 +145,12 @@ sign(['ROCKET','RANGERS'],.6,.8,'#1f2f4d','#d9a441',4.62,1.7,1.6,Math.PI/2);sign
 function fence(x0,x1,z,o){for(let x=x0;x<x1-.01;x+=.3)box(.27,2.1+sr()*.12,.05,M.dark,x+.15,1.05,z);for(const y of[.5,1.7])box(x1-x0,.1,.08,M.wood,(x0+x1)/2,y,z+.06);barrier(x1-x0,.3,(x0+x1)/2,z,2.2)}
 function sideFence(x,z0,z1){for(let z=z0;z<z1-.01;z+=.3)box(.05,2.1+sr()*.12,.27,M.dark,x,1.05,z+.15);for(const y of[.5,1.7])box(.08,.1,z1-z0,M.wood,x+.06,y,(z0+z1)/2);barrier(.3,z1-z0,x,(z0+z1)/2,2.2)}
 /* low white picket fence you can see and shoot over, but not leave by */
-function picket(x0,z0,x1,z1,block){const ax=z0===z1,l=ax?x1-x0:z1-z0,g=group(ax?(x0+x1)/2:x0,ax?z0:(z0+z1)/2,ax?0:Math.PI/2);for(let t=-l/2+.1;t<l/2;t+=.2)box(.1,.95+sr()*.03,.03,M.white,t,.5,0,g);for(const y of[.3,.78])box(l,.08,.05,M.white,0,y,.03,g);for(let t=-l/2;t<=l/2+.01;t+=l/Math.max(1,Math.round(l/3)))box(.12,1.12,.12,M.white,t,.56,0,g);if(block!==false)ax?barrier(l,.3,(x0+x1)/2,z0,1):barrier(.3,l,x0,(z0+z1)/2,1)}
+/* iron railing: tall, spiked, and you can see and shoot straight through it */
+function railing(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/.17),ax=Math.abs(x1-x0)>Math.abs(z1-z0);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box(.022,2.35,.022,M.black,x,1.2,z);const c=put(new THREE.ConeGeometry(.026,.11,4),M.black,x,2.42,z)}for(const y of[.22,1.2,2.2])ax?box(l,.05,.04,M.black,(x0+x1)/2,y,z0):box(.04,.05,l,M.black,x0,y,(z0+z1)/2);
+  for(let t=0;t<=l+.1;t+=Math.max(2,l/Math.max(1,Math.round(l/3)))){const x=x0+(x1-x0)*Math.min(1,t/l),z=z0+(z1-z0)*Math.min(1,t/l);box(.2,2.5,.2,M.brick,x,1.25,z);box(.28,.08,.28,M.slab,x,2.54,z)}ax?barrier(l,.3,(x0+x1)/2,z0,.1):barrier(.3,l,x0,(z0+z1)/2,.1)}
+/* chain link with barbed wire along the top */
+function chainlink(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),ax=Math.abs(x1-x0)>Math.abs(z1-z0),g=new THREE.PlaneGeometry(l,2.7),uv=g.attributes.uv;for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*l/.8,uv.getY(i)*3.4);const m=put(g,M.chain,(x0+x1)/2,1.35,(z0+z1)/2);if(!ax)m.rotation.y=Math.PI/2;for(let t=0;t<=l+.1;t+=l/Math.round(l/3)){const x=x0+(x1-x0)*t/l,z=z0+(z1-z0)*t/l;cyl(.04,.04,2.9,M.metal,x,1.45,z)}rod(x0,2.7,z0,x1,2.7,z1,.025,M.metal);wire(x0,z0,x1,z1,2.65,.2);ax?barrier(l,.3,(x0+x1)/2,z0,0):barrier(.3,l,x0,(z0+z1)/2,0)}
+function picket(x0,z0,x1,z1,block){const ax=z0===z1,l=ax?x1-x0:z1-z0,g=group(ax?(x0+x1)/2:x0,ax?z0:(z0+z1)/2,ax?0:Math.PI/2);for(let t=-l/2+.1;t<l/2;t+=.2)box(.1,.95+sr()*.03,.03,M.white,t,.5,0,g);for(const y of[.3,.78])box(l,.08,.05,M.white,0,y,.03,g);for(let t=-l/2;t<=l/2+.01;t+=l/Math.max(1,Math.round(l/3)))box(.12,1.12,.12,M.white,t,.56,0,g);if(block!==false)ax?collider(l,0,1.05,.2,(x0+x1)/2,z0):collider(.2,0,1.05,l,x0,(z0+z1)/2)}
 const mailbox=(x,z,f,n)=>{box(.09,1,.09,M.wood,x,.5,z);const g=group(x,z,0,1.1);soft(.2,.2,.42,M.metal,0,0,0,g,.05);box(.02,.14,.05,M.red,.12,.1,.1*f,g);sign([n],.17,.1,'#cfd2cf','#222',0,.0,f*.22,f>0?0:Math.PI,g);collider(.2,0,1.2,.4,x,z)};
 const bin=(x,z,m)=>{cyl(.3,.26,.8,m||M.metal,x,.4,z,null,14);cyl(.32,.32,.05,m||M.metal,x,.83,z,null,14);cyl(.05,.05,.05,M.black,x,.87,z);collider(.6,0,.85,.6,x,z)};
 const bagTrash=(x,z)=>orb(.32,M.black,x,.24,z,null,.8);
@@ -218,11 +223,11 @@ const PAINT=[M.paintA,M.paintB,M.paintC,M.paintD,M.wall];
 /* across the road */
 house(-24,FRONT-4.6,-1,{kind:'kid',color:0x9fb0a4,roof:0x6f7278,two:true,shut:0x24382e,lit:[1],garage:1,drive:9.6,doorColor:0x24382e,porch:4,paint:[M.paintD,M.paintB,M.paintC],quilt:M.red,wood:true,perk:3});
 house(1,FRONT-4.6,-1,{kind:'music',color:0xb9a98c,roof:0x8a6a58,w:12,shut:0x4a2a22,porch:5,doorColor:0x274a5a,garage:-1,drive:9.6,paint:[M.wall,M.paintB,M.paintA],sofa:M.blue,wood:true,m:-1});
-house(24.5,FRONT-4.6,-1,{kind:'party',color:0x8c4a3a,brick:true,roof:0x55585e,two:true,lit:[2],shut:0x1c1f24,garage:1,drive:9.6,doorColor:0x8a1f18,paint:[M.paintC,M.paintA,M.paintD],sofa:M.cloth,perk:4});
-house(-50,FRONT-4.6,-1,{kind:'hunter',color:0xa7a29a,roof:0x5b4c42,porch:6,paint:[M.paintB,M.wall,M.paintA],sofa:M.army,quilt:M.army,wood:true,m:-1,perk:0});house(50,FRONT-4.6,-1,{kind:'study',color:0x8796a8,roof:0x4a4e55,two:true,lit:[1],garage:-1,drive:9.6,paint:[M.wall,M.paintA,M.paintB],sofa:M.dark,wood:true});
+house(24.5,FRONT-4.6,-1,{kind:'party',color:0x8c4a3a,brick:true,roof:0x55585e,two:true,lit:[2],shut:0x1c1f24,garage:1,drive:9.6,doorColor:0x8a1f18,paint:[M.paintC,M.paintA,M.paintD],sofa:M.cloth,perk:5});
+house(-50,FRONT-4.6,-1,{kind:'hunter',color:0xa7a29a,roof:0x5b4c42,porch:6,paint:[M.paintB,M.wall,M.paintA],sofa:M.army,quilt:M.army,wood:true,m:-1,perk:1});house(50,FRONT-4.6,-1,{kind:'study',color:0x8796a8,roof:0x4a4e55,two:true,lit:[1],garage:-1,drive:9.6,paint:[M.wall,M.paintA,M.paintB],sofa:M.dark,wood:true});
 /* your side of the road */
 house(-29,6,1,{kind:'nursery',color:0xc2b79a,roof:0x6d5a4c,two:true,lit:[0,2],shut:0x33404e,porch:5,garage:1,drive:22,doorColor:0x33404e,path:17,paint:[M.paintA,M.paintC,M.paintD],sofa:M.linen,perk:2});
-house(29,6,1,{kind:'trash',color:0x7f8f9e,roof:0x50545a,boarded:true,light:false,porch:4,doorColor:0x3a2c20,path:17,garage:-1,drive:22,paint:[M.wall,M.paintB,M.wall],sofa:M.cloth,quilt:M.linen,frontway:true,perk:1});
+house(29,6,1,{kind:'trash',color:0x7f8f9e,roof:0x50545a,boarded:true,light:false,porch:4,doorColor:0x3a2c20,path:17,garage:-1,drive:22,paint:[M.wall,M.paintB,M.wall],sofa:M.cloth,quilt:M.linen,frontway:true});
 house(-55,5,1,{kind:'spare',color:0x96584a,brick:true,roof:0x5a5048,path:17,paint:[M.paintB,M.paintD,M.paintA],m:-1});house(55,5,1,{kind:'kid',color:0xb4b7a5,roof:0x70604f,two:true,lit:[2,0],garage:1,drive:22,path:17,paint:[M.paintC,M.paintB,M.paintD],sofa:M.teal,wood:true});
 /* close every gap between the houses so the row reads as back fences */
 function closeRow(z,taken){let at=-66;for(const[a,b]of taken.concat([[66,99]])){if(a-at>.3){fence(at,a,z);collider(a-at,0,9,.3,(at+a)/2,z,{noClimb:true,shot:2.2})}at=b}}
@@ -230,9 +235,9 @@ closeRow(FRONT,[[-55.5,-44.5],[-33.7,-18.5],[-5,11.2],[14.8,30],[44.5,59.7]]);cl
 /* ---- your front yard ---- */
 box(3,.03,15,M.slab,3,.018,-10.6).castShadow=false;box(3.4,.03,18.2,M.slab,-10.5,.018,-9).castShadow=false;
 car(-10.5,-7,0x6b1d18,Math.PI/2,'wagon');
-picket(-16,-18.2,-12.3,-18.2);picket(-8.7,-18.2,1.4,-18.2);picket(4.6,-18.2,16,-18.2);picket(-12.3,-18.2,-8.7,-18.2);
-picket(-16,-18.2,-16,0);picket(16,-18.2,16,0);fence(9,16,0);fence(-11,-9,0);fence(-16,-13.8,0);
-door({name:'garden gate',x:3,z:-18.2,w:3.2,d:.3,cost:1250,look:'gate'});door({name:'side gate to the backyard',x:-12.4,z:0,w:2.8,d:.3,cost:750,look:'gate',tall:2.1,m:M.dark});
+railing(-16,-18.2,1.4,-18.2);railing(4.6,-18.2,16,-18.2);
+railing(-16,-18.2,-16,0);railing(16,-18.2,16,0);fence(9,16,0);fence(-11,-9,0);fence(-16,-13.8,0);
+door({name:'garden gate',x:3,z:-18.2,w:3.2,d:.3,cost:1250,look:'gate',tall:2.3,m:M.black});door({name:'side gate to the backyard',x:-12.4,z:0,w:2.8,d:.3,cost:750,look:'gate',tall:2.1,m:M.dark});
 door({name:'kitchen door',x:-3,z:6,w:1.6,d:.25,cost:750});door({name:'front door',x:3,z:0,w:2.4,d:.3,cost:1000,m:tint(M.white,0x5a2420)});door({name:'back door',x:-1.2,z:14,w:1.6,d:.3,cost:1000});
 for(const[x]of[[-7.6],[-6.6],[-5.6],[-4.4],[-3.4],[-2.4],[7.8],[8.6]])bush(x,-.85,.9);mailbox(5.2,-17.4,-1,'14');bin(-7.6,-16.8);bin(-6.8,-17,M.green);bagTrash(-6,-16.8);
 mysteryBox(10,-10);gnome(7.6,-1.6);gnome(-1.8,-2.6);bike(-5.4,-10,.6,M.red,true);lawnChair(12.4,-5,2.6,M.green);lawnChair(13.8,-4.4,3.6,M.green);cyl(.3,.3,.04,M.white2,13.1,.5,-5.2,null,16);cyl(.03,.03,.5,M.black,13.1,.25,-5.2);mug(13.1,.52,-5.2,M.red);
@@ -272,7 +277,7 @@ mailbox(-23.6,-18.9,-1,'12');mailbox(24.4,-18.9,-1,'16');
 
 /* roadblocks: the army has closed both ends */
 function jersey(x,z,ry){const g=group(x,z,ry);const s=profile([[-.32,0],[-.32,.16],[-.14,.42],[-.1,.9],[.1,.9],[.14,.42],[.32,.16],[.32,0]],2.3,M.slab,g,0);for(let i=0;i<3;i++)box(.215,.16,.4,i%2?M.orange:M.white2,0,.75,-.75+i*.75,g)}
-for(const s of[-1,1]){const x=s*66;for(let z=-39.5;z<-19;z+=2.5)jersey(x+(sr()-.5)*.3,z,(sr()-.5)*.12);barrier(1,25,x,-30.3,.9);picket(x,-18.2,x,2);wire(x+s*1.3,-41,x+s*1.3,-19,0,.5);sandbags(x+s*2.6,RZ,8,4,Math.PI/2,0,true);
+for(const s of[-1,1]){const x=s*66;for(let z=-39.5;z<-19;z+=2.5)jersey(x+(sr()-.5)*.3,z,(sr()-.5)*.12);barrier(1,25,x,-30.3,.9);chainlink(x+s*.7,-42,x+s*.7,2);wire(x+s*1.3,-41,x+s*1.3,-19,0,.5);sandbags(x+s*2.6,RZ,8,4,Math.PI/2,0,true);
   for(const z of[RZ-3,RZ+3]){const g=group(x-s*.8,z,s>0?-Math.PI/2:Math.PI/2);for(const a of[-.8,.8])box(.08,1.2,.08,M.wood,a,.6,0,g);box(2,.28,.05,M.white2,0,1.05,.05,g);for(let i=0;i<4;i++)box(.24,.285,.055,M.orange,-.75+i*.5,1.05,.052,g);box(.12,.16,.12,M.redlit,.8,1.3,0,g)}
   const g=group(x-s*.5,RZ,s>0?-Math.PI/2:Math.PI/2);sign(['ROAD CLOSED','QUARANTINE LINE'],2.6,1,'#b9b7a8','#8a1f18',0,1.9,0,0,g);for(const a of[-1.1,1.1])box(.08,2.3,.08,M.metal,a,1.15,-.05,g);glowAt(x-s*1.5,1.6,RZ,0xff4a2c,1,11,.6);fire(x+s*3.6,.7,RZ-5.4,1.1,1.4);cyl(.3,.3,.8,M.rust,x+s*3.6,.4,RZ-5.4)}
 car(-71,RZ+1.5,0x3a3c34,1.2);car(72.5,RZ-2,0x4a3a30,-.9,'wagon');for(const s of[-1,1])for(const z of[-34.6,-20.8])entry({x:s*62.8,z,ry:-s*Math.PI/2,w:1.7,y0:.95,y1:2.1,look:'rubble',out:3.4});
@@ -313,7 +318,7 @@ tufts(2600,()=>{const x=-28+sr()*56,z=15+sr()*36;return trailD(x,z)>1.1&&!(z<17.
 tufts(1500,()=>{const x=-66+sr()*132,z=-17.8+sr()*17;return (Math.abs(x-3)<1.8||Math.abs(x+10.5)<2)?null:[x,z]},M.tuft,.2);tufts(900,()=>[-66+sr()*132,-40.6+sr()*6.4],M.tuft,.2);
 /* wire fence marks the edge */
 function wireFence(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/3);for(let i=0;i<=n;i++)cyl(.05,.06,1.3,M.bark,x0+(x1-x0)*i/n,.65,z0+(z1-z0)*i/n,null,6);for(const y of[.4,.75,1.1])rod(x0,y,z0,x1,y,z1,.01,M.metal).castShadow=false}
-wireFence(-28,14,-28,50);wireFence(28,14,28,50);wireFence(-28,50,28,50);barrier(.4,36,-28,32);barrier(.4,36,28,32);barrier(56,.4,0,50);
+wireFence(-28,14,-28,50);wireFence(28,14,28,50);wireFence(-28,50,28,50);barrier(.4,36,-28,32);barrier(.4,36,28,32);barrier(56,.4,0,50);bramble(-28.1,14,-28.1,50);bramble(28.1,14,28.1,50);bramble(-28,50.1,28,50.1);
 /* burrows along the edge of the woods, plugged with rubble */
 for(const[x,z,ry]of[[-27.7,24,Math.PI/2],[-27.7,41,Math.PI/2],[27.7,23,-Math.PI/2],[27.7,45,-Math.PI/2],[-13,49.7,Math.PI],[7,49.7,Math.PI]])entry({x:x+Math.sin(ry)*1.9,z:z+Math.cos(ry)*1.9,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
 /* fallen logs, rocks, stumps */
