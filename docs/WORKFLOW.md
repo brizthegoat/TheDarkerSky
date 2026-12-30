@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: 2.** Finished and tested here, on branch `phase-2-smoothness` (version 0.17). Waiting for the owner to test it and give the go-ahead for Phase 3. Phase 1 is on branch `phase-1-modules`; the owner has not tested either in a browser yet.
-**Live game (`main`): 0.16.** It changes only when the owner says to promote.
+**Active phase: 2, finished.** Waiting for the go-ahead for Phase 3. The owner has not played 0.17 in a browser yet.
+**Live game (`main`): 0.17**, promoted by the owner on December 30, 2026. The commit to go back to is `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
