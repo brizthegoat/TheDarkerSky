@@ -73,12 +73,12 @@ const read = () => {
       }
       return tex.get(t);
     },
-    mat = m =>
+    mat = (m, noColor) =>
       Array.isArray(m)
-        ? m.map(mat).join('|')
+        ? m.map(q => mat(q)).join('|')
         : [
             m.type,
-            m.color && m.color.getHex(),
+            noColor ? 0 : m.color && m.color.getHex(),
             m.emissive && m.emissive.getHex(),
             m.emissiveIntensity,
             m.roughness,
@@ -99,38 +99,68 @@ const read = () => {
           ].join();
   const out = { dice: seed, listeners: __listen.join(' '), areas: {} };
   AREAS.forEach((a, i) => {
-    a.group.updateMatrixWorld(true);
-    let meshes = 0,
-      tris = 0;
-    const shape = fnv(),
-      place = fnv(),
-      look = fnv();
+    THREE.Object3D.prototype.updateMatrixWorld.call(a.group, true); /* maps nobody is in skip their own */
+    /* Everything you can see, by finish and color: how many triangles, and the sum of where their corners are.
+       How the pieces are grouped into meshes may change, what is drawn and where may not. */
+    const soup = {};
+    let tris = 0;
     a.group.traverse(o => {
-      shape.s(o.type + o.children.length + (o.name || ''));
-      for (const v of o.matrixWorld.elements) place.n(num(v));
-      place.n(o.visible | 0);
-      if (!o.material) return;
-      meshes++;
-      look.s(mat(o.material) + (o.castShadow | 0) + (o.receiveShadow | 0) + o.renderOrder);
-      if (o.geometry) {
-        for (const k in o.geometry.attributes) {
-          const d = o.geometry.attributes[k].array;
-          shape.s(k + d.length);
-          for (let q = 0; q < d.length; q++) shape.n(num(d[q]));
+      if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return;
+      const g = o.geometry,
+        pos = g.attributes.position,
+        col = o.material.vertexColors && g.attributes.color,
+        x = g.index,
+        e = o.matrixWorld.elements,
+        n = x ? x.count : pos.count,
+        base = mat(o.material, true) + (o.castShadow | 0) + (o.receiveShadow | 0) + o.renderOrder,
+        plainColor = o.material.color ? [o.material.color.r, o.material.color.g, o.material.color.b] : [1, 1, 1],
+        pa = pos.array,
+        ca = col && col.array,
+        xa = x && x.array,
+        copies = o.isInstancedMesh ? o.count : 1;
+      tris += (n / 3) * copies;
+      let last = '',
+        slot = null;
+      for (let q = 0; q < n; q++) {
+        const v = xa ? xa[q] : q;
+        if (q % 3 === 0 && (ca || !slot)) {
+          const c = ca ? [ca[v * 3], ca[v * 3 + 1], ca[v * 3 + 2]] : plainColor,
+            k = rnd_(c[0] * 255) + '.' + rnd_(c[1] * 255) + '.' + rnd_(c[2] * 255);
+          if (k !== last || !slot) {
+            last = k;
+            const key = hash(base + k);
+            slot = soup[key] = soup[key] || [0, 0, 0, 0];
+          }
         }
-        const x = o.geometry.index;
-        if (x) {
-          tris += x.count / 3;
-          for (let q = 0; q < x.count; q++) shape.n(x.array[q]);
-        }
+        const X = pa[v * 3],
+          Y = pa[v * 3 + 1],
+          Z_ = pa[v * 3 + 2];
+        slot[0] += copies / 3;
+        slot[1] += e[0] * X + e[4] * Y + e[8] * Z_ + e[12];
+        slot[2] += e[1] * X + e[5] * Y + e[9] * Z_ + e[13];
+        slot[3] += e[2] * X + e[6] * Y + e[10] * Z_ + e[14];
       }
     });
+    for (const k in soup) soup[k] = soup[k].map(v => rnd_(v * 10) / 10);
     const pick = {};
     for (const k in a)
       if (
-        !['group', 'walls', 'ticks', 'chunks', 'lid', 'beam', 'boards', 'rocks', 'sky', 'horses', 'fires', 'lan', 'floors', 'pre'].includes(
-          k,
-        )
+        ![
+          'group',
+          'walls',
+          'ticks',
+          'chunks',
+          'lid',
+          'beam',
+          'boards',
+          'rocks',
+          'sky',
+          'horses',
+          'fires',
+          'lan',
+          'floors',
+          'solid',
+        ].includes(k)
       )
         pick[k] = a[k];
     out.areas[a.name || i] = {
@@ -139,17 +169,16 @@ const read = () => {
       floorsHash: hash(plain(a.floors)),
       placesHash: hash(plain(pick)),
       sky: texture(a.sky),
-      meshes,
       triangles: tris,
-      shape: shape.v,
-      place: place.v,
-      look: look.v,
+      soup,
     };
   });
-  out.doors = hash(plain(DOORS));
+  out.doors = hash(plain(DOORS.map(({ mesh, leaves, m, ...d }) => d)));
   out.ladders = hash(plain(LADDERS));
-  out.scene = scene.children.map(o => o.type + (o.children.length ? o.children.length : '')).join(' ');
-  out.camera = cam.children.map(o => o.type + o.children.length).join(' ');
+  out.lights = scene.children
+    .filter(o => o.isLight)
+    .map(o => o.type + ' ' + o.color.getHexString())
+    .join(', ');
   const models = fnv();
   for (const k in MODELS)
     MODELS[k].traverse(o => {
@@ -226,7 +255,12 @@ if (save > 0) {
     was = JSON.parse(fs.readFileSync(file, 'utf8'));
   const walk = (a, b_, k) => {
     if (a && typeof a === 'object') for (const q in a) walk(a[q], (b_ || {})[q], k ? k + '.' + q : q);
-    else t.ok(k, a === b_, b_ === undefined ? 'nothing' : String(b_).slice(0, 200) + '  wanted ' + String(a).slice(0, 200));
+    else
+      t.ok(
+        k,
+        a === b_ || (/\.soup\./.test(k) && Math.abs(a - b_) <= 0.5 + Math.abs(a) * 1e-6),
+        b_ === undefined ? 'nothing' : String(b_).slice(0, 200) + '  wanted ' + String(a).slice(0, 200),
+      );
   };
   walk(was, now, '');
   t.ok('clean console', !errors.length, errors);

@@ -257,4 +257,6 @@ export function buildFrontKit() {
   rockM = tint(M.stone, 0x7a6f66);
   ceilM = tint(M.plaster, 0x55534d);
   ceilR = tint(M.mud, 0x4a423c);
+  /* the big map leaves the ceilings out, so they have to stay separate */
+  ceilM.userData.alone = ceilR.userData.alone = true;
 }

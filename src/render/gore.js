@@ -1,4 +1,5 @@
 /* Blood, pieces and pools */
+import { give, take } from './pool.js';
 import { on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
@@ -35,12 +36,14 @@ function pool(x, z, y, r) {
 function chunk(x, y, z, s, bone, force, limb) {
   const cap = GFX.view < 100 ? 16 : 44;
   if (gibs.length >= cap) return;
-  const m = new THREE.Mesh(chunkGeo[limb ? 2 : (Math.random() * 2) | 0], bone ? boneM : meatM);
+  const m = take('chunk', () => new THREE.Mesh(chunkGeo[0], meatM));
+  m.geometry = chunkGeo[limb ? 2 : (Math.random() * 2) | 0];
+  m.material = bone ? boneM : meatM;
+  m.rotation.set(0, 0, 0);
   m.position.set(x, y, z);
   const q = limb ? 0.075 : s;
   m.scale.set(q * rnd(0.8, 1.2), q * (limb ? 1.6 : rnd(0.6, 1.1)), q * rnd(0.8, 1.3));
   m.castShadow = true;
-  scene.add(m);
   const a = rnd(0, TAU);
   gibs.push({
     m,
@@ -114,7 +117,7 @@ export function goreTick(dt) {
     if (q.t > q.life) {
       q.m.position.y -= dt * 0.1;
       if (q.t > q.life + 1.2) {
-        scene.remove(q.m);
+        give('chunk', q.m);
         gibs.splice(i, 1);
       }
       continue;
@@ -156,7 +159,7 @@ function clearGore() {
     m.userData.at.fill(null);
     for (let i = 0; i < POOLN; i++) setPool(m, i);
   }
-  for (const q of gibs) scene.remove(q.m);
+  for (const q of gibs) give('chunk', q.m);
   gibs.length = 0;
 }
 

@@ -1,4 +1,5 @@
 /* The grid zombies find their way on */
+import { sortWalls } from './collision.js';
 import { clamp } from '../core/math.js';
 import { AREAS, area, walls } from '../core/state.js';
 
@@ -20,6 +21,7 @@ export function buildGrid() {
   blocked = new Uint8Array(NX * NZ);
   dist = new Int32Array(NX * NZ);
   queue = new Int32Array(NX * NZ);
+  sortWalls();
   for (const w of walls) {
     if (w.y0 >= 1) continue;
     const i0 = Math.max(0, Math.ceil((w.x0 - 0.3 - GX) / CELL - 0.5)),
@@ -42,17 +44,6 @@ const STEPS = [
   [-1, 1],
   [-1, -1],
 ];
-function neighbours(c, fn) {
-  const i = c % NX,
-    j = (c / NX) | 0;
-  for (const [dx, dz] of STEPS) {
-    const a = i + dx,
-      b = j + dz;
-    if (a < 0 || b < 0 || a >= NX || b >= NZ || blocked[b * NX + a]) continue;
-    if (dx && dz && (blocked[j * NX + a] || blocked[b * NX + i])) continue;
-    fn(b * NX + a);
-  }
-}
 /* the edge of the grid is always blocked, so the spread never has to check for it */
 export function flow(targets) {
   dist.fill(-1);
@@ -110,23 +101,32 @@ export function flow(targets) {
   }
 }
 export function clearLine(a, b) {
-  const d = Math.hypot(b.x - a.x, b.z - a.z),
+  const dx = b.x - a.x,
+    dz = b.z - a.z,
+    d = Math.sqrt(dx * dx + dz * dz),
     n = Math.ceil(d / 0.3);
-  for (let k = 1; k < n; k++) if (blocked[cellAt(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n)]) return false;
+  for (let k = 1; k < n; k++) if (blocked[cellAt(a.x + (dx * k) / n, a.z + (dz * k) / n)]) return false;
   return true;
 }
-export function heading(z, t) {
-  /* angle a zombie should walk to reach its target */
-  if (clearLine(z, t)) return Math.atan2(t.z - z.z, t.x - z.x);
-  let c = cellAt(z.x, z.z),
-    best = -1,
+/* angle a zombie should walk to reach its target. straight: nothing solid in between */
+export function heading(z, t, straight) {
+  if (straight) return Math.atan2(t.z - z.z, t.x - z.x);
+  const c = cellAt(z.x, z.z);
+  let best = -1,
     low = dist[c] < 0 ? 1e9 : dist[c];
-  neighbours(c, n => {
+  const i = c % NX,
+    j = (c / NX) | 0;
+  for (const [dx, dz] of STEPS) {
+    const a = i + dx,
+      b = j + dz,
+      n = b * NX + a;
+    if (a < 0 || b < 0 || a >= NX || b >= NZ || blocked[n]) continue;
+    if (dx && dz && (blocked[j * NX + a] || blocked[b * NX + i])) continue;
     if (dist[n] >= 0 && dist[n] < low) {
       low = dist[n];
       best = n;
     }
-  });
+  }
   if (best < 0) return Math.atan2(t.z - z.z, t.x - z.x);
   return Math.atan2(GZ + (((best / NX) | 0) + 0.5) * CELL - z.z, GX + ((best % NX) + 0.5) * CELL - z.x);
 }

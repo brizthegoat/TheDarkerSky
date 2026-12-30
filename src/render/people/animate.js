@@ -1,25 +1,75 @@
 /* How bodies move */
+import { placeOne, placeTrunk, play } from './motion.js';
 import { TAU, clamp, ease, q1, q2, rnd, va, vb, vc, wob } from '../../core/math.js';
 import { worldT } from '../../core/state.js';
 
+/* which way a matrix is turned, with stretching taken out */
+function turnOf(m, q) {
+  const e = m.elements,
+    sx = 1 / Math.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]),
+    sy = 1 / Math.sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]),
+    sz = 1 / Math.sqrt(e[8] * e[8] + e[9] * e[9] + e[10] * e[10]),
+    a = e[0] * sx,
+    b = e[1] * sx,
+    c = e[2] * sx,
+    d = e[4] * sy,
+    f = e[5] * sy,
+    g = e[6] * sy,
+    h = e[8] * sz,
+    i = e[9] * sz,
+    j = e[10] * sz,
+    t = a + f + j;
+  let s;
+  if (t > 0) {
+    s = 0.5 / Math.sqrt(t + 1);
+    q._w = 0.25 / s;
+    q._x = (g - i) * s;
+    q._y = (h - c) * s;
+    q._z = (b - d) * s;
+  } else if (a > f && a > j) {
+    s = 2 * Math.sqrt(1 + a - f - j);
+    q._w = (g - i) / s;
+    q._x = 0.25 * s;
+    q._y = (d + b) / s;
+    q._z = (h + c) / s;
+  } else if (f > j) {
+    s = 2 * Math.sqrt(1 + f - a - j);
+    q._w = (h - c) / s;
+    q._x = (d + b) / s;
+    q._y = 0.25 * s;
+    q._z = (i + g) / s;
+  } else {
+    s = 2 * Math.sqrt(1 + j - a - f);
+    q._w = (b - d) / s;
+    q._x = (h + c) / s;
+    q._y = (i + g) / s;
+    q._z = 0.25 * s;
+  }
+  return q;
+}
 /* swing a limb so it points along dir (given relative to the character, -z is forward) */
 function aimLimb(c, bone, child, dx, dy, dz, w) {
   if (w === 0) return;
-  bone.updateWorldMatrix(true, true);
-  bone.getWorldPosition(va);
-  child.getWorldPosition(vb);
-  vb.sub(va).normalize();
-  c.root.getWorldQuaternion(q1);
-  vc.set(dx, dy, dz).normalize().applyQuaternion(q1);
+  const parent = bone.parent;
+  placeOne(parent, parent.parent.matrixWorld.elements);
+  placeOne(bone, parent.matrixWorld.elements);
+  placeOne(child, bone.matrixWorld.elements);
+  va.setFromMatrixPosition(bone.matrixWorld);
+  vb.setFromMatrixPosition(child.matrixWorld).sub(va).normalize();
+  vc.set(dx, dy, dz).normalize().applyQuaternion(turnOf(c.root.matrixWorld, q1));
   q2.setFromUnitVectors(vb, vc);
-  bone.getWorldQuaternion(q1);
-  q1.premultiply(q2);
-  bone.parent.getWorldQuaternion(q2);
-  q2.invert().multiply(q1);
+  turnOf(bone.matrixWorld, q1).premultiply(q2);
+  turnOf(parent.matrixWorld, q2).invert().multiply(q1);
   w === undefined || w >= 1 ? bone.quaternion.copy(q2) : bone.quaternion.slerp(q2, w);
 }
+const blow = (o, s) => {
+  const u = (worldT * 0.92 + s * 0.37 + o) % 1;
+  return u < 0.55 ? ease(u / 0.55) : 1 - ease((u - 0.55) / 0.17);
+};
+const LEFT = [0.95, 0.85, 0.18, 0.4],
+  RIGHT = [0.9, 0.15, 0.9, 0.35];
 /* speed is what the body really does over the ground, smoothed, so feet and floor agree */
-export function animate(c, speed, dt, zombie, act) {
+export function animate(c, speed, dt, zombie, act, fingers) {
   if (!c.body) return;
   const sp = (c.s2 = c.s2 === undefined ? speed : c.s2 + (speed - c.s2) * Math.min(1, dt * 7));
   c.phase += dt * (1.5 + sp * 1.15);
@@ -33,10 +83,13 @@ export function animate(c, speed, dt, zombie, act) {
   c.act.Idle.weight = Math.max(0, 1 - run - walk);
   /* a bad leg drags: the step on that side takes longer */
   const limp = zombie ? (c.limp === undefined ? (c.limp = Math.random() < 0.45 ? rnd(0.25, 0.5) : rnd(0, 0.12)) : c.limp) : 0,
-    w0 = (c.act.Walk.time / c.act.Walk.getClip().duration) * TAU;
+    w0 = (c.act.Walk.time / c.act.Walk.length) * TAU;
   c.act.Walk.timeScale = back * clamp(sp / 1.45, 0.45, 1.7) * (1 + limp * Math.sin(w0));
   c.act.Run.timeScale = back * clamp(sp / (zombie ? 4.3 : 4.9), 0.72, 1.45);
-  c.mixer.update(dt);
+  play(c, dt, fingers);
+  /* these two are turned by hand below, so their angles have to follow the clip */
+  b.spine.quaternion._onChangeCallback();
+  b.head.quaternion._onChangeCallback();
   if (zombie) {
     c.claw = (c.claw || 0) + ((act === 1 ? 1 : 0) - (c.claw || 0)) * Math.min(1, dt * 7);
     c.haul = (c.haul || 0) + ((act === 2 ? 1 : 0) - (c.haul || 0)) * Math.min(1, dt * 7);
@@ -46,26 +99,28 @@ export function animate(c, speed, dt, zombie, act) {
       s = c.phase0,
       t = worldT * 1.1 + s,
       loose = 1 - run * 0.6;
+    /* a blow: slow wind up over the shoulder, fast rip down across */
+    const kl = blow(0, s) * w,
+      kr = blow(0.46, s) * w,
+      S = b.spine.rotation,
+      H = b.head.rotation;
     /* the whole trunk rolls with the walk, the head follows a moment later */
-    b.spine.rotation.x += 0.1 + run * 0.16 + wob(t * 1.3, s) * 0.045 + w * 0.12;
-    b.spine.rotation.z += Math.sin(ph * 0.9) * 0.075 * loose + wob(t * 0.7, s + 2) * 0.05;
-    b.spine.rotation.y += Math.sin(ph * 0.9 + 0.8) * 0.1 * loose;
-    b.head.rotation.x += 0.06 + wob(t, s + 4) * 0.1 - run * 0.18;
-    b.head.rotation.z += (c.tilt_ || 0) * 0.9 + wob(t * 0.8, s + 1) * 0.13;
-    b.head.rotation.y += wob(t * 0.6, s + 6) * 0.16 * (1 - w);
+    S.set(
+      S.x + 0.1 + run * 0.16 + wob(t * 1.3, s) * 0.045 + w * 0.12,
+      S.y + Math.sin(ph * 0.9 + 0.8) * 0.1 * loose + (w > 0.05 ? (kl - kr) * 0.42 * w : 0),
+      S.z + Math.sin(ph * 0.9) * 0.075 * loose + wob(t * 0.7, s + 2) * 0.05,
+    );
+    H.set(
+      H.x + 0.06 + wob(t, s + 4) * 0.1 - run * 0.18,
+      H.y + wob(t * 0.6, s + 6) * 0.16 * (1 - w),
+      H.z + (c.tilt_ || 0) * 0.9 + wob(t * 0.8, s + 1) * 0.13,
+    );
+    placeTrunk(c);
     /* each one carries its arms its own way: both up, one dead, both hanging. Runners let theirs swing */
-    const L = [0.95, 0.85, 0.18, 0.4][c.style] * (1 - run * 0.72),
-      Q = [0.9, 0.15, 0.9, 0.35][c.style] * (1 - run * 0.72),
+    const L = LEFT[c.style] * (1 - run * 0.72),
+      Q = RIGHT[c.style] * (1 - run * 0.72),
       wl = Math.max(L, w, h),
       wr = Math.max(Q, w, h);
-    /* a blow: slow wind up over the shoulder, fast rip down across */
-    const blow = o => {
-        const u = (worldT * 0.92 + s * 0.37 + o) % 1;
-        return u < 0.55 ? ease(u / 0.55) : 1 - ease((u - 0.55) / 0.17);
-      },
-      kl = blow(0) * w,
-      kr = blow(0.46) * w;
-    if (w > 0.05) b.spine.rotation.y += (kl - kr) * 0.42 * w;
     aimLimb(c, b.la, b.lf, -0.16 + kl * 0.25, -0.22 + wob(t * 1.2, s) * 0.13 + kl * 1.35 - w * 0.25 - h * 0.5, -1 + kl * 0.25, wl);
     aimLimb(c, b.lf, b.lh, 0.1 + w * 0.3, -0.24 + wob(t * 1.5, s + 1) * 0.16 + kl * 1.5 - w * 0.45 - h * 0.6, -1, wl);
     aimLimb(c, b.ra, b.rf, 0.16 - kr * 0.25, -0.3 + wob(t * 1.1, s + 3) * 0.13 + kr * 1.35 - w * 0.25 - h * 0.3, -1 + kr * 0.25, wr);
@@ -79,6 +134,7 @@ export function animate(c, speed, dt, zombie, act) {
     b.spine.rotation.x += 0.05 + run * 0.14 + cr * 0.22;
     b.spine.rotation.y -= tw * 0.9;
     b.head.rotation.x -= run * 0.1 + cr * 0.2;
+    placeTrunk(c);
     aimLimb(c, b.ra, b.rf, 0.3 + r * 0.12, -0.8, -0.42 + r * 0.2);
     aimLimb(c, b.rf, b.rh, -0.36 - r * 0.3, 0.02 + r * 0.16, -1);
     aimLimb(c, b.la, b.lf, 0.12, -0.62 - r * 0.06, -0.8);

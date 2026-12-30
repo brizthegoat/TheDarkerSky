@@ -26,54 +26,55 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 `src/main.js` runs these in order. Maps roll seeded dice while they are built, so moving one moves walls.
 
 1. `bootOverlay` (`ui/overlay.js`)
-2. `bootRenderer` (`render/renderer.js`)
-3. `bootTextures` (`render/textures.js`)
-4. `bootMaterials` (`render/materials.js`)
-5. `bootKit` (`world/kit.js`)
-6. `bootProps` (`world/props.js`)
-7. `bootBoards` (`world/boards.js`)
-8. `bootPowerups` (`economy/powerups.js`)
-9. `buildHome` (`world/maps/home.js`)
-10. `buildFront` (`world/maps/front.js`)
-11. `buildWoods` (`world/maps/woods.js`)
-12. `buildFunland` (`world/maps/funland.js`)
-13. `bootLighting` (`render/lighting.js`)
-14. `bootAreas` (`world/areas.js`)
-15. `bootPerson` (`render/people/person.js`)
-16. `bootBody` (`render/people/body.js`)
-17. `bootEffects` (`render/effects.js`)
-18. `bootGore` (`render/gore.js`)
-19. `bootLightning` (`render/lightning.js`)
-20. `bootGunmodels` (`player/gunmodels.js`)
-21. `bootViewmodel` (`player/viewmodel.js`)
-22. `bootExplosions` (`render/explosions.js`)
-23. `bootWallguns` (`economy/wallguns.js`)
-24. `bootBox` (`economy/box.js`)
-25. `bootSounds` (`audio/sounds.js`)
-26. `bootPlayers` (`player/players.js`)
-27. `bootAvatars` (`player/avatars.js`)
-28. `bootInventory` (`player/inventory.js`)
-29. `bootDraft` (`quests/draft.js`)
-30. `bootMainquest` (`quests/mainquest.js`)
-31. `bootMenus` (`ui/menus.js`)
-32. `bootGunskin` (`player/gunskin.js`)
-33. `bootWorkshop` (`economy/workshop.js`)
-34. `bootLeaderboard` (`ui/leaderboard.js`)
-35. `bootBuilds` (`quests/builds.js`)
-36. `bootShield` (`player/shield.js`)
-37. `bootStation9` (`quests/station9.js`)
-38. `bootFunland` (`quests/funland.js`)
-39. `bootShow` (`quests/show.js`)
-40. `bootRinger` (`quests/ringer.js`)
-41. `bootHud` (`ui/hud.js`)
-42. `bootSettings` (`ui/settings.js`)
-43. `bootModmenu` (`ui/modmenu.js`)
-44. `bootConfig` (`core/config.js`)
-45. `bootInput` (`core/input.js`)
-46. `bootPerkitems` (`player/perkitems.js`)
-47. `bootPost` (`render/post.js`)
-48. `bootQuality` (`render/quality.js`)
-49. `bootLoop` (`core/loop.js`)
+2. `bootZombies` (`zombies/zombies.js`)
+3. `bootRenderer` (`render/renderer.js`)
+4. `bootTextures` (`render/textures.js`)
+5. `bootMaterials` (`render/materials.js`)
+6. `bootKit` (`world/kit.js`)
+7. `bootProps` (`world/props.js`)
+8. `bootBoards` (`world/boards.js`)
+9. `bootPowerups` (`economy/powerups.js`)
+10. `buildHome` (`world/maps/home.js`)
+11. `buildFront` (`world/maps/front.js`)
+12. `buildWoods` (`world/maps/woods.js`)
+13. `buildFunland` (`world/maps/funland.js`)
+14. `bootLighting` (`render/lighting.js`)
+15. `bootAreas` (`world/areas.js`)
+16. `bootPerson` (`render/people/person.js`)
+17. `bootBody` (`render/people/body.js`)
+18. `bootEffects` (`render/effects.js`)
+19. `bootGore` (`render/gore.js`)
+20. `bootLightning` (`render/lightning.js`)
+21. `bootGunmodels` (`player/gunmodels.js`)
+22. `bootViewmodel` (`player/viewmodel.js`)
+23. `bootExplosions` (`render/explosions.js`)
+24. `bootWallguns` (`economy/wallguns.js`)
+25. `bootBox` (`economy/box.js`)
+26. `bootSounds` (`audio/sounds.js`)
+27. `bootPlayers` (`player/players.js`)
+28. `bootAvatars` (`player/avatars.js`)
+29. `bootInventory` (`player/inventory.js`)
+30. `bootDraft` (`quests/draft.js`)
+31. `bootMainquest` (`quests/mainquest.js`)
+32. `bootMenus` (`ui/menus.js`)
+33. `bootGunskin` (`player/gunskin.js`)
+34. `bootWorkshop` (`economy/workshop.js`)
+35. `bootLeaderboard` (`ui/leaderboard.js`)
+36. `bootBuilds` (`quests/builds.js`)
+37. `bootShield` (`player/shield.js`)
+38. `bootStation9` (`quests/station9.js`)
+39. `bootFunland` (`quests/funland.js`)
+40. `bootShow` (`quests/show.js`)
+41. `bootRinger` (`quests/ringer.js`)
+42. `bootHud` (`ui/hud.js`)
+43. `bootSettings` (`ui/settings.js`)
+44. `bootModmenu` (`ui/modmenu.js`)
+45. `bootConfig` (`core/config.js`)
+46. `bootInput` (`core/input.js`)
+47. `bootPerkitems` (`player/perkitems.js`)
+48. `bootPost` (`render/post.js`)
+49. `bootQuality` (`render/quality.js`)
+50. `bootLoop` (`core/loop.js`)
 
 ## Dice
 
@@ -90,7 +91,7 @@ There is **one** seeded stream: `sr()` in `src/core/rng.js`, starting at 7. It i
 - **Anything solid, or placed in a map, uses `sr()`.** Both players must end up with the same walls.
 - **Adding a map or prop:** put new rolls after the existing ones, or give the new thing its own stream. A new roll in the middle moves everything after it.
 - **Everything else uses `Math.random()`:** spawns, box, drops, part locations. The host rolls and sends the result.
-- **`tests/map-fingerprint.mjs`** compares the final position of the stream, every wall, mesh, texture and table with the saved 0.16.
+- **`tests/map-fingerprint.mjs`** compares the final position of the stream, every wall, every triangle by finish and color, and every table with the saved 0.16. How pieces are grouped into meshes may change.
 
 ## Shared state
 
@@ -206,6 +207,15 @@ These are shared objects whose fields change. The owner decides what the fields 
 | `corpses` | Bodies on the ground | `zombies/zombies.js` | `render/view.js` (fades them) |
 | `track` | Positions heard from the other side | `net/smoothing.js` | `world/arrive.js` (empties it) |
 
+## Staying smooth
+
+- **Nothing is built in the middle of a fight.** Smoke, fire, tracers, chunks, brass and thrown things come from `render/pool.js` and go back there. Drops of blood and dirt are one mesh per color, in `render/effects.js`. Fallen zombies wait on a shelf in `zombies/zombies.js` and get up as somebody else; `reuse()` in `render/people/person.js` has to reset everything a zombie can pick up.
+- **Bodies move from shared tables** (`render/people/motion.js`), not three.js mixers. If something is attached to a bone after the first frame, call `reRig(c)`.
+- **Distance.** Limbs move every second frame past 24 m and every third past 45 m, and rest while behind you. Past 18 m a zombie picks its way every fourth step. Positions always update every frame.
+- **Walls** are looked up by 4 m squares: use `wallsNear(x, z)`. Whoever changes `walls` calls `buildGrid()`.
+- **Map chunks** share a mesh when only their color differs. A material that has to stay on its own gets `userData.alone = true`.
+- **No new objects or lists per frame** in `hostStep`, `update` and `render`.
+
 ## Event names
 
 In `src/core/events.js`. An unknown name is an error.
@@ -215,6 +225,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `message` | `msg(text, ms)`: the big line on screen | `ui/overlay.js` |
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
+| `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
 
 ## Network messages
@@ -230,9 +241,10 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 ```
 cd tests && npm install && npx playwright install chromium && cd ..
 node tests/architecture.mjs       rules on this page, no browser needed
-node tests/map-fingerprint.mjs    every wall and prop against 0.16
+node tests/map-fingerprint.mjs    every wall, prop and color against 0.16
 node tests/solo.mjs               every mechanic once, one player
 node tests/coop.mjs               two players, the whole easter egg
+node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 
 Add a folder to `solo` or `coop` to run them on another copy of the game.
@@ -339,6 +351,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `lighting.js` Lamps near you, sky, falling ash, fog and moonlight
 - `lightning.js` The Storm coil's bolt and the flamethrower's fire
 - `materials.js` M: every material the maps are built from
+- `pool.js` Things that come and go all the time are kept and used again, so nothing is built or thrown away in the middle of a fight
 - `post.js` The camera look: glow, contact shading, color, grain
 - `quality.js` Graphics settings and automatic quality
 - `renderer.js` The renderer, the camera and the three big lights
@@ -349,6 +362,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `animate.js` How bodies move
 - `body.js` The real bodies: head scan, clothes, wounds
+- `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
 
 **`src/ui/`**

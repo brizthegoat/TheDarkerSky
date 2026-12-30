@@ -32,10 +32,16 @@ export function arriving(z, dt) {
   z.y = 0;
   if (k >= 1) z.st = 0;
 }
+/* how many are waiting at the same way in, ahead of this one */
+function queued(z, climbing) {
+  let n = 0;
+  for (const o of Z.values()) if (o.id < z.id && o.ei === z.ei && (o.st === 1 || (climbing && o.st === 2))) n++;
+  return n;
+}
 /* under the rubble: throw the pieces off one at a time, then climb out */
 function digging(z, dt, up, e) {
   if (z.st === 1) {
-    const first = ![...Z.values()].some(o => o !== z && o.ei === z.ei && (o.st === 1 || o.st === 2) && o.id < z.id);
+    const first = queued(z, true) === 0;
     z.x = e.x;
     z.z = e.z;
     const want = first ? -1.02 + (e.boards < 3 ? 0.2 : 0) : -2.4;
@@ -83,7 +89,7 @@ export function atEntry(z, dt, up) {
   z.act = 0;
   if (e.look === 'rubble') return digging(z, dt, up, e);
   if (z.st === 1) {
-    const n = [...Z.values()].filter(o => o !== z && o.st === 1 && o.ei === z.ei && o.id < z.id).length,
+    const n = queued(z, false),
       row = Math.floor(n / 2),
       k = n ? (n % 2 ? 0.42 : -0.42) * Math.min(e.w, 1.6) * 0.7 : 0,
       gx = e.x - e.nx * (0.62 + row * 0.34) + e.nz * k,

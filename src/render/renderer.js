@@ -21,12 +21,25 @@ export function bootRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* a lamp that does not reach a spot, or shines on its back, adds nothing there: skip the maths */
+  const facing = 'directLight.visible&&dot(geometry.normal,directLight.direction)>0.';
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
+    .replace(/RE_Direct\( directLight, geometry, material, reflectedLight \);/g, 'if(' + facing + '){$&}')
+    .replace(/directLight\.visible && receiveShadow/g, facing + '&&receiveShadow');
   scene = new THREE.Scene();
+  scene.matrixAutoUpdate = false;
   scene.background = new THREE.Color(0x0b111a);
   scene.fog = new THREE.FogExp2(0x0b111a, 0.022);
   cam = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.05, 300);
   cam.rotation.order = 'YXZ';
   scene.add(cam);
+  /* every gun hangs on the camera. The ones you are not holding cost nothing */
+  cam.updateMatrixWorld = function () {
+    this.updateMatrix();
+    this.matrixWorld.copy(this.matrix);
+    this.matrixWorldInverse.copy(this.matrixWorld).invert();
+    for (const c of this.children) if (c.visible) c.updateMatrixWorld(true);
+  };
   addEventListener('resize', () => {
     cam.aspect = innerWidth / innerHeight;
     cam.updateProjectionMatrix();

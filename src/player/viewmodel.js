@@ -1,10 +1,11 @@
 /* The gun, knife and perk item in your own hands, and spent brass */
+import { give, take } from '../render/pool.js';
 import { THREE } from '../core/lib.js';
 import { V3, clamp, kf, rnd } from '../core/math.js';
 import { gunS, mv, my, third } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { MODELS, brass, grip, hand, red, slab3, steel } from './gunmodels.js';
-import { cam, scene } from '../render/renderer.js';
+import { cam } from '../render/renderer.js';
 import { soft } from '../world/kit.js';
 
 function B2(w, h, d, m, x, y, z) {
@@ -395,14 +396,16 @@ export function casingTick(dt) {
         casings.splice(i, 1);
         continue;
       }
-      c.m = new THREE.Mesh(GUNS[c.id].pellets ? shellGeo : caseGeo, GUNS[c.id].pellets ? red : brass);
+      c.m = take('brass', () => new THREE.Mesh(caseGeo, brass));
+      c.m.geometry = GUNS[c.id].pellets ? shellGeo : caseGeo;
+      c.m.material = GUNS[c.id].pellets ? red : brass;
+      c.m.rotation.set(0, 0, 0);
       const q = third ? 0.3 : 0.2;
       c.m.position.set(q, -0.12, -0.42).applyQuaternion(cam.quaternion).add(cam.position);
       c.v = V3(rnd(1.2, 1.9), rnd(1.2, 1.9), rnd(-0.2, 0.4))
         .applyQuaternion(cam.quaternion)
         .add(V3(mv.vx, 0, mv.vz));
       c.r = rnd(8, 22);
-      scene.add(c.m);
     }
     c.v.y -= 9 * dt;
     c.m.position.addScaledVector(c.v, dt);
@@ -417,7 +420,7 @@ export function casingTick(dt) {
       c.r *= 0.5;
     }
     if (c.t > 2.4) {
-      scene.remove(c.m);
+      give('brass', c.m);
       casings.splice(i, 1);
     }
   }

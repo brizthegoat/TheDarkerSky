@@ -502,6 +502,63 @@ const arms = await R(async () => {
 });
 t.ok('grenade, monkey bomb, knife and shield bash', arms === true, arms);
 
+/* fighting leaves nothing behind */
+const pile = await R(async () => {
+  paused = false;
+  use_ = null;
+  setArea(0);
+  place();
+  draft = 1;
+  between = 1e9;
+  toSpawn = 0;
+  const p = my(),
+    count = () => {
+      let bones = 0;
+      scene.traverse(o => o.isBone && bones++);
+      return [scene.children.length, bones, renderer.info.memory.geometries];
+    };
+  const fight = n => {
+    for (let i = 0; i < n; i++) {
+      const z = addZombie(6e5 + i, i % 9 === 8 ? BRUTE : i % 3);
+      z.x = p.x + 3;
+      z.z = p.z;
+      z.gib = ['head', 'body', 'blast', 'fire'][i % 4];
+      removeZombie(z.id);
+      fireball(new THREE.Vector3(p.x, 1, p.z - 5), 3);
+      tracer(new THREE.Vector3(), new THREE.Vector3(1, 1, 1));
+      for (let k = 0; k < 4; k++) render(0.05);
+    }
+    for (let i = 0; i < 300; i++) render(0.05);
+  };
+  fight(40);
+  const a = count();
+  fight(120);
+  return [a, count()];
+});
+t.ok(
+  '160 kills later the scene is as small as before',
+  pile[1][0] <= pile[0][0] + 3 && pile[1][1] <= pile[0][1] && pile[1][2] <= pile[0][2] + 4,
+  pile,
+);
+t.ok(
+  'a body that is used again is whole',
+  await R(() => {
+    const z = addZombie(61e4, 0),
+      b = z.c.b;
+    z.gib = 'blast';
+    for (const k of ['la', 'ra', 'head']) b[k].scale.setScalar(0.01);
+    z.c.lost = ['la'];
+    dropZombie(z.id);
+    let ok = true;
+    for (let i = 0; i < 45; i++) {
+      const q = addZombie(62e4 + i, 0);
+      ok = ok && ['la', 'ra', 'head'].every(k => q.c.b[k].scale.x === 1) && !q.c.lost && q.c.skin.visible;
+    }
+    for (let i = 0; i < 45; i++) dropZombie(62e4 + i);
+    return ok;
+  }),
+);
+
 /* the mod menu and the screens */
 const mods = await R(() => {
   openMods();

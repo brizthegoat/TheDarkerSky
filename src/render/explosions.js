@@ -1,39 +1,38 @@
 /* Fireballs, energy bursts and the smoke after them */
+import { give, giveSprite, take, takeSprite } from './pool.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { sr } from '../core/rng.js';
 import { gunS, mv } from '../core/state.js';
-import { blood, dirt, spray } from './effects.js';
-import { scene } from './renderer.js';
+import { dirt, spray } from './effects.js';
 import { canvasTex } from './textures.js';
 import { mistTex } from '../world/props.js';
 
 export const bits = [];
+/* one drifting puff of fire, smoke or cream. The caller sets where it goes: puff.v */
+const spareBits = [];
+export function addBit(at, map, hot, color, turn, life, size, wait) {
+  const b = spareBits.pop() || { s: null, hot: false, t: 0, life: 0, v: new THREE.Vector3(), r: 0 };
+  b.s = takeSprite(map, hot, color, turn);
+  b.s.position.copy(at);
+  b.hot = hot;
+  b.t = wait || 0;
+  b.life = life;
+  b.r = size;
+  bits.push(b);
+  return b;
+}
 export function fireball(at, r) {
   for (let i = 0; i < 16; i++) {
     const hot = i < 8,
-      s = new THREE.Sprite(
-        new THREE.SpriteMaterial(
-          hot
-            ? { map: boomTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, rotation: rnd(0, 6) }
-            : { map: mistTex, color: 0x3a342e, transparent: true, depthWrite: false },
-        ),
-      );
-    s.position.copy(at);
-    s.position.y += 0.4;
-    scene.add(s);
-    bits.push({
-      s,
-      hot,
-      t: hot ? 0 : -0.05,
-      life: hot ? rnd(0.28, 0.5) : rnd(1.1, 2),
-      v: new THREE.Vector3(rnd(-1, 1), rnd(0.1, 1.2), rnd(-1, 1)).multiplyScalar(hot ? r * 1.1 : r * 0.5),
-      r: hot ? r * 0.62 : r * 0.7,
-    });
+      b = hot
+        ? addBit(at, boomTex, true, undefined, rnd(0, 6), rnd(0.28, 0.5), r * 0.62, 0)
+        : addBit(at, mistTex, false, 0x3a342e, 0, rnd(1.1, 2), r * 0.7, -0.05);
+    b.s.position.y += 0.4;
+    b.v.set(rnd(-1, 1), rnd(0.1, 1.2), rnd(-1, 1)).multiplyScalar(hot ? r * 1.1 : r * 0.5);
   }
   spray(at, dirt, 26, 6);
-  spray(at, blood, 0, 1);
 }
 export function bitsTick(dt) {
   for (let i = bits.length - 1; i >= 0; i--) {
@@ -41,9 +40,9 @@ export function bitsTick(dt) {
     b.t += dt;
     const k = clamp(b.t / b.life, 0, 1);
     if (k >= 1) {
-      scene.remove(b.s);
-      b.s.material.dispose();
+      giveSprite(b.s);
       bits.splice(i, 1);
+      spareBits.push(b);
       continue;
     }
     b.v.multiplyScalar(Math.exp(-dt * 4));
@@ -54,7 +53,19 @@ export function bitsTick(dt) {
   }
   mv.shake = Math.max(0, (mv.shake || 0) - dt * 1.7);
 }
-export const blasts = [];
+const blasts = [];
+export function blastTick(dt) {
+  for (let i = blasts.length - 1; i >= 0; i--) {
+    const q = blasts[i];
+    q.t += dt;
+    q.m.scale.setScalar(0.3 + q.t * 9);
+    q.m.material.opacity = 0.7 - q.t * 2.4;
+    if (q.t > 0.28) {
+      give('blast', q.m);
+      blasts.splice(i, 1);
+    }
+  }
+}
 export function boom(at) {
   if (gunS.id === 'widow') {
     fireball(at, 2);
@@ -62,12 +73,11 @@ export function boom(at) {
     return;
   }
   const blue = gunS.id === 'lamp';
-  const m = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 12, 10),
-    new THREE.MeshBasicMaterial({ color: blue ? 0x5fb8ff : 0x6dff7a, transparent: true, opacity: 0.7 }),
-  );
+  const m = take('blast', () => new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ transparent: true })));
+  m.material.color.set(blue ? 0x5fb8ff : 0x6dff7a);
+  m.material.opacity = 0.7;
+  m.scale.setScalar(1);
   m.position.copy(at);
-  scene.add(m);
   blasts.push({ m, t: 0 });
   blue ? S.wisp(at.x, at.z) : S.alien(at.x, at.z);
 }

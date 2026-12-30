@@ -2,10 +2,35 @@
 import { clamp } from '../core/math.js';
 import { AREAS, area, walls } from '../core/state.js';
 
+/* Walls sorted into squares four meters wide, so nobody has to look at the far side of the map. Each square also
+   knows the walls just past its edge. Anyone who changes walls calls buildGrid(), which calls this */
+const SQUARE = 4,
+  EDGE = 1.6,
+  NONE = [];
+let near = new Map(),
+  of = null,
+  count = 0;
+const spot = (i, j) => i * 4096 + j;
+export function sortWalls() {
+  near = new Map();
+  of = walls;
+  count = walls.length;
+  for (const w of walls)
+    for (let i = Math.floor((w.x0 - EDGE) / SQUARE); i <= Math.floor((w.x1 + EDGE) / SQUARE); i++)
+      for (let j = Math.floor((w.z0 - EDGE) / SQUARE); j <= Math.floor((w.z1 + EDGE) / SQUARE); j++) {
+        const l = near.get(spot(i, j));
+        l ? l.push(w) : near.set(spot(i, j), [w]);
+      }
+}
+export function wallsNear(x, z) {
+  if (of !== walls || count !== walls.length) sortWalls();
+  return near.get(spot(Math.floor(x / SQUARE), Math.floor(z / SQUARE))) || NONE;
+}
+
 export const STEP = 0.45;
 export function groundAt(p, r) {
   let g = 0;
-  for (const w of walls) {
+  for (const w of wallsNear(p.x, p.z)) {
     if (w.h <= g || w.h > p.y + STEP) continue;
     const dx = p.x - clamp(p.x, w.x0, w.x1),
       dz = p.z - clamp(p.z, w.z0, w.z1);
@@ -15,14 +40,14 @@ export function groundAt(p, r) {
 }
 export function topAt(x, z, under) {
   let t = null;
-  for (const w of walls) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && w.y0 < under && (!t || w.h > t.h)) t = w;
+  for (const w of wallsNear(x, z)) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && w.y0 < under && (!t || w.h > t.h)) t = w;
   return t;
 }
 /* tall: for players. Anything over head height counts as endless, so nobody ends up on a roof or over the edge of the map */
 export const TOO_HIGH = 2.45;
 export function collide(p, r, tall) {
   const y = p.y || 0;
-  for (const w of walls) {
+  for (const w of wallsNear(p.x, p.z)) {
     if ((y >= w.h - STEP && !(tall && w.h > TOO_HIGH)) || y + 1.6 <= w.y0) continue;
     const nx = clamp(p.x, w.x0, w.x1),
       nz = clamp(p.z, w.z0, w.z1),

@@ -36,7 +36,7 @@ import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
 import { std } from '../render/textures.js';
-import { box, cyl, put, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { RIG } from '../world/maps/home.js';
 import { buildGrid } from '../world/pathfinding.js';
 import { haloMat, mistTex, sign, wheel } from '../world/props.js';
@@ -266,7 +266,7 @@ function scrapThing(i) {
   });
   g.visible = false;
   AREAS[0].group.add(g);
-  return g;
+  return bake(g);
 }
 /* they are solid, so both players need them in the same place: this runs whenever the list of parts first arrives */
 let partCols = [];
@@ -454,7 +454,7 @@ export function bootDraft() {
     g.position.set(s.x, 0, s.z);
     g.visible = false;
     AREAS[0].group.add(g);
-    return g;
+    return bake(g);
   });
   /* the finished machine: a ring that lights up inside the frame built in the backyard */
   const rig = new THREE.Group();
@@ -483,7 +483,7 @@ export function bootDraft() {
     [0.2, 1.55, 0],
     [1.25, 0.3, 0.25],
   ].map((q, i) => {
-    const m = partModel(i);
+    const m = bake(partModel(i));
     m.position.set(...q);
     m.visible = false;
     rig.add(m);

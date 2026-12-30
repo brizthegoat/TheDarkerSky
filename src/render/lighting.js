@@ -10,6 +10,12 @@ const ASH = 700;
 const ashPos = new Float32Array(ASH * 3);
 export let poolT = 0;
 const sunDir = new THREE.Vector3();
+/* flakes that drift out of the box around you come back in on the other side */
+function around(v, c) {
+  while (v > c + 15) v -= 30;
+  while (v < c - 15) v += 30;
+  return v;
+}
 export function ambience(dt, at) {
   const a = AREAS[area];
   setWorldT(worldT + dt);
@@ -63,17 +69,9 @@ export function ambience(dt, at) {
   if (ash.visible) {
     for (let i = 0; i < ASH; i++) {
       const k = i * 3;
-      ashPos[k] += (Math.sin(worldT * 0.7 + i) * 0.4 + 0.5) * dt;
-      ashPos[k + 1] -= (0.5 + (i % 5) * 0.12) * dt;
-      ashPos[k + 2] += Math.cos(worldT * 0.5 + i) * 0.3 * dt;
-      for (const [o, c] of [
-        [0, at.x],
-        [1, at.y + 4],
-        [2, at.z],
-      ]) {
-        while (ashPos[k + o] > c + 15) ashPos[k + o] -= 30;
-        while (ashPos[k + o] < c - 15) ashPos[k + o] += 30;
-      }
+      ashPos[k] = around(ashPos[k] + (Math.sin(worldT * 0.7 + i) * 0.4 + 0.5) * dt, at.x);
+      ashPos[k + 1] = around(ashPos[k + 1] - (0.5 + (i % 5) * 0.12) * dt, at.y + 4);
+      ashPos[k + 2] = around(ashPos[k + 2] + Math.cos(worldT * 0.5 + i) * 0.3 * dt, at.z);
     }
     ashGeo.attributes.position.needsUpdate = true;
   }

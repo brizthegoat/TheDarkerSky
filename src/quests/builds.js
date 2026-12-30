@@ -291,7 +291,7 @@ export function bootBuilds() {
     g.traverse(o => {
       if (o.isMesh) o.castShadow = o.receiveShadow = true;
     });
-    AREAS[b.area].group.add(g);
+    AREAS[b.area].group.add(bake(g));
     const a = Math.abs(Math.cos(ry)) > 0.7;
     AREAS[b.area].walls.push({
       x0: x - (a ? 0.76 : 0.32),

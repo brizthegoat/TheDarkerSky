@@ -1,4 +1,5 @@
 /* Sparks, tracers, rings, smoke, webs and small flames */
+import { give, take, takeSprite } from './pool.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, V3, rnd } from '../core/math.js';
@@ -7,20 +8,86 @@ import { cam, scene } from './renderer.js';
 import { flameMat, mistTex } from '../world/props.js';
 
 /* ---------- effects ---------- */
-export const sparks = [];
+const SPARKS = 220;
+const sparks = [];
+const spareSparks = [];
+const drops_ = new Map();
 export function spray(at, m, n, force) {
-  for (let i = 0; i < n && sparks.length < 220; i++) {
-    const s = new THREE.Mesh(sparkGeo, m);
-    s.position.copy(at);
-    scene.add(s);
-    sparks.push({ s, t: rnd(0.3, 0.6), v: new THREE.Vector3(rnd(-1, 1), rnd(0, 1.6), rnd(-1, 1)).multiplyScalar(force) });
+  for (let i = 0; i < n && sparks.length < SPARKS; i++) {
+    const q = spareSparks.pop() || { m: null, t: 0, p: new THREE.Vector3(), v: new THREE.Vector3() };
+    q.m = m;
+    q.t = rnd(0.3, 0.6);
+    q.p.copy(at);
+    q.v.set(rnd(-1, 1), rnd(0, 1.6), rnd(-1, 1)).multiplyScalar(force);
+    sparks.push(q);
   }
 }
-export const tracers = [];
+/* all drops of one color are drawn in one call */
+export function sparkTick(dt) {
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const q = sparks[i];
+    q.t -= dt;
+    q.v.y -= 9 * dt;
+    q.p.addScaledVector(q.v, dt);
+    if (q.t <= 0 || q.p.y < 0) {
+      sparks[i] = sparks[sparks.length - 1];
+      sparks.pop();
+      spareSparks.push(q);
+    }
+  }
+  for (const d of drops_.values()) d.count = 0;
+  for (const q of sparks) {
+    let d = drops_.get(q.m);
+    if (!d) {
+      d = new THREE.InstancedMesh(sparkGeo, q.m, SPARKS);
+      d.frustumCulled = false;
+      d.matrixAutoUpdate = false;
+      d.count = 0;
+      for (let i = 0; i < SPARKS; i++) d.setMatrixAt(i, d.matrix);
+      scene.add(d);
+      drops_.set(q.m, d);
+    }
+    const a = d.instanceMatrix.array,
+      o = d.count++ * 16;
+    a[o + 12] = q.p.x;
+    a[o + 13] = q.p.y;
+    a[o + 14] = q.p.z;
+  }
+  for (const d of drops_.values()) {
+    d.visible = d.count > 0;
+    if (d.visible) d.instanceMatrix.needsUpdate = true;
+  }
+}
+const tracers = [];
+/* a line through n points, from the spares */
+function streak(n, mat, t) {
+  const l = take('line' + n, () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const q = new THREE.Line(g, mat);
+    q.frustumCulled = false;
+    q.name = 'line' + n;
+    return q;
+  });
+  l.material = mat;
+  l.geometry.attributes.position.needsUpdate = true;
+  tracers.push({ l, t });
+  return l.geometry.attributes.position.array;
+}
 export function tracer(a, b) {
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), tracerMat);
-  scene.add(l);
-  tracers.push({ l, t: 0.05 });
+  const p = streak(2, tracerMat, 0.05);
+  a.toArray(p, 0);
+  b.toArray(p, 3);
+}
+export function tracerTick(dt) {
+  for (let i = tracers.length - 1; i >= 0; i--) {
+    const q = tracers[i];
+    q.t -= dt;
+    if (q.t <= 0) {
+      give(q.l.name, q.l);
+      tracers.splice(i, 1);
+    }
+  }
 }
 const ringM = [];
 export function sparkRing(x, y, z, r) {
@@ -34,40 +101,37 @@ export function sparkRing(x, y, z, r) {
 export const puffs = [];
 export function puff(n, back) {
   for (let i = 0; i < n; i++) {
-    const s = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: mistTex, color: 0xc4c0b8, transparent: true, opacity: 0.3, depthWrite: false }),
-    );
+    const s = takeSprite(mistTex, false, 0xc4c0b8);
+    s.material.opacity = 0.3;
     s.position
       .set(rnd(-0.03, 0.03), -0.12 + rnd(-0.02, 0.02), -0.3)
       .applyQuaternion(cam.quaternion)
       .add(cam.position);
     const v = V3(rnd(-0.25, 0.25), rnd(-0.05, 0.3), -rnd(0.5, 1.5) * (back || 1)).applyQuaternion(cam.quaternion);
-    scene.add(s);
     puffs.push({ s, v, t: -i * 0.04 });
   }
 }
 export function arcTo(a, b) {
-  const pts = [];
+  const p = streak(9, arcMat, 0.13);
   for (let i = 0; i <= 8; i++) {
-    const q = a.clone().lerp(b, i / 8);
-    if (i && i < 8) q.add(new THREE.Vector3(rnd(-0.22, 0.22), rnd(-0.22, 0.22), rnd(-0.22, 0.22)));
-    pts.push(q);
+    const k = i / 8,
+      j = i && i < 8 ? 0.22 : 0;
+    p[i * 3] = a.x + (b.x - a.x) * k + rnd(-j, j);
+    p[i * 3 + 1] = a.y + (b.y - a.y) * k + rnd(-j, j);
+    p[i * 3 + 2] = a.z + (b.z - a.z) * k + rnd(-j, j);
   }
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat);
-  scene.add(l);
-  tracers.push({ l, t: 0.13 });
 }
 export function burnTick(z) {
   const on = z.lit || (isHost && z.burn > 0);
-  if (on && !z.fireM)
-    z.fireM = [0, 1].map(i => {
+  if (on && !z.c.fireM)
+    z.c.fireM = [0, 1].map(i => {
       const s = new THREE.Sprite(flameMat);
       s.position.set(i ? 0.12 : -0.1, i ? 1.25 : 0.75, -0.05);
       z.c.root.add(s);
       return s;
     });
-  if (z.fireM)
-    z.fireM.forEach((s, i) => {
+  if (z.c.fireM)
+    z.c.fireM.forEach((s, i) => {
       s.visible = !!on;
       const k = 1 + Math.sin(worldT * 17 + i * 2 + z.id) * 0.14;
       s.scale.set(0.75 * k, 1.25 * k, 1);
@@ -75,13 +139,13 @@ export function burnTick(z) {
 }
 export function webTick(z) {
   const on = z.webbed || (z.web > 0 && isHost);
-  if (on && !z.webM) {
-    z.webM = new THREE.Mesh(webGeo, webMat);
-    z.webM.scale.y = 1.5;
-    z.webM.position.y = 0.9;
-    z.c.root.add(z.webM);
+  if (on && !z.c.webM) {
+    z.c.webM = new THREE.Mesh(webGeo, webMat);
+    z.c.webM.scale.y = 1.5;
+    z.c.webM.position.y = 0.9;
+    z.c.root.add(z.c.webM);
   }
-  if (z.webM) z.webM.visible = !!on;
+  if (z.c.webM) z.c.webM.visible = !!on;
 }
 
 /* filled in by bootEffects */

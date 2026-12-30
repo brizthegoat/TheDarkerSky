@@ -1,6 +1,6 @@
 /* The map building kit: boxes, floors, colliders, and merging it all at the end */
 import { THREE } from '../core/lib.js';
-import { AREAS, setWalls, walls } from '../core/state.js';
+import { AREAS, area, setWalls, walls } from '../core/state.js';
 import { M } from '../render/materials.js';
 import { scene } from '../render/renderer.js';
 import { boardMesh } from './boards.js';
@@ -116,6 +116,49 @@ export function bake(g) {
   }
   return g;
 }
+/* Materials that differ only in color can be drawn in one go, with the color stored in the corners instead */
+const finishes = new Map(),
+  painted = new Map();
+function finish(m) {
+  if (finishes.has(m)) return finishes.get(m);
+  const plain =
+    m.color && !m.transparent && !m.vertexColors && !m.userData.alone && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile');
+  const id = t => (t ? t.uuid : 0),
+    k = !plain
+      ? m.uuid
+      : [
+          m.type,
+          m.side,
+          m.opacity,
+          m.alphaTest,
+          m.depthWrite,
+          m.blending,
+          m.fog,
+          m.toneMapped,
+          m.flatShading,
+          m.wireframe,
+          m.polygonOffset,
+          m.roughness,
+          m.metalness,
+          m.emissive && m.emissive.getHex(),
+          m.emissiveIntensity,
+          m.envMapIntensity,
+          m.bumpScale,
+          m.normalScale && m.normalScale.x + '/' + m.normalScale.y,
+          ...[m.map, m.normalMap, m.bumpMap, m.roughnessMap, m.metalnessMap, m.emissiveMap, m.alphaMap, m.aoMap, m.envMap].map(id),
+        ].join();
+  finishes.set(m, k);
+  return k;
+}
+function measure(c) {
+  c.geometry.computeBoundingSphere();
+  const b = c.geometry.boundingSphere;
+  c.userData.cx = b.center.x;
+  c.userData.cz = b.center.z;
+  c.userData.cr = b.radius;
+}
+/* below this line, on the map that has one, everything is under the ground */
+const UNDER = 76;
 export function endArea() {
   const g = building.group,
     bins = new Map(),
@@ -139,6 +182,11 @@ export function endArea() {
     g.updateMatrixWorld(true);
   }
   const found = find();
+  /* a finish there is little of is kept in big pieces: fewer things to draw, and next to nothing more to work through */
+  const amount = new Map(),
+    kindOf = o => finish(o.material) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0),
+    size = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+  for (const o of found) amount.set(kindOf(o), (amount.get(kindOf(o)) || 0) + size(o));
   for (const o of found) {
     const sf = o.material.userData.surf;
     if (sf) {
@@ -150,7 +198,9 @@ export function endArea() {
         floors.push([bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y, sf]);
     }
     v.setFromMatrixPosition(o.matrixWorld);
-    const k = o.material.uuid + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + Math.floor(v.x / 36) + ',' + Math.floor(v.z / 36);
+    const kind = kindOf(o),
+      cell = amount.get(kind) < 5000 ? 144 : 36,
+      k = kind + Math.floor(v.x / cell) + ',' + Math.floor(v.z / cell) + (v.z > UNDER);
     if (!bins.has(k)) bins.set(k, []);
     bins.get(k).push(o);
   }
@@ -165,7 +215,9 @@ export function endArea() {
     const pos = new Float32Array(nv * 3),
       nor = new Float32Array(nv * 3),
       uv = new Float32Array(nv * 2),
-      idx = new Uint32Array(ni);
+      idx = new Uint32Array(ni),
+      mixed = list.some(o => o.material !== list[0].material),
+      col = mixed ? new Float32Array(nv * 3) : null;
     let pv = 0,
       pi = 0;
     for (const o of list) {
@@ -182,6 +234,7 @@ export function endArea() {
           .applyMatrix3(nm)
           .normalize()
           .toArray(nor, (pv + i) * 3);
+        if (mixed) o.material.color.toArray(col, (pv + i) * 3);
         if (u) {
           uv[(pv + i) * 2] = u.getX(i);
           uv[(pv + i) * 2 + 1] = u.getY(i);
@@ -197,20 +250,36 @@ export function endArea() {
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    const b = new THREE.Mesh(geo, list[0].material);
+    let m = list[0].material;
+    if (mixed) {
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const k = finish(m);
+      if (!painted.has(k)) {
+        const q = m.clone();
+        q.color.set(0xffffff);
+        q.vertexColors = true;
+        painted.set(k, q);
+      }
+      m = painted.get(k);
+    }
+    const b = new THREE.Mesh(geo, m);
     b.castShadow = list[0].castShadow;
     b.receiveShadow = list[0].receiveShadow;
     b.matrixAutoUpdate = false;
-    geo.computeBoundingSphere();
-    b.userData.cx = geo.boundingSphere.center.x;
-    b.userData.cz = geo.boundingSphere.center.z;
-    b.userData.cr = geo.boundingSphere.radius;
+    measure(b);
     (building.chunks = building.chunks || []).push(b);
     g.add(b);
   }
   boardMesh(building);
   g.visible = false;
   scene.add(g);
+  g.updateMatrixWorld(true);
+  g.matrixAutoUpdate = false;
+  /* a map nobody is in costs nothing */
+  const n = AREAS.indexOf(building);
+  g.updateMatrixWorld = function () {
+    if (area === n) for (const c of this.children) if (c.visible && c.userData.cr === undefined) c.updateMatrixWorld(true);
+  };
   building = null;
   root = scene;
 }

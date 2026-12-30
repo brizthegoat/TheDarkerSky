@@ -1,6 +1,6 @@
 # Workflow
 
-**Active phase: 1.** Built and being tested. Waiting for the owner's go-ahead before Phase 2.
+**Active phase: 2.** Finished and tested here, on branch `phase-2-smoothness` (version 0.17). Waiting for the owner to test it and give the go-ahead for Phase 3. Phase 1 is on branch `phase-1-modules`; the owner has not tested either in a browser yet.
 **Live game (`main`): 0.16.** It changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
@@ -66,6 +66,15 @@ Extras from the owner (Dec 30):
 One at a time, picked by the owner: elemental ammo, chalkboard quest tracker at home, co-op pings, map traps, lobby modifiers, bank and weapon locker.
 **Done when:** each one passes solo and co-op without breaking the audit.
 
-## Parked work
+## Phase 2 results
 
-- **Speed work for Phase 2:** branch `more-guns`, commit `b064fda`, written against the old files. It skips lights that do not reach a spot, does not update maps nobody is in, and lays solid walls down as depth first. The picture was identical in the comparison shots.
+Measured with `tests/bench.mjs` and 24 zombies, 0.16 against 0.17 on the same machine:
+
+| Map | Game time per frame | Draw calls | Garbage per frame |
+|---|---|---|---|
+| Home | 2.88 to 0.85 ms | 1097 to 781 | 378 to 80 KB |
+| Front | 3.27 to 0.97 ms | 463 to 359 | 571 to 85 KB |
+| Woods | 2.59 to 0.76 ms | 858 to 572 | 348 to 45 KB |
+| Funland | 2.54 to 0.77 ms | 351 to 280 | 378 to 44 KB |
+
+ The paused speed work is in: lamps that do not reach a spot are skipped, and maps nobody is in cost nothing. Its third part, laying walls down as depth first, measured slower and was left out. Branch `more-guns` is no longer needed.

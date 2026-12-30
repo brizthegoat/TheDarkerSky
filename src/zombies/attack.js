@@ -23,20 +23,23 @@ export function strike(t, z) {
 /* bodies barely push each other, so a crowd packs into a doorway. The ones behind climb up on the ones in front */
 export function crowd(z, t, dt) {
   let ahead = 0;
-  const me_ = Math.hypot(t.x - z.x, t.z - z.z);
+  const mx = t.x - z.x,
+    mz = t.z - z.z,
+    me_ = Math.max(0, Math.sqrt(mx * mx + mz * mz) - 0.04) ** 2;
   for (const o of Z.values()) {
     if (o === z || o.st) continue;
     const ex = z.x - o.x,
-      ez = z.z - o.z,
-      d = Math.hypot(ex, ez);
-    const gap = z.kind >= BRUTE || o.kind >= BRUTE ? 1 : 0.7;
+      ez = z.z - o.z;
+    if (ex > 1.1 || ex < -1.1 || ez > 1.1 || ez < -1.1) continue;
+    const d = Math.sqrt(ex * ex + ez * ez),
+      gap = z.kind >= BRUTE || o.kind >= BRUTE ? 1 : 0.7;
     if (d > gap + 0.1) continue;
     if (d < gap) {
       const k = d > 0.001 ? ((gap - d) * 0.42) / d : 0;
       z.x += d > 0.001 ? ex * k : rnd(-0.02, 0.02);
       z.z += d > 0.001 ? ez * k : rnd(-0.02, 0.02);
     }
-    if (d < 0.66 && Math.hypot(t.x - o.x, t.z - o.z) < me_ - 0.04) ahead++;
+    if (d < 0.66 && (t.x - o.x) * (t.x - o.x) + (t.z - o.z) * (t.z - o.z) < me_) ahead++;
   }
   const want = z.kind ? 0 : Math.min(0.34, ahead * 0.12);
   z.lift = (z.lift || 0) + (want - (z.lift || 0)) * Math.min(1, dt * 3.5);

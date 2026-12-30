@@ -1,4 +1,5 @@
 /* Puts a player or zombie together and dresses it */
+import { rigUp } from './motion.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, rnd } from '../../core/math.js';
 import { area } from '../../core/state.js';
@@ -13,6 +14,7 @@ import {
   headLow,
   hide,
   lightIdx,
+  outfit,
   setBodyImg,
   setBodyNor,
   setSoldier,
@@ -36,10 +38,27 @@ const ready_ = () => {
   waiting.splice(0).forEach(dress);
   setTimeout(warmUp, 200);
 };
+/* a body that fell earlier gets up as somebody else */
+export function reuse(c, kind) {
+  c.kind = kind;
+  c.phase0 = rnd(0, 6);
+  c.phase = rnd(0, 6);
+  for (const k of ['s2', 'claw', 'haul', 'style', 'limp', 'lost', 'asleep', 'owed']) c[k] = undefined;
+  for (const k of ['head', 'la', 'ra']) c.b[k].scale.setScalar(1);
+  for (const k in c.act) Object.assign(c.act[k], { time: Math.random() * c.act[k].length, weight: k === 'Idle' ? 1 : 0, timeScale: 1 });
+  [c.skin.geometry, c.skin.material] = outfit(c);
+  c.skin.visible = true;
+  if (c.webM) c.webM.visible = false;
+  if (c.fireM) for (const s of c.fireM) s.visible = false;
+  c.root.rotation.set(0, 0, 0);
+  scene.add(c.root);
+  return c;
+}
 export function person(tint, unused, zombie, kind) {
   const root = new THREE.Group(),
     c = { root, zombie, kind: kind || 0, tint, phase0: rnd(0, 6), phase: rnd(0, 6), body: null };
   scene.add(root);
+  root.userData.c = c;
   if (soldier) dress(c);
   else waiting.push(c);
   return c;
@@ -393,15 +412,7 @@ function dress(c) {
       o.frustumCulled = false;
     }
   });
-  c.mixer = new THREE.AnimationMixer(m);
-  c.act = {};
-  for (const n of ['Idle', 'Walk', 'Run']) {
-    const a = c.mixer.clipAction(soldier.animations.find(x => x.name === n));
-    a.play();
-    a.weight = n === 'Idle' ? 1 : 0;
-    a.time = rnd(0, a.getClip().duration);
-    c.act[n] = a;
-  }
+  rigUp(c, soldier.animations);
   const bone = n => m.getObjectByName('mixamorig' + n);
   c.b = {
     spine: bone('Spine1'),

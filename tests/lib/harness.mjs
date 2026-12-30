@@ -29,10 +29,16 @@ export function serve(dir) {
 }
 
 /* npm i in tests/ brings playwright. PLAYWRIGHT=/path/to/playwright uses one you already have */
-export async function browser() {
+export async function browser(extra = []) {
   const m = await import(process.env.PLAYWRIGHT ? pathToFileURL(path.join(process.env.PLAYWRIGHT, 'index.js')).href : 'playwright');
   return (m.chromium || m.default.chromium).launch({
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--autoplay-policy=no-user-gesture-required',
+      ...extra,
+    ],
   });
 }
 

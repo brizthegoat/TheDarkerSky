@@ -3,6 +3,15 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.17',
+    'Smooth',
+    'December 30, 2026',
+    [
+      'Much smoother with a crowd: the game does about a third of the work per frame it did before, and looks the same',
+      'Fewer hitches: zombies, blood, smoke, shells and grenades are reused instead of rebuilt every time',
+    ],
+  ],
+  [
     '0.16.1',
     'Tidy workshop',
     'December 30, 2026',

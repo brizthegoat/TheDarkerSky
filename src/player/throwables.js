@@ -1,4 +1,5 @@
 /* Grenades, monkey bombs, shells, rockets and pies in flight */
+import { give, take } from '../render/pool.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
@@ -9,9 +10,9 @@ import { send } from '../net/send.js';
 import { brass, dark, metal, olive, steel } from './gunmodels.js';
 import { questBlast } from '../quests/mainquest.js';
 import { pieLands } from '../quests/pies.js';
-import { bits, fireball } from '../render/explosions.js';
+import { addBit, bits, fireball } from '../render/explosions.js';
 import { M } from '../render/materials.js';
-import { cam, scene } from '../render/renderer.js';
+import { cam } from '../render/renderer.js';
 import { groundAt } from '../world/collision.js';
 import { box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
@@ -108,6 +109,11 @@ export function throwIt(k) {
     send(Object.assign({ t: 'throw' }, m));
   }, 170);
 }
+/* like some(), without copying the whole list for every step of every shell */
+function hitsAny(test) {
+  for (const z of Z.values()) if (test(z)) return true;
+  return false;
+}
 export function launch(m) {
   if (
     !['nade', 'monkey', 'shell', 'rocket', 'pie'].includes(m.k) ||
@@ -115,8 +121,8 @@ export function launch(m) {
     thrown.length > 24
   )
     return;
-  const g = nadeModel(m.k);
-  scene.add(g);
+  const g = take('throw ' + m.k, () => nadeModel(m.k));
+  g.rotation.set(0, 0, 0);
   thrown.push({
     k: m.k,
     up: m.up ? 2.2 : 1,
@@ -153,7 +159,7 @@ export function thrownTick(dt) {
             w =>
               t.p.x > w.x0 && t.p.x < w.x1 && t.p.z > w.z0 && t.p.z < w.z1 && t.p.y > w.y0 && t.p.y < (w.shot === undefined ? w.h : w.shot),
           ) ||
-          [...Z.values()].some(z => Math.hypot(z.x - t.p.x, z.z - t.p.z) < 0.8 * zWide(z) && t.p.y < z.y + 2 * zScale(z))
+          hitsAny(z => Math.hypot(z.x - t.p.x, z.z - t.p.z) < 0.8 * zWide(z) && t.p.y < z.y + 2 * zScale(z))
         )
           t.fuse = 0;
       }
@@ -163,10 +169,7 @@ export function thrownTick(dt) {
     } else if (t.k === 'shell' || t.k === 'rocket') {
       t.v.y -= (t.k === 'rocket' ? 1 : 9) * dt;
       if (t.k === 'rocket' && bits.length < 90) {
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, color: 0x8a8278, transparent: true, depthWrite: false }));
-        s.position.copy(t.p);
-        scene.add(s);
-        bits.push({ s, hot: false, t: 0, life: 0.8, v: new THREE.Vector3(0, 0.3, 0), r: 0.5 });
+        addBit(t.p, mistTex, false, 0x8a8278, 0, 0.8, 0.5, 0).v.set(0, 0.3, 0);
       }
       const n = Math.ceil((t.v.length() * dt) / 0.35) || 1;
       for (let q = 0; q < n && t.fuse > 0; q++) {
@@ -177,7 +180,7 @@ export function thrownTick(dt) {
             w =>
               t.p.x > w.x0 && t.p.x < w.x1 && t.p.z > w.z0 && t.p.z < w.z1 && t.p.y > w.y0 && t.p.y < (w.shot === undefined ? w.h : w.shot),
           ) ||
-          [...Z.values()].some(z => Math.hypot(z.x - t.p.x, z.z - t.p.z) < 0.75 * zWide(z) && t.p.y < z.y + 2 * zScale(z))
+          hitsAny(z => Math.hypot(z.x - t.p.x, z.z - t.p.z) < 0.75 * zWide(z) && t.p.y < z.y + 2 * zScale(z))
         )
           t.fuse = 0;
       }
@@ -238,7 +241,7 @@ export function thrownTick(dt) {
     t.g.position.copy(t.p);
     if (t.set) t.g.position.y += Math.abs(Math.sin(t.t * 7.5)) * 0.05;
     if (t.fuse <= 0 || t.area !== area) {
-      scene.remove(t.g);
+      give('throw ' + t.k, t.g);
       thrown.splice(i, 1);
       if (t.area === area && t.k === 'pie') pieLands(t);
       else if (t.area === area)

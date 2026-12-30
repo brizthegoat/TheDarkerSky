@@ -1,4 +1,5 @@
 /* Drinking and smoking: the perk item in your hand */
+import { giveSprite } from '../render/pool.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { kf } from '../core/math.js';
@@ -10,7 +11,7 @@ import { hand } from './gunmodels.js';
 import { equip } from './inventory.js';
 import { puff, puffs } from '../render/effects.js';
 import { M } from '../render/materials.js';
-import { cam, scene } from '../render/renderer.js';
+import { cam } from '../render/renderer.js';
 import { cyl } from '../world/kit.js';
 
 export function useTick(dt) {
@@ -97,8 +98,7 @@ export function useTick(dt) {
     q.t += dt;
     const k = Math.max(0, q.t / 1.7);
     if (k >= 1) {
-      scene.remove(q.s);
-      q.s.material.dispose();
+      giveSprite(q.s);
       puffs.splice(i, 1);
       continue;
     }

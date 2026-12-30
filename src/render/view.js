@@ -48,14 +48,14 @@ import { storyTick } from '../quests/draft.js';
 import { questDraw } from '../quests/mainquest.js';
 import { funDraw } from '../quests/show.js';
 import { deepDraw } from '../quests/station9.js';
-import { burnTick, dirt, sparks, spray, tracers, webTick } from './effects.js';
-import { bitsTick, blasts } from './explosions.js';
+import { burnTick, dirt, sparkTick, spray, tracerTick, webTick } from './effects.js';
+import { bitsTick, blastTick } from './explosions.js';
 import { goreTick } from './gore.js';
 import { ambience } from './lighting.js';
 import { boltTick } from './lightning.js';
 import { animate } from './people/animate.js';
 import { draw } from './post.js';
-import { cam, renderer, scene, torch } from './renderer.js';
+import { cam, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
 import { boardTick } from '../ui/scoreboard.js';
@@ -65,25 +65,8 @@ import { dropCorpse } from '../zombies/zombies.js';
 function effects(dt) {
   goreTick(dt);
   boltTick(dt);
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const q = sparks[i];
-    q.t -= dt;
-    q.v.y -= 9 * dt;
-    q.s.position.addScaledVector(q.v, dt);
-    if (q.t <= 0 || q.s.position.y < 0) {
-      scene.remove(q.s);
-      sparks.splice(i, 1);
-    }
-  }
-  for (let i = tracers.length - 1; i >= 0; i--) {
-    const q = tracers[i];
-    q.t -= dt;
-    if (q.t <= 0) {
-      scene.remove(q.l);
-      q.l.geometry.dispose();
-      tracers.splice(i, 1);
-    }
-  }
+  sparkTick(dt);
+  tracerTick(dt);
 }
 const prevPos = [
   { x: 0, z: 0 },
@@ -270,18 +253,7 @@ export function render(dt) {
     mv.war = area === 3 ? 99 : area ? rnd(3, 9) : rnd(16, 34);
     S.guns();
   }
-  for (let i = blasts.length - 1; i >= 0; i--) {
-    const q = blasts[i];
-    q.t += dt;
-    q.m.scale.setScalar(0.3 + q.t * 9);
-    q.m.material.opacity = 0.7 - q.t * 2.4;
-    if (q.t > 0.28) {
-      scene.remove(q.m);
-      q.m.geometry.dispose();
-      q.m.material.dispose();
-      blasts.splice(i, 1);
-    }
-  }
+  blastTick(dt);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
   torch.position.set(p.x, eye, p.z);
@@ -293,7 +265,8 @@ export function render(dt) {
     const s = i === me ? q : glide(track[i]) || q,
       r = a.root.position,
       raw = Math.hypot(s.x - prevPos[i].x, s.z - prevPos[i].z) / Math.max(dt, 0.001);
-    prevPos[i] = { x: s.x, z: s.z };
+    prevPos[i].x = s.x;
+    prevPos[i].z = s.z;
     a.sp = (a.sp || 0) + (Math.min(raw, 8) - (a.sp || 0)) * Math.min(1, dt * 9);
     r.x = s.x;
     r.z = s.z;
@@ -313,7 +286,7 @@ export function render(dt) {
       a.twist = (a.twist || 0) + (tw - (a.twist || 0)) * Math.min(1, dt * 9);
       a.low = q.pose === 3 || q.down;
     }
-    animate(a, q.down ? 0 : Math.min(a.sp, 7), dt);
+    animate(a, q.down ? 0 : Math.min(a.sp, 7), dt, false, 0, true);
     const lift = q.down ? 0.3 : q.pose === 2 || q.pose === 4 ? s.y + 0.25 : s.y;
     r.y += (lift - r.y) * Math.min(1, dt * (i === me ? 18 : 16));
     const tilt = q.down ? 1.4 : q.pose === 2 || q.pose === 4 ? -1.45 : q.pose === 1 ? 0.9 : 0;
@@ -329,7 +302,6 @@ export function render(dt) {
     wearShield(a, q);
   });
   const k = Math.min(1, dt * 12);
-  let i_ = 0;
   zf++;
   for (const z of Z.values()) {
     if (!isHost && z.buf) {
@@ -344,30 +316,38 @@ export function render(dt) {
     z.flinch = Math.max(0, z.flinch - dt * 4);
     z.face = z.face === undefined ? z.yaw : z.face + Math.atan2(Math.sin(z.yaw - z.face), Math.cos(z.yaw - z.face)) * Math.min(1, dt * 5.5);
     {
-      const v = Math.min(
-        8,
-        Math.hypot(z.x - (z.ox === undefined ? z.x : z.ox), z.z - (z.oz === undefined ? z.z : z.oz)) / Math.max(dt, 0.001),
-      );
+      const mx = z.ox === undefined ? 0 : z.x - z.ox,
+        mz = z.oz === undefined ? 0 : z.z - z.oz,
+        v = Math.min(8, Math.sqrt(mx * mx + mz * mz) / Math.max(dt, 0.001));
       z.ox = z.x;
       z.oz = z.z;
       z.gs = (z.gs === undefined ? 1 : z.gs) + (v - (z.gs === undefined ? 1 : z.gs)) * Math.min(1, dt * 5);
     }
-    if (GFX.view > 100 || i_++ % 2 === zf % 2 || Math.hypot(z.x - p.x, z.z - p.z) < 14)
-      animate(
-        z.c,
-        z.act === 1 ? 0.15 : z.kind === CRAWLER ? 0.9 : z.kind >= BRUTE ? Math.min(z.gs, 1.6) : z.gs,
-        dt * (GFX.view > 100 || Math.hypot(z.x - p.x, z.z - p.z) < 14 ? 1 : 2),
-        true,
-        (z.kind === CRAWLER && !z.act) || z.act === 3 ? 1 : z.act,
-      );
+    /* bodies behind you rest, far ones move their limbs every second or third frame. Everybody still walks every frame */
     {
-      const q = z.c.skin;
+      const c = z.c,
+        q = c.skin,
+        dx = z.x - p.x,
+        dz = z.z - p.z,
+        d = Math.sqrt(dx * dx + dz * dz);
+      let every = d > 45 ? 3 : d > 24 || (GFX.view <= 100 && d >= 14) ? 2 : 1;
+      const rested = c.asleep;
       if (q) {
-        const dx = z.x - p.x,
-          dz = z.z - p.z,
-          d = Math.hypot(dx, dz);
         q.castShadow = d < GFX.far;
-        q.visible = third || d < 6 || (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.12;
+        c.asleep = !(q.visible = third || d < 6 || (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.12);
+        if (c.asleep) every = 6;
+      }
+      c.owed = (c.owed || 0) + dt;
+      if ((rested && !c.asleep) || every === 1 || (z.id + zf) % every === 0) {
+        animate(
+          c,
+          z.act === 1 ? 0.15 : z.kind === CRAWLER ? 0.9 : z.kind >= BRUTE ? Math.min(z.gs, 1.6) : z.gs,
+          c.owed,
+          true,
+          (z.kind === CRAWLER && !z.act) || z.act === 3 ? 1 : z.act,
+          d < 14,
+        );
+        c.owed = 0;
       }
     }
     const sway = Math.sin(z.c.phase * 0.5);

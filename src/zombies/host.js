@@ -49,6 +49,10 @@ import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
+/* who can be chased right now, refilled every step */
+const up = [],
+  NOBAIT = [];
+let steps = 0;
 export function hostStep(dt) {
   if (!draft) return;
   questTick(dt);
@@ -68,7 +72,6 @@ export function hostStep(dt) {
   }
   dropsTick(dt);
   for (const e of AREAS[area].entries) e.climb -= dt;
-  const live = P.filter(p => p.on && !p.dead);
   if (toSpawn === 0 && Z.size === 0) {
     setBetween(between - dt);
     if (between <= 0) {
@@ -82,8 +85,11 @@ export function hostStep(dt) {
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
   }
-  const up = live.filter(p => !p.down);
-  const bait = lures().map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true }));
+  up.length = 0;
+  for (const p of P) if (p.on && !p.dead && !p.down) up.push(p);
+  const l_ = lures(),
+    bait = l_.length ? l_.map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true })) : NOBAIT;
+  steps++;
   if (bait.length > 0 !== hostStep.bait) {
     hostStep.bait = bait.length > 0;
     setFlowT(0);
@@ -97,7 +103,9 @@ export function hostStep(dt) {
     let t = null,
       best = 1e9;
     for (const p of bait.length ? bait : up) {
-      const d = Math.hypot(p.x - z.x, p.z - z.z);
+      const ex = p.x - z.x,
+        ez = p.z - z.z,
+        d = Math.sqrt(ex * ex + ez * ez);
       if (d < best) {
         best = d;
         t = p;
@@ -176,13 +184,15 @@ export function hostStep(dt) {
     const gz = groundAt(z, 0.3);
     z.y = z.y > gz ? Math.max(gz, z.y - 8 * dt) : gz;
     const stop = t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
-      sees = clearLine(z, t),
+      /* far away, where it is going is worked out every fourth step. It still walks every step */
+      think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
+      sees = think ? (z.sees = clearLine(z, t)) : z.sees,
       reach = z.kind >= KEEPER ? 2.5 : z.kind === BRUTE ? 1.7 : 1.2;
     if (best > stop || !sees) {
       const ox = z.x,
         oz = z.z,
         v = z.speed * wade * (best < reach && sees ? 0.75 : 1);
-      let a = heading(z, t);
+      let a = think ? (z.aim = heading(z, t, sees)) : z.aim;
       z.yaw = Math.atan2(-Math.cos(a), -Math.sin(a));
       if (z.stuck > 0) {
         z.stuck -= dt;
@@ -192,7 +202,7 @@ export function hostStep(dt) {
       z.z += Math.sin(a) * v * dt;
       crowd(z, t, dt);
       collide(z, 0.3);
-      if (z.stuck <= 0 && best > 1.6 && Math.hypot(z.x - ox, z.z - oz) < v * dt * 0.4) z.stuck = rnd(0.4, 1.2);
+      if (z.stuck <= 0 && best > 1.6 && (z.x - ox) * (z.x - ox) + (z.z - oz) * (z.z - oz) < (v * dt * 0.4) ** 2) z.stuck = rnd(0.4, 1.2);
     } else {
       crowd(z, t, dt);
       collide(z, 0.3);

@@ -1,14 +1,12 @@
 /* What happens where a pie lands */
 import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import { P, Z, isHost, me, my, ride, round } from '../core/state.js';
 import { BRUTE, KEEPER } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { hurt } from '../player/players.js';
-import { bits } from '../render/explosions.js';
-import { scene } from '../render/renderer.js';
+import { addBit } from '../render/explosions.js';
 import { mistTex } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
 
@@ -18,19 +16,9 @@ export function pieLands(t) {
     x = c.x,
     z = c.z;
   for (let i = 0; i < 14; i++) {
-    const s = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: mistTex, color: [0xffd0ea, 0xfff4e0, 0xff8ac8][i % 3], transparent: true, depthWrite: false }),
-    );
-    s.position.copy(c);
-    scene.add(s);
-    bits.push({
-      s,
-      hot: false,
-      t: 0,
-      life: rnd(0.5, 1.1),
-      v: new THREE.Vector3(rnd(-1, 1), rnd(0.2, 1.4), rnd(-1, 1)).multiplyScalar(5),
-      r: 1.1,
-    });
+    addBit(c, mistTex, false, [0xffd0ea, 0xfff4e0, 0xff8ac8][i % 3], 0, rnd(0.5, 1.1), 1.1, 0)
+      .v.set(rnd(-1, 1), rnd(0.2, 1.4), rnd(-1, 1))
+      .multiplyScalar(5);
   }
   S.splat(x, z, true);
   if (t.by > 1) {

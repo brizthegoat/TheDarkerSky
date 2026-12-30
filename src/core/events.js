@@ -4,6 +4,7 @@ const EVENTS = {
   message: [] /* (text, ms) the big line in the middle of the screen */,
   'area:change': [] /* () the live map was switched, before anyone is placed in it */,
   'hit:landed': [] /* () your shot or knife hit a zombie */,
+  'bodies:ready': [] /* () every body, cloth and face has been painted */,
   'pie:face': [] /* () a pie landed on you */,
 };
 export function on(name, fn) {

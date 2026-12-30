@@ -4,7 +4,7 @@ import { THREE } from '../core/lib.js';
 import { sr } from '../core/rng.js';
 import { AREAS, P, area } from '../core/state.js';
 import { M } from '../render/materials.js';
-import { box, collider, group, orb, put, rod, root, setRoot } from './kit.js';
+import { bake, box, collider, group, orb, put, rod, root, setRoot } from './kit.js';
 import { buildGrid } from './pathfinding.js';
 import { BAG, sandbags } from './props.js';
 
@@ -98,6 +98,7 @@ export function door(o) {
   d.mesh.traverse(o => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
+  bake(d.mesh);
   d.col = collider(d.w, 0, d.look ? 9 : 3.2, d.d, d.x, d.z, { noClimb: true, shot: d.look === 'gate' ? d.tall || 1.2 : 3 });
   DOORS.push(d);
   return d;

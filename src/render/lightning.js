@@ -4,7 +4,7 @@ import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import { mv } from '../core/state.js';
 import { arcTo } from './effects.js';
-import { bits, boomTex } from './explosions.js';
+import { addBit, bits, boomTex } from './explosions.js';
 import { scene } from './renderer.js';
 
 /* ---------- one huge bolt of lightning, straight through everything ---------- */
@@ -79,28 +79,10 @@ export function boltTick(dt) {
 export function flameAt(o, d) {
   for (let i = 0; i < 2; i++) {
     if (bits.length > 90) break;
-    const s = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: boomTex,
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-        rotation: rnd(0, 6),
-      }),
-    );
-    s.position.copy(o).addScaledVector(d, 0.25 + i * 0.35);
-    scene.add(s);
-    bits.push({
-      s,
-      hot: true,
-      t: 0,
-      life: rnd(0.36, 0.55),
-      v: d
-        .clone()
-        .multiplyScalar(rnd(27, 36))
-        .add(new THREE.Vector3(rnd(-1.6, 1.6), rnd(-0.8, 2), rnd(-1.6, 1.6))),
-      r: rnd(0.75, 1.25),
-    });
+    const b = addBit(o, boomTex, true, undefined, rnd(0, 6), rnd(0.36, 0.55), rnd(0.75, 1.25), 0),
+      f = rnd(27, 36);
+    b.s.position.addScaledVector(d, 0.25 + i * 0.35);
+    b.v.set(d.x * f + rnd(-1.6, 1.6), d.y * f + rnd(-0.8, 2), d.z * f + rnd(-1.6, 1.6));
   }
 }
 

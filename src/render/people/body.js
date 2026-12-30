@@ -1,4 +1,5 @@
 /* The real bodies: head scan, clothes, wounds */
+import { emit } from '../../core/events.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { area, running } from '../../core/state.js';
@@ -486,14 +487,8 @@ const CIRCUS = [
 ];
 export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */
-export function wear(c, id) {
-  let o = null;
-  c.body.traverse(q => {
-    if (q.isSkinnedMesh) {
-      q.visible = false;
-      if (!o || q.geometry.attributes.position.count > o.geometry.attributes.position.count) o = q;
-    }
-  });
+/* what somebody wears: shape and cloth, picked at random for the dead */
+export function outfit(c, id) {
   let geo, mats;
   if (c.zombie && c.kind === BRUTE) {
     geo = buildBody('brute');
@@ -510,7 +505,17 @@ export function wear(c, id) {
     geo = buildBody('man');
     mats = [cloth('p' + id, id ? '#8f7a58' : '#6f7a5c', 8, 0), face('p' + id), helmM, kitM];
   }
-  const m = new THREE.SkinnedMesh(geo, mats);
+  return [geo, mats];
+}
+export function wear(c, id) {
+  let o = null;
+  c.body.traverse(q => {
+    if (q.isSkinnedMesh) {
+      q.visible = false;
+      if (!o || q.geometry.attributes.position.count > o.geometry.attributes.position.count) o = q;
+    }
+  });
+  const m = new THREE.SkinnedMesh(...outfit(c, id));
   m.castShadow = m.receiveShadow = true;
   m.frustumCulled = false;
   o.parent.add(m);
@@ -538,7 +543,7 @@ export function warmUp() {
   ];
   (function next() {
     const j = jobs.shift();
-    if (!j) return;
+    if (!j) return emit('bodies:ready');
     try {
       const m = j();
       if (m && m.map && renderer.initTexture) renderer.initTexture(m.map);
