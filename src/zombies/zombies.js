@@ -4,7 +4,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import { Z, corpses } from '../core/state.js';
-import { BRUTE, KEEPER, RINGER } from '../data/zombies.js';
+import { BRUTE, CRAWLER, KEEPER, RINGER } from '../data/zombies.js';
 import { dressRinger } from '../quests/ringer.js';
 import { gore } from '../render/gore.js';
 import { person, reuse } from '../render/people/person.js';
@@ -90,6 +90,12 @@ export function dropCorpse(root) {
     root.traverse(o => {
       if (o.isSkinnedMesh) o.skeleton.dispose();
     });
+}
+/* legs gone: from now on he crawls */
+export function cripple(z) {
+  z.kind = CRAWLER;
+  z.c.kind = CRAWLER;
+  if (z.c.b) for (const k of ['lu', 'ru']) if (z.c.b[k]) z.c.b[k].scale.setScalar(0.01);
 }
 export function removeZombie(id) {
   const z = Z.get(id);

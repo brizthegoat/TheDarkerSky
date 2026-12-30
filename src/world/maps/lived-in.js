@@ -231,7 +231,17 @@ function stand(room, key) {
   if (!at) return null;
   const o = model(name, w, h, d, at.x, 0.02, at.z, at.ry);
   if (!o) return null;
-  collider(at.hx * 2, 0, h, at.hz * 2, at.x, at.z, h > 1.3 ? TALL : undefined);
+  /* smaller than it looks, and right up against the wall, so nobody hangs on a corner */
+  const [ax, az] = at.nx ? [0.1, 0] : [0, 0.1];
+  collider(
+    Math.max(0.2, at.hx * 2 - (at.nx ? 0.2 : 0.3)),
+    0,
+    h,
+    Math.max(0.2, at.hz * 2 - (at.nx ? 0.3 : 0.2)),
+    at.x - at.nx * ax,
+    at.z - at.nz * az,
+    h > 1.3 ? TALL : undefined,
+  );
   at.top = h + 0.02;
   return at;
 }

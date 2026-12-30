@@ -4,7 +4,7 @@ import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { M } from '../../render/materials.js';
 import { canvasTex, std } from '../../render/textures.js';
-import { TALL, building, collider, group, put, root, setRoot } from '../kit.js';
+import { TALL, building, collider, group, put } from '../kit.js';
 import { bush, cards, deadTree, pine } from '../props.js';
 import { block, inUse } from './lived-in.js';
 
@@ -203,23 +203,6 @@ export function overgrow() {
     trunk(x, z, 0.4);
   });
   grow(120, 0.65, 2.4, (x, z) => bush(x, z, span_(0.75, 1.6)));
-
-  /* storms brought these down over the fence */
-  for (const [x, z, a, s] of [
-    [-70, 2, 0, 0.95],
-    [70.5, -52, Math.PI, 1],
-    [-70, -66, 0.25, 0.9],
-    [52, 60, Math.PI / 2 + 0.2, 0.95],
-    [-24, 60.4, Math.PI / 2 - 0.3, 0.85],
-  ]) {
-    const g = group(x, z, a),
-      kept = root;
-    setRoot(g);
-    pine(0, 0, s, false);
-    setRoot(kept);
-    g.rotation.order = 'YXZ';
-    g.rotation.z = -1.22;
-  }
 
   /* ivy: the fence, the booths, the sheds */
   building.group.updateMatrixWorld(true);

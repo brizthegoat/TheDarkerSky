@@ -3,6 +3,26 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.28',
+    'Plain Folks',
+    'December 30, 2026',
+    [
+      'The zombies are ordinary people now: shirts, flannels, uniforms, clown suits, torn and bloody. The armored soldier bodies are gone',
+      'Shadows in corners and along walls stand still when you walk',
+      'Escape pauses the game for everybody. Nobody swings or growls while it is paused',
+      'You see past your gun when you aim: thinner sights, a bright front bead, bulky guns sit lower and use a dot',
+      'Pistols are held properly, in both hands. Melee with one draws a knife in your other hand, stabs and puts it away',
+      'Furniture no longer snags you',
+      'Footsteps are softer and fewer',
+      'Blood splatters that dry up in place of chunks',
+      'Crawlers only come from explosives: a 15% chance to take the legs off an ordinary zombie and leave half its health',
+      'Easy is a good deal easier, normal feels like easy used to, and hard is a little kinder',
+      'Pedestals no longer show how many souls are left',
+      'The wheel and the switch key change guns while the mod menu is open',
+      'The pines that stuck out of the Funland fence are gone',
+    ],
+  ],
+  [
     '0.27',
     'Overgrown',
     'December 30, 2026',

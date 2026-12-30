@@ -77,6 +77,88 @@ export function hand(parent, x, y, z, ex, ey, ez, s) {
   bone(0.0115, s * 0.036, 0.012, -0.012, s * 0.026, 0.034, -0.032);
   return g;
 }
+/* two hands on a pistol: the right one high on the back of the grip with a finger on the trigger, the left one wrapped
+   round it from the other side, both thumbs pointing ahead. at: where the middle of the grip is */
+function pistolHand(parent, right, at, elbow) {
+  const g = new THREE.Group(),
+    s = right ? 1 : -1,
+    o = right ? V3(at.x + 0.012, at.y, at.z + 0.022) : V3(at.x - 0.034, at.y - 0.004, at.z - 0.012);
+  g.name = 'arm';
+  g.position.copy(o);
+  parent.add(g);
+  /* the grip leans back towards the bottom, and everything on it does too */
+  const P = (x, y, z) => V3(at.x + x, at.y + y, at.z + z - y * 0.24).sub(o),
+    joint = (r, a, b, m) => {
+      const e = b.clone().sub(a),
+        c = new THREE.Mesh(new THREE.CapsuleGeometry(r, e.length(), 5, 12), m || glove);
+      c.position.copy(a).add(b).multiplyScalar(0.5);
+      c.quaternion.setFromUnitVectors(V3(0, 1, 0), e.normalize());
+      g.add(c);
+    },
+    finger = (r, l) => {
+      for (let i = 1; i < l.length; i++) joint(r * (1 - i * 0.04), P(...l[i - 1]), P(...l[i]), glove);
+    };
+  if (right) {
+    /* heel and back of the hand behind the grip, the web of the thumb up under the slide */
+    joint(0.021, P(0.004, 0.034, 0.038), P(0.012, -0.03, 0.044));
+    joint(0.021, P(0.022, 0.024, 0.028), P(0.024, -0.034, 0.03));
+    for (let i = 0; i < 3; i++) {
+      const y = 0.02 - i * 0.0205;
+      finger(0.0108 - i * 0.0005, [
+        [0.032, y, 0.022],
+        [0.032, y, -0.016],
+        [0.016, y, -0.034],
+        [-0.014, y, -0.034],
+        [-0.03, y, -0.014],
+      ]);
+    }
+    finger(0.0098, [
+      [0.032, 0.044, 0.024],
+      [0.034, 0.052, -0.022],
+      [0.026, 0.056, -0.056],
+      [0.008, 0.054, -0.066],
+    ]);
+    finger(0.0118, [
+      [-0.004, 0.044, 0.044],
+      [-0.028, 0.05, 0.022],
+      [-0.031, 0.056, -0.018],
+    ]);
+  } else {
+    joint(0.02, P(-0.034, 0.018, 0.03), P(-0.04, -0.04, 0.026));
+    joint(0.019, P(-0.046, 0.012, 0.004), P(-0.05, -0.036, 0.004));
+    for (let i = 0; i < 4; i++) {
+      const y = 0.013 - i * 0.0195;
+      finger(0.0108 - (i === 3) * 0.001, [
+        [-0.05, y, -0.012],
+        [-0.04, y, -0.046],
+        [-0.006, y, -0.056],
+        [0.03, y, -0.046],
+        [0.046, y, -0.018],
+      ]);
+    }
+    finger(0.0118, [
+      [-0.032, 0.034, 0.03],
+      [-0.04, 0.046, -0.006],
+      [-0.034, 0.052, -0.05],
+    ]);
+  }
+  /* wrist, cuff and sleeve */
+  const from = right ? P(0.016, -0.02, 0.054) : P(-0.046, -0.03, 0.036),
+    d = elbow.clone().sub(o).sub(from),
+    l = d.length(),
+    turn = new THREE.Quaternion().setFromUnitVectors(V3(0, -1, 0), d.normalize()),
+    along = (geo, m, t) => {
+      const c = new THREE.Mesh(geo, m);
+      c.position.copy(from).addScaledVector(d, t);
+      c.quaternion.copy(turn);
+      g.add(c);
+    };
+  joint(0.024, P(right ? 0.014 : -0.042, -0.01, right ? 0.04 : 0.02), from.clone().addScaledVector(d, 0.03));
+  along(new THREE.CylinderGeometry(0.03, 0.033, 0.05, 14), glove, 0.045);
+  along(new THREE.CylinderGeometry(0.036, 0.055, l, 14), sleeve, l / 2 + 0.06);
+  along(new THREE.CylinderGeometry(0.0375, 0.0385, 0.014, 14), kit2, 0.068);
+  return g;
+}
 /* side view outline pushed out to a width. pts are [forward, up] */
 export function slab3(pts, w, m, parent, b) {
   const s = new THREE.Shape(),
@@ -744,10 +826,10 @@ function makeGun(id) {
     g.add(c);
   };
   const irons = (front, back, y, p) => {
-    B(0.0045, 0.024, 0.008, metal, 0, y - 0.004, front, p);
-    B(0.003, 0.005, 0.003, glow, 0, y + 0.008, front + 0.005, p);
-    for (const s of [-1, 1]) B(0.009, 0.02, 0.01, metal, s * 0.012, y - 0.002, back, p);
-    B(0.034, 0.008, 0.01, metal, 0, y - 0.012, back, p);
+    B(0.003, 0.024, 0.006, metal, 0, y - 0.005, front, p);
+    B(0.0042, 0.0042, 0.003, glow, 0, y + 0.005, front + 0.005, p);
+    for (const s of [-1, 1]) B(0.0045, 0.014, 0.008, metal, s * 0.0125, y - 0.003, back, p);
+    B(0.0295, 0.006, 0.008, metal, 0, y - 0.011, back, p);
   };
   const u = {
     kind: 'mag',
@@ -1225,6 +1307,12 @@ function makeGun(id) {
     u.travel = 0.02;
   }
   /* fittings every gun gets: pins, ejection port, maker's plate, sling loop, seams */
+  /* guns with something bulky on top: hold them lower and aim with a dot */
+  const lift = { hammer: 0.05, rivet: 0.022, jester: 0.022, ironside: 0.012, gale: 0.022, hollow: 0.02, kettle: 0.012, thorn: 0.016 }[id];
+  if (lift) {
+    u.sight += lift;
+    u.dot = true;
+  }
   if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow', 'thorn', 'hollow'].includes(id)) {
     const q = id === 'pistol' || id === 'revolver',
       w = q ? 0.026 : 0.029,
@@ -1249,9 +1337,15 @@ function makeGun(id) {
       }
   }
   const gripZ = { pistol: 0.09, smg: 0.145, rifle: 0.135, shotgun: 0.16, ballista: 0.14, lmg: 0.165, ray: 0.08 }[id] || u.gz;
-  const rh = hand(g, 0.008, -0.085, gripZ, 0.15, -0.32, gripZ + 0.36, 1),
-    lh = hand(g, u.rest.x, u.rest.y, u.rest.z, u.elbow.x, u.elbow.y, u.elbow.z, -1);
-  rh.rotation.x = 0.25;
+  const small = ['pistol', 'revolver', 'mauler', 'ray'].includes(id),
+    held = V3(0, -0.068, gripZ - 0.007),
+    rh = small ? pistolHand(g, true, held, V3(0.2, -0.36, 0.5)) : hand(g, 0.008, -0.085, gripZ, 0.15, -0.32, gripZ + 0.36, 1),
+    lh = small
+      ? pistolHand(g, false, held, V3(-0.27, -0.36, 0.44))
+      : hand(g, u.rest.x, u.rest.y, u.rest.z, u.elbow.x, u.elbow.y, u.elbow.z, -1);
+  u.small = small;
+  if (small) u.rest.copy(lh.position);
+  else rh.rotation.x = 0.25;
   const f = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: flashTex,

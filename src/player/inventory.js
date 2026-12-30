@@ -1,7 +1,7 @@
 /* Guns you carry, ammo and reloading */
 import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
-import { P, bag, fx, gunS, has, mv, my, paused, setGunS, setSlot, setSlots, slot, slots } from '../core/state.js';
+import { P, bag, fx, gunS, has, modOpen, mv, my, paused, setGunS, setSlot, setSlots, slot, slots } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { GUNS } from '../data/guns.js';
 import { MULE } from '../data/perks.js';
@@ -27,9 +27,10 @@ export function equip(i) {
   setSkin(gunS);
   S.equip();
 }
-export function swapGun() {
+/* menu: also while the mod menu is open */
+export function swapGun(menu) {
   const p = my();
-  if (paused || p.down || p.dead) return;
+  if ((paused && !(menu && modOpen)) || p.down || p.dead) return;
   if (mv.blade) return equip(slot);
   if (slots.length < 2) return;
   equip((slot + 1) % slots.length);

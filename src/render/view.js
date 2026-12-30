@@ -125,9 +125,19 @@ export function render(dt) {
   for (const k in MODELS) MODELS[k].visible = false;
   const gun = MODELS[gunS.id],
     sight = gun.userData.sight;
+  /* a pistol leaves the other hand free: it draws a knife, stabs and puts it away */
+  const quick = gun.userData.small && !mv.blade && mv.melee > 0 && !fx.reload;
   gun.visible = !third && !p.dead && !mv.blade;
-  knife.visible = !third && !p.dead && mv.blade && !use_ && !(upT > 0);
-  if (knife.visible) {
+  if (gun.userData.lh) gun.userData.lh.visible = !quick;
+  knife.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0);
+  knife.scale.x = quick ? -1 : 1;
+  if (quick) {
+    const k = clamp((0.55 - mv.melee) / 0.5, 0, 1),
+      up = Math.min(1, k / 0.22) * Math.min(1, (1 - k) / 0.3),
+      jab = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI);
+    knife.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
+    knife.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
+  } else if (knife.visible) {
     /* held low and ready, then a slash: one way, and back the other */
     const k = mv.melee > 0 ? clamp((0.42 - mv.melee) / 0.34, 0, 1) : 0,
       cut = Math.sin(k * Math.PI),
@@ -152,7 +162,7 @@ export function render(dt) {
     swap = mv.swapT / 0.35,
     a_ = animGun(gun, fx.reload ? clamp(1 - fx.reload / fx.len, 0, 1) : -1, fx.since, gunS.mag <= 0, fx.n || 1),
     /* the butt of the gun: back over the shoulder, then through */
-    b_ = mv.melee > 0 && !mv.blade ? clamp((0.55 - mv.melee) / 0.42, 0, 1) : 0,
+    b_ = mv.melee > 0 && !mv.blade && !quick ? clamp((0.55 - mv.melee) / 0.42, 0, 1) : 0,
     wind = Math.sin(Math.min(1, b_ / 0.3) * Math.PI * 0.5) * (b_ > 0.3 ? Math.max(0, 1 - (b_ - 0.3) / 0.12) : 1) * (b_ > 0 ? 1 : 0),
     hit = b_ > 0.3 ? Math.sin(clamp((b_ - 0.3) / 0.7, 0, 1) * Math.PI) : 0;
   mv.near = (mv.near || 0) + (wallAhead(p, eye) - (mv.near || 0)) * Math.min(1, dt * 12);
@@ -160,7 +170,7 @@ export function render(dt) {
   gun.position.set(
     0.2 * hip + mv.swayX * (1 - mv.ads * 0.8) + bobX * 0.4 + a_.x - mv.run * 0.05 - mv.leanX * 0.0045 * hip - hit * 0.16 + wind * 0.06,
     -0.19 * hip -
-      sight * mv.ads +
+      (sight + 0.0065) * mv.ads +
       mv.swayY * hip -
       bobY * 0.35 +
       a_.y +
@@ -172,12 +182,12 @@ export function render(dt) {
       near * 0.07 +
       hit * -0.11 -
       wind * 0.03,
-    -0.42 + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
+    -0.42 - 0.07 * mv.ads + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
   );
   /* smaller and further off at the hip, full size on the sights so they stay lined up */
   gun.scale.setScalar(1 - 0.2 * hip);
-  gun.position.x += 0.02 * hip;
-  gun.position.y -= 0.015 * hip;
+  gun.position.x += (0.02 + (quick ? 0.05 : 0)) * hip;
+  gun.position.y += (gun.userData.small ? 0.035 : -0.015) * hip;
   gun.position.z -= 0.05 * hip;
   gun.rotation.set(
     feel.pitch + near * 0.5 + hit * 1.05 - wind * 0.25 + a_.rx - mv.run * 0.3 - swap * 0.9 + Math.sin(mv.bob * 2) * 0.012 * walking,
@@ -251,7 +261,7 @@ export function render(dt) {
   }
   /* footsteps, heartbeat and the far guns */
   mv.foot = (mv.foot || 0) + (walking ? speed * dt : 0);
-  if (mv.foot > (mv.sprint ? 2.3 : 1.75)) {
+  if (mv.foot > (mv.sprint ? 3.1 : 2.3)) {
     mv.foot = 0;
     if (p.pose !== 4) S.step(mv.sprint);
   }

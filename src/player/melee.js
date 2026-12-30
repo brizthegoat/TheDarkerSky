@@ -3,7 +3,8 @@ import { push } from './feel.js';
 import { jolt } from '../render/people/animate.js';
 import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { Z, draft, fx, keys, mv, my, over, padHold, paused, use_ } from '../core/state.js';
+import { MODELS } from './gunmodels.js';
+import { Z, draft, fx, gunS, keys, mv, my, over, padHold, paused, use_ } from '../core/state.js';
 import { bash } from './shield.js';
 import { doBump } from '../zombies/damage.js';
 
@@ -11,8 +12,9 @@ export function melee() {
   const p = my();
   if (p.sh && p.shield > 0) return bash();
   if (!draft || paused || over || p.down || p.dead || mv.melee > 0 || mv.mantle || use_) return;
-  const blade = mv.blade;
-  mv.melee = blade ? 0.42 : 0.55;
+  const quick = !mv.blade && !!MODELS[gunS.id].userData.small,
+    blade = mv.blade || quick;
+  mv.melee = mv.blade ? 0.42 : 0.55;
   mv.strikes = (mv.strikes || 0) + 1;
   fx.reload = 0;
   S.swing();

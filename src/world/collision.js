@@ -45,7 +45,7 @@ export function topAt(x, z, under) {
 }
 /* tall: for players. Anything over head height counts as endless, so nobody ends up on a roof or over the edge of the map */
 export const TOO_HIGH = 2.45;
-export function collide(p, r, tall) {
+export function collide(p, size, tall) {
   const y = p.y || 0;
   for (const w of wallsNear(p.x, p.z)) {
     if ((y >= w.h - STEP && !(tall && w.h > TOO_HIGH)) || y + 1.6 <= w.y0) continue;
@@ -53,7 +53,9 @@ export function collide(p, r, tall) {
       nz = clamp(p.z, w.z0, w.z1),
       dx = p.x - nx,
       dz = p.z - nz,
-      d2 = dx * dx + dz * dz;
+      d2 = dx * dx + dz * dz,
+      /* furniture and other low things let you squeeze by. Real walls do not */
+      r = tall && w.h < TOO_HIGH && w.x1 - w.x0 < 3.4 && w.z1 - w.z0 < 3.4 ? size * 0.55 : size;
     if (d2 >= r * r) continue;
     if (d2 > 1e-6) {
       const d = Math.sqrt(d2);

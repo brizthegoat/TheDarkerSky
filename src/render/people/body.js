@@ -3,9 +3,10 @@ import { emit } from '../../core/events.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { area, running } from '../../core/state.js';
-import { BRUTE, RINGER } from '../../data/zombies.js';
+import { BRUTE, KEEPER, RINGER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
+import { SUITS, folkShape, loadFolk, rags } from './dead.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
 
 /* ---------- characters: one rigged soldier model, rotted for the zombies ---------- */
@@ -48,8 +49,10 @@ function trimHead(g) {
 }
 /* what goes into the finished body besides the soldier himself */
 const gearSet = {};
-function buildBody(kind) {
-  if (gearSet[kind]) return gearSet[kind];
+/* shape: which of the ordinary bodies to dress. Without one it is the soldier himself */
+function buildBody(kind, shape = -1) {
+  const id = shape < 0 ? kind : kind + shape;
+  if (gearSet[id]) return gearSet[id];
   const sc = soldier.scene;
   sc.updateMatrixWorld(true);
   let src = null;
@@ -67,8 +70,18 @@ function buildBody(kind) {
     sw = [],
     groups = [],
     idx = [];
-  const N = A.position.count,
-    v = new THREE.Vector3();
+  const N = shape < 0 ? A.position.count : 0,
+    v = new THREE.Vector3(),
+    man = shape < 0 ? null : folkShape(shape, sk.bones);
+  if (man)
+    for (const [to, from] of [
+      [pos, man.pos],
+      [nor, man.nor],
+      [uv, man.uv],
+      [si, man.si],
+      [sw, man.sw],
+    ])
+      for (const q of from) to.push(q);
   for (let i = 0; i < N; i++) {
     pos.push(A.position.getX(i), A.position.getY(i), A.position.getZ(i));
     nor.push(A.normal.getX(i), A.normal.getY(i), A.normal.getZ(i));
@@ -85,9 +98,9 @@ function buildBody(kind) {
       return w > 0.4;
     },
     low = kind !== 'man',
-    S = low && lightIdx && lightIdx.body ? lightIdx.body : src.geometry.index.array,
+    S = man ? man.idx : low && lightIdx && lightIdx.body ? lightIdx.body : src.geometry.index.array,
     cl = [];
-  for (let i = 0; i < S.length; i += 3) if (!helm(S[i]) && !helm(S[i + 1]) && !helm(S[i + 2])) idx.push(S[i], S[i + 1], S[i + 2]);
+  for (let i = 0; i < S.length; i += 3) if (man || (!helm(S[i]) && !helm(S[i + 1]) && !helm(S[i + 2]))) idx.push(S[i], S[i + 1], S[i + 2]);
   groups.push([0, idx.length]);
   /* rigid pieces in the space the skin was bound in, so they ride on one bone */
   const add = (geo, m, bi) => {
@@ -309,7 +322,7 @@ function buildBody(kind) {
     g.addGroup(groups[3][0], (solo.length ? solo[0][0] : idx.length) - groups[3][0], 3);
     solo.forEach(([s, n], i) => g.addGroup(s, n, 4 + i));
   } else groups.forEach(([s, n], i) => g.addGroup(s, n, i));
-  return (gearSet[kind] = g);
+  return (gearSet[id] = g);
 }
 /* cloth: the soldier's own texture, dragged through whatever happened to him */
 export let bodyImg = null;
@@ -466,41 +479,25 @@ export function face(name, rot) {
   t.encoding = THREE.sRGBEncoding;
   return (faceSet[name] = std({ map: t, bumpMap: t, bumpScale: rot ? 0.004 : 0.0015, roughness: rot ? 0.6 : 0.55 }));
 }
-const WAR = [
-  ['w0', '#8a8468', 26, 26],
-  ['w1', '#7a7a72', 30, 34],
-  ['w2', '#9a8a62', 34, 20],
-  ['w3', '#6c7560', 26, 40],
-];
-const TOWN = [
-  ['h0', '#6a7280', 22, 24],
-  ['h1', '#8a6a60', 22, 30],
-  ['h2', '#8a8a8a', 30, 34],
-  ['h3', '#76806a', 24, 22],
-  ['h4', '#988e78', 26, 30],
-];
-const CIRCUS = [
-  ['c0', '#a8584c', 14, 22],
-  ['c1', '#aa9350', 14, 24],
-  ['c2', '#5f74a0', 14, 22],
-  ['c3', '#84608f', 16, 26],
-];
 export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */
 /* what somebody wears: shape and cloth, picked at random for the dead */
 export function outfit(c, id) {
   let geo, mats;
   if (c.zombie && c.kind === BRUTE) {
-    geo = buildBody('brute');
-    mats = [cloth(...WAR[3]), face('z1', ROT[1]), glowEye, extraM, fatM2(), apronM()];
+    geo = buildBody('brute', 1);
+    mats = [rags(SUITS.war[2]), face('z1', ROT[1]), glowEye, extraM, fatM2(), apronM()];
+  } else if (c.zombie && c.kind === KEEPER) {
+    geo = buildBody('zedh');
+    mats = [cloth('keep', '#6c7560', 26, 40), face('z1', ROT[1]), glowEye, extraM];
   } else if (c.zombie) {
     const cl = c.kind === RINGER || (area === 3 && Math.random() < 0.6),
       h = area === 1 && Math.random() < 0.4,
-      set = cl ? CIRCUS : area && area !== 3 ? WAR : TOWN,
+      set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
       q = set[(Math.random() * set.length) | 0],
       f = (Math.random() * ROT.length) | 0;
-    geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed');
-    mats = [cloth(...q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
+    geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
+    mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
     geo = buildBody('man');
     mats = [cloth('p' + id, id ? '#8f7a58' : '#6f7a5c', 8, 0), face('p' + id), helmM, kitM];
@@ -529,16 +526,15 @@ export function wear(c, id) {
 export function warmUp() {
   const jobs = [
     () => buildBody('man'),
-    () => buildBody('zed'),
+    ...[0, 1, 2].flatMap(n => ['zed', 'zedh', 'clown'].map(k => () => buildBody(k, n))),
     () => buildBody('zedh'),
-    () => buildBody('clown'),
-    () => buildBody('brute'),
+    () => buildBody('brute', 1),
     fatM2,
     apronM,
-    ...[...TOWN, ...WAR, ...CIRCUS].map(q => () => cloth(...q)),
+    ...Object.values(SUITS).flatMap(l => l.map(q => () => rags(q))),
     ...ROT.map((r, i) => () => face('z' + i, r)),
     ...ROT.map((r, i) => () => face('c' + i, '#dcd8d0')),
-    () => cloth('ring', '#a02018', 14, 10),
+    () => cloth('keep', '#6c7560', 26, 40),
     () => face('cr', '#e8e4dc'),
   ];
   (function next() {
@@ -590,6 +586,7 @@ export function bootBody() {
     .then(q => q.json())
     .then(q => (lightIdx = q))
     .catch(() => (lightIdx = {}));
+  loadFolk();
   faceTex = loader.load('assets/face.jpg');
   faceTex.encoding = THREE.sRGBEncoding;
   extraM = std({ vertexColors: true, roughness: 0.6 });

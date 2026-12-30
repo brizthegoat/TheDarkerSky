@@ -24,6 +24,7 @@ import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
 import { pause } from '../ui/menus.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
+import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
 import { entryNear } from '../world/entries.js';
 import { linkNear, truckNear } from '../world/travel.js';
@@ -131,10 +132,11 @@ export function bootInput() {
   addEventListener('keydown', e => {
     if (modOpen) {
       if (e.code === 'Escape' || e.code === cfg.key.mods) closeMods();
+      else if (e.code === cfg.key.swap && !/INPUT|SELECT/.test(e.target.tagName)) swapGun(true);
       return;
     }
     if (e.code === 'Escape') return pause();
-    if (paused) return;
+    if (stopped()) return;
     if (press(e.code, true, e.repeat)) e.preventDefault();
   });
   addEventListener('keyup', e => press(e.code, false));
@@ -142,7 +144,7 @@ export function bootInput() {
     for (const k in keys) keys[k] = false;
   });
   addEventListener('mousedown', e => {
-    if (paused) return;
+    if (paused || stopped()) return;
     e.preventDefault();
     press('Mouse' + e.button, true);
   });
@@ -153,8 +155,9 @@ export function bootInput() {
   addEventListener('contextmenu', e => e.preventDefault());
   addEventListener(
     'wheel',
-    () => {
-      if (!paused && mv.swapT <= 0) swapGun();
+    e => {
+      /* with the mod menu open the wheel scrolls the menu, and switches guns everywhere else */
+      if (modOpen ? !e.target.closest('#mods > div, #mods details') : !paused) mv.swapT <= 0 && swapGun(true);
     },
     { passive: true },
   );

@@ -142,10 +142,10 @@ export function bootSounds() {
         b = bank('step-' + s, 6, STEP_[s]);
       play(
         b,
-        (run ? 0.5 : 0.3) * ({ stone: 3, wood: 1.7, metal: 2, soft: 2.2, mud: 1.5, grass: 0.8, leaf: 0.75 }[s] || 1),
-        jit(run ? 1.04 : 0.96, 0.08),
+        (run ? 0.2 : 0.12) * ({ stone: 2.4, wood: 1.6, metal: 1.4, soft: 2.2, mud: 1.5, grass: 1.3, leaf: 1.3 }[s] || 1),
+        jit(run ? 0.92 : 0.86, 0.07),
       );
-      if (s === 'stone' || s === 'metal') play(b, run ? 0.16 : 0.09, 1, wet);
+      if (s === 'stone' || s === 'metal') play(b, run ? 0.05 : 0.03, 1, wet);
     }),
     jump: quiet(() => {
       N(0, 0.12, 0.16, 'bandpass', 500, 1000, 1, null, 0.03);

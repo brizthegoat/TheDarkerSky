@@ -1,6 +1,6 @@
 /* What to do now, and the guide in the menu */
 import { jarDone, jarGoal } from './souls.js';
-import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen, extra } from '../core/state.js';
+import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
 import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
 import { funGoal } from './funland.js';
@@ -129,7 +129,7 @@ export function guideSteps() {
       'Feed the Stone of Iron',
       'The stone is cold. Set it on the pedestal in the same chapel and kill inside the ring: every soul flies into the bowl. When the bowl is full, take the stone back.',
       jarDone(2),
-      extra.j[2].p === 1 ? extra.j[2].n + ' of ' + extra.j[2].m : '',
+      '',
     ],
     [
       'Side job: Station Nine',
@@ -171,7 +171,7 @@ export function guideSteps() {
       'Wake the heart of the organ',
       'With all seven tickets, go to the pedestal beside the carousel and set the brass heart down. Fill it with souls. It leaks when nobody stays close, so hold the spot.',
       jarDone(3),
-      extra.j[3].p === 1 ? extra.j[3].n + ' of ' + extra.j[3].m : '',
+      '',
     ],
     [
       'Side fun: the back lot',

@@ -1,4 +1,5 @@
 /* Every message in both directions */
+import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
 import { showPing } from '../player/ping.js';
@@ -103,6 +104,7 @@ export function hostMessage(d) {
       p.z = d.z;
       p.yaw = d.yaw;
       p.using = !!d.using;
+      p.hold = !!d.hold;
       p.sh = !!d.sh;
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
@@ -285,6 +287,7 @@ export function guestMessage(d) {
       zb.z = z;
       zb.y = y;
     }
+    if (kind !== zb.kind) cripple(zb);
     zb.rise = rise;
     zb.down = !!(dn & 1);
     zb.act = (dn >> 1) & 3;

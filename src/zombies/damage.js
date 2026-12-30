@@ -1,16 +1,17 @@
 /* Everything that hurts a zombie ends up here */
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
+import { rnd } from '../core/math.js';
 import { P, Z, dropLeft, isHost, me, pw, round, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, CHEW } from '../data/perks.js';
-import { BRUTE, KEEPER, RINGER } from '../data/zombies.js';
+import { BRUTE, KEEPER, NORMAL, RINGER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { scav } from '../player/inventory.js';
 import { maxHp } from '../player/players.js';
-import { removeZombie } from './zombies.js';
+import { cripple, removeZombie } from './zombies.js';
 
 export function damage(pi, id, dmg, head, gun) {
   const z = Z.get(id),
@@ -52,6 +53,14 @@ export function hitZ(z, dmg, p, reward, head, how) {
   if (z.kind >= KEEPER) dmg = Math.min(dmg, z.max * 0.09);
   /* a hit that takes a good piece of somebody stops them for a moment */
   if (z.kind < BRUTE && dmg > (z.full || 200) * 0.3 && how !== 'fire') z.stag = Math.max(z.stag || 0, 0.32);
+  /* a blast sometimes only takes the legs. Ordinary ones alone, and never twice */
+  if (how === 'blast' && z.kind === NORMAL && !z.st && !z.show && Math.random() < 0.15) {
+    cripple(z);
+    z.hp = z.full = (z.full || 100) / 2;
+    z.speed = rnd(1, 1.4) + Math.min(round * 0.05, 0.7);
+    gain(p, 10);
+    return;
+  }
   z.hp -= dmg;
   if (how !== 'fire' || Math.random() < 0.14) gain(p, 10);
   if (z.hp <= 0) {

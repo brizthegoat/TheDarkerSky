@@ -157,17 +157,14 @@ export const STEP_ = {
   grass: () =>
     sample(0.26, (d, r) => {
       hitNoise(d, r, 0.01, 240, 0.035, 4);
-      grains(d, r, 0, 0.2, 60, 2400, 1.5);
-      grains(d, r, 0.08, 0.24, 26, 1700, 1.2);
+      hitNoise(d, r, 0.03, 620, 0.03, 0.9);
+      grains(d, r, 0, 0.16, 12, 900, 0.35);
     }),
   leaf: () =>
     sample(0.3, (d, r) => {
       hitNoise(d, r, 0.01, 240, 0.032, 3.4);
-      grains(d, r, 0, 0.22, 46, 2000, 2.2);
-      for (let k = 0; k < 4; k++) {
-        const t = 0.01 + Math.random() * 0.2;
-        hitNoise(d, r, t, 5200, 0.0022, 0.8);
-      }
+      hitNoise(d, r, 0.03, 760, 0.032, 0.9);
+      grains(d, r, 0, 0.2, 14, 1300, 0.45);
     }),
   stone: () =>
     sample(0.22, (d, r) => {

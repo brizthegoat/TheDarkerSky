@@ -723,3 +723,16 @@ body::after {
   height: 64px;
   margin-left: 8px;
 }
+#held {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000a;
+  color: #e8e0cc;
+  font-size: 28px;
+  z-index: 5;
+}
+#held[hidden] {
+  display: none;
+}

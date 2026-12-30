@@ -1,4 +1,5 @@
 /* What the host tells the friend thirty times a second */
+import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
 import {
@@ -73,6 +74,7 @@ export function snapshot() {
       bleed: p.bleed | 0,
       on: p.on,
       pose: p.pose,
+      hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),
       kills: p.kills | 0,
