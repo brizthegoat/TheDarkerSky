@@ -49,6 +49,8 @@ const M={
 };
 /* leaf cards are lit the same from both sides, otherwise half of them turn black */
 for(const m of[M.needles,M.tuft,M.deadTuft]){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))};m.customProgramCacheKey=()=>'leaf'}
+/* what each floor sounds like underfoot */
+for(const[k,l]of Object.entries({wood:['floor','wood','dark'],stone:['slab','stone','asphalt','tileK','tileB','brick'],soft:['carpet','rug','cloth','linen','blue'],mud:['mud','wet'],metal:['rust','metal']}))for(const m of l)M[m].userData.surf=k;
 const tints=new Map();
 function tint(m,color){const k=m.uuid+color;if(!tints.has(k)){const c=m.clone();c.color.set(color);tints.set(k,c)}return tints.get(k)}
 
@@ -59,8 +61,11 @@ function beginArea(o){building=Object.assign({group:new THREE.Group(),walls:[],l
 /* glue still pieces together by material and by 24 m tile, so a detailed map stays cheap to draw */
 function endArea(){
   const g=building.group,bins=new Map(),nm=new THREE.Matrix3(),v=new THREE.Vector3();g.updateMatrixWorld(true);
+  /* remember flat pieces near the ground: footsteps look them up */
+  const bb=new THREE.Box3(),floors=building.floors=[];
   const found=[];(function walk(o){if(o.userData.live)return;if(o.isMesh)found.push(o);o.children.forEach(walk)})(g);
-  for(const o of found){v.setFromMatrixPosition(o.matrixWorld);const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0)+Math.floor(v.x/24)+','+Math.floor(v.z/24);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o)}
+  for(const o of found){const sf=o.material.userData.surf;if(sf){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z;if(bb.max.y<.4&&bb.max.y>-.05&&bb.max.y-bb.min.y<.35&&w*d>.35&&w>.28&&d>.28&&w*d<3000)floors.push([bb.min.x,bb.max.x,bb.min.z,bb.max.z,bb.max.y,sf])}
+    v.setFromMatrixPosition(o.matrixWorld);const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0)+Math.floor(v.x/24)+','+Math.floor(v.z/24);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o)}
   for(const list of bins.values()){let nv=0,ni=0;for(const o of list){const a=o.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
     const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=new Uint32Array(ni);let pv=0,pi=0;
     for(const o of list){const a=o.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
@@ -90,6 +95,8 @@ function profile(pts,width,m,parent,bevel){const s=new THREE.Shape();pts.forEach
 /* colliders: axis aligned boxes: x0 x1 z0 z1, bottom y0, top h. shot = height that stops bullets when lower than h */
 const collider=(w,y0,h,d,x,z,extra)=>{const c=Object.assign({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0,h},extra);walls.push(c);return c};
 function solid(w,h,d,m,x,z,extra){box(w,h,d,m,x,h/2,z);return collider(w,0,h,d,x,z,extra)}
+/* top flat piece under a point, or the bare ground of that map */
+function surfaceAt(q){if(q.y>.4)return'wood';let y=-9,s=null;for(const f of AREAS[area].floors)if(f[4]>=y&&q.x>f[0]&&q.x<f[1]&&q.z>f[2]&&q.z<f[3]){y=f[4];s=f[5]}return s||AREAS[area].bare||'grass'}
 const TALL={noClimb:true};
 const barrier=(w,d,x,z,shot)=>collider(w,0,9,d,x,z,{noClimb:true,shot:shot||0});
 function floor(w,d,m,x,z,y,rep){const geo=new THREE.PlaneGeometry(w,d),uv=geo.attributes.uv,s=rep||3;for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*w/s,uv.getY(i)*d/s);
@@ -136,6 +143,10 @@ function tufts(n,pick,m,size){const q=[];for(let i=0;i<n;i++){const p=pick();if(
   const b=cards(q,m||M.tuft,0,0,0,1);b.castShadow=false;b.geometry.attributes.normal.array.forEach((_,i,a)=>a[i]=i%3===1?1:0)}
 
 /* ---------- vehicles ---------- */
+/* something can be lying under here: both sides are ways out. nx,nz points out of one side, r is how far */
+const under=(x,z,nx,nz,r)=>{for(const s of[-1,1])(building.cars=building.cars||[]).push({x,z,nx:nx*s,nz:nz*s,r})};
+/* and up in here */
+const perch=(x,z)=>{const a=sr()*TAU;(building.perches=building.perches||[]).push([x+Math.cos(a)*1.25,z+Math.sin(a)*1.25])};
 function wheel(x,y,z,r,w,parent){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.x=Math.PI/2;parent.add(g);cyl(r,r,w,M.rubber,0,0,0,g,20);cyl(r*0.58,r*0.58,w+0.03,M.chrome,0,0,0,g,14);cyl(r*0.2,r*0.2,w+0.06,M.black,0,0,0,g,8)}
 function car(x,z,color,ry,type,lights){const g=group(x,z,ry),paint=tint(std({metalness:0.55,roughness:0.32}),color);
   const truck=type==='pickup',wagon=type==='wagon';
@@ -148,7 +159,7 @@ function car(x,z,color,ry,type,lights){const g=group(x,z,ry),paint=tint(std({met
     for(const wx of[-1.38,1.4]){wheel(wx,.36,s*.86,.36,.24,g);cyl(.45,.45,.05,M.black,wx,.42,s*.945,g,18).rotation.x=Math.PI/2}}
   if(truck){box(1.5,.06,1.5,M.black,-1.4,1.04,0,g);for(const s of[-1,1])box(1.6,.32,.07,paint,-1.4,1.12,s*.85,g);box(.07,.32,1.7,paint,-2.18,1.12,0,g)}
   box(.05,.16,.7,M.black,2.29,.52,0,g);box(.04,.13,.42,M.white2,-2.32,.5,0,g);for(const e of[-2.3,2.28])soft(.12,.14,1.8,M.chrome,e,.44,0,g,.05);
-  const along=Math.abs(Math.cos(ry||0))>0.7;collider(along?4.6:2,0,1.5,along?2:4.6,x,z);if(lights){const d=ry||0;glowAt(x+Math.cos(d)*3.6,.8,z-Math.sin(d)*3.6,0xffe2b0,1.2,10)}return g}
+  const along=Math.abs(Math.cos(ry||0))>0.7;collider(along?4.6:2,0,1.5,along?2:4.6,x,z);under(x,z,along?0:1,along?1:0,1.75);if(lights){const d=ry||0;glowAt(x+Math.cos(d)*3.6,.8,z-Math.sin(d)*3.6,0xffe2b0,1.2,10)}return g}
 function armyTruck(x,z,dir){const g=group(x,z,dir>0?0:Math.PI);
   box(7,.28,1.1,M.black,0,.95,0,g);
   profile([[1.5,1],[1.5,2.7],[2.1,2.75],[2.45,1.95],[3.55,1.8],[3.65,1]],2.1,M.army,g,.06);
@@ -162,7 +173,7 @@ function armyTruck(x,z,dir){const g=group(x,z,dir>0?0:Math.PI);
   for(const s of[-1,1])box(4.4,.08,.45,M.wood,-1,1.8,s*.9,g);
   for(const[wx]of[[2.6],[-1.4],[-2.75]])for(const s of[-1,1])wheel(wx,.6,s*1.08,.6,.36,g);
   box(1.1,.08,2.1,M.wood,-3.7,.7,0,g);soft(.9,.5,.4,M.army,.7,1,1.2,g,.08);
-  collider(7.4,0,3.4,2.7,x,z,{noClimb:true});
+  collider(7.4,0,3.4,2.7,x,z,{noClimb:true});under(x-dir*1.5,z,0,1,2.1);
   for(const s of[-1,1])glowAt(x+dir*5,1.4,z+s*.6,0xffdca0,.9,12);return g}
 
 /* ---------- shared props ---------- */

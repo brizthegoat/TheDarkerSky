@@ -4,7 +4,7 @@ const nightSky=canvasTex(1024,(g,s)=>{const k=g.createLinearGradient(0,0,0,s/2);
   
   const m=g.createRadialGradient(660,300,4,660,300,70);m.addColorStop(0,'rgba(200,214,240,.55)');m.addColorStop(1,'rgba(120,150,200,0)');g.fillStyle=m;g.fillRect(560,200,200,200);g.fillStyle='#e6ebf5';g.beginPath();g.ellipse(660,300,9,18,0,0,TAU);g.fill();
   for(let i=0;i<70;i++)softCloud(g,sr()*s,330+sr()*150,30+sr()*70,5+sr()*16,sr()<.5?'#5a6880':'#04070c',.16+sr()*.2);HILLS(g,s,.505,'#070b10')});
-beginArea({name:'home',bounds:[-70,70,-52,51],spawn:[-.4,10,.95],fog:0x0c121c,density:.017,hemi:[0x8ea6cc,0x2a2018,.5],sun:[0xaec4ee,1,-18,38,-30],sky:nightSky,
+beginArea({name:'home',bare:'grass',bounds:[-70,70,-52,51],spawn:[-.4,10,.95],fog:0x0c121c,density:.017,hemi:[0x8ea6cc,0x2a2018,.5],sun:[0xaec4ee,1,-18,38,-30],sky:nightSky,
   /* bare ground they can dig out of. Indoors they only come through windows */
   spawns:[[-14,-15],[14,-15],[-14,-3],[13,-4],[0,-14],[-12,5],[-33,-36],[34,-37],[-33,-21],[33,-21],[-12,-37],[9.5,-36],[-25,-24],[0,-33],[-62,-36],[62,-37],[-60,-22],[37,-24],[-45,-10],[45,-12],[-27,-7],[34,-5],[-58,-10],[60,-8],
    [-14,18],[13,17],[-24,26],[24.5,29],[-24,46],[19.5,46.5],[5,27.5],[-14,40],[8,46],[3,22]]});
@@ -264,7 +264,7 @@ mailbox(-20.6,RZ-RW/2-2.9,1,'11');mailbox(4.2,RZ-RW/2-2.9,1,'13');mailbox(21,RZ-
 swingSet(11.5,-38,0);barrier(3.8,.6,11.5,-38);{const x=-32,z=-37.6;cyl(1.5,1.5,.05,M.black,x,.7,z,null,24);put(new THREE.TorusGeometry(1.5,.06,6,28),M.blue,x,.72,z).rotation.x=Math.PI/2;for(let i=0;i<6;i++)rod(x+Math.cos(i*1.05)*1.45,.7,z+Math.sin(i*1.05)*1.45,x+Math.cos(i*1.05)*1.45,0,z+Math.sin(i*1.05)*1.45,.03,M.chrome);collider(2.6,0,.72,2.6,x,z)}
 bike(-27,-35.2,1,M.teal);bike(6,-34.4,2.2,M.yellow,true);lawnChair(18,-36,.6,M.blue);lawnChair(16.8,-35.6,-.2,M.blue);grill(17.5,-38.4);gnome(23,-37.8);gnome(22,-37.4);gnome(-1.2,-37);bball(-10.8,-39.6,0);soft(.55,.3,.25,M.blue,17.3,.15,-34.8,null,.05);
 {const g=group(28.4,-35.6,0);box(.08,.9,.06,M.white,-.5,.45,0,g);box(.08,.9,.06,M.white,.5,.45,0,g);sign(['FOR SALE'],1.1,.55,'#c9c6ba','#7a1c14',0,.85,.05,0,g);sign(['FOR SALE'],1.1,.55,'#c9c6ba','#7a1c14',0,.85,-.05,Math.PI,g)}
-for(const[x,z,s]of[[-37.5,-34.5,1.1],[13.6,-39.6,1.2],[35.5,-34.5,1.1],[-13,-34.6,.9],[-62,-39,1.3],[41,-39,1.1],[62.5,-39.4,1.2]]){deadTree(x,z,s);collider(.6,0,9,.6,x,z,TALL)}hedge(9.5,17,-40.3);
+for(const[x,z,s]of[[-37.5,-34.5,1.1],[13.6,-39.6,1.2],[35.5,-34.5,1.1],[-13,-34.6,.9],[-62,-39,1.3],[41,-39,1.1],[62.5,-39.4,1.2]]){deadTree(x,z,s);collider(.6,0,9,.6,x,z,TALL);perch(x,z)}hedge(9.5,17,-40.3);
 /* neighbor yards on your side, seen over the pickets */
 for(const[a,b]of[[-66,-56.2],[-53.8,-50],[-46,-31],[-27.8,-23.3],[-19.5,-16.2],[16.2,19.5],[23.3,27.8],[30.2,50],[50.2,53.8],[56.2,60.7],[64.5,66]])picket(a,-18.2,b,-18.2);swingSet(-31,-9,.5);lawnChair(-26,-4,3,M.yellow);gnome(-25,-14);bin(-24,-16.6);bike(-28,-13,.3,M.blue,true);for(const[x,z,s]of[[-35,-12,1.2],[34,-10,1.3],[25.4,-14,.9],[-42,-9,1.2],[-61,-13,1.1],[43,-7,1.4]]){deadTree(x,z,s);collider(.6,0,9,.6,x,z,TALL)}for(const[x,z,q]of[[-46,-15,.4],[47,-13.5,2.2],[-63,-5,1.2]])bike(x,z,q,M.teal,true);lawnChair(-43,-4,2.8,M.blue);lawnChair(38.5,-5,3.4,M.red);bball(40,-1.2,0);swingSet(-62.6,-9,1.5);mailbox(-49,-18.9,-1,'10');mailbox(49.2,-18.9,-1,'18');
 for(let i=0;i<9;i++)soft(.5,.4,.4,[M.bread,M.cloth,M.wood][i%3],24.2+sr()*2.6,.2,-4-sr()*4,null,.03).rotation.y=sr()*3;sofa(25.6,-9.6,2.4,2.2,M.green);walls.pop();soft(.6,.8,.6,M.white2,32,.4,-7,null,.04).rotation.z=.9;sign(['KEEP OUT'],1.1,.5,'#b9b19a','#8a1f18',27.2,1.7,1.28,Math.PI);
@@ -275,7 +275,7 @@ function jersey(x,z,ry){const g=group(x,z,ry);const s=profile([[-.32,0],[-.32,.1
 for(const s of[-1,1]){const x=s*66;for(let z=-39.5;z<-19;z+=2.5)jersey(x+(sr()-.5)*.3,z,(sr()-.5)*.12);barrier(1,25,x,-30.3,.9);picket(x,-18.2,x,2);wire(x+s*1.3,-41,x+s*1.3,-19,0,.5);sandbags(x+s*2.6,RZ,8,4,Math.PI/2,0,true);
   for(const z of[RZ-3,RZ+3]){const g=group(x-s*.8,z,s>0?-Math.PI/2:Math.PI/2);for(const a of[-.8,.8])box(.08,1.2,.08,M.wood,a,.6,0,g);box(2,.28,.05,M.white2,0,1.05,.05,g);for(let i=0;i<4;i++)box(.24,.285,.055,M.orange,-.75+i*.5,1.05,.052,g);box(.12,.16,.12,M.redlit,.8,1.3,0,g)}
   const g=group(x-s*.5,RZ,s>0?-Math.PI/2:Math.PI/2);sign(['ROAD CLOSED','QUARANTINE LINE'],2.6,1,'#b9b7a8','#8a1f18',0,1.9,0,0,g);for(const a of[-1.1,1.1])box(.08,2.3,.08,M.metal,a,1.15,-.05,g);glowAt(x-s*1.5,1.6,RZ,0xff4a2c,1,11,.6);fire(x+s*3.6,.7,RZ-5.4,1.1,1.4);cyl(.3,.3,.8,M.rust,x+s*3.6,.4,RZ-5.4)}
-car(-71,RZ+1.5,0x3a3c34,1.2);car(72.5,RZ-2,0x4a3a30,-.9,'wagon');for(const s of[-1,1])for(const z of[-34.6,-20.8])entry({x:s*65.3,z,ry:-s*Math.PI/2,w:1.7,y0:.95,y1:2.1,look:'gap',out:3.4});
+car(-71,RZ+1.5,0x3a3c34,1.2);car(72.5,RZ-2,0x4a3a30,-.9,'wagon');for(const s of[-1,1])for(const z of[-34.6,-20.8])entry({x:s*62.8,z,ry:-s*Math.PI/2,w:1.7,y0:.95,y1:2.1,look:'rubble',out:3.4});
 /* the draft truck and its checkpoint, parked by the east roadblock */
 const TRUCK={x:56,z:-27.2,cost:3000};armyTruck(TRUCK.x,TRUCK.z,1);
 sandbags(49.5,-31.8,4,4,0);sandbags(51.3,-31.2,1.4,4,Math.PI/2);crate(59.5,-32.2,1,M.army);crate(60.6,-32,.9,M.army);crate(60,-32.1,.7,M.wood,1);barrel(63.3,-23.4,M.army);barrel(62.6,-23.1,M.rust,true);
@@ -305,7 +305,7 @@ const trailD=(x,z)=>{let m=99;for(let i=0;i<TRAIL.length-1;i++)m=Math.min(m,segD
 for(let i=0;i<TRAIL.length-1;i++){const a=TRAIL[i],b=TRAIL[i+1],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.9);for(let k=0;k<n;k++){const p=cyl(1,1,.004,M.mud,a[0]+(b[0]-a[0])*k/n+(sr()-.5)*.4,.012+((i*3+k)%7)*.0012,a[1]+(b[1]-a[1])*k/n+(sr()-.5)*.4,null,11);p.scale.set(.85+sr()*.35,1,.85+sr()*.35);p.castShadow=false}}
 const CLEAR=[[-9,36,4.2],[17.5,39.5,5.2],[-20,30,3],[-26,24,2.2],[-26,41,2.2],[26,23,2.2],[26,45,2.2],[-13,48,2.2],[7,48,2.2]],trees=[];
 const okTree=(x,z,gap)=>trees.every(t=>Math.hypot(t[0]-x,t[1]-z)>gap);
-for(let i=0;i<900&&trees.length<112;i++){const x=-27+sr()*54,z=22+sr()*27.5;if(trailD(x,z)<1.9||CLEAR.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2])||!okTree(x,z,2.5))continue;trees.push([x,z]);const s=.8+sr()*.75;if(sr()<.72)pine(x,z,s);else deadTree(x,z,.9+sr()*.6);collider(.55,0,9,.55,x,z,TALL)}
+for(let i=0;i<900&&trees.length<112;i++){const x=-27+sr()*54,z=22+sr()*27.5;if(trailD(x,z)<1.9||CLEAR.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2])||!okTree(x,z,2.5))continue;trees.push([x,z]);const s=.8+sr()*.75;if(sr()<.72)pine(x,z,s);else deadTree(x,z,.9+sr()*.6);collider(.55,0,9,.55,x,z,TALL);if(trees.length%3===0)perch(x,z)}
 /* thick forest you only look into */
 {let n=0;for(let i=0;i<2600&&n<210;i++){const x=-72+sr()*144,z=12+sr()*66;if(x>-28.8&&x<28.8&&z<50.8)continue;if([[-30,24],[-30,41],[30,23],[30,45],[-13,52],[7,52]].some(q=>Math.hypot(q[0]-x,q[1]-z)<2.4))continue;if(z<18&&Math.abs(x)<68)continue;if(!okTree(x,z,2.7))continue;trees.push([x,z]);n++;pine(x,z,1+sr()*.9,true)}for(let i=0;i<84;i++)pine(-100+i*2.4+sr()*1.5,-57-sr()*13,1+sr()*.7,true)}
 for(let i=0;i<70;i++){const x=-27+sr()*54,z=21+sr()*28;if(trailD(x,z)>1.7&&!CLEAR.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]))bush(x,z,.6+sr()*.6)}
@@ -314,8 +314,8 @@ tufts(1500,()=>{const x=-66+sr()*132,z=-17.8+sr()*17;return (Math.abs(x-3)<1.8||
 /* wire fence marks the edge */
 function wireFence(x0,z0,x1,z1){const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/3);for(let i=0;i<=n;i++)cyl(.05,.06,1.3,M.bark,x0+(x1-x0)*i/n,.65,z0+(z1-z0)*i/n,null,6);for(const y of[.4,.75,1.1])rod(x0,y,z0,x1,y,z1,.01,M.metal).castShadow=false}
 wireFence(-28,14,-28,50);wireFence(28,14,28,50);wireFence(-28,50,28,50);barrier(.4,36,-28,32);barrier(.4,36,28,32);barrier(56,.4,0,50);
-/* broken stretches of fence, boarded up */
-for(const[x,z,ry]of[[-27.7,24,Math.PI/2],[-27.7,41,Math.PI/2],[27.7,23,-Math.PI/2],[27.7,45,-Math.PI/2],[-13,49.7,Math.PI],[7,49.7,Math.PI]])entry({x,z,ry,w:1.8,y0:.5,y1:1.9,look:'gap',out:3.2});
+/* burrows along the edge of the woods, plugged with rubble */
+for(const[x,z,ry]of[[-27.7,24,Math.PI/2],[-27.7,41,Math.PI/2],[27.7,23,-Math.PI/2],[27.7,45,-Math.PI/2],[-13,49.7,Math.PI],[7,49.7,Math.PI]])entry({x:x+Math.sin(ry)*1.9,z:z+Math.cos(ry)*1.9,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
 /* fallen logs, rocks, stumps */
 for(const[x,z,l,r]of[[-14,27,4,.5],[7,30,3.4,1.7],[-3,45,5,.2],[21,25,4,-.6],[-22,42,4.5,1]]){const g=group(x,z,r);const b=cyl(.3,.36,l,M.bark,0,.32,0,g,10);b.rotation.z=Math.PI/2;for(let i=0;i<4;i++)rod((sr()-.5)*l,.5,0,(sr()-.5)*l,1.1,(sr()-.5)*.8,.04,M.bark,g)}
 for(let i=0;i<36;i++){const x=-27+sr()*54,z=21+sr()*28;if(trailD(x,z)<1.6)continue;const r=.2+sr()*.5,b=put(new THREE.DodecahedronGeometry(r,1),M.stone,x,r*.3,z);b.scale.y=.65;b.rotation.set(sr(),sr()*3,sr())}

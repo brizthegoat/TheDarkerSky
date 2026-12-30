@@ -184,13 +184,13 @@ function effects(dt){
 /* ---------- weapons ---------- */
 /* mag, reserve, seconds per shot, body and head damage, recoil, hip spread, reload, aim zoom, aim speed, move speed */
 const GUNS={
- pistol:{name:'Sidearm',mag:12,res:96,rate:.17,body:35,head:90,kick:.014,spread:.012,reload:1.3,zoom:20,ads:16,move:1,auto:false,tone:180},
- smg:{name:'Ripper SMG',mag:32,res:192,rate:.068,body:28,head:62,kick:.009,spread:.028,reload:1.7,zoom:20,ads:15,move:1.05,auto:true,tone:240},
- rifle:{name:'Marauder rifle',mag:30,res:180,rate:.105,body:48,head:110,kick:.016,spread:.022,reload:2.2,zoom:26,ads:12,move:.96,auto:true,tone:150},
- shotgun:{name:'Boomstick',mag:6,res:42,rate:.75,body:32,head:48,kick:.075,spread:.075,reload:2.6,zoom:14,ads:11,move:.97,auto:false,tone:90,pellets:8,range:22},
- ballista:{name:'Ballista',mag:7,res:35,rate:1.15,body:350,head:900,kick:.085,spread:.07,reload:2.8,zoom:30,ads:10,move:.95,auto:false,tone:110,pierce:3},
- lmg:{name:'Hellcat LMG',mag:100,res:300,rate:.088,body:46,head:100,kick:.013,spread:.038,reload:4.2,zoom:22,ads:7,move:.83,auto:true,tone:130},
- ray:{name:'Ray pistol',mag:20,res:160,rate:.33,body:1100,head:1100,kick:.028,spread:.004,reload:2.4,zoom:18,ads:14,move:1,auto:false,tone:900,splash:2.6}
+ pistol:{name:'Sidearm',mag:12,res:96,rate:.17,body:35,head:90,kick:.014,spread:.012,reload:1.3,zoom:24,ads:16,move:1,auto:false,tone:180},
+ smg:{name:'Ripper SMG',mag:32,res:192,rate:.068,body:28,head:62,kick:.009,spread:.028,reload:1.7,zoom:25,ads:15,move:1.05,auto:true,tone:240},
+ rifle:{name:'Marauder rifle',mag:30,res:180,rate:.105,body:48,head:110,kick:.016,spread:.022,reload:2.2,zoom:30,ads:12,move:.96,auto:true,tone:150},
+ shotgun:{name:'Boomstick',mag:6,res:42,rate:.75,body:32,head:48,kick:.075,spread:.075,reload:2.6,zoom:19,ads:11,move:.97,auto:false,tone:90,pellets:8,range:22},
+ ballista:{name:'Ballista',mag:7,res:35,rate:1.15,body:350,head:900,kick:.085,spread:.07,reload:2.8,zoom:36,ads:10,move:.95,auto:false,tone:110,pierce:3},
+ lmg:{name:'Hellcat LMG',mag:100,res:300,rate:.088,body:46,head:100,kick:.013,spread:.038,reload:4.2,zoom:26,ads:7,move:.83,auto:true,tone:130},
+ ray:{name:'Ray pistol',mag:20,res:160,rate:.33,body:1100,head:1100,kick:.028,spread:.004,reload:2.4,zoom:22,ads:14,move:1,auto:false,tone:900,splash:2.6}
 };
 //@include guns.js
 
@@ -244,24 +244,41 @@ function startRound(n){
 }
 const pathAt=(x,z)=>dist[cellAt(x,z)];
 /* everywhere they can come from right now: only spots near the players' path are live, far ones switch off */
-function liveSpots(alive){const a=AREAS[area],s=[];
-  a.entries.forEach((e,i)=>{const d=pathAt(e.x+e.nx*.95,e.z+e.nz*.95);if(d>=0)s.push({e,i,d:d*.8})});
-  for(const[x,z]of a.spawns){const d=pathAt(x,z);if(d>=0&&alive.every(p=>Math.hypot(p.x-x,p.z-z)>7))s.push({x,z,d:d+8})}
-  s.sort((p,q)=>p.d-q.d);const near=s.filter(q=>q.d<68);return near.length>=3?near.slice(0,9):s.slice(0,4)}
+function liveSpots(alive){const a=AREAS[area],s=[],seen=(x,z)=>alive.every(p=>Math.hypot(p.x-x,p.z-z)>6);
+  a.entries.forEach((e,i)=>{const d=pathAt(e.x+e.nx*.95,e.z+e.nz*.95);if(d>=0)s.push({how:e.look==='rubble'?'hole':'window',e,i,d:d*.85})});
+  for(const[x,z]of a.spawns){const d=pathAt(x,z);if(d>=0&&seen(x,z))s.push({how:'ground',x,z,d:d+6})}
+  for(const[x,z]of a.perches||[]){const d=pathAt(x,z);if(d>=0&&seen(x,z))s.push({how:'tree',x,z,d:d+4})}
+  for(const c of a.cars||[]){const x=c.x+c.nx*c.r,z=c.z+c.nz*c.r,d=pathAt(x,z);if(d>=0&&alive.every(p=>Math.hypot(p.x-x,p.z-z)>3))s.push({how:'car',c,x,z,d:d+4})}
+  s.sort((p,q)=>p.d-q.d);const near=s.filter(q=>q.d<68);return near.length>=3?near:s.slice(0,4)}
+/* how often each way in is picked, when it is close enough to use */
+const WAYS={window:5,hole:3,ground:1.5,tree:2,car:2.5};
 function spawnZombie(){
   const alive=P.filter(p=>p.on&&!p.dead);if(!alive.length)return false;
   const spots=liveSpots(alive);if(!spots.length)return false;
-  const doors=spots.filter(q=>q.e),holes=spots.filter(q=>!q.e),from_=doors.length&&(!holes.length||Math.random()<.68)?doors:holes,s=from_[Math.random()*from_.length|0],D=DIFF[diff];
-  let kind=NORMAL;if(brutes>0&&!s.e&&round>=5){kind=BRUTE;brutes--}else{const r=Math.random();if(round>=3&&r<Math.min(.05+round*.012,.16))kind=CRAWLER;else if(round>=4&&r>1-Math.min(.03+round*.012,.17))kind=SCREAMER}
-  const zb=addZombie(nextId++,kind);
-  if(s.e){const e=s.e,o=e.out+rnd(-.2,.5),k=rnd(-.8,.8)*(e.look==='dugout'?.4:1);zb.st=1;zb.ei=s.i;zb.x=zb.tx=e.x-e.nx*o+e.nz*k;zb.z=zb.tz=e.z-e.nz*o-e.nx*k;zb.rise=e.look==='dugout'?.1:1.3}
-  else{zb.x=zb.tx=s.x+rnd(-.3,.3);zb.z=zb.tz=s.z+rnd(-.3,.3);zb.rise=1.3}
-  zb.hp=(60+round*22)*D.hp*(kind===BRUTE?9+round*.4:kind===CRAWLER?.7:kind===SCREAMER?.8:1);if(!s.e||s.e.look!=='dugout')spray(new THREE.Vector3(zb.x,.1,zb.z),dirt,14,1.6);
+  const kinds=[...new Set(spots.map(q=>q.how))];let pick=Math.random()*kinds.reduce((n,k)=>n+WAYS[k],0),how=kinds[0];for(const k of kinds){pick-=WAYS[k];if(pick<=0){how=k;break}}
+  const D=DIFF[diff];let kind=NORMAL;if(brutes>0&&round>=5){const h=spots.filter(q=>q.how==='ground'||q.how==='tree');if(h.length){kind=BRUTE;brutes--;how=h[Math.random()*h.length|0].how}}
+  if(kind!==BRUTE){const r=Math.random();if(round>=3&&r<Math.min(.05+round*.012,.16))kind=CRAWLER;else if(round>=4&&r>1-Math.min(.03+round*.012,.17))kind=SCREAMER}
+  const list=spots.filter(q=>q.how===how).slice(0,5),s=list[Math.random()*list.length|0],zb=addZombie(nextId++,kind),at=(x,z)=>{zb.x=zb.tx=x;zb.z=zb.tz=z};zb.rise=0;
+  if(how==='window'){const e=s.e,o=e.out+rnd(-.2,.5),k=rnd(-.8,.8)*(e.look==='dugout'?.4:1);zb.st=1;zb.ei=s.i;at(e.x-e.nx*o+e.nz*k,e.z-e.nz*o-e.nx*k);zb.rise=e.look==='dugout'?.1:1.3}
+  else if(how==='hole'){zb.st=1;zb.ei=s.i;at(s.e.x,s.e.z);zb.y=-2.4}
+  else if(how==='tree'){zb.st=3;zb.vy=0;at(s.x,s.z);zb.y=kind===BRUTE?5:6.4;zb.yaw=rnd(0,6)}
+  else if(how==='car'){zb.st=4;zb.ct=0;zb.car=s.c;at(s.c.x,s.c.z);zb.yaw=Math.atan2(-s.c.nx,-s.c.nz)}
+  else{at(s.x+rnd(-.3,.3),s.z+rnd(-.3,.3));zb.rise=1.3}
+  zb.hp=(60+round*22)*D.hp*(kind===BRUTE?9+round*.4:kind===CRAWLER?.7:kind===SCREAMER?.8:1);if(how==='ground'||how==='window'&&s.e.look!=='dugout')spray(new THREE.Vector3(zb.x,.1,zb.z),dirt,14,1.6);
   const sprint=round>=4&&Math.random()<Math.min(.08*(round-3),.4);zb.speed=(kind===BRUTE?1.35+Math.min(round*.05,.9):kind===CRAWLER?rnd(1.5,2.1):kind===SCREAMER?rnd(4.7,5.4):sprint?rnd(3.6,4.4):rnd(1.1,1.7)+Math.min(round*.08,1))*D.speed;if(kind===SCREAMER||kind===BRUTE){S.roar(zb.x,zb.z,kind);send({t:'roar',x:r2(zb.x),z:r2(zb.z),k:kind})}return true;
 }
 /* outside a window: walk up, rip the boards off one by one, climb in */
+function arriving(z,dt){z.act=0;
+  if(z.st===3){/* drops out of a tree, lands hard, takes a second to get up */if(z.land>0){z.land-=dt;z.act=3;if(z.land<=0)z.st=0;return}z.vy-=15*dt;z.y+=z.vy*dt;if(z.y<=0){z.y=0;z.land=.75}return}
+  /* drags itself out from under a car */z.act=3;z.ct+=dt/(z.kind===SCREAMER?.9:1.9);const k=Math.min(1,z.ct),c=z.car;z.x=c.x+c.nx*c.r*k;z.z=c.z+c.nz*c.r*k;z.y=0;if(k>=1)z.st=0}
+/* under the rubble: throw the pieces off one at a time, then climb out */
+function digging(z,dt,up,e){
+  if(z.st===1){const first=![...Z.values()].some(o=>o!==z&&o.ei===z.ei&&(o.st===1||o.st===2)&&o.id<z.id);z.x=e.x;z.z=e.z;const want=first?-1.02+(e.boards<3?.2:0):-2.4;z.y+=(want-z.y)*Math.min(1,dt*2.5);if(!first)return;z.act=1;
+    const prey=up.find(p=>Math.hypot(p.x-e.x,p.z-e.z)<1.05&&p.y<.6);if(prey){z.yaw=Math.atan2(-(prey.x-z.x),-(prey.z-z.z));if(z.atk<=0){z.atk=1.5;strike(prey,z)}}
+    if(e.boards>0){z.tear=(z.tear===undefined?rnd(.8,1.5):z.tear)-dt;if(z.tear<=0){z.tear=rnd(1.1,1.9);e.boards--}}else if(e.climb<=0){z.st=2;z.ct=0;z.y0_=z.y;e.climb=.9}
+  }else{z.act=2;z.ct+=dt/(z.speed>3?.7:1.1);const k=Math.min(1,z.ct),u=k*k*(3-2*k);z.y=z.y0_*(1-Math.min(1,u*1.5));z.x=e.x+e.nx*Math.max(0,k-.45)*1.7;z.z=e.z+e.nz*Math.max(0,k-.45)*1.7;z.yaw=Math.atan2(-e.nx,-e.nz);if(k>=1){z.st=0;z.y=0;z.act=0}}}
 function atEntry(z,dt,up){
-  const e=AREAS[area].entries[z.ei];z.act=0;
+  const e=AREAS[area].entries[z.ei];z.act=0;if(e.look==='rubble')return digging(z,dt,up,e);
   if(z.st===1){
     const n=[...Z.values()].filter(o=>o!==z&&o.st===1&&o.ei===z.ei&&o.id<z.id).length,row=Math.floor(n/2),k=n?(n%2?.42:-.42)*Math.min(e.w,1.6)*.7:0,gx=e.x-e.nx*(.62+row*.34)+e.nz*k,gz=e.z-e.nz*(.62+row*.34)-e.nx*k,dx=gx-z.x,dz=gz-z.z,d=Math.hypot(dx,dz);
     if(d>.12){const s=Math.min(1,z.speed*dt/d);z.x+=dx*s;z.z+=dz*s}
@@ -291,6 +308,7 @@ function hostStep(dt){
   for(const z of Z.values()){
     let t=null,best=1e9;for(const p of bait.length?bait:up){const d=Math.hypot(p.x-z.x,p.z-z.z);if(d<best){best=d;t=p}}
     z.atk-=dt;z.act=0;if(z.rise>0){z.rise=Math.max(0,z.rise-dt);continue}if(z.knock>0){z.knock-=dt;z.down=z.knock>0;const gk=groundAt(z,0.3);z.y=Math.max(gk,z.y-8*dt);continue}z.down=false;if(!t)continue;
+    if(z.st>=3){arriving(z,dt);continue}
     /* left far behind: go back under and come up closer */
     z.far=(z.st===1?pathAt(AREAS[area].entries[z.ei].x+AREAS[area].entries[z.ei].nx*.95,AREAS[area].entries[z.ei].z+AREAS[area].entries[z.ei].nz*.95):pathAt(z.x,z.z))>95&&best>32&&!bait.length?(z.far||0)+dt:0;if(z.far>5){Z.delete(z.id);dropCorpse(z.c.root);toSpawn++;continue}
     if(z.st){atEntry(z,dt,up);continue}
@@ -299,13 +317,13 @@ function hostStep(dt){
     const ax=z.x+Math.cos(Math.atan2(dz,dx))*0.65,az=z.z+Math.sin(Math.atan2(dz,dx))*0.65,led=above>0.3?topAt(ax,az,z.y+1.6):null;
     if(led&&!led.noClimb&&led.h>z.y+STEP&&led.h-z.y<=6.5){z.y=Math.min(led.h,z.y+1.8*dt);if(z.y>=led.h-STEP){z.x=ax;z.z=az;z.y=led.h}continue}
     const gz=groundAt(z,0.3);z.y=z.y>gz?Math.max(gz,z.y-8*dt):gz;
-    if(best>(t.lure?.9+(z.id%5)*.16:z.kind===BRUTE?1.5:1.1)||!clearLine(z,t)){
-      const ox=z.x,oz=z.z;let a=heading(z,t);z.yaw=Math.atan2(-Math.cos(a),-Math.sin(a));if(z.stuck>0){z.stuck-=dt;a+=(z.id%2?1:-1)*1.4}
-      z.x+=Math.cos(a)*z.speed*dt;z.z+=Math.sin(a)*z.speed*dt;
-      crowd(z,t,dt);
-      collide(z,0.3);
-      if(z.stuck<=0&&Math.hypot(z.x-ox,z.z-oz)<z.speed*dt*0.4)z.stuck=rnd(0.4,1.2);
-    }else{crowd(z,t,dt);collide(z,.3);z.act=1;if(z.atk<=0&&Math.abs(above)<1.5&&clearLine(z,t)){z.atk=z.kind===BRUTE?1.9:1.3;if(!t.lure)strike(t,z)}}
+    const stop=t.lure?.9+(z.id%5)*.16:z.kind===BRUTE?.95:.62,sees=clearLine(z,t),reach=z.kind===BRUTE?1.7:1.2;
+    if(best>stop||!sees){
+      const ox=z.x,oz=z.z,v=z.speed*(best<reach&&sees?.75:1);let a=heading(z,t);z.yaw=Math.atan2(-Math.cos(a),-Math.sin(a));if(z.stuck>0){z.stuck-=dt;a+=(z.id%2?1:-1)*1.4}
+      z.x+=Math.cos(a)*v*dt;z.z+=Math.sin(a)*v*dt;crowd(z,t,dt);collide(z,0.3);
+      if(z.stuck<=0&&best>1.6&&Math.hypot(z.x-ox,z.z-oz)<v*dt*0.4)z.stuck=rnd(0.4,1.2);
+    }else{crowd(z,t,dt);collide(z,.3)}
+    if(best<reach&&sees){z.act=1;if(z.atk<=0&&Math.abs(above)<1.5){z.atk=z.kind===BRUTE?1.9:1.3;if(!t.lure)strike(t,z)}}
   }
   P.forEach((p,i)=>{
     if(!p.on)return;p.safe-=dt;p.hurtT-=dt;p.hitT-=dt;if(p.hitT<-1)p.hitT=0;
@@ -324,8 +342,8 @@ function crowd(z,t,dt){let ahead=0;const me_=Math.hypot(t.x-z.x,t.z-z.z);
   for(const o of Z.values()){if(o===z||o.st)continue;const ex=z.x-o.x,ez=z.z-o.z,d=Math.hypot(ex,ez);const gap=z.kind===BRUTE||o.kind===BRUTE?1:.7;if(d>gap+.1)continue;if(d<gap){const k=d>.001?(gap-d)*.42/d:0;z.x+=d>.001?ex*k:rnd(-.02,.02);z.z+=d>.001?ez*k:rnd(-.02,.02)}if(d<.66&&Math.hypot(t.x-o.x,t.z-o.z)<me_-.04)ahead++}
   const want=z.kind?0:Math.min(.34,ahead*.12);z.lift=(z.lift||0)+(want-(z.lift||0))*Math.min(1,dt*3.5)}
 /* hold use at a broken window to nail boards back */
-const entryNear=p=>AREAS[area].entries.find(e=>e.boards<BOARDS&&Math.hypot(p.x-e.x,p.z-e.z)<1.9&&(e.look==='gap'||(p.x-e.x)*e.nx+(p.z-e.z)*e.nz>0));
-function boardUp(p,dt){const e=!p.down&&!p.dead&&p.using&&entryNear(p);if(!e||[...Z.values()].some(z=>z.st===2&&AREAS[area].entries[z.ei]===e)){p.nail=.45;return}p.nail=(p.nail===undefined?.45:p.nail)-dt;if(p.nail<=0){p.nail=.75;e.boards++;if((p.paid||0)<60){p.paid=(p.paid||0)+1;gain(p,10)}}}
+const entryNear=p=>AREAS[area].entries.find(e=>e.boards<BOARDS&&Math.hypot(p.x-e.x,p.z-e.z)<1.9&&(e.look==='rubble'||(p.x-e.x)*e.nx+(p.z-e.z)*e.nz>0));
+function boardUp(p,dt){const e=!p.down&&!p.dead&&p.using&&entryNear(p);if(!e||[...Z.values()].some(z=>z.st===2&&AREAS[area].entries[z.ei]===e)){p.nail=.45;return}p.nail=(p.nail===undefined?.45:p.nail)-dt;if(p.nail<=0){p.nail=.75;e.boards++;if((p.paid||0)<20){p.paid=(p.paid||0)+1;gain(p,50)}}}
 function restart(){ /* checkpoint: replay the round the team died on */
   over=false;for(const id of [...Z.keys()])removeZombie(id);
   P.forEach(p=>{p.dead=p.down=false;p.selfUp=0;p.hp=maxHp(p);p.safe=3;p.respawn=true;p.points=Math.max(p.points,500)});
@@ -355,13 +373,16 @@ function melee(){
 }
 /* sliding and sprint diving plow through; running only brushes past */
 function contact(p,dt){
-  if(p.down||p.dead||mv.mantle)return;
+  if(p.down||p.dead||mv.mantle)return;let sx=0,sz=0;
   for(const z of Z.values()){
     const dx=p.x-z.x,dz=p.z-z.z,d=Math.hypot(dx,dz);if(Math.abs(z.y-p.y)>1.2)continue;
     const kind=mv.slide>0?'slide':mv.dive>0&&mv.charge?'dive':null;
     if(kind){if(d<1.15&&!z.down&&!mv.bumped.has(z.id)){mv.bumped.add(z.id);z.flinch=1;S.ram();doBump(z,kind)}}
-    else if(!z.down&&d<0.6&&d>0.01){const push=(0.6-d)*Math.min(1,dt*4);p.x+=dx/d*push;p.z+=dz/d*push;collide(p,0.4)}
+    else if(!z.down&&!z.st&&d<.86&&d>.01){const w=(z.kind===BRUTE?3:z.kind===CRAWLER?.35:1)*(.86-d)/.86;sx+=dx/d*w;sz+=dz/d*w}
   }
+  /* bodies lean on you: one is a nudge, a crowd walks you backwards */
+  const f=Math.hypot(sx,sz);if(f>.01){const v=Math.min(2.2,f*2.7)*dt/f;p.x+=sx*v;p.z+=sz*v;collide(p,.4)}
+  if(Math.abs(mv.kx||0)+Math.abs(mv.kz||0)>.05){p.x+=mv.kx*dt;p.z+=mv.kz*dt;mv.kx*=Math.exp(-dt*7);mv.kz*=Math.exp(-dt*7);collide(p,.4)}
 }
 function hurt(pi,d){const p=P[pi];if(!p.on||p.down||p.dead||p.god)return;p.hp-=d;p.hurtT=4;if(p.hp<=0)goDown(p)}
 /* the host picks what happens to perks: lose all, lose the newest, or keep them */
@@ -709,7 +730,7 @@ function dealt(z,dmg,head){z.flinch=1;if(isHost)damage(me,z.id,dmg,head);else se
 const tmpDir=new THREE.Vector3();
 function shoot(){
   const g_=W();fx.cool=g_.rate*(has(SHINE)?.75:1);if(gunS.mag<=0){S.dry();if(gunS.res>0)reload();return}
-  gunS.mag--;fx.recoil=1;fx.since=0;fx.roll=rnd(0,6);shellOut();S.shot(gunS.id);if(!g_.splash)S.brass();send({t:'shot',gun:gunS.id});
+  gunS.mag--;fx.recoil=1;fx.since=0;fx.roll=rnd(0,6);shellOut();S.shot(gunS.id);send({t:'shot',gun:gunS.id});
   const p=my(),moving=Math.min(Math.hypot(mv.vx,mv.vz)/6,1),steady=(p.pose===3||p.pose===4)?0.6:1;
   const spread=g_.spread*(1-mv.ads*0.93)*(1+moving*0.8+(mv.air?1:0))*steady+(g_.pellets?g_.spread*0.6*mv.ads:0);
   cam.getWorldPosition(ray.origin);cam.getWorldDirection(tmpDir);
@@ -720,11 +741,11 @@ function shoot(){
     let wall=g_.range||90;
     for(const w of walls){const top=w.shot===undefined?w.h:w.shot;if(top<=w.y0)continue;bx.min.set(w.x0,w.y0,w.z0);bx.max.set(w.x1,top,w.z1);if(ray.intersectBox(bx,v1))wall=Math.min(wall,v1.distanceTo(ray.origin))}
     /* a shot through a window or dugout reaches whoever is standing behind it */
-    for(const e of AREAS[area].entries){const dn=ray.direction.x*e.nx+ray.direction.z*e.nz;if(Math.abs(dn)<.05)continue;const q=((e.x-ray.origin.x)*e.nx+(e.z-ray.origin.z)*e.nz)/dn;if(q<0||q>wall+.35||q<wall-2.5)continue;const hx=ray.origin.x+ray.direction.x*q-e.x,hz=ray.origin.z+ray.direction.z*q-e.z,hy=ray.origin.y+ray.direction.y*q;if(Math.abs(hx*e.nz-hz*e.nx)<e.w/2&&hy>e.y0-.1&&hy<e.y1+.1)wall=Math.max(wall,q+2)}
+    for(const e of AREAS[area].entries){if(e.look==='rubble')continue;const dn=ray.direction.x*e.nx+ray.direction.z*e.nz;if(Math.abs(dn)<.05)continue;const q=((e.x-ray.origin.x)*e.nx+(e.z-ray.origin.z)*e.nz)/dn;if(q<0||q>wall+.35||q<wall-2.5)continue;const hx=ray.origin.x+ray.direction.x*q-e.x,hz=ray.origin.z+ray.direction.z*q-e.z,hy=ray.origin.y+ray.direction.y*q;if(Math.abs(hx*e.nz-hz*e.nx)<e.w/2&&hy>e.y0-.1&&hy<e.y1+.1)wall=Math.max(wall,q+2)}
     if(ray.direction.y<0)wall=Math.min(wall,-ray.origin.y/ray.direction.y);
     const hits=[];
     for(const z of Z.values()){let best=wall,head=false;
-      const S_=zScale(z),flat=z.kind===CRAWLER,fx_=-Math.sin(z.yaw),fz_=-Math.cos(z.yaw);for(const[y0,r0,h]of[[1.72,0.27,true],[1.2,0.42,false],[0.55,0.34,false]]){const y=y0*S_,r=r0*S_;
+      const S_=zScale(z),flat=z.kind===CRAWLER||z.act===3,fx_=-Math.sin(z.yaw),fz_=-Math.cos(z.yaw);for(const[y0,r0,h]of[[1.72,0.27,true],[1.2,0.42,false],[0.55,0.34,false]]){const y=y0*S_,r=r0*S_;
         sph.center.set(z.x+(flat?fx_*(y0-.75):0),z.y+(z.lift||0)+(flat?(h?.5:.32):y*(z.down?0.2:1)),z.z+(flat?fz_*(y0-.75):0));sph.radius=r;
         if(ray.intersectSphere(sph,v2)){const d=v2.distanceTo(ray.origin);if(d<best){best=d;head=h}}}
       if(best<wall)hits.push({z,d:best,head})}
@@ -862,7 +883,7 @@ function render(dt){
   cam.rotation.set(p.pitch,p.yaw,mv.roll);
   cam.position.set(p.x+Math.cos(p.yaw)*bobX,eye,p.z-Math.sin(p.yaw)*bobX);
   const fov=75+(mv.sprint?7:0)+(p.pose===1||p.pose===2?11:0)-mv.ads*W().zoom;
-  if(Math.abs(cam.fov-fov)>0.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix()}
+  if(Math.abs(cam.fov-fov)>0.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*(mv.ads>.02?16:10));cam.updateProjectionMatrix()}
   if(third&&!p.dead){
     v1.set(0.7,0.35,3.2).applyQuaternion(cam.quaternion);
     let t=1;for(;t>0.1;t-=0.1){const x=p.x+v1.x*t,z=p.z+v1.z*t;if(!walls.some(w=>x>w.x0-0.2&&x<w.x1+0.2&&z>w.z0-0.2&&z<w.z1+0.2&&cam.position.y+v1.y*t<(w.shot===undefined?w.h:w.shot)+0.2&&cam.position.y+v1.y*t>w.y0-0.2))break}
@@ -883,7 +904,7 @@ function render(dt){
   {const l=AREAS[area].lid,b=AREAS[area].beam;if(l)l.rotation.x+=((roll.gun?-1.85:0)-l.rotation.x)*Math.min(1,dt*(roll.gun?6:9));if(b)b.material.opacity+=((pw.sale>0?.2:roll.gun?.13:.06)-b.material.opacity)*Math.min(1,dt*4)}
   /* footsteps, heartbeat and the far guns */
   mv.foot=(mv.foot||0)+(walking?speed*dt:0);if(mv.foot>(mv.sprint?2.3:1.75)){mv.foot=0;if(p.pose!==4)S.step(mv.sprint)}
-  if(p.hp<(hud.hp||0)-8)S.ouch();hud.hp=p.hp;mv.beat=(mv.beat||0)-dt;if(p.hp<45&&!p.dead&&mv.beat<=0){mv.beat=.85;S.heart()}
+  if(p.hp<(hud.hp||0)-8){S.ouch();/* a hit knocks you away from whoever landed it */let n=null,b=2.4;for(const z of Z.values()){const d=Math.hypot(z.x-p.x,z.z-p.z);if(d<b&&d>.01){b=d;n=z}}if(n){const k=(n.kind===BRUTE?9:3.4)/b;mv.kx=(p.x-n.x)*k;mv.kz=(p.z-n.z)*k;mv.shake=Math.max(mv.shake||0,n.kind===BRUTE?.7:.28)}}hud.hp=p.hp;mv.beat=(mv.beat||0)-dt;if(p.hp<45&&!p.dead&&mv.beat<=0){mv.beat=.85;S.heart()}
   mv.war=(mv.war||4)-dt;if(mv.war<=0){mv.war=area?rnd(3,9):rnd(16,34);S.guns()}
   for(let i=blasts.length-1;i>=0;i--){const q=blasts[i];q.t+=dt;q.m.scale.setScalar(0.3+q.t*9);q.m.material.opacity=0.7-q.t*2.4;if(q.t>0.28){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();blasts.splice(i,1)}}
   ambience(dt,cam.position);
@@ -901,11 +922,12 @@ function render(dt){
   for(const z of Z.values()){
     if(!isHost&&z.buf){const q=glide(z.buf);if(q){z.x=q.x;z.y=q.y;z.z=q.z;z.yaw=q.yaw}}
     z.flinch=Math.max(0,z.flinch-dt*4);z.face=z.face===undefined?z.yaw:z.face+Math.atan2(Math.sin(z.yaw-z.face),Math.cos(z.yaw-z.face))*Math.min(1,dt*8);
-    if(GFX.view>100||i_++%2===zf%2||Math.hypot(z.x-p.x,z.z-p.z)<14)animate(z.c,z.act===1?.3:z.kind===CRAWLER?.9:z.kind===SCREAMER?5:z.kind===BRUTE?1.2:z.speed>3?z.speed:1.6,dt*(GFX.view>100||Math.hypot(z.x-p.x,z.z-p.z)<14?1:2),true,z.kind===CRAWLER&&!z.act?1:z.act);
+    if(GFX.view>100||i_++%2===zf%2||Math.hypot(z.x-p.x,z.z-p.z)<14)animate(z.c,z.act===1?.3:z.kind===CRAWLER?.9:z.kind===SCREAMER?5:z.kind===BRUTE?1.2:z.speed>3?z.speed:1.6,dt*(GFX.view>100||Math.hypot(z.x-p.x,z.z-p.z)<14?1:2),true,z.kind===CRAWLER&&!z.act||z.act===3?1:z.act);
     const sway=Math.sin(z.c.phase*0.5);z.rise=Math.max(0,(z.rise||0)-dt);z.c.root.position.set(z.x,z.y+(isHost?z.lift||0:0)-z.rise*1.3,z.z);z.climb=(z.climb||0)+((z.act===2?1:0)-(z.climb||0))*Math.min(1,dt*9);
     z.kd+=((z.down?1:0)-z.kd)*Math.min(1,dt*9);
-    z.c.root.rotation.set(z.flinch*0.35-(z.speed>3?0.22:0.06)-z.climb*.85+z.kd*1.55,z.face,(z.c.lean*sway+z.c.lean)*(1-z.kd),'YXZ');z.c.root.position.y+=z.kd*0.18;if(z.kind===CRAWLER){const q=1-(z.climb||0);z.c.root.rotation.x=-1.32*q-z.climb*.85+z.flinch*.2;z.c.root.rotation.z=Math.sin(z.c.phase*.6)*.12;z.c.root.position.x+=Math.sin(z.face)*.75*q;z.c.root.position.z+=Math.cos(z.face)*.75*q;z.c.root.position.y+=.2*q}
+    z.c.root.rotation.set(z.flinch*0.35-(z.speed>3?0.22:0.06)-z.climb*.85+z.kd*1.55,z.face,(z.c.lean*sway+z.c.lean)*(1-z.kd),'YXZ');z.c.root.position.y+=z.kd*0.18;z.prone=(z.prone===undefined?(z.act===3||z.st===4?1:0):z.prone)+((z.act===3||z.kind===CRAWLER?1:0)-(z.prone||0))*Math.min(1,dt*6);if(z.prone>.01){const q=z.prone*(1-(z.climb||0));z.c.root.rotation.x=z.c.root.rotation.x*(1-q)+(-1.32*q-z.climb*.85+z.flinch*.2)*(z.prone>.5?1:q);z.c.root.rotation.z=Math.sin(z.c.phase*.6)*.12*q;z.c.root.position.x+=Math.sin(z.face)*.75*q;z.c.root.position.z+=Math.cos(z.face)*.75*q;z.c.root.position.y+=.2*q}
   }
+  for(const z of Z.values()){const high=z.y>2;if(high&&!z.wasHigh)S.leaves(z.x,z.z);if(!high&&z.wasHigh){S.thud(z.x,z.z);spray(new THREE.Vector3(z.x,.1,z.z),dirt,10,1.4)}z.wasHigh=high}
   for(let i=corpses.length-1;i>=0;i--){const d=corpses[i];d.t+=dt;const f=Math.min(1,d.t/0.55);
     d.root.rotation.x=d.dir*1.52*f*f;d.root.rotation.z=d.side*f;d.root.position.y=d.base+0.18*f-Math.max(0,d.t-2)*0.35;
     if(d.t>3.2){dropCorpse(d.root);corpses.splice(i,1)}}
@@ -936,7 +958,7 @@ function hud(){
   else if(truckNear(p))t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to turn yourself in and take the truck: '+TRUCK.cost+' points';
   else if(area===1&&Math.hypot(p.x,p.z+48)<7)t='The gate is sealed. Something is still missing.';
   else if(perkNear(p)){const q=PERKS[perkNear(p).i];t=p.perks&1<<perkNear(p).i?'':'Press '+keyName(cfg.key.use)+' for '+q.name+' ('+q.what+'): '+q.cost+' points'}
-  else if(entryNear(p))t='Hold '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to board it up';
+  else if(entryNear(p))t='Hold '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to '+(entryNear(p).look==='rubble'?'pile rubble on the hole':'board it up')+': 50 points each';
   else if(nearBox())t=roll.gun?(roll.by!==me?(roll.t<=8?'Your friend got the '+boxName(roll.gun):'Your friend is using the box'):roll.t<=8?'Press '+keyName(cfg.key.use)+' to take the '+boxName(roll.gun):''):'Press '+keyName(cfg.key.use)+' for the mystery box: '+(boxCost()?'950 points':'free');
   else if(nearCrate())t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') for ammo: 250 points';
   $('prompt').textContent=t;
