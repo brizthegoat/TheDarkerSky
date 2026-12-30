@@ -226,6 +226,24 @@ await G(() => {
   my().x = 1.5;
   my().z = -44;
 });
+await H(() => (builds[2].g.fill(1), (builds[2].d = 1)));
+await until(G, () => builds && builds[2].d === 1);
+await use(G, 7.4, 32.9);
+t.ok('the guest takes a Gale Horn', await until(G, () => slots.some(s => s.id === 'gale')));
+await use(H, 0, -44);
+t.ok('ash keeps the stones out', await H(() => !quest.placed && !quest.clear));
+await G(() => {
+  equip(slots.findIndex(s => s.id === 'gale'));
+  mv.swapT = 0;
+  Object.assign(my(), { x: 0, z: -42, y: 0, yaw: 0, pitch: 0.05 });
+});
+await wait(300);
+await G(() => {
+  render(0.01);
+  fx.cool = 0;
+  shoot();
+});
+t.ok("the guest's gale clears the gate", (await until(H, () => quest.clear === 1)) && (await until(G, () => quest.clear === 1)));
 await use(H, 0, -44);
 t.ok(
   'the stones wake the gate',

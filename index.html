@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.19';
+window.GAME_VERSION = '0.20';
 (() => {
 const FILES = {
   '.': 'main',
@@ -16,11 +16,11 @@ const FILES = {
   'data': 'difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies',
   'economy': 'box perks points powerups wallguns workshop',
   'net': 'connection messages send smoothing snapshot tell',
-  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables update viewmodel',
-  'quests': 'builds draft funland guide mainquest pies rides ringer show station9',
+  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel',
+  'quests': 'oldoak builds draft funland guide mainquest pies rides ringer show station9',
   'render': 'contact effects explosions gore lighting lightning materials pool post power quality renderer surface textures view',
   'render/people': 'animate body motion person',
-  'ui': 'hud leaderboard map menus modmenu overlay scoreboard session settings',
+  'ui': 'gunart hud leaderboard map menus modmenu overlay scoreboard session settings',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips',
   'world/maps': 'front front-halls front-kit front-outer funland home woods woods-kit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies'
@@ -37,47 +37,50 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 </head>
 <body>
 <div id="hud" hidden>
-<canvas class="a" id="tally" width="420" height="150" style="left:10px;bottom:4px;width:300px;height:107px"></canvas>
-<div class="a" id="corner"><div id="bag"></div><div id="mates" class="plate" hidden><div class="row"><span id="matename"></span><span id="matestate"></span></div><div class="bar thin"><div id="matehp"></div></div></div>
-<div class="plate mine"><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><div id="pops"></div><span id="hpnum" hidden></span></div>
-<div id="ammoline"><div><div id="gunname"></div><div id="gunslots"></div></div><div id="ammonums"><span id="mag"></span><span id="res"></span></div></div></div>
-<div class="a" id="minibox" style="left:16px;top:16px"><canvas id="mini" width="190" height="190" style="display:block;filter:drop-shadow(0 2px 6px #000)"></canvas></div>
-<div class="a" id="nametag" hidden style="left:0;top:0;font-size:14px;font-weight:700;white-space:pre"></div>
-<div id="fallen" hidden style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,2,2,.72);pointer-events:none"><div id="fallenhead" style="font:52px Impact,Haettenschweiler,sans-serif;color:#c93324"></div><div id="fallensub" style="color:#cfc7b0;margin:4px 0 14px"></div><div id="fallenruns" class="runs" style="min-width:520px;background:rgba(8,6,6,.7);padding:14px 20px;border-radius:8px"></div></div>
-<div id="mapbox" hidden style="position:fixed;inset:0;background:rgba(5,6,6,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div id="maptitle" style="font:26px Impact,Haettenschweiler,sans-serif;color:#d8cfae;margin-bottom:8px"></div><canvas id="bigmap" style="border:2px solid #6a5a3a;border-radius:4px"></canvas><div style="font-size:13px;color:#a89a7a;margin-top:8px">? mystery box &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>
-<div class="a" id="cross" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">+</div>
-<div class="a" style="left:50%;bottom:24px;transform:translateX(-50%);width:220px;height:7px;background:rgba(255,255,255,.15)"><div id="stam" style="height:100%;width:100%;opacity:.75"></div></div>
-<div class="a" id="hit" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:#ff4a2a;opacity:0">&#10005;</div>
-<div class="a" id="prompt" style="left:0;right:0;top:62%;text-align:center;font-size:20px"></div>
-<div class="a" id="goal" style="left:0;right:0;top:14px;text-align:center;font-size:15px;color:#cfc7b0"></div>
-<div class="a" id="perks" style="left:18px;bottom:112px;display:flex;flex-wrap:wrap;gap:5px;max-width:420px"></div>
-<div class="a" id="powers" style="left:0;right:0;bottom:44px;text-align:center;font-size:20px;color:#e0b04a;white-space:pre"></div>
-<div class="a" id="draft" hidden style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,88vw);background:#cfc6a8;color:#2a2015;text-shadow:none;padding:22px 26px;border-radius:4px;box-shadow:0 10px 60px #000"><div style="font:700 26px Impact,sans-serif;letter-spacing:.04em">ORDER TO REPORT</div><p style="color:#3a2e1e">You have been selected for service. A truck is waiting at the end of your street. It leaves tonight.</p><div class="draftrow"><i id="drafta"></i><b>Hold <span id="dka"></span>: accept the draft</b><br><span style="position:relative">Go straight to the war woods with a free gun and one perk.</span></div><div class="draftrow"><i id="draftb"></i><b>Hold <span id="dkb"></span>: dodge the draft</b><br><span style="position:relative">Stay home, find five parts and hidden guns, and build your own way there.</span></div><p id="draftnote" style="color:#3a2e1e"></p></div>
-<div class="a" id="msg" style="left:0;right:0;top:18%;text-align:center;font-size:34px;color:#d9482b"></div>
-<div class="a" id="hurt" style="inset:0;box-shadow:inset 0 0 160px 60px #8b0000;opacity:0"></div>
+<div class="a" id="left"><div id="perks"></div><canvas id="tally" width="420" height="150"></canvas></div>
+<div class="a" id="corner">
+<div id="mates" class="plate" hidden><div class="row"><span id="matename"></span><span id="matestate"></span></div><div class="bar thin"><div id="matehp"></div></div></div>
+<div class="plate mine"><div id="pops"></div><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><span id="hpnum" hidden></span></div>
+<div id="weapon"><img id="gunpic" alt=""><div id="ammonums"><span id="mag"></span><span id="res"></span></div><div id="gunline"><span id="gunname"></span><span id="gunslots"></span></div><div id="bag"></div></div>
+</div>
+<div class="a" id="minibox"><canvas id="mini" width="190" height="190"></canvas></div>
+<div class="a" id="nametag" hidden></div>
+<div id="fallen" hidden><div id="fallenhead"></div><div id="fallensub"></div><div id="fallenruns" class="runs"></div></div>
+<div id="mapbox" hidden><div id="maptitle"></div><canvas id="bigmap"></canvas><div id="mapkey">? mystery box &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>
+<div class="a" id="cross"><i></i><i></i><i></i><i></i></div>
+<div class="a" id="hit"><i></i><i></i><i></i><i></i></div>
+<div class="a" id="stambox"><div id="stam"></div></div>
+<div class="a" id="prompt"></div>
+<div class="a" id="goal"></div>
+<div class="a" id="powers"></div>
+<div class="a" id="draft" hidden><div class="lettertop">ORDER TO REPORT</div><p>You have been selected for service. A truck is waiting at the end of your street. It leaves tonight.</p><div class="draftrow"><i id="drafta"></i><b>Hold <span id="dka"></span>: accept the draft</b><br><span>Go straight to the war woods with a free gun and one perk.</span></div><div class="draftrow"><i id="draftb"></i><b>Hold <span id="dkb"></span>: dodge the draft</b><br><span>Stay home, find five parts and hidden guns, and build your own way there.</span></div><p id="draftnote"></p></div>
+<div class="a" id="msg"></div>
+<div class="a" id="hurt"></div>
 </div>
 <div class="a" id="pie" style="inset:0;opacity:0;background:radial-gradient(circle at 30% 30%,#fff3e2 0 16%,transparent 24%),radial-gradient(circle at 72% 26%,#ffe0ee 0 13%,transparent 21%),radial-gradient(circle at 54% 64%,#fff6ea 0 24%,transparent 33%),radial-gradient(circle at 16% 76%,#ffd6ea 0 12%,transparent 19%),radial-gradient(circle at 86% 78%,#fff3e2 0 14%,transparent 22%)"></div>
-<div class="a" id="flash" style="inset:0;background:#fff4d8;opacity:0"></div>
+<div class="a" id="flash"></div>
 <div id="scope" hidden></div>
-<div class="a" id="boss" hidden style="left:50%;top:44px;transform:translateX(-50%);width:min(520px,70vw);text-align:center;font-size:18px;color:#d8cfae"><span id="bossname"></span><div style="height:10px;background:rgba(0,0,0,.6);border:1px solid #6a5a3a;margin-top:4px"><div id="bosshp" style="height:100%;background:#a02a1c"></div></div></div>
-<div id="board" class="bt" hidden><div style="display:flex;justify-content:space-between;gap:12px"><b style="font-size:20px;color:#d9482b">Draft Night</b><span id="boardinfo" style="color:#a89a7a"></span></div><div id="boardtable" style="margin-top:8px"></div><p style="color:#a89a7a;margin:14px 0 2px">Objective</p><div id="boardgoal" style="font-size:18px"></div><div id="boardparts"></div></div>
-<div class="a" id="shade" style="inset:0;background:#000;opacity:0;display:flex;align-items:center;justify-content:center"><div id="shadetext" style="font-size:30px;color:#cfc7b0"></div></div>
-<div class="a" id="fps" style="right:12px;top:10px"></div>
-<div id="mods" hidden style="position:fixed;left:16px;top:60px;width:300px;background:rgba(14,16,18,.95);border:1px solid #d9482b;border-radius:10px;padding:14px"><b>Host mod menu</b><p>Click for you. Double-click for you and your friend.</p><p><label>Difficulty: <select id="diff2"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label></p><p><label>Perks when down: <select id="perkrule2"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></label></p><div id="modlist"></div><p id="modnote" aria-live="polite"></p><button id="modclose">Back to game</button></div>
-<div id="menu"><div id="runcard"><h2 style="margin:0 0 8px;color:#d9482b">Leaderboard</h2><div id="menuruns" class="runs"></div><p style="font-size:13px">Best runs on this computer. Rounds skipped with the mod menu do not count.</p></div><div id="card"><div id="main"><h1>Draft Night</h1>
-<div id="lobby"><p>One player hosts. The other types the room code.</p><p><label>Your name: <input id="pname" maxlength="16" placeholder="Name" autocomplete="off" style="width:10em"></label></p>
-<p><label>Difficulty: <select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label></p><p><label>When a player goes down, perks: <select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></label></p><button id="host">Host a game</button><br><input id="joincode" maxlength="5" placeholder="CODE" aria-label="Room code"><button id="join">Join</button></div>
-<div id="code"></div><p id="status"></p><button id="resume" hidden>Resume</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button>
-<p>Press Esc in game to open this menu. M opens the map. The host presses N for the mod menu. Controller players: click Resume with the mouse first.</p><p id="ver" style="font-size:13px"></p></div>
-<div id="guide" hidden><h1>Easter egg guide</h1><p>Spoilers. The steps in order, with your progress when a game is running.</p><div id="guidelist"></div><button id="guidedone">Back</button></div>
-<div id="notes" hidden><h1>Patch notes</h1><div id="notelist"></div><button id="notesdone">Back</button></div>
-<div id="settings" hidden><h1>Graphics</h1><p><label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><br><label>Brightness <input type="range" id="bright" min="0.7" max="1.8" step="0.05"></label><br><label>Color <input type="range" id="vivid" min="0.6" max="1.6" step="0.05"></label><br><label><input type="checkbox" id="grain"> Film grain</label></p><p id="gpu" style="font-size:13px"></p><h1>Controls</h1><p>Click a control, then press what you want to use.</p>
-<div id="binds"></div>
-<p><label>Mouse sensitivity <input type="range" id="mouse" min="0.2" max="3" step="0.1"></label><br>
-<label>Stick sensitivity <input type="range" id="stick" min="0.2" max="3" step="0.1"></label><br>
-<label><input type="checkbox" id="invert"> Invert look up and down</label></p>
-<p>Tap dive while moving to dolphin dive, hold it to lie down. The mouse wheel also switches guns. The right stick aims.</p>
-<p id="note" aria-live="polite"></p><button id="guidebtn2">Easter egg guide</button><button id="done">Done</button><button id="defaults">Reset to default</button></div>
-</div></div>
+<div class="a" id="boss" hidden><span id="bossname"></span><div id="bossbar"><div id="bosshp"></div></div></div>
+<div id="board" class="bt" hidden><div class="boardhead"><h2>Draft Night</h2><span id="boardinfo"></span></div><div id="boardtable"></div><div class="boardfoot"><div><h3>Objective</h3><div id="boardgoal"></div></div><div id="boardparts"></div></div></div>
+<div class="a" id="shade"><div id="shadetext"></div></div>
+<div class="a" id="fps"></div>
+<div id="mods" hidden><div class="modhead"><h2>Mod menu</h2><button id="modclose">Back to game</button></div><p>Click for you. Double-click for you and your friend.</p>
+<div class="fields"><label for="diff2">Difficulty</label><select id="diff2"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule2">Perks when down</label><select id="perkrule2"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
+<input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><p id="modnote" aria-live="polite"></p><div id="modlist"></div></div>
+<div id="menu"><div id="card"><div id="main"><h1>Draft Night</h1>
+<div id="lobby"><div class="fields"><label for="pname">Your name</label><input id="pname" maxlength="16" placeholder="Name" autocomplete="off"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
+<button id="host" class="big">Host a game</button><div class="joinrow"><input id="joincode" maxlength="5" placeholder="Room code" aria-label="Room code"><button id="join">Join</button></div></div>
+<div id="code"></div><p id="status"></p>
+<div class="nav"><button id="resume" class="big" hidden>Resume</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button></div>
+<p class="keys"><kbd>Esc</kbd> menu <kbd>M</kbd> map <kbd>Tab</kbd> scores <kbd>N</kbd> host mod menu</p><p class="keys">On a controller, click Resume with the mouse first. <span id="ver"></span></p></div>
+<div id="guide" hidden><h1>Easter egg guide</h1><p>Spoilers. The steps in order, with your progress when a game is running.</p><button id="guidedone" class="back">Back</button><div id="guidelist"></div></div>
+<div id="notes" hidden><h1>Patch notes</h1><button id="notesdone" class="back">Back</button><div id="notelist"></div></div>
+<div id="settings" hidden><h1>Settings</h1><button id="done" class="back">Done</button><button id="guidebtn2">Easter egg guide</button><button id="defaults">Reset controls</button>
+<h2>Graphics</h2><div class="fields"><label for="quality">Quality</label><select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select><label for="bright">Brightness</label><input type="range" id="bright" min="0.7" max="1.8" step="0.05"><label for="vivid">Color</label><input type="range" id="vivid" min="0.6" max="1.6" step="0.05"><label for="grain">Film grain</label><input type="checkbox" id="grain"></div><p id="gpu"></p>
+<h2>Aiming</h2><div class="fields"><label for="mouse">Mouse sensitivity</label><input type="range" id="mouse" min="0.2" max="3" step="0.1"><label for="stick">Stick sensitivity</label><input type="range" id="stick" min="0.2" max="3" step="0.1"><label for="invert">Invert up and down</label><input type="checkbox" id="invert"></div>
+<h2>Sound</h2><div class="fields"><label for="loud">Everything</label><input type="range" id="loud" min="0" max="1.5" step="0.05"><label for="loudGuns">Guns</label><input type="range" id="loudGuns" min="0" max="1.5" step="0.05"><label for="loudWorld">World and zombies</label><input type="range" id="loudWorld" min="0" max="1.5" step="0.05"></div>
+<h2>Controls</h2><p>Click a control, then press what you want to use.</p><p id="note" aria-live="polite"></p><div id="binds"></div>
+<p>Tap dive while moving to dolphin dive, hold it to lie down. Tap melee to hit with the gun, hold it for the knife. The mouse wheel also switches guns. The right stick aims.</p></div>
+</div><div id="runcard"><h2>Best runs</h2><div id="menuruns" class="runs"></div><p>On this computer. Runs with skipped rounds do not count.</p></div></div>
 </body>
 </html>

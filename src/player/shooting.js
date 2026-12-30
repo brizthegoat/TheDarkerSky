@@ -12,6 +12,7 @@ import { send } from '../net/send.js';
 import { W } from './inventory.js';
 import { reload } from './reload.js';
 import { launch } from './throwables.js';
+import { FLIGHT } from './wonders.js';
 import { shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
 import { blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
@@ -36,8 +37,10 @@ const tmpDir = new THREE.Vector3();
 /* the launcher throws a real shell instead of firing a line */
 function lob() {
   const kind = W().launcher === true ? 'shell' : W().launcher,
-    fast = kind === 'shell' ? 32 : kind === 'rocket' ? 38 : 30,
-    v = new THREE.Vector3(0, kind === 'shell' ? 0.045 : kind === 'pie' ? 0.05 : 0.012, -1).applyQuaternion(cam.quaternion).normalize(),
+    fast = FLIGHT[kind] ? FLIGHT[kind].speed : kind === 'shell' ? 32 : kind === 'rocket' ? 38 : 30,
+    v = new THREE.Vector3(0, kind === 'shell' ? 0.045 : kind === 'pie' ? 0.05 : FLIGHT[kind] && kind !== 'goo' ? 0 : 0.012, -1)
+      .applyQuaternion(cam.quaternion)
+      .normalize(),
     o = new THREE.Vector3(0.12, -0.1, -0.7).applyQuaternion(cam.quaternion).add(cam.position),
     m = { k: kind, up: gunS.up ? 1 : 0, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
   launch(m);
@@ -181,5 +184,5 @@ export function shoot() {
     dealt(z, t.dmg, t.head);
   }
   S.flesh(head);
-  emit('hit:landed');
+  emit('hit:landed', head);
 }

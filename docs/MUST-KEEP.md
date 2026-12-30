@@ -14,7 +14,7 @@ The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page 
 - First and third person
 
 ### Fighting
-- 36 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
+- 40 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
 - Two guns, three with Pack Mule
 - Recoil climbs, drifts along a pattern and settles part of the way back. The first shot is the truest
 - Shots pass through windows and dugouts to whoever stands behind them
@@ -165,3 +165,10 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Woods lumber yard and the deep halls: red emergency light until the generator or engine runs, then the lamps stutter on
 - Film grain switch in the graphics settings
 - Soft shadow under everybody on every graphics level. Round edges on boxes
+
+## Added in Phase 5 (0.20)
+- Wonder weapons: Gale Horn (wind that kills and throws), Hollow Eye (pulls the dead in and swallows them), Plague Kettle (sickness that jumps from body to body), Thornwood Bow (thorns that hold and hurt). They and the ray pistol, Storm coil, Cold Snap and Ripsaw come out of the box in about 1 roll of 30 all together; the Lamplighter and Jester cannon never do
+- Benches: Gale Horn in camp at the front, Thornwood Bow by the ranger station. Three parts each, first one free per player, then 3,000
+- The three stones only fit once the Gale Horn has blown the ash out of the gate. A thornwood arrow opens the hollow oak by the drop point, which gives everybody the Hollow Eye
+- Gun picture by the ammo, hit marks that show headshots, crosshair that shows spread, prompts with the key drawn as a key
+- Mod menu with sections and a search. Three volume sliders

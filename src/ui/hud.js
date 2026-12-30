@@ -33,9 +33,10 @@ import { boxCost, boxName, nearBox } from '../economy/box.js';
 import { perkIcon, perkNear } from '../economy/perks.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, upPrompt } from '../economy/workshop.js';
-import { W, gunCap } from '../player/inventory.js';
+import { W, gunCap, inHand } from '../player/inventory.js';
 import { maxHp } from '../player/players.js';
 import { nearCrate } from '../player/reload.js';
+import { oakNear, oakPrompt } from '../quests/oldoak.js';
 import { buildNear, buildPrompt } from '../quests/builds.js';
 import { PARTS, partNear, partsLeft, rigNear, stashGun, stashNear } from '../quests/draft.js';
 import { funNear, funPrompt } from '../quests/funland.js';
@@ -43,6 +44,7 @@ import { goalText } from '../quests/guide.js';
 import { questNear, questPrompt } from '../quests/mainquest.js';
 import { deepNear, deepPrompt } from '../quests/station9.js';
 import { cam } from '../render/renderer.js';
+import { gunPicture } from './gunart.js';
 import { PCOL, bigMap, maps, miniMap, seenAt, takeMap, toggleMap } from './map.js';
 import { DOORS, doorNear } from '../world/doors.js';
 import { entryNear } from '../world/entries.js';
@@ -73,7 +75,7 @@ export function hudTick(dt) {
     f = hp / mx;
   $('myname').textContent = p.name || 'You';
   $('hpbar').style.width = f * 100 + '%';
-  $('hpbar').style.background = f > 0.5 ? '#8fae5a' : f > 0.25 ? '#d0932e' : '#b8301f';
+  $('hpbar').style.background = f > 0.5 ? '#dfe4de' : f > 0.25 ? '#e8823f' : '#d4402c';
   $('hpnum').textContent = p.down ? 'DOWN' : Math.ceil(hp);
   if (hudTick.pts !== undefined && p.points !== hudTick.pts) {
     const d = p.points - hudTick.pts,
@@ -90,7 +92,7 @@ export function hudTick(dt) {
   if (o.on) {
     $('matename').textContent = o.name || (me ? 'Host' : 'Friend');
     $('matehp').style.width = (Math.max(0, o.hp) / maxHp(o)) * 100 + '%';
-    $('matehp').style.background = o.down ? '#b8301f' : '#7fb0c8';
+    $('matehp').style.background = o.down ? '#d4402c' : '#8fb3c0';
     $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.points;
   }
   /* name over the other player's head */
@@ -201,11 +203,11 @@ const ICO = (d, v) =>
   '</svg>' +
   (v === undefined ? '' : '<b>' + v + '</b>');
 const I_N =
-  '<path d="M8 8h8v2l2 3v5l-3 4H9l-3-4v-5l2-3z" fill="#c9c6b4"/><path d="M9 4h5v3H9zM14 5l5 1-1 6" fill="none" stroke="#c9c6b4" stroke-width="1.6"/>';
+  '<path d="M8 8h8v2l2 3v5l-3 4H9l-3-4v-5l2-3z" fill="#dfe4de"/><path d="M9 4h5v3H9zM14 5l5 1-1 6" fill="none" stroke="#dfe4de" stroke-width="1.6"/>';
 const I_M =
-  '<circle cx="12" cy="9" r="5" fill="#c9c6b4"/><circle cx="6.4" cy="8" r="2.2" fill="#c9c6b4"/><circle cx="17.6" cy="8" r="2.2" fill="#c9c6b4"/><path d="M7 14h10l1 8H6z" fill="#c9c6b4"/><circle cx="10.3" cy="8.5" r="1" fill="#111"/><circle cx="13.7" cy="8.5" r="1" fill="#111"/>';
+  '<circle cx="12" cy="9" r="5" fill="#dfe4de"/><circle cx="6.4" cy="8" r="2.2" fill="#dfe4de"/><circle cx="17.6" cy="8" r="2.2" fill="#dfe4de"/><path d="M7 14h10l1 8H6z" fill="#dfe4de"/><circle cx="10.3" cy="8.5" r="1" fill="#111"/><circle cx="13.7" cy="8.5" r="1" fill="#111"/>';
 const I_S =
-  '<path d="M4 3h16v11l-8 8-8-8z" fill="none" stroke="#c9c6b4" stroke-width="2"/><path d="M8 7h8M8 11h8" stroke="#c9c6b4" stroke-width="2"/>';
+  '<path d="M4 3h16v11l-8 8-8-8z" fill="none" stroke="#dfe4de" stroke-width="2"/><path d="M8 7h8M8 11h8" stroke="#dfe4de" stroke-width="2"/>';
 function bagIcons(p) {
   const k = bag.nade + '|' + bag.monkey + '|' + Math.ceil(p.shield || 0) + '|' + (p.sh ? 1 : 0);
   if (k === bagIcons.k) return;
@@ -216,9 +218,36 @@ function bagIcons(p) {
   h += '<span>' + (bag.nade ? ICO(I_N).repeat(bag.nade) : '') + '</span>';
   $('bag').innerHTML = h;
 }
+/* "Press E (or X) to open the gate: 500 points" with the key as a key and the price in its own color */
+function showPrompt(t) {
+  if (t === showPrompt.t) return;
+  showPrompt.t = t;
+  const box = $('prompt');
+  box.textContent = '';
+  const add = (tag, text, cls) => {
+      const e = document.createElement(tag);
+      e.textContent = text;
+      if (cls) e.className = cls;
+      box.appendChild(e);
+    },
+    m = t.match(/^(Press|Hold) (.+?)( \(or [^)]*\))?( (?:to|for) .*)$/);
+  let rest = t;
+  if (m) {
+    add('span', m[1] + ' ', 'alt');
+    add('kbd', m[2]);
+    if (m[3]) add('span', m[3], 'alt');
+    rest = m[4];
+  }
+  const cost = rest.match(/^(.*: )(\d[\d,]* points|free)(.*)$/);
+  if (!cost) return add('span', rest);
+  add('span', cost[1]);
+  add('span', cost[2], 'cost');
+  add('span', cost[3]);
+}
 export function hud() {
+  $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;
   $('stam').style.width = mv.stam + '%';
-  $('stam').style.background = mv.tired ? '#c0392b' : '#e8e2c8';
+  $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
   const p = my(),
     o = P[1 - me];
   tally(round, dt_());
@@ -226,8 +255,19 @@ export function hud() {
   $('gunname').textContent = mv.blade ? 'Combat knife' : W().name;
   $('mag').textContent = mv.blade ? '' : gunS.mag;
   $('res').textContent = mv.blade ? '' : gunS.res;
-  $('mag').style.color = gunS.mag <= W().mag * 0.25 ? '#e0502e' : '';
-  $('gunslots').textContent = slots.length > 1 ? slots.map((s, i) => (i === slot ? '\u25cf' : '\u25cb')).join(' ') : '';
+  $('mag').style.color = gunS.mag <= W().mag * 0.25 ? '#ff6a3d' : '';
+  {
+    const id = inHand(),
+      k = id + slot + '/' + slots.length;
+    if (hud.gun !== k) {
+      hud.gun = k;
+      $('gunpic').src = gunPicture(id);
+      $('gunslots').innerHTML =
+        slots.length > 1
+          ? slots.map((s, i) => (i === slot ? '<b>' : '<span>') + (i + 1) + (i === slot ? '</b>' : '</span>')).join(' ')
+          : '';
+    }
+  }
   $('hurt').style.opacity = p.down ? 0.8 : clamp((100 - p.hp) / 110, 0, 1);
   if (hud.perks !== p.perks) {
     hud.perks = p.perks;
@@ -277,6 +317,7 @@ export function hud() {
   else if (ride) t = '';
   else if (funNear(p)) t = funPrompt(p);
   else if (deepNear(p)) t = deepPrompt(p);
+  else if (oakNear(p)) t = oakPrompt();
   else if (buildNear(p)) t = buildPrompt(p);
   else if (upNear(p)) t = upPrompt();
   else if (questNear(p)) t = questPrompt(p);
@@ -342,7 +383,7 @@ export function hud() {
           : ''
       : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
   else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';
-  $('prompt').textContent = mapOpen || over ? '' : t;
+  showPrompt(mapOpen || over ? '' : t);
 }
 
 /* filled in by bootHud */

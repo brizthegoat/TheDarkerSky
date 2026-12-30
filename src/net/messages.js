@@ -58,6 +58,7 @@ import { buyAmmo, gotAmmo, scav, takeGun } from '../player/inventory.js';
 import { hurt, respawn } from '../player/players.js';
 import { shock, slamBlast } from '../player/powers.js';
 import { launch } from '../player/throwables.js';
+import { useOak } from '../quests/oldoak.js';
 import { BUILDS, useBuild } from '../quests/builds.js';
 import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
@@ -117,6 +118,7 @@ export function hostMessage(d) {
   else if (d.t === 'quest') useQuest(1);
   else if (d.t === 'slam') slamBlast(1);
   else if (d.t === 'build') useBuild(1);
+  else if (d.t === 'oak') useOak(1);
   else if (d.t === 'deep') useDeep(1);
   else if (d.t === 'fun') useFun(1);
   else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
@@ -256,6 +258,7 @@ export function guestMessage(d) {
     zb.act = (dn >> 1) & 3;
     zb.webbed = !!(dn & 8);
     zb.iced = !!(dn & 32);
+    zb.ill = !!(dn & 64);
     zb.lit = !!(dn & 16);
     zb.ty = y;
     zb.tx = x;

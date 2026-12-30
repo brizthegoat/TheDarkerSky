@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: 5.** Phase 4 is finished as 0.19 on branch `phase-4-visuals`, not promoted yet: the owner decides. On December 30, 2026 the owner said to start Phase 5 once Phase 4 is ready.
-**Live game (`main`): 0.18**. Commits to go back to: `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Active phase: none.** Phase 5 is finished as 0.20 on branch `phase-5-hud` and waits for the owner to promote it. Phase 6 starts when the owner picks a feature. Still open from Phase 4: outside models from Poly Haven. The owner said to use what fits; the site has to be allowed in the network settings first, or the files attached.
+**Live game (`main`): 0.19**. Commits to go back to: `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
@@ -64,9 +64,9 @@ Gun picture on the HUD like Call of Duty, polished HUD, hit markers and prompts,
 **Done when:** a full solo and co-op playthrough of every map and quest passes.
 
 Extras from the owner (Dec 30):
-- [ ] A cleaner, more modern, more game-like look for the main menu, mod menu, in-game interface and Tab screen
-- [ ] Wonder weapons (Dec 30): our own designs and names with powers in the spirit of the Black Ops 3 ones, not copies of its models or names. All wonder weapons much rarer in the box, some needed for easter egg steps, some built from parts like the Lamplighter
-- [ ] HUD and menus follow the same creepy, abandoned look
+- [x] A cleaner, more modern, more game-like look for the main menu, mod menu, in-game interface and Tab screen
+- [x] Wonder weapons (Dec 30): our own designs and names with powers in the spirit of the Black Ops 3 ones, not copies of its models or names. All wonder weapons much rarer in the box, some needed for easter egg steps, some built from parts like the Lamplighter
+- [x] HUD and menus follow the same creepy, abandoned look
 
 ### Phase 6: new features
 One at a time, picked by the owner: elemental ammo, chalkboard quest tracker at home, co-op pings, map traps, lobby modifiers, bank and weapon locker.

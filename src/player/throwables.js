@@ -17,9 +17,11 @@ import { groundAt } from '../world/collision.js';
 import { box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
+import { FLIGHT, wonderEnd, wonderFly, wonderModel } from './wonders.js';
 
 export const lures = () => thrown.filter(t => t.k === 'monkey' && t.set && t.fuse > 0);
 export function nadeModel(k) {
+  if (FLIGHT[k]) return wonderModel(k);
   const g = new THREE.Group();
   if (k === 'pie') {
     cyl(0.17, 0.13, 0.05, M.bread, 0, 0, 0, g, 18);
@@ -116,13 +118,14 @@ function hitsAny(test) {
 }
 export function launch(m) {
   if (
-    !['nade', 'monkey', 'shell', 'rocket', 'pie'].includes(m.k) ||
+    !(FLIGHT[m.k] || ['nade', 'monkey', 'shell', 'rocket', 'pie'].includes(m.k)) ||
     ![m.x, m.y, m.z, m.vx, m.vy, m.vz].every(Number.isFinite) ||
     thrown.length > 24
   )
     return;
   const g = take('throw ' + m.k, () => nadeModel(m.k));
   g.rotation.set(0, 0, 0);
+  g.scale.setScalar(1);
   thrown.push({
     k: m.k,
     up: m.up ? 2.2 : 1,
@@ -130,7 +133,8 @@ export function launch(m) {
     g,
     p: new THREE.Vector3(m.x, m.y, m.z),
     v: new THREE.Vector3(m.vx, m.vy, m.vz).clampLength(0, 40),
-    fuse: m.k === 'nade' ? 2.1 : m.k === 'shell' || m.k === 'rocket' || m.k === 'pie' ? 3 : 9.2,
+    seen: new Set(),
+    fuse: FLIGHT[m.k] ? FLIGHT[m.k].fuse : m.k === 'nade' ? 2.1 : m.k === 'shell' || m.k === 'rocket' || m.k === 'pie' ? 3 : 9.2,
     set: false,
     t: 0,
     area,
@@ -141,7 +145,8 @@ export function thrownTick(dt) {
     const t = thrown[i];
     t.t += dt;
     t.fuse -= dt;
-    if (t.k === 'pie' && t.by > 1) {
+    if (FLIGHT[t.k]) wonderFly(t, dt);
+    else if (t.k === 'pie' && t.by > 1) {
       t.v.y -= 11 * dt;
       t.p.addScaledVector(t.v, dt);
       t.g.rotation.x += dt * 9;
@@ -239,11 +244,12 @@ export function thrownTick(dt) {
       }
     }
     t.g.position.copy(t.p);
-    if (t.set) t.g.position.y += Math.abs(Math.sin(t.t * 7.5)) * 0.05;
+    if (t.set && t.k === 'monkey') t.g.position.y += Math.abs(Math.sin(t.t * 7.5)) * 0.05;
     if (t.fuse <= 0 || t.area !== area) {
       give('throw ' + t.k, t.g);
       thrown.splice(i, 1);
-      if (t.area === area && t.k === 'pie') pieLands(t);
+      if (FLIGHT[t.k]) t.area === area && wonderEnd(t);
+      else if (t.area === area && t.k === 'pie') pieLands(t);
       else if (t.area === area)
         explode(
           t.p,

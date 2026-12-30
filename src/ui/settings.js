@@ -1,9 +1,11 @@
 /* Controls and game settings screens */
 import { ACTIONS, binding, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
+import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { diff, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
+const LOUD = ['loud', 'loudGuns', 'loudWorld'];
 function drawSettings() {
   const list = $('binds');
   list.textContent = '';
@@ -45,6 +47,7 @@ function drawSettings() {
   $('mouse').value = cfg.mouse;
   $('stick').value = cfg.stick;
   $('invert').checked = cfg.invert;
+  for (const k of LOUD) $(k).value = cfg[k];
 }
 function assign(kind, act, value) {
   const old = cfg[kind][act];
@@ -118,7 +121,8 @@ export function bootSettings() {
   $('gear').onclick = () => showSettings(true);
   $('done').onclick = () => showSettings(false);
   $('defaults').onclick = () => {
-    setCfg(defaults());
+    /* the volume is not a control */
+    setCfg(Object.assign(defaults(), Object.fromEntries(LOUD.map(k => [k, cfg[k]]))));
     setBinding(null);
     saveCfg();
     drawSettings();
@@ -132,6 +136,12 @@ export function bootSettings() {
     cfg.stick = +e.target.value;
     saveCfg();
   };
+  for (const k of LOUD)
+    $(k).oninput = e => {
+      cfg[k] = +e.target.value;
+      mix();
+      saveCfg();
+    };
   $('invert').onchange = e => {
     cfg.invert = e.target.checked;
     saveCfg();

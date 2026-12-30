@@ -85,4 +85,8 @@ export const GUNFIRE = {
       [760, 0.05, 0.3],
     ],
   },
+  gale: { snap: 0.2, body: 0.3, low: 38, punch: 2.2, air: 1.3, echo: 0.6, vol: 1 },
+  hollow: { snap: 0.1, body: 0.24, low: 34, punch: 1.8, air: 0.9, echo: 0.7, vol: 0.9 },
+  kettle: { snap: 0.25, body: 0.09, low: 120, punch: 1.6, air: 0.3, echo: 0.2, vol: 0.8 },
+  thorn: { snap: 0.4, body: 0.03, low: 170, punch: 0.7, air: 0.15, echo: 0.2, vol: 0.7, bell: [[320, 0.09, 0.3]] },
 };

@@ -47,6 +47,8 @@ import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight, knife } from '../player/viewmodel.js';
 import { storyTick } from '../quests/draft.js';
+import { wonderTick } from '../player/wonders.js';
+import { oakDraw } from '../quests/oldoak.js';
 import { questDraw } from '../quests/mainquest.js';
 import { funDraw } from '../quests/show.js';
 import { deepDraw } from '../quests/station9.js';
@@ -214,6 +216,8 @@ export function render(dt) {
     cam.position.y += rnd(-0.03, 0.03) * mv.shake;
   }
   thrownTick(dt);
+  wonderTick(dt);
+  oakDraw();
   bitsTick(dt);
   storyTick(dt);
   questDraw();

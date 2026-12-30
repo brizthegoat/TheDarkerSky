@@ -21,7 +21,7 @@ export function showGuide(on) {
   guideSteps().forEach(([t, d, ok, c]) => {
     if (ok === 0) {
       const h = document.createElement('p');
-      h.style.cssText = 'color:#d9482b;font-weight:700;margin:14px 0 2px';
+      h.className = 'part_';
       h.textContent = t;
       l.appendChild(h);
       if (d) {

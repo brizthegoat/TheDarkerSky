@@ -19,8 +19,8 @@ export function bootSounds() {
         return;
       }
       if (id === 'widow') {
-        thump(0, 0.07, 0.7, 210, 90, to);
-        N(0, 0.03, 0.6, 'bandpass', 1900, 900, 2, to);
+        thump(0, 0.09, 1.7, 210, 80, to);
+        N(0, 0.04, 1.5, 'bandpass', 1900, 900, 2, to);
         for (const [f, v] of [
           [172, 0.4],
           [346, 0.18],
@@ -30,13 +30,13 @@ export function bootSounds() {
         return;
       }
       if (id === 'frost') {
-        N(0, 0.2, 0.34, 'highpass', jit(3600, 0.2), 2200, 0.8, to, 0.03);
-        N(0, 0.14, 0.16, 'bandpass', jit(900, 0.2), 500, 1.2, to, 0.02);
+        N(0, 0.2, 0.85, 'highpass', jit(3600, 0.2), 2200, 0.8, to, 0.03);
+        N(0, 0.14, 0.5, 'bandpass', jit(900, 0.2), 500, 1.2, to, 0.02);
         return;
       }
       if (id === 'cinder') {
-        N(0, 0.16, 0.5, 'lowpass', jit(900, 0.2), 420, 0.8, to, 0.02);
-        N(0, 0.12, 0.24, 'bandpass', jit(2400, 0.3), 1300, 0.8, to, 0.02);
+        N(0, 0.16, 1.5, 'lowpass', jit(900, 0.2), 420, 0.8, to, 0.02);
+        N(0, 0.12, 0.8, 'bandpass', jit(2400, 0.3), 1300, 0.8, to, 0.02);
         if (Math.random() < 0.4) thump(0, 0.12, 0.3, 80, 48, to);
         return;
       }
@@ -95,6 +95,22 @@ export function bootSounds() {
     freeze: quiet((x, z) => {
       const to = from(x, z, 12);
       for (let i = 0; i < 9; i++) N(Math.random() * 0.3, 0.03, 0.4, 'highpass', 3000 + Math.random() * 4000, 2500, 3, to);
+    }),
+    hollow: quiet((x, z) => {
+      const to = from(x, z, 16);
+      thump(0, 3.2, 0.9, 46, 30, to);
+      thump(0, 3, 0.35, 71, 220, to);
+      N(0, 3.2, 0.25, 'bandpass', 300, 1500, 3, to, 0.4);
+    }),
+    splat: quiet((x, z) => {
+      const to = from(x, z, 14);
+      N(0, 0.25, 0.8, 'lowpass', 900, 200, 1, to);
+      N(0.05, 1.3, 0.22, 'highpass', 3800, 2400, 0.8, to, 0.05);
+    }),
+    roots: quiet((x, z) => {
+      const to = from(x, z, 14);
+      for (let i = 0; i < 12; i++) N(Math.random() * 0.45, 0.05, 0.6, 'bandpass', 500 + Math.random() * 1300, 300, 4, to);
+      thump(0, 0.4, 0.8, 90, 40, to);
     }),
     stab: quiet(() => {
       thump(0, 0.1, 0.8, 130, 55);
@@ -425,6 +441,12 @@ export function bootSounds() {
     }),
     blast: quiet((x, z) => {
       const to = x === undefined ? null : from(x, z, 12);
+      play(
+        bank('gun-hammer', 3, () => gunshot(GUNFIRE.hammer)),
+        0.85,
+        jit(0.62, 0.08),
+        to || blast_,
+      );
       thump(0, 0.5, 0.8, 110, 28, to);
       N(0, 0.45, 0.6, 'lowpass', 2600, 120, 0.8, to);
       N(0, 1.2, 0.5, 'lowpass', 900, 100, 0.8, wet);

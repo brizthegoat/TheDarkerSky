@@ -41,6 +41,10 @@ export const UPNAMES = {
   boneyard: 'Mass Grave',
   frost: 'Absolute Zero',
   ripsaw: 'The Butcher',
+  gale: "Judgement's Breath",
+  hollow: 'What Looks Back',
+  kettle: 'Patient Zero',
+  thorn: 'The Crown',
 };
 export const UPG = Object.fromEntries(
   Object.entries(GUNS).map(([id, q]) => [

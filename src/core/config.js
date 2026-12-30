@@ -28,6 +28,10 @@ export const defaults = () => ({
   key: Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])),
   pad: Object.fromEntries(ACTIONS.map(a => [a[0], a[3]])),
   mouse: 1,
+  /* how loud: everything, guns, the rest */
+  loud: 1,
+  loudGuns: 1,
+  loudWorld: 1,
   stick: 1,
   invert: false,
 });
@@ -87,7 +91,7 @@ export function bootConfig() {
       if (c.key && c.key.mods === 'KeyM' && !c.key.map) c.key.mods = 'KeyN';
       Object.assign(cfg.key, c.key);
       Object.assign(cfg.pad, c.pad);
-      for (const k of ['mouse', 'stick', 'invert']) if (k in c) cfg[k] = c[k];
+      for (const k of ['mouse', 'stick', 'invert', 'loud', 'loudGuns', 'loudWorld']) if (k in c) cfg[k] = c[k];
     }
   } catch (e) {}
 }

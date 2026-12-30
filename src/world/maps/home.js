@@ -948,7 +948,6 @@ export function buildHome() {
     hemi: [0xa3b4be, 0x302e28, 0.72],
     sun: [0xb4c6d2, 0.85, -18, 38, -30],
     sky: nightSky,
-    ash: true,
     /* bare ground they can dig out of. Indoors they only come through windows */
     spawns: [
       [-14, -15],

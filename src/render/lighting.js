@@ -2,6 +2,7 @@
 import { THREE } from '../core/lib.js';
 import { AREAS, area, baseFog, haze, setWorldT, worldT } from '../core/state.js';
 import { GFX } from '../data/quality.js';
+import { canvasTex } from './textures.js';
 import { moon, scene } from './renderer.js';
 import { DEEP } from '../world/maps/front.js';
 
@@ -99,7 +100,17 @@ export function bootLighting() {
   ashGeo = new THREE.BufferGeometry();
   for (let i = 0; i < ASH * 3; i++) ashPos[i] = Math.random() * 30;
   ashGeo.setAttribute('position', new THREE.BufferAttribute(ashPos, 3));
-  ash = new THREE.Points(ashGeo, new THREE.PointsMaterial({ color: 0xb8aca0, size: 0.045, transparent: true, opacity: 0.75 }));
+  const flakeTex = canvasTex(32, (g, s) => {
+    const k = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    k.addColorStop(0.2, '#fff');
+    k.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = k;
+    g.fillRect(0, 0, s, s);
+  });
+  ash = new THREE.Points(
+    ashGeo,
+    new THREE.PointsMaterial({ map: flakeTex, color: 0xb8aca0, size: 0.06, transparent: true, opacity: 0.75, depthWrite: false }),
+  );
   ash.frustumCulled = false;
   scene.add(ash);
 }

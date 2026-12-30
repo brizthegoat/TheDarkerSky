@@ -204,6 +204,8 @@ export function bootMaterials() {
       depthWrite: false,
     }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffdc9c, toneMapped: false }),
+    plague: new THREE.MeshBasicMaterial({ color: 0x86e03a, toneMapped: false }),
+    ash: std({ color: 0x15130f, roughness: 1 }),
     tube: new THREE.MeshBasicMaterial({ color: 0xffdc9c, toneMapped: false }),
     night: new THREE.MeshBasicMaterial({ color: 0x2a4468 }),
     pane: std({ color: 0x0d141c, roughness: 0.12, metalness: 0.4 }),
@@ -232,6 +234,7 @@ export function bootMaterials() {
     ['ember', 2.2],
     ['redlit', 2.2],
     ['rune', 2.2],
+    ['plague', 1.8],
   ])
     M[k].color.multiplyScalar(v);
   /* changes color with the power, so it is never joined with another lamp */

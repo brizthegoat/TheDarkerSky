@@ -3,11 +3,26 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.20',
+    'Things that should not be fired',
+    'December 30, 2026',
+    [
+      'Four new wonder weapons: the Gale Horn, the Hollow Eye, the Plague Kettle and the Thornwood Bow',
+      'Build the Gale Horn in camp at the front, and the Thornwood Bow by the ranger station in the woods. The first one is free',
+      'New easter egg step: ash has choked the gate at the dig, and only the Gale Horn blows it out',
+      'New side job: something hums inside the dead oak by the drop point in the woods',
+      'Every wonder weapon is now very rare in the mystery box, about one roll in thirty all together',
+      'New main menu, settings, mod menu with a search, Tab screen, draft letter and in-game screen',
+      'The gun in your hands is drawn beside your ammo. Hit marks turn orange on headshots, and the crosshair opens up as you move and fire',
+      'Sound is rebalanced: louder explosions, zombies and footsteps next to the guns. Three volume sliders in the settings',
+    ],
+  ],
+  [
     '0.19',
     'After the rain',
     'December 30, 2026',
     [
-      'The neighborhood looks abandoned: storm clouds, mist, burning roofs, smoke, ash, dead street lamps and splinters on the road. Colors are duller on every map, but it is not darker',
+      'The neighborhood looks abandoned: storm clouds, mist, burning roofs, smoke, dead street lamps and splinters on the road. Colors are duller on every map, but it is not darker',
       'Rain stands in puddles on the street and the battlefield, and they mirror the sky and the lamps',
       'The lumber yard and the deep halls sit in pulsing red emergency light until you start the generator or the engine. Then the lamps stutter on',
       'Fog lies low along the ground and thins out in the treetops. Street lamps and floodlights throw soft beams',

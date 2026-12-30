@@ -291,6 +291,101 @@ function buildSpec(s, g, u, K) {
     t.position.set(0, 0.036, -0.39);
     mag.add(t);
   }
+  if (s.horn) {
+    /* a gramophone horn on a bellows */
+    const pts = [
+        [0.024, 0],
+        [0.03, 0.05],
+        [0.045, 0.1],
+        [0.075, 0.145],
+        [0.125, 0.175],
+        [0.13, 0.18],
+      ].map(q => new THREE.Vector2(...q)),
+      o = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hornM);
+    o.rotation.x = -Math.PI / 2;
+    o.position.set(0, by, -(end + 0.09));
+    g.add(o);
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785;
+      rod(
+        Math.cos(a) * 0.03,
+        by + Math.sin(a) * 0.03,
+        -(end + 0.13),
+        Math.cos(a) * 0.126,
+        by + Math.sin(a) * 0.126,
+        -(end + 0.27),
+        0.003,
+        dark,
+        g,
+      );
+    }
+    for (let i = 0; i < 7; i++) B(0.082 - (i % 2) * 0.016, 0.1 - (i % 2) * 0.016, 0.014, i % 2 ? red : grip, 0, 0.005, -0.12 + i * 0.03);
+    tube(0.02, 0.05, steel, top + 0.02, 0.05);
+  }
+  if (s.eye) {
+    /* a diver's porthole with something looking out of it */
+    const c = -(end + 0.075),
+      ball = new THREE.Mesh(new THREE.SphereGeometry(0.078, 24, 18), M.black),
+      iris = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 8, 28), M.rune),
+      glass_ = new THREE.Mesh(new THREE.SphereGeometry(0.086, 24, 18), M.glass),
+      ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.011, 10, 30), brass);
+    for (const q of [ball, glass_, ring]) q.position.set(0, by, c);
+    iris.position.set(0, by, c - 0.074);
+    g.add(ball, iris, glass_, ring);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.047;
+      tube(0.008, 0.03, steel, by + Math.sin(a) * 0.09, c, g, Math.cos(a) * 0.09);
+    }
+    for (const x of [-1, 1]) rod(x * 0.05, by - 0.03, -f * 0.4, x * 0.085, by, c, 0.009, brass, g);
+    for (let i = 0; i < 3; i++) tube(0.04, 0.01, i % 2 ? M.rune : brass, by, -(f * 0.3 + i * 0.022));
+  }
+  if (s.kettle) {
+    /* a pressure cooker that should not be opened */
+    const pot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 22, 16), worn),
+      pane = new THREE.Mesh(new THREE.CircleGeometry(0.034, 22), M.plague);
+    pot.position.set(-0.092, 0.012, -0.03);
+    pot.scale.y = 0.86;
+    pane.position.set(-0.1655, 0.012, -0.03);
+    pane.rotation.y = -Math.PI / 2;
+    g.add(pot, pane);
+    const lid = new THREE.Mesh(new THREE.TorusGeometry(0.074, 0.008, 8, 28), brass);
+    lid.position.copy(pot.position);
+    lid.rotation.x = Math.PI / 2;
+    g.add(lid);
+    rod(-0.092, 0.075, -0.03, -0.092, 0.105, -0.03, 0.012, brass, g);
+    rod(-0.03, 0.01, -0.03, 0, 0.01, -0.03, 0.02, dark, g);
+    rod(-0.08, 0.05, -0.08, -0.03, by + 0.02, -(end + 0.08), 0.01, M.rubber, g);
+    for (const q of [0.05, 0.13, 0.21]) tube(0.034, 0.012, brass, by, -(end + q));
+    tube(0.04, 0.03, red, by, -tip + 0.01);
+  }
+  if (s.limbs) {
+    /* two living branches and a string of sinew */
+    const bow = new THREE.Group();
+    bow.rotation.z = 0.95;
+    g.add(bow);
+    for (const y of [-1, 1]) {
+      const c = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, y * 0.03, -f),
+        new THREE.Vector3(0, y * 0.15, -f - 0.05),
+        new THREE.Vector3(0, y * 0.27, -f + 0.02),
+        new THREE.Vector3(0, y * 0.35, -f - 0.05),
+      ]);
+      bow.add(new THREE.Mesh(new THREE.TubeGeometry(c, 18, 0.013, 8), M.bark));
+      for (let i = 1; i < 6; i++) {
+        const q = c.getPoint(i / 6),
+          k = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.045, 6), i % 2 ? M.bark : M.ember);
+        k.position.set(q.x + (i % 2 ? 0.012 : -0.012), q.y, q.z - 0.02);
+        k.rotation.x = -Math.PI / 2 + y * 0.5;
+        bow.add(k);
+      }
+      rod(0, y * 0.35, -f - 0.05, 0, 0.012, 0.06, 0.0016, M.linen, bow);
+    }
+    tube(0.006, 0.4, M.bark, 0.012, -f * 0.9, mag);
+    const e = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 6), M.ember);
+    e.position.set(0, 0.012, -f * 0.9 - 0.22);
+    e.rotation.x = -Math.PI / 2;
+    mag.add(e);
+  }
   if (s.bells) {
     for (let i = 0; i < 5; i++) tube(0.0535, 0.028, i % 2 ? red : M.white2, by, -(end + 0.03 + i * 0.055));
     const c = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 10, 26), brass);
@@ -1130,7 +1225,7 @@ function makeGun(id) {
     u.travel = 0.02;
   }
   /* fittings every gun gets: pins, ejection port, maker's plate, sling loop, seams */
-  if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow'].includes(id)) {
+  if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow', 'thorn', 'hollow'].includes(id)) {
     const q = id === 'pistol' || id === 'revolver',
       w = q ? 0.026 : 0.029,
       y = q ? 0.0 : 0.004;
@@ -1206,6 +1301,7 @@ let sleeve;
 let kit2;
 let glow;
 let zap;
+let hornM;
 export let arcM;
 let flashTex;
 export let MODELS;
@@ -1285,6 +1381,8 @@ export function bootGunmodels() {
   sleeve = std({ map: M.army.map, normalMap: M.army.normalMap, color: 0x7c7666, roughness: 1 });
   kit2 = std({ color: 0x0d0e10, roughness: 0.6 });
   glow = new THREE.MeshBasicMaterial({ color: 0xffb04a });
+  hornM = brass.clone();
+  hornM.side = THREE.DoubleSide;
   zap = new THREE.MeshBasicMaterial({ color: 0x3fe85a, toneMapped: false });
   arcM = new THREE.MeshBasicMaterial({ color: 0x59b8ff, toneMapped: false });
   flashTex = canvasTex(128, (g, s) => {

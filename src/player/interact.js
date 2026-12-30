@@ -10,6 +10,7 @@ import { upNear, useWorkshop } from '../economy/workshop.js';
 import { send } from '../net/send.js';
 import { buyAmmo, gotAmmo, takeGun } from './inventory.js';
 import { nearCrate } from './reload.js';
+import { oakNear, useOak } from '../quests/oldoak.js';
 import { buildNear, useBuild } from '../quests/builds.js';
 import { partNear, partsLeft, rigNear, stashGun, stashNear, takePart, useRig } from '../quests/draft.js';
 import { funNear, useFun } from '../quests/funland.js';
@@ -59,6 +60,7 @@ export function useOnce() {
   }
   if (funNear(p)) return isHost ? useFun(me) : send({ t: 'fun' });
   if (deepNear(p)) return isHost ? useDeep(me) : send({ t: 'deep' });
+  if (oakNear(p)) return isHost ? useOak(me) : send({ t: 'oak' });
   if (buildNear(p)) return isHost ? useBuild(me) : send({ t: 'build' });
   if (upNear(p)) return useWorkshop();
   if (questNear(p)) return isHost ? useQuest(me) : send({ t: 'quest' });

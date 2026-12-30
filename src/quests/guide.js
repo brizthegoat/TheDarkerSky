@@ -1,5 +1,5 @@
 /* What to do now, and the guide in the menu */
-import { area, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
 import { PARTS, partsLeft } from './draft.js';
 import { funGoal } from './funland.js';
 import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
@@ -39,6 +39,8 @@ export function goalText(p) {
   if (quest.st[1] === 1) return 'Pick up the stone by the chapel bell';
   if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
   if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
+  if (!quest.clear)
+    return 'Blow the ash out of the gate at the dig with the Gale Horn. Its parts are around the front, the bench is in camp';
   return 'Set the three stones in the gate at the dig';
 }
 /* ---------- the guide in the menu ---------- */
@@ -96,6 +98,11 @@ export function guideSteps() {
       'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north open and he leaves the Stone of Ash.',
       quest.boss === 2 && quest.st[0] === 2,
     ],
+    [
+      'Side job: the hollow oak',
+      'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
+      !!quest.oak,
+    ],
     ['THE FRONT', '', 0],
     [
       'Break the bell',
@@ -112,6 +119,17 @@ export function guideSteps() {
       'Go home for the last stone',
       'Clear the tunnel for 1000 points, in the camp at the front or under the graveyard crypt. Search the fireplace in your living room, then pick up the Stone of Hearth. The storm cellar beside the house takes you back.',
       quest.st[2] === 2,
+    ],
+    [
+      'Build the Gale Horn',
+      "Three parts around the front, each in one of two places: a brass horn (tank works or ruined chapel), a bellows (ruined village or west field) and a pressure valve (no man's land or the field workshop). The bench is in camp. The first one is free for everybody.",
+      !!(builds && builds[2] && builds[2].d),
+      builds && builds[2] && !builds[2].d ? builds[2].g.filter(Boolean).length + ' of 3' : '',
+    ],
+    [
+      'Clear the gate',
+      'Ash has choked the three hollows in the gate at the dig. Stand in front of it and fire the Gale Horn into the arch.',
+      !!quest.clear,
     ],
     [
       'Wake the gate',

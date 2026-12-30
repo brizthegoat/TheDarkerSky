@@ -1,9 +1,34 @@
 /* Turns the sound on after the first click */
 import { wind } from './effects.js';
-import { ac, bank, blast_, crush, dry, hiss, setAc, setBlast_, setCrush, setDry, setHiss, setWet, wet } from './engine.js';
+import {
+  ac,
+  bank,
+  blast_,
+  crush,
+  dry,
+  hiss,
+  master,
+  setAc,
+  setBlast_,
+  setCrush,
+  setDry,
+  setHiss,
+  setMaster,
+  setWet,
+  wet,
+} from './engine.js';
 import { gunshot } from './gunfire.js';
+import { cfg } from '../core/config.js';
 import { GUNFIRE } from '../data/gunfire.js';
 
+/* the balance between guns and everything else, times what the player picked in the settings */
+export function mix() {
+  if (!ac) return;
+  master.gain.value = cfg.loud;
+  blast_.gain.value = 0.74 * cfg.loudGuns;
+  dry.gain.value = 1.55 * cfg.loudWorld;
+  wet.gain.value = 0.62 * (cfg.loudGuns + cfg.loudWorld) * 0.5;
+}
 export function audioStart(ctx) {
   setAc(ctx || new AudioContext());
   const n = ac.sampleRate,
@@ -13,9 +38,10 @@ export function audioStart(ctx) {
   comp.attack.value = 0.002;
   comp.release.value = 0.18;
   setDry(ac.createGain());
-  dry.gain.value = 0.85;
+  setMaster(ac.createGain());
+  master.connect(ac.destination);
   dry.connect(comp);
-  comp.connect(ac.destination);
+  comp.connect(master);
   setHiss(ac.createBuffer(1, n * 2, n));
   {
     const d = hiss.getChannelData(0);
@@ -34,7 +60,6 @@ export function audioStart(ctx) {
   const conv = ac.createConvolver();
   conv.buffer = ir;
   setWet(ac.createGain());
-  wet.gain.value = 0.5;
   wet.connect(conv);
   conv.connect(comp);
   setCrush(new Float32Array(257));
@@ -49,9 +74,9 @@ export function audioStart(ctx) {
   lim.attack.value = 0.001;
   lim.release.value = 0.08;
   setBlast_(ac.createGain());
-  blast_.gain.value = 0.95;
   blast_.connect(lim);
-  lim.connect(ac.destination);
+  lim.connect(master);
+  mix();
   if (!ctx) {
     wind();
     setTimeout(() => {

@@ -2,7 +2,8 @@
 import { cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { on } from '../core/events.js';
-import { area, draft, flashT, fun, isHost, mapOpen, mv, paused, quest, running, shade, trip, tripVia, use_ } from '../core/state.js';
+import { area, draft, flashT, fun, fx, isHost, mapOpen, mv, paused, quest, running, shade, trip, tripVia, use_ } from '../core/state.js';
+import { W } from '../player/inventory.js';
 import { TITLES, VIA } from '../data/places.js';
 
 let messageT, hitT;
@@ -14,7 +15,10 @@ export function drawScope(on) {
   $('scope').hidden = !on;
 }
 export function drawCrosshair() {
-  $('cross').style.opacity = use_ ? 0 : 1 - mv.ads;
+  $('cross').style.opacity = use_ || mv.blade ? 0 : 1 - mv.ads;
+  /* the cross opens up as you move, jump and keep firing */
+  const wide = 5 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
+  $('cross').style.setProperty('--gap', Math.min(34, wide).toFixed(1) + 'px');
 }
 export function drawFlash() {
   $('flash').style.opacity = Math.min(1, flashT * 1.6);
@@ -43,7 +47,7 @@ export function drawBossBar(wakeTime) {
         : 'The show: act ' + fun.w + ' of 3'
       : 'The gate is waking';
   $('bosshp').style.width = (boss ? quest.hp : show ? fun.h : quest.wake / wakeTime) * 100 + '%';
-  $('bosshp').style.background = boss || show ? '#a02a1c' : '#3f9fc4';
+  $('bosshp').style.background = boss || show ? '#b5301f' : '#4fa6c6';
 }
 export function bootOverlay() {
   on('message', (text, ms) => {
@@ -52,9 +56,11 @@ export function bootOverlay() {
     clearTimeout(messageT);
     messageT = setTimeout(() => (e.textContent = ''), ms || 2500);
   });
-  on('hit:landed', () => {
+  on('hit:landed', head => {
+    $('hit').className = head ? 'a crit' : 'a';
     $('hit').style.opacity = 1;
-    setTimeout(() => ($('hit').style.opacity = 0), 90);
+    clearTimeout(hitT);
+    hitT = setTimeout(() => ($('hit').style.opacity = 0), 110);
   });
   on('pie:face', () => {
     const e = $('pie');

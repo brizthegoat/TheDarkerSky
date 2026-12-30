@@ -8,6 +8,7 @@ export let dry = null;
 export let wet = null;
 export let blast_ = null;
 export let hiss = null;
+export let master = null;
 export let crush = null;
 /* where a sound comes from: louder and brighter when close */
 export function from(x, z, ref) {
@@ -112,6 +113,7 @@ export const quiet =
 
 export const setAc = v => (ac = v);
 export const setDry = v => (dry = v);
+export const setMaster = v => (master = v);
 export const setHiss = v => (hiss = v);
 export const setWet = v => (wet = v);
 export const setCrush = v => (crush = v);

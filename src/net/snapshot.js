@@ -89,7 +89,7 @@ export function snapshot() {
       r2(z.z),
       r2(z.yaw),
       r2(z.y + (z.lift || 0)),
-      (z.down ? 1 : 0) | (z.act << 1) | (z.web > 0 ? 8 : 0) | (z.burn > 0 ? 16 : 0) | (z.cold > 0 ? 32 : 0),
+      (z.down ? 1 : 0) | (z.act << 1) | (z.web > 0 ? 8 : 0) | (z.burn > 0 ? 16 : 0) | (z.cold > 0 ? 32 : 0) | (z.sick ? 64 : 0),
       r2(z.rise),
       z.kind,
     ]),

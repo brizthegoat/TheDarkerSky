@@ -78,6 +78,9 @@ export const newQuest = () => ({
   hp: 0,
   st: [0, 0, 0],
   placed: 0,
+  /* wonder weapon steps: ash blown out of the gate, the oak in the woods open */
+  clear: 0,
+  oak: 0,
   wake: 0,
   open: 0,
 });

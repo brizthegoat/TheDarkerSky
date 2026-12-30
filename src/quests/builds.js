@@ -2,17 +2,17 @@
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, builds, freeMonkey, me, setBuilds } from '../core/state.js';
+import { AREAS, P, area, builds, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
-import { brass } from '../player/gunmodels.js';
+import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { shieldModel } from '../player/shieldmodel.js';
 import { nadeModel } from '../player/throwables.js';
 import { M, tint } from '../render/materials.js';
 import { canvasTex, std } from '../render/textures.js';
-import { bake, box, cyl, orb, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { buildGrid } from '../world/pathfinding.js';
 import { crate, haloMat } from '../world/props.js';
 
@@ -76,9 +76,71 @@ export const BUILDS = [
       },
     ],
   },
+  {
+    area: 1,
+    name: 'Gale Horn',
+    gun: 'gale',
+    bench: [7.4, 34.1, 0],
+    where: 'the bench in camp',
+    cost: 3000,
+    parts: [
+      {
+        n: 'brass horn',
+        s: [
+          [39.2, 7.9],
+          [-30.6, 14.1],
+        ],
+      },
+      {
+        n: 'bellows',
+        s: [
+          [92.1, -36.7],
+          [-94, -18],
+        ],
+      },
+      {
+        n: 'pressure valve',
+        s: [
+          [2, -12],
+          [-5.2, -54.3],
+        ],
+      },
+    ],
+  },
+  {
+    area: 2,
+    name: 'Thornwood Bow',
+    gun: 'thorn',
+    bench: [73.9, 9.5, Math.PI / 2],
+    where: 'the bench by the ranger station',
+    cost: 3000,
+    parts: [
+      {
+        n: 'yew limb',
+        s: [
+          [-79.9, 9.3],
+          [-72.7, 1.7],
+        ],
+      },
+      {
+        n: 'steel cable',
+        s: [
+          [48.3, 3.7],
+          [44.2, 1.9],
+        ],
+      },
+      {
+        n: 'jar of sap',
+        s: [
+          [76.1, -24.7],
+          [41.4, -24.9],
+        ],
+      },
+    ],
+  },
 ];
 export const rollBuilds = () => {
-  setBuilds(BUILDS.map(b => ({ s: b.parts.map(q => (Math.random() * q.s.length) | 0), g: [0, 0, 0], d: 0 })));
+  setBuilds(BUILDS.map(b => ({ s: b.parts.map(q => (Math.random() * q.s.length) | 0), g: [0, 0, 0], d: 0, o: 0 })));
 };
 function flatPaper(g) {
   const q = new THREE.Mesh(
@@ -134,6 +196,10 @@ export function buildPrompt(p) {
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
   if (!s.d) return missB(i).length ? b.name + '. Still missing: ' + missB(i).join(', ') : u + 'build the ' + b.name.toLowerCase();
   if (i === 0) return p.shield >= 100 ? 'Your shield is in one piece. ' + keyName(cfg.key.shield) + ' raises it' : u + 'take a shield';
+  if (b.gun)
+    return slots.some(q => q.id === b.gun)
+      ? 'You already carry the ' + b.name
+      : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
   return u + 'take three monkey bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
 }
 export function useBuild(pi) {
@@ -153,9 +219,11 @@ export function useBuild(pi) {
         '. ' +
         (l
           ? l + ' more for the ' + b.name.toLowerCase()
-          : n.i
-            ? 'Take it to the bench by the cabins'
-            : 'Take it to the bench in your living room'),
+          : b.where
+            ? 'Take it to ' + b.where
+            : n.i
+              ? 'Take it to the bench by the cabins'
+              : 'Take it to the bench in your living room'),
     );
     return;
   }
@@ -164,7 +232,11 @@ export function useBuild(pi) {
     s.d = 1;
     both('scrap', p.x, p.z);
     tellAll(
-      n.i ? 'The monkeys are wired to blow. Everyone can take some' : 'The shield is built. Everyone can take one. ' + 'Raise it with X',
+      b.gun
+        ? 'The ' + b.name + ' is finished. Everyone can take one from the bench'
+        : n.i
+          ? 'The monkeys are wired to blow. Everyone can take some'
+          : 'The shield is built. Everyone can take one. ' + 'Raise it with X',
     );
     return;
   }
@@ -172,6 +244,14 @@ export function useBuild(pi) {
     if (p.shield >= 100) return;
     p.shield = 100;
     both('equip');
+  } else if (b.gun) {
+    const bit = 1 << pi;
+    if (s.o & bit) {
+      if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
+      p.points -= b.cost;
+    }
+    s.o |= bit;
+    pi === me ? takeGun(b.gun) : send({ t: 'gift', gun: b.gun });
   } else {
     if (freeMonkey.has(pi)) {
       if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
@@ -230,6 +310,47 @@ export function bootBuilds() {
           for (let n = 0; n < 6; n++) rod(-0.35 + n * 0.14, 0.03, 0, -0.35 + n * 0.14, 0.95, 0, 0.014, M.metal, d);
           for (const y of [0.03, 0.5, 0.95]) box(0.76, 0.04, 0.03, M.metal, 0, y, 0, d);
         }
+      } else if (i === 2) {
+        if (k === 0) {
+          const c = new THREE.Mesh(
+            new THREE.LatheGeometry(
+              [
+                [0.04, 0],
+                [0.06, 0.2],
+                [0.14, 0.42],
+                [0.3, 0.55],
+              ].map(q => new THREE.Vector2(...q)),
+              26,
+            ),
+            tint(M.metal, 0xb08a3c),
+          );
+          c.material.side = THREE.DoubleSide;
+          c.position.y = 0.56;
+          c.rotation.x = Math.PI;
+          g.add(c);
+        }
+        if (k === 1)
+          for (let n = 0; n < 9; n++)
+            box(0.46 - (n % 2) * 0.07, 0.045, 0.32 - (n % 2) * 0.07, n % 2 ? M.red : M.dark, 0, 0.04 + n * 0.045, 0, g);
+        if (k === 2) {
+          cyl(0.07, 0.09, 0.3, M.rust, 0, 0.15, 0, g, 14);
+          put(new THREE.TorusGeometry(0.13, 0.02, 8, 24), M.red, 0, 0.36, 0, g).rotation.x = Math.PI / 2;
+          for (const a of [0, 1.05, 2.1]) box(0.24, 0.018, 0.018, M.red, 0, 0.36, 0, g).rotation.y = a;
+        }
+      } else if (i === 3) {
+        if (k === 0) {
+          rod(-0.5, 0.05, 0, 0, 0.12, 0.08, 0.035, M.bark, g);
+          rod(0, 0.12, 0.08, 0.5, 0.06, -0.06, 0.028, M.bark, g);
+          for (let n = 0; n < 6; n++) put(new THREE.ConeGeometry(0.018, 0.12, 6), M.bark, -0.4 + n * 0.16, 0.16, 0.03, g);
+        }
+        if (k === 1)
+          for (let n = 0; n < 5; n++)
+            put(new THREE.TorusGeometry(0.2 - n * 0.008, 0.012, 6, 28), M.chrome, 0, 0.03 + n * 0.022, 0, g).rotation.x = Math.PI / 2;
+        if (k === 2) {
+          cyl(0.1, 0.1, 0.24, M.glass, 0, 0.13, 0, g, 18);
+          cyl(0.085, 0.085, 0.16, tint(M.orange, 0xc8781c), 0, 0.1, 0, g, 18);
+          cyl(0.105, 0.105, 0.03, M.rust, 0, 0.26, 0, g, 18);
+        }
       } else {
         if (k === 0) {
           const m = nadeModel('monkey');
@@ -278,8 +399,13 @@ export function bootBuilds() {
     rod(0.35, 0.91, -0.1, 0.6, 0.91, 0.1, 0.014, M.metal, g);
     soft(0.1, 0.05, 0.05, M.black, 0.33, 0.92, -0.12, g, 0.01);
     flatPaper(g);
-    const done = i ? nadeModel('monkey') : shieldModel();
-    if (i) {
+    const done = b.gun ? cloneGun(MODELS[b.gun]) : i ? nadeModel('monkey') : shieldModel();
+    if (b.gun) {
+      for (let k = done.children.length; k--;)
+        if (done.children[k].name === 'arm' || done.children[k].isSprite) done.remove(done.children[k]);
+      done.position.set(0, 1.06, 0);
+      done.rotation.set(0, Math.PI / 2, 0.1);
+    } else if (i) {
       done.scale.setScalar(1.6);
       done.position.set(0.05, 0.9, 0);
     } else {

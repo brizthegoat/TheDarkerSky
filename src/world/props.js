@@ -549,6 +549,17 @@ export function mysteryBox(x, z) {
       fog: false,
     }),
   );
+  /* no hard edges: it thins out where you look along its side, and right in front of your eyes */
+  beam.material.onBeforeCompile = s => {
+    s.vertexShader =
+      'varying float vEdge;\n' +
+      s.vertexShader.replace(
+        '#include <fog_vertex>',
+        'float side_ = abs(dot(normalize(normalMatrix * normal), normalize(mvPosition.xyz)));vEdge = side_ * side_ * smoothstep(1., 5., length(mvPosition.xyz));',
+      );
+    s.fragmentShader =
+      'varying float vEdge;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vEdge;');
+  };
   beam.position.set(x, 5.3, z);
   beam.userData.live = true;
   root.add(beam);

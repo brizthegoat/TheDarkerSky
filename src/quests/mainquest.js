@@ -232,7 +232,9 @@ export function questPrompt(p) {
         : quest.placed
           ? u + 'wake the gate again'
           : stonesHeld() === 3
-            ? u + 'set the three stones'
+            ? quest.clear
+              ? u + 'set the three stones'
+              : 'Ash has choked the three hollows. It would take a gale to blow them clear'
             : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
   return '';
 }
@@ -317,7 +319,7 @@ export function useQuest(pi) {
   }
   if (gateNear(p) && !quest.open && quest.wake <= 0) {
     if (!quest.placed) {
-      if (stonesHeld() < 3) return;
+      if (stonesHeld() < 3 || !quest.clear) return;
       quest.placed = 1;
     }
     quest.wake = 0.01;

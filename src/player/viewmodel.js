@@ -384,9 +384,25 @@ const casings = [];
 export function shellOut() {
   const k = MODELS[gunS.id].userData;
   if (
-    ['ray', 'coil', 'lamp', 'revolver', 'double', 'thumper', 'cinder', 'widow', 'hammer', 'rivet', 'jester', 'frost', 'ripsaw'].includes(
-      gunS.id,
-    )
+    [
+      'ray',
+      'coil',
+      'lamp',
+      'revolver',
+      'double',
+      'thumper',
+      'cinder',
+      'widow',
+      'hammer',
+      'rivet',
+      'jester',
+      'frost',
+      'ripsaw',
+      'gale',
+      'hollow',
+      'kettle',
+      'thorn',
+    ].includes(gunS.id)
   )
     return;
   casings.push({ t: k.kind === 'bolt' ? -0.42 : k.kind === 'shell' ? -0.2 : 0, id: gunS.id, m: null, v: null });

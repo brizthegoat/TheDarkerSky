@@ -130,8 +130,8 @@ const guns = await R(async () => {
   return out;
 });
 t.ok(
-  '36 guns, plain and upgraded, all use ammo',
-  guns.length === 72 && guns.every(g => g[1] === 1),
+  '40 guns, plain and upgraded, all use ammo',
+  guns.length === 80 && guns.every(g => g[1] === 1),
   guns.filter(g => g[1] !== 1),
 );
 t.ok(
@@ -647,6 +647,158 @@ const look = await R(() => {
 });
 t.ok('emergency and full power light, film grain switch', Object.values(look).every(Boolean), look);
 
+/* 0.20: wonder weapons, their steps, the new screens */
+const wonder = await R(() => {
+  const o = {};
+  paused = false;
+  over = false;
+  trip = 0;
+  draft = 1;
+  between = 1e9;
+  toSpawn = 0;
+  pw.insta = 0;
+  const crowdAt = (n, kind) => {
+    for (const k of [...Z.keys()]) dropZombie(k);
+    thrown.length = 0;
+    for (let i = 0; i < n; i++) {
+      const z = addZombie((81e4 + i + Math.random() * 1e4) | 0, kind || 0);
+      z.x = 8 - (i % 5) * 0.9;
+      z.z = -28 + i * 0.45;
+      z.hp = z.max = z.full = 900;
+      z.speed = 0.01;
+    }
+  };
+  const fire = (id, secs) => {
+    slots = [ammo(id)];
+    equip(0);
+    mv.swapT = 0;
+    mv.ads = 1;
+    for (let i = 0; i < 4; i++) render(0.02);
+    fx.cool = 0;
+    shoot();
+    for (let i = 0; i < secs * 33; i++) {
+      hostStep(0.03);
+      render(0.03);
+    }
+  };
+  setArea(0);
+  Object.assign(P[0], { x: 16, z: -26, y: 0, yaw: Math.PI / 2, pitch: -0.02, down: false, dead: false, god: true });
+  crowdAt(8);
+  fire('gale', 1);
+  o.gale = Z.size < 5;
+  crowdAt(8);
+  fire('hollow', 5);
+  o.hollow = Z.size < 4 && !thrown.length;
+  crowdAt(8);
+  fire('kettle', 7);
+  o.kettle = Z.size < 3;
+  crowdAt(8);
+  fire('thorn', 5);
+  o.thorn = Z.size < 7;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  /* the box: under one in twenty is a wonder weapon, and never one that has to be earned */
+  P[0].x = BOX.x;
+  P[0].z = BOX.z;
+  let hits = 0,
+    earned = 0;
+  for (let i = 0; i < 4000; i++) {
+    P[0].points = 950;
+    const g = buyBox(0, []);
+    if (GUNS[g] && GUNS[g].wonder) hits++;
+    if (g === 'lamp' || g === 'jester') earned++;
+  }
+  o.rare = hits > 20 && hits < 240 && !earned;
+  o.hits = hits;
+  /* build the bow, open the oak */
+  rollBuilds();
+  quest.oak = 0;
+  setArea(2);
+  const step = i => {
+    const b = BUILDS[i],
+      s = builds[i];
+    for (let k = 0; k < 3; k++) {
+      [P[0].x, P[0].z] = b.parts[k].s[s.s[k]];
+      useBuild(0);
+    }
+    [P[0].x, P[0].z] = b.bench;
+    useBuild(0);
+    slots = [ammo('pistol')];
+    equip(0);
+    useBuild(0);
+    return !!s.d && slots.some(q => q.id === b.gun);
+  };
+  o.bow = step(3);
+  Object.assign(P[0], { x: OAK[0], z: OAK[1] - 6, y: 0, yaw: Math.PI, pitch: 0 });
+  useOak(0);
+  o.shut = !slots.some(q => q.id === 'hollow');
+  fire('thorn', 1);
+  o.oak = quest.oak === 1;
+  P[0].z = OAK[1] - 1.7;
+  useOak(0);
+  o.eye = slots.some(q => q.id === 'hollow');
+  setArea(1);
+  quest.clear = 0;
+  o.horn = step(2);
+  Object.assign(P[0], { x: 0, z: -42, y: 0, yaw: 0, pitch: 0.05 });
+  fire('gale', 1);
+  o.gate = quest.clear === 1;
+  quest.clear = 0;
+  setArea(0);
+  place();
+  slots = [ammo('rifle')];
+  equip(0);
+  hud();
+  o.picture = $('gunpic').src.length > 2000;
+  cfg.loud = 0.5;
+  mix();
+  cfg.loud = 1;
+  mix();
+  $('modfind').value = 'gale';
+  $('modfind').oninput();
+  o.find = [...$('modlist').children].filter(e => !e.hidden && e.tagName === 'BUTTON').length === 2;
+  $('modfind').value = '';
+  $('modfind').oninput();
+  return o;
+});
+t.ok('wonder weapons, the oak, the gate, rare in the box, gun picture, mod search', Object.values(wonder).every(Boolean), wonder);
+
+/* nothing you pick up or build may sit on top of something else you use */
+const clash = await R(() => {
+  const out = [],
+    p = P[0],
+    had = [quest.st, quest.w];
+  quest.st = [1, 1, 1];
+  BUILDS.forEach((b, i) => {
+    setArea(b.area);
+    p.y = 0;
+    for (const [n, x, z] of [['bench', ...b.bench], ...b.parts.flatMap(q => q.s.map(s => [q.n, ...s]))])
+      for (let a = 0; a < 8; a++) {
+        p.x = x + Math.cos(a * 0.785) * (i ? 1 : 0.5);
+        p.z = z + Math.sin(a * 0.785) * (i ? 1 : 0.5);
+        quest.w = [];
+        const l = {
+          quest: questNear(p),
+          deep: deepNear(p),
+          link: i > 0 && linkNear(p) >= 0,
+          door: doorNear(p) >= 0,
+          perk: !!perkNear(p),
+          wall: wallNear(p) >= 0,
+          up: upNear(p),
+          box: nearBox(),
+          oak: oakNear(p),
+          window: !!entryNear(p),
+          part: WPARTS.some((q, k) => b.area === 2 && q.spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 3)),
+        };
+        for (const k in l) if (l[k] && !out.includes(b.name + ' ' + n + ': ' + k)) out.push(b.name + ' ' + n + ': ' + k);
+      }
+  });
+  [quest.st, quest.w] = had;
+  setArea(0);
+  place();
+  return out;
+});
+t.ok('parts and benches keep clear of everything else', !clash.length, clash);
+
 /* fighting leaves nothing behind */
 const pile = await R(async () => {
   paused = false;
@@ -715,7 +867,7 @@ const mods = await R(() => {
   modOpen = false;
   return n;
 });
-t.ok('mod menu', mods >= 36 + 20, mods);
+t.ok('mod menu', mods >= 40 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',
   await R(async () => {

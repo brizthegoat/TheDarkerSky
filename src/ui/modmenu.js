@@ -83,11 +83,33 @@ export function mod(label, fn, shared) {
   };
   $('modlist').appendChild(b);
 }
+/* the buttons under it belong together */
+function section(title) {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  $('modlist').appendChild(h);
+}
+/* typing narrows the list; a heading with nothing left under it goes too */
+function find() {
+  const want = $('modfind').value.trim().toLowerCase();
+  let head = null;
+  for (const e of $('modlist').children) {
+    if (e.tagName === 'H3') {
+      head = e;
+      e.hidden = !!want;
+      continue;
+    }
+    e.hidden = !e.textContent.toLowerCase().includes(want);
+    if (!e.hidden && head) head.hidden = false;
+  }
+}
 const giveGun = (i, id) => (i ? send({ t: 'gift', gun: id }) : takeGun(id));
 
 export function bootModmenu() {
+  section('Guns');
   for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
   mod('Monkey bombs', i => giveGun(i, 'monkey'));
+  section('Players');
   mod('+1,000 points', i => (P[i].points += 1000));
   mod('+10,000 points', i => (P[i].points += 10000));
   mod('Max ammo', i => (i ? send({ t: 'ammo' }) : gotAmmo()));
@@ -113,6 +135,7 @@ export function bootModmenu() {
       p.revive = 0;
     }
   });
+  section('Maps and quests');
   mod('Open all doors', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)), true);
   mod('Open the way to the front', () => openDoor(DOORS.findIndex(d => d.quest)), true);
   mod(
@@ -155,7 +178,8 @@ export function bootModmenu() {
     true,
   );
   mod('Find all parts', () => parts.forEach(q => (q.got = 1)), true);
-  mod('Find all woods parts', () => (quest.w.forEach(q => (q.got = 1)), builds && builds[1].g.fill(1)), true);
+  mod('Find all woods parts', () => (quest.w.forEach(q => (q.got = 1)), builds && (builds[1].g.fill(1), builds[3].g.fill(1))), true);
+  mod('Find all Gale Horn parts', () => builds && builds[2].g.fill(1), true);
   mod('Find all shield parts', () => builds && builds[0].g.fill(1), true);
   mod(
     'Get all three stones',
@@ -164,6 +188,7 @@ export function bootModmenu() {
     },
     true,
   );
+  section('Drops and zombies');
   for (const k in POWERS)
     mod(
       'Drop: ' + POWERS[k].split(':')[0],
@@ -197,5 +222,8 @@ export function bootModmenu() {
     },
     true,
   );
+  $('modfind').oninput = find;
+  /* typing here is not playing */
+  $('modfind').onkeydown = e => e.stopPropagation();
   $('modclose').onclick = closeMods;
 }

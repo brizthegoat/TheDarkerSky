@@ -60,22 +60,23 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 33. `bootGunskin` (`player/gunskin.js`)
 34. `bootWorkshop` (`economy/workshop.js`)
 35. `bootLeaderboard` (`ui/leaderboard.js`)
-36. `bootBuilds` (`quests/builds.js`)
-37. `bootShield` (`player/shield.js`)
-38. `bootStation9` (`quests/station9.js`)
-39. `bootFunland` (`quests/funland.js`)
-40. `bootShow` (`quests/show.js`)
-41. `bootRinger` (`quests/ringer.js`)
-42. `bootHud` (`ui/hud.js`)
-43. `bootSettings` (`ui/settings.js`)
-44. `bootModmenu` (`ui/modmenu.js`)
-45. `bootConfig` (`core/config.js`)
-46. `bootInput` (`core/input.js`)
-47. `bootPerkitems` (`player/perkitems.js`)
-48. `bootContact` (`render/contact.js`)
-49. `bootPost` (`render/post.js`)
-50. `bootQuality` (`render/quality.js`)
-51. `bootLoop` (`core/loop.js`)
+36. `bootOak` (`quests/oldoak.js`)
+37. `bootBuilds` (`quests/builds.js`)
+38. `bootShield` (`player/shield.js`)
+39. `bootStation9` (`quests/station9.js`)
+40. `bootFunland` (`quests/funland.js`)
+41. `bootShow` (`quests/show.js`)
+42. `bootRinger` (`quests/ringer.js`)
+43. `bootHud` (`ui/hud.js`)
+44. `bootSettings` (`ui/settings.js`)
+45. `bootModmenu` (`ui/modmenu.js`)
+46. `bootConfig` (`core/config.js`)
+47. `bootInput` (`core/input.js`)
+48. `bootPerkitems` (`player/perkitems.js`)
+49. `bootContact` (`render/contact.js`)
+50. `bootPost` (`render/post.js`)
+51. `bootQuality` (`render/quality.js`)
+52. `bootLoop` (`core/loop.js`)
 
 ## Dice
 
@@ -163,6 +164,7 @@ Kept by their own module, changed from outside through a setter:
 |---|---|---|
 | `ac` | `setAc` | `audio/start.js` |
 | `dry` | `setDry` | `audio/start.js` |
+| `master` | `setMaster` | `audio/start.js` |
 | `hiss` | `setHiss` | `audio/start.js` |
 | `wet` | `setWet` | `audio/start.js` |
 | `crush` | `setCrush` | `audio/start.js` |
@@ -231,10 +233,10 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 44 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 45 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power`
 
 ## Tests
@@ -332,6 +334,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `throwables.js` Grenades, monkey bombs, shells, rockets and pies in flight
 - `update.js` One step of your own player: input to movement to trigger
 - `viewmodel.js` The gun, knife and perk item in your own hands, and spent brass
+- `wonders.js` What the wonder weapons let loose: the gale, the hollow, the plague and the thorns
 
 **`src/quests/`**
 
@@ -340,6 +343,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `funland.js` Rides, tickets, ducks and prizes
 - `guide.js` What to do now, and the guide in the menu
 - `mainquest.js` The easter egg through the woods and the front, up to the gate
+- `oldoak.js` Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
 - `pies.js` What happens where a pie lands
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin's clothes
@@ -373,6 +377,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/ui/`**
 
+- `gunart.js` The picture of your gun by the ammo: the real model seen from the side, drawn once and kept
 - `hud.js` Everything on screen while you play
 - `leaderboard.js` Best runs, saved in this browser
 - `map.js` Mini map and the big map
