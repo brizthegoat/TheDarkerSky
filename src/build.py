@@ -4,7 +4,7 @@ body{margin:0;overflow:hidden;background:#000;color:#eee;font:16px system-ui,san
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
 #card{max-height:92vh;overflow:auto;box-sizing:border-box;background:#14171a;border:1px solid #444;border-radius:12px;padding:24px;width:min(460px,92vw)}
 h1{margin:0 0 8px;color:#d9482b}button,input{font:inherit;padding:10px 14px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid #555;background:#262b30;color:#fff}
-button{cursor:pointer}#binds{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;align-items:center;font-size:14px}#binds button{margin:0;padding:6px}input[type=range]{width:12em;vertical-align:middle}input[type=checkbox]{width:auto}#joincode{width:8em;text-transform:uppercase}#code{font-size:24px;font-weight:700;margin:8px 0;user-select:all}
+button{cursor:pointer}#binds{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;align-items:center;font-size:14px}#binds button{margin:0;padding:6px}input[type=range]{width:12em;vertical-align:middle}input[type=checkbox]{width:auto}#joincode{width:8em;text-transform:uppercase}#modlist button{font-size:13px;padding:6px 9px}#mods{max-height:80vh;overflow:auto}body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 40px rgba(0,0,0,.65)}#code{font-size:24px;font-weight:700;margin:8px 0;user-select:all}
 p{margin:8px 0;color:#bbb;line-height:1.5}
 </style></head><body>
 <div id="hud" hidden>
@@ -20,11 +20,12 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div class="a" id="hurt" style="inset:0;box-shadow:inset 0 0 160px 60px #8b0000;opacity:0"></div>
 </div>
 <div class="a" id="fps" style="right:12px;top:10px"></div>
+<div id="mods" hidden style="position:fixed;left:16px;top:60px;width:300px;background:rgba(14,16,18,.95);border:1px solid #d9482b;border-radius:10px;padding:14px"><b>Host mod menu</b><div id="modlist"></div><p id="modnote" aria-live="polite"></p><button id="modclose">Back to game</button></div>
 <div id="menu"><div id="card"><div id="main"><h1>Draft Night</h1>
 <div id="lobby"><p>One player hosts. The other types the room code.</p>
 <button id="host">Host a game</button><br><input id="joincode" maxlength="5" placeholder="CODE" aria-label="Room code"><button id="join">Join</button></div>
 <div id="code"></div><p id="status"></p><button id="resume" hidden>Resume</button><button id="gear">Settings</button>
-<p>Press Esc in game to open this menu. Controller players: click Resume with the mouse first.</p></div>
+<p>Press Esc in game to open this menu. The host presses M for the mod menu. Controller players: click Resume with the mouse first.</p></div>
 <div id="settings" hidden><h1>Controls</h1><p>Click a control, then press what you want to use.</p>
 <div id="binds"></div>
 <p><label>Mouse sensitivity <input type="range" id="mouse" min="0.2" max="3" step="0.1"></label><br>
@@ -35,4 +36,4 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 </div></div>
 '''
 def lib(p): return '<script>'+open(p).read().replace('</script','<\\/script')+'</script>\n'
-open('draft-night-test.html','w').write(head+lib('node_modules/three/build/three.min.js')+lib('node_modules/peerjs/dist/peerjs.min.js')+lib('game.js')+'</body></html>')
+open('draft-night-test.html','w').write(head+lib('lib.bundle.js')+lib('node_modules/peerjs/dist/peerjs.min.js')+lib('game.js')+'</body></html>')
