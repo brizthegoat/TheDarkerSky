@@ -7,7 +7,6 @@ import { M } from '../materials.js';
 import {
   ROT,
   bodyImg,
-  bodyNor,
   face,
   faceTex,
   headGeo,

@@ -1,6 +1,6 @@
 /* Hitting a player, and crowding */
 import { rnd } from '../core/math.js';
-import { Z, diff, setSlowBurn, slowBurn } from '../core/state.js';
+import { Z, diff, setSlowBurn } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 import { HOOKAH, WINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, KEEPER } from '../data/zombies.js';

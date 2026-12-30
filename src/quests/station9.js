@@ -1,28 +1,10 @@
 /* Lifts, fuses, vault and trap under the front */
+import { on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
-import {
-  AREAS,
-  P,
-  Z,
-  area,
-  baseFog,
-  deep,
-  me,
-  mv,
-  my,
-  setBaseFog,
-  setShade,
-  setShadeT,
-  setToSpawn,
-  shade,
-  shadeT,
-  slots,
-  toSpawn,
-  worldT,
-} from '../core/state.js';
+import { AREAS, P, Z, area, deep, me, mv, my, setBaseFog, setShade, setShadeT, setToSpawn, slots, toSpawn, worldT } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { BRUTE, KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
@@ -34,7 +16,6 @@ import { arcTo } from '../render/effects.js';
 import { ash, sky } from '../render/lighting.js';
 import { M } from '../render/materials.js';
 import { hemi, moon, scene } from '../render/renderer.js';
-import { areaHooks } from '../world/areas.js';
 import { box, cyl, orb, put, rod } from '../world/kit.js';
 import { FUSEBOX, LIFTS, VAULT, brass_ } from '../world/maps/front-outer.js';
 import { DEEP } from '../world/maps/front.js';
@@ -271,7 +252,7 @@ export function bootStation9() {
     rod(0, 1.3, 0.2, 0, 1.6, 0.45, 0.03, M.red, g);
     trapG.add(g);
   }
-  areaHooks.push(() => {
+  on('area:change', () => {
     under_ = false;
     deepDraw.f = true;
     sky.visible = true;

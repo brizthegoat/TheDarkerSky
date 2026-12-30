@@ -2,88 +2,385 @@
    so this checks every message but not the internet part. node tests/coop.mjs [folder of another build] */
 import path from 'node:path';
 import { ROOT, serve, browser, open, run, checks } from './lib/harness.mjs';
-const web = await serve(path.resolve(process.argv[2] || ROOT)), b = await browser(), t = checks('Two players, every quest');
+const web = await serve(path.resolve(process.argv[2] || ROOT)),
+  b = await browser(),
+  t = checks('Two players, every quest');
 const [h, g] = await Promise.all([open(b, web.url, { wait: 9000, name: 'host' }), open(b, web.url, { wait: 9000, name: 'guest' })]);
-const H = (f, a) => run(h.p, f, a), G = (f, a) => run(g.p, f, a), wait = ms => h.p.waitForTimeout(ms), seen = new Set();
-const until = async (F, f, ms = 9000) => { for (const end = Date.now() + ms; Date.now() < end; ) { if (await F(f)) return true; await wait(80); } return false; };
-await h.p.exposeFunction('toOther', m => (seen.add('host ' + JSON.parse(m).t), run(g.p, m => guestMessage(JSON.parse(m)), m).catch(() => {})));
-await g.p.exposeFunction('toOther', m => (seen.add('guest ' + JSON.parse(m).t), run(h.p, m => hostMessage(JSON.parse(m)), m).catch(() => {})));
-await H(() => { renderer.render = () => {}; $('pname').value = 'Host'; begin(0); paused = false; $('menu').hidden = true; audioStart(); conn = { open: true, send: o => toOther(JSON.stringify(o)) }; Object.assign(P[1], newPlayer(1), { on: true, god: true }); P[0].god = true; });
-await G(() => { renderer.render = () => {}; $('pname').value = 'Buddy'; isHost = false; P[0].on = P[1].on = true; begin(1); paused = false; $('menu').hidden = true; audioStart(); conn = { open: true, send: o => toOther(JSON.stringify(o)) }; send({ t: 'name', n: myName() }); });
+const H = (f, a) => run(h.p, f, a),
+  G = (f, a) => run(g.p, f, a),
+  wait = ms => h.p.waitForTimeout(ms),
+  seen = new Set();
+const until = async (F, f, ms = 9000) => {
+  for (const end = Date.now() + ms; Date.now() < end;) {
+    if (await F(f)) return true;
+    await wait(80);
+  }
+  return false;
+};
+await h.p.exposeFunction(
+  'toOther',
+  m => (seen.add('host ' + JSON.parse(m).t), run(g.p, m => guestMessage(JSON.parse(m)), m).catch(() => {})),
+);
+await g.p.exposeFunction(
+  'toOther',
+  m => (seen.add('guest ' + JSON.parse(m).t), run(h.p, m => hostMessage(JSON.parse(m)), m).catch(() => {})),
+);
+await H(() => {
+  renderer.render = () => {};
+  $('pname').value = 'Host';
+  begin(0);
+  paused = false;
+  $('menu').hidden = true;
+  audioStart();
+  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  Object.assign(P[1], newPlayer(1), { on: true, god: true });
+  P[0].god = true;
+});
+await G(() => {
+  renderer.render = () => {};
+  $('pname').value = 'Buddy';
+  isHost = false;
+  P[0].on = P[1].on = true;
+  begin(1);
+  paused = false;
+  $('menu').hidden = true;
+  audioStart();
+  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  send({ t: 'name', n: myName() });
+});
 t.ok('both see each other', (await until(H, () => P[1].name === 'Buddy')) && (await until(G, () => P[0].name === 'Host')));
 /* stand somewhere, wait until the host agrees, press use */
-const use = async (F, x, z) => { await F(([x, z]) => { const p = my(); p.x = x; p.z = z; p.y = 0; mv.vx = mv.vz = 0; }, [x, z]); await wait(450); const said = await F(() => $('prompt').textContent); await F(() => useOnce()); await wait(450); return said; };
-const quiet = () => H(() => { between = 1e9; toSpawn = 0; for (const k of [...Z.keys()]) dropZombie(k); });
+const use = async (F, x, z) => {
+  await F(
+    ([x, z]) => {
+      const p = my();
+      p.x = x;
+      p.z = z;
+      p.y = 0;
+      mv.vx = mv.vz = 0;
+    },
+    [x, z],
+  );
+  await wait(450);
+  const said = await F(() => $('prompt').textContent);
+  await F(() => useOnce());
+  await wait(450);
+  return said;
+};
+const quiet = () =>
+  H(() => {
+    between = 1e9;
+    toSpawn = 0;
+    for (const k of [...Z.keys()]) dropZombie(k);
+  });
 
 /* building at home, before leaving */
-await H(() => { choose(1); }); await quiet();
-t.ok('accepting the draft drives both to the woods, armed and with a perk', (await until(H, () => area === 2)) && (await until(G, () => area === 2)) && (await H(() => slots.length === 2 && P[0].order.length === 1)) && (await until(G, () => slots.length === 2 && my().perks > 0)));
+await H(() => {
+  choose(1);
+});
+await quiet();
+t.ok(
+  'accepting the draft drives both to the woods, armed and with a perk',
+  (await until(H, () => area === 2)) &&
+    (await until(G, () => area === 2)) &&
+    (await H(() => slots.length === 2 && P[0].order.length === 1)) &&
+    (await until(G, () => slots.length === 2 && my().perks > 0)),
+);
 await H(() => DOORS.forEach((d, i) => !d.quest && openDoor(i)));
-await H(() => rollBuilds()); await wait(300);
-for (let k = 0; k < 3; k++) { const q = await H(k => BUILDS[1].parts[k].s[builds[1].s[k]], k); await use(k % 2 ? G : H, ...q); }
-const mb = await H(() => BUILDS[1].bench); await use(G, mb[0], mb[1]); await use(G, mb[0], mb[1]);
+await H(() => rollBuilds());
+await wait(300);
+for (let k = 0; k < 3; k++) {
+  const q = await H(k => BUILDS[1].parts[k].s[builds[1].s[k]], k);
+  await use(k % 2 ? G : H, ...q);
+}
+const mb = await H(() => BUILDS[1].bench);
+await use(G, mb[0], mb[1]);
+await use(G, mb[0], mb[1]);
 t.ok('monkey bombs: three parts, bench, first set free', (await G(() => bag.monkey === 3)) && (await H(() => !!builds[1].d)));
 
 /* woods */
-for (let i = 0; i < 3; i++) { const [x, z] = await H(i => { const q = quest.w[i]; return WPARTS[i].spots[q.s]; }, i); await use(i % 2 ? H : G, x + 0.9, z + 0.6); }
-const bench = await H(() => BENCH); await use(G, ...bench); await use(G, ...bench); await use(H, ...bench);
-t.ok('the Lamplighter is built and both carry it', (await H(() => quest.built === 1 && slots.some(s => s.id === 'lamp'))) && (await G(() => slots.some(s => s.id === 'lamp'))));
-t.ok('the generator refuses until lanterns and bell are done', await (async () => { const [x, z] = await H(() => [GEN[0], GEN[1] + 1.4]); await use(H, x, z); return H(() => !quest.power); })());
-for (let i = 0; i < 4; i++) { const [x, z] = await H(i => LANTERNS[i], i); await use(i % 2 ? H : G, x + 0.8, z + 0.8); }
-const rope = await H(() => CHBELL); await use(G, rope[0] - 0.7, rope[1]);
+for (let i = 0; i < 3; i++) {
+  const [x, z] = await H(i => {
+    const q = quest.w[i];
+    return WPARTS[i].spots[q.s];
+  }, i);
+  await use(i % 2 ? H : G, x + 0.9, z + 0.6);
+}
+const bench = await H(() => BENCH);
+await use(G, ...bench);
+await use(G, ...bench);
+await use(H, ...bench);
+t.ok(
+  'the Lamplighter is built and both carry it',
+  (await H(() => quest.built === 1 && slots.some(s => s.id === 'lamp'))) && (await G(() => slots.some(s => s.id === 'lamp'))),
+);
+t.ok(
+  'the generator refuses until lanterns and bell are done',
+  await (async () => {
+    const [x, z] = await H(() => [GEN[0], GEN[1] + 1.4]);
+    await use(H, x, z);
+    return H(() => !quest.power);
+  })(),
+);
+for (let i = 0; i < 4; i++) {
+  const [x, z] = await H(i => LANTERNS[i], i);
+  await use(i % 2 ? H : G, x + 0.8, z + 0.8);
+}
+const rope = await H(() => CHBELL);
+await use(G, rope[0] - 0.7, rope[1]);
 t.ok('four lanterns and the chapel bell', await H(() => quest.lit === 1 && quest.bell === 1));
-await quiet(); const gen = await H(() => [GEN[0], GEN[1] + 1.5]); await use(G, ...gen);
-t.ok('the Gatekeeper rises and both see his bar', (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) && (await until(G, () => !$('boss').hidden && $('bossname').textContent === 'The Gatekeeper')));
-t.ok('his armor: the Lamplighter burns through, a pistol does not', await H(() => { const k = [...Z.values()].find(z => z.kind === KEEPER), a = k.hp; damage(0, k.id, 1000, false, 'pistol'); const c = k.hp; damage(0, k.id, 1000, false, 'lamp'); return c - k.hp > (a - c) * 4; }));
-await H(() => { questReset(); for (const k of [...Z.keys()]) dropZombie(k); }); t.ok('a wipe sends him back one step only', await H(() => quest.boss === 0 && quest.power === 1));
-await use(H, ...gen); await until(H, () => [...Z.values()].some(z => z.kind === KEEPER)); await wait(400);
-await H(() => { const k = [...Z.values()].find(z => z.kind === KEEPER); for (let i = 0; i < 60 && Z.has(k.id); i++) damage(0, k.id, 1500, true, 'lamp'); });
-t.ok('he dies, the roots open for both', (await until(H, () => quest.boss === 2 && DOORS.find(d => d.quest).open)) && (await until(G, () => DOORS.find(d => d.quest).open)));
-const ash_ = await H(() => STONE_AT[0]); await use(H, ash_[0] + 0.8, ash_[1] + 0.6); t.ok('Stone of Ash', await H(() => quest.st[0] === 2)); await quiet();
+await quiet();
+const gen = await H(() => [GEN[0], GEN[1] + 1.5]);
+await use(G, ...gen);
+t.ok(
+  'the Gatekeeper rises and both see his bar',
+  (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) &&
+    (await until(G, () => !$('boss').hidden && $('bossname').textContent === 'The Gatekeeper')),
+);
+t.ok(
+  'his armor: the Lamplighter burns through, a pistol does not',
+  await H(() => {
+    const k = [...Z.values()].find(z => z.kind === KEEPER),
+      a = k.hp;
+    damage(0, k.id, 1000, false, 'pistol');
+    const c = k.hp;
+    damage(0, k.id, 1000, false, 'lamp');
+    return c - k.hp > (a - c) * 4;
+  }),
+);
+await H(() => {
+  questReset();
+  for (const k of [...Z.keys()]) dropZombie(k);
+});
+t.ok('a wipe sends him back one step only', await H(() => quest.boss === 0 && quest.power === 1));
+await use(H, ...gen);
+await until(H, () => [...Z.values()].some(z => z.kind === KEEPER));
+await wait(400);
+await H(() => {
+  const k = [...Z.values()].find(z => z.kind === KEEPER);
+  for (let i = 0; i < 60 && Z.has(k.id); i++) damage(0, k.id, 1500, true, 'lamp');
+});
+t.ok(
+  'he dies, the roots open for both',
+  (await until(H, () => quest.boss === 2 && DOORS.find(d => d.quest).open)) && (await until(G, () => DOORS.find(d => d.quest).open)),
+);
+const ash_ = await H(() => STONE_AT[0]);
+await use(H, ash_[0] + 0.8, ash_[1] + 0.6);
+t.ok('Stone of Ash', await H(() => quest.st[0] === 2));
+await quiet();
 
 /* the front */
-await H(() => { my().x = 0; my().z = -59; }); await use(G, 1, -59);
-t.ok('walking to the front takes both', (await until(H, () => area === 1)) && (await until(G, () => area === 1))); await wait(400);
-await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200, 0)); const iron = await H(() => STONE_AT[1]); await use(G, iron[0], iron[1] + 0.7);
+await H(() => {
+  my().x = 0;
+  my().z = -59;
+});
+await use(G, 1, -59);
+t.ok('walking to the front takes both', (await until(H, () => area === 1)) && (await until(G, () => area === 1)));
+await wait(400);
+await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200, 0));
+const iron = await H(() => STONE_AT[1]);
+await use(G, iron[0], iron[1] + 0.7);
 t.ok('the bell cracks: Stone of Iron', await H(() => quest.st[1] === 2));
 /* Station Nine */
-const lift = await H(() => LIFTS[0][0]); await use(G, lift[0], lift[1]); t.ok('the lift goes down', await G(() => my().z > DEEP));
+const lift = await H(() => LIFTS[0][0]);
+await use(G, lift[0], lift[1]);
+t.ok('the lift goes down', await G(() => my().z > DEEP));
 await H(() => (P[0].points = P[1].points = 0));
-for (let i = 0; i < 3; i++) { const q = await H(i => FUSES[i][deep.s[i]], i); await use(i % 2 ? H : G, ...q); }
-const box_ = await H(() => FUSEBOX); await use(H, box_[0], box_[1]); const vault = await H(() => VAULT); await use(G, vault[0], vault[1]); t.ok('three fuses, the engine, a Storm coil from the vault', (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil')))); await quiet();
-await H(() => (P[0].points = 5000)); const trap = await H(() => TRAP); await use(H, ...trap); t.ok('the trap runs', (await H(() => deep.t > 0)) && (await until(G, () => deep.t > 0)));
+for (let i = 0; i < 3; i++) {
+  const q = await H(i => FUSES[i][deep.s[i]], i);
+  await use(i % 2 ? H : G, ...q);
+}
+const box_ = await H(() => FUSEBOX);
+await use(H, box_[0], box_[1]);
+const vault = await H(() => VAULT);
+await use(G, vault[0], vault[1]);
+t.ok(
+  'three fuses, the engine, a Storm coil from the vault',
+  (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil'))),
+);
+await quiet();
+await H(() => (P[0].points = 5000));
+const trap = await H(() => TRAP);
+await use(H, ...trap);
+t.ok('the trap runs', (await H(() => deep.t > 0)) && (await until(G, () => deep.t > 0)));
 /* home for the last stone and the shield */
-await H(() => startTrip(0, 'tunnel')); await until(G, () => area === 0); await wait(400);
-await use(H, -7, 10); await use(H, -7, 10); t.ok('Stone of Hearth behind the fireplace', await H(() => quest.st.every(s => s === 2)));
-for (let k = 0; k < 3; k++) { const q = await H(k => BUILDS[0].parts[k].s[builds[0].s[k]], k); await use(k % 2 ? G : H, ...q); }
-const sb = await H(() => BUILDS[0].bench); await use(G, sb[0], sb[1]); await use(G, sb[0], sb[1]); t.ok('the shield: three parts, bench, worn', await until(G, () => my().shield === 100));
+await H(() => startTrip(0, 'tunnel'));
+await until(G, () => area === 0);
+await wait(400);
+await use(H, -7, 10);
+await use(H, -7, 10);
+t.ok('Stone of Hearth behind the fireplace', await H(() => quest.st.every(s => s === 2)));
+for (let k = 0; k < 3; k++) {
+  const q = await H(k => BUILDS[0].parts[k].s[builds[0].s[k]], k);
+  await use(k % 2 ? G : H, ...q);
+}
+const sb = await H(() => BUILDS[0].bench);
+await use(G, sb[0], sb[1]);
+await use(G, sb[0], sb[1]);
+t.ok('the shield: three parts, bench, worn', await until(G, () => my().shield === 100));
 /* the gate */
-await H(() => startTrip(1, 'walk')); await until(G, () => area === 1); await wait(400); await G(() => { my().x = 1.5; my().z = -44; }); await use(H, 0, -44);
-t.ok('the stones wake the gate', (await H(() => quest.placed === 1 && quest.wake > 0)) && (await until(G, () => $('bossname').textContent === 'The gate is waking')));
-await H(() => (quest.wake = 74.8)); t.ok('it opens after holding out', await until(H, () => quest.open === 1)); await quiet();
-await G(() => { my().x = 1.5; my().z = -45; }); await use(H, 0, -45.4); t.ok('through the gate to Funland', (await until(H, () => area === 3)) && (await until(G, () => area === 3))); await wait(400);
+await H(() => startTrip(1, 'walk'));
+await until(G, () => area === 1);
+await wait(400);
+await G(() => {
+  my().x = 1.5;
+  my().z = -44;
+});
+await use(H, 0, -44);
+t.ok(
+  'the stones wake the gate',
+  (await H(() => quest.placed === 1 && quest.wake > 0)) && (await until(G, () => $('bossname').textContent === 'The gate is waking')),
+);
+await H(() => (quest.wake = 74.8));
+t.ok('it opens after holding out', await until(H, () => quest.open === 1));
+await quiet();
+await G(() => {
+  my().x = 1.5;
+  my().z = -45;
+});
+await use(H, 0, -45.4);
+t.ok('through the gate to Funland', (await until(H, () => area === 3)) && (await until(G, () => area === 3)));
+await wait(400);
 /* Funland */
-for (let r = 0; r < 3; r++) { const F = r % 2 ? H : G, at = await H(r => RIDES[r].at, r); await use(F, ...at); const riding = await until(F, () => !!ride); await F(() => { keys.use = true; for (let i = 0; i < 2000 && ride; i++) update(0.05); }); await wait(300); if (r === 0) t.ok('rides carry you', riding); await F(() => (keys.use = false)); }
-for (const i of [3, 4, 5]) { const q = await H(i => SPOTS[i], i); await use(i % 2 ? G : H, ...q); }
-await G(() => { for (let i = 0; i < 10; i++) { const [x, y, z] = duckAt(i), o = new THREE.Vector3(x, 1.5, z + 6); duckShot(o, new THREE.Vector3(x, y, z).sub(o).normalize()); } });
+for (let r = 0; r < 3; r++) {
+  const F = r % 2 ? H : G,
+    at = await H(r => RIDES[r].at, r);
+  await use(F, ...at);
+  const riding = await until(F, () => !!ride);
+  await F(() => {
+    keys.use = true;
+    for (let i = 0; i < 2000 && ride; i++) update(0.05);
+  });
+  await wait(300);
+  if (r === 0) t.ok('rides carry you', riding);
+  await F(() => (keys.use = false));
+}
+for (const i of [3, 4, 5]) {
+  const q = await H(i => SPOTS[i], i);
+  await use(i % 2 ? G : H, ...q);
+}
+await G(() => {
+  for (let i = 0; i < 10; i++) {
+    const [x, y, z] = duckAt(i),
+      o = new THREE.Vector3(x, 1.5, z + 6);
+    duckShot(o, new THREE.Vector3(x, y, z).sub(o).normalize());
+  }
+});
 t.ok('seven tickets: three rides, three hidden, ten ducks', await until(H, () => fun.t.every(Boolean)), await H(() => fun.t));
-const perks0 = await G(() => my().order && my().perks); const prize = await H(() => PRIZE); await use(G, ...prize); t.ok('two tickets buy the team a perk', (await H(() => fun.n === 1)) && (await until(G, p => my().perks !== p, 2000).catch(() => true)), perks0);
-const drum = await H(() => DRUM); await use(H, ...drum); t.ok('the show starts', await H(() => fun.s === 1));
-let acts = 0; for (let i = 0; i < 400; i++) { const s = await H(() => { for (let k = 0; k < 20; k++) hostStep(0.05); for (const z of [...Z.values()]) if (z.kind !== RINGER) { z.hp = 0; hitZ(z, 1e9, P[0], 0); for (let q = 0; q < 14 && Z.has(z.id); q++) hitZ(z, 1e9, P[0], 0); } return [fun.w, [...Z.values()].some(z => z.kind === RINGER)]; }); acts = Math.max(acts, s[0]); if (s[1]) break; }
+const perks0 = await G(() => my().order && my().perks);
+const prize = await H(() => PRIZE);
+await use(G, ...prize);
+t.ok(
+  'two tickets buy the team a perk',
+  (await H(() => fun.n === 1)) && (await until(G, p => my().perks !== p, 2000).catch(() => true)),
+  perks0,
+);
+const drum = await H(() => DRUM);
+await use(H, ...drum);
+t.ok('the show starts', await H(() => fun.s === 1));
+let acts = 0;
+for (let i = 0; i < 400; i++) {
+  const s = await H(() => {
+    for (let k = 0; k < 20; k++) hostStep(0.05);
+    for (const z of [...Z.values()])
+      if (z.kind !== RINGER) {
+        z.hp = 0;
+        hitZ(z, 1e9, P[0], 0);
+        for (let q = 0; q < 14 && Z.has(z.id); q++) hitZ(z, 1e9, P[0], 0);
+      }
+    return [fun.w, [...Z.values()].some(z => z.kind === RINGER)];
+  });
+  acts = Math.max(acts, s[0]);
+  if (s[1]) break;
+}
 t.ok('three acts, then Mister Grin', acts === 4 && (await until(G, () => $('bossname').textContent.startsWith('Mister Grin'))), acts);
-await H(() => { for (let i = 0; i < 120; i++) hostStep(0.05); }); t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', 6000));
-await H(() => { const k = [...Z.values()].find(z => z.kind === RINGER); for (let i = 0; i < 80 && Z.has(k.id); i++) hitZ(k, 1e9, P[0], 0); }); await until(H, () => fun.s === 2); await use(G, ...drum); await use(H, ...drum);
-t.ok('he falls, and both take a Jester cannon', (await H(() => fun.s === 2 && slots.some(s => s.id === 'jester'))) && (await G(() => slots.some(s => s.id === 'jester'))));
+await H(() => {
+  for (let i = 0; i < 120; i++) hostStep(0.05);
+});
+t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', 6000));
+await H(() => {
+  const k = [...Z.values()].find(z => z.kind === RINGER);
+  for (let i = 0; i < 80 && Z.has(k.id); i++) hitZ(k, 1e9, P[0], 0);
+});
+await until(H, () => fun.s === 2);
+await use(G, ...drum);
+await use(H, ...drum);
+t.ok(
+  'he falls, and both take a Jester cannon',
+  (await H(() => fun.s === 2 && slots.some(s => s.id === 'jester'))) && (await G(() => slots.some(s => s.id === 'jester'))),
+);
 
 /* the rest of the wire */
-await quiet(); await G(() => { my().x = 0; my().z = 20; }); await H(() => { my().x = 2; my().z = 20; }); await wait(400);
-await H(() => { P[1].god = false; P[1].safe = 0; hurt(1, 999); }); t.ok('a friend goes down', await until(G, () => my().down)); await H(() => { my().x = P[1].x + 1; my().z = P[1].z; keys.use = true; }); t.ok('and is revived', await until(G, () => !my().down, 7000)); await H(() => { keys.use = false; P[1].god = true; });
-await G(() => { slots = [ammo('smg')]; equip(0); mv.swapT = 0; }); await H(() => { const z = addZombie(7e5, 0); z.x = z.tx = 0; z.z = z.tz = 15; z.hp = z.max = 90; z.speed = 0.001; }); await until(G, () => Z.size === 1); await wait(300);
-await G(() => { my().x = 0; my().z = 20; my().yaw = 0; my().pitch = 0; mv.ads = 1; for (let i = 0; i < 3; i++) render(0.001); for (let i = 0; i < 6; i++) shoot(); }); t.ok("the guest's shots kill on the host and pay the guest", (await until(H, () => Z.size === 0)) && (await until(G, () => my().kills > 0)));
+await quiet();
+await G(() => {
+  my().x = 0;
+  my().z = 20;
+});
+await H(() => {
+  my().x = 2;
+  my().z = 20;
+});
+await wait(400);
+await H(() => {
+  P[1].god = false;
+  P[1].safe = 0;
+  hurt(1, 999);
+});
+t.ok('a friend goes down', await until(G, () => my().down));
+await H(() => {
+  my().x = P[1].x + 1;
+  my().z = P[1].z;
+  keys.use = true;
+});
+t.ok('and is revived', await until(G, () => !my().down, 7000));
+await H(() => {
+  keys.use = false;
+  P[1].god = true;
+});
+await G(() => {
+  slots = [ammo('smg')];
+  equip(0);
+  mv.swapT = 0;
+});
+await H(() => {
+  const z = addZombie(7e5, 0);
+  z.x = z.tx = 0;
+  z.z = z.tz = 15;
+  z.hp = z.max = 90;
+  z.speed = 0.001;
+});
+await until(G, () => Z.size === 1);
+await wait(300);
+await G(() => {
+  my().x = 0;
+  my().z = 20;
+  my().yaw = 0;
+  my().pitch = 0;
+  mv.ads = 1;
+  for (let i = 0; i < 3; i++) render(0.001);
+  for (let i = 0; i < 6; i++) shoot();
+});
+t.ok(
+  "the guest's shots kill on the host and pay the guest",
+  (await until(H, () => Z.size === 0)) && (await until(G, () => my().kills > 0)),
+);
 t.ok('the host sees the gun the friend holds', await until(H, () => P[1].gun === 'smg'));
-await G(() => { bag.nade = 2; mv.throwT = 0; throwIt('nade'); }); t.ok('grenades fly on both screens', await until(H, () => thrown.length > 0, 3000));
-await G(() => { my().x = BOX.x; my().z = BOX.z + 1; }); await H(() => (P[1].points = 2000)); await wait(500); await G(() => useOnce()); t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)));
+await G(() => {
+  bag.nade = 2;
+  mv.throwT = 0;
+  throwIt('nade');
+});
+t.ok('grenades fly on both screens', await until(H, () => thrown.length > 0, 3000));
+await G(() => {
+  my().x = BOX.x;
+  my().z = BOX.z + 1;
+});
+await H(() => (P[1].points = 2000));
+await wait(500);
+await G(() => useOnce());
+t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)));
 console.log('  messages seen: ' + [...seen].sort().join(', '));
 t.ok('clean console on both', !h.errors.length && !g.errors.length, [...h.errors, ...g.errors]);
 t.end();
-await b.close(); web.close();
+await b.close();
+web.close();

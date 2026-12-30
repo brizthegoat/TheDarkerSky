@@ -1,7 +1,7 @@
 /* Tell a player something, or everybody at once */
 import { S } from '../audio/sounds.js';
 import { me } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { send } from './send.js';
 
 export function say(pi, t) {

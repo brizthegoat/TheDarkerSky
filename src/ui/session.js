@@ -1,6 +1,6 @@
 /* Your name, the status line, and stepping into a game */
 import { $ } from '../core/dom.js';
-import { P, me, running, setMe, setRunning } from '../core/state.js';
+import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
 import { respawn } from '../player/players.js';
 

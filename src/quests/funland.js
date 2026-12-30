@@ -4,25 +4,8 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import {
-  AREAS,
-  P,
-  area,
-  fun,
-  isHost,
-  me,
-  my,
-  paused,
-  ride,
-  rideOn,
-  running,
-  setRide,
-  setRideOn,
-  showNow,
-  slots,
-  worldT,
-} from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { AREAS, P, area, fun, isHost, me, my, paused, ride, running, setRide, setRideOn, showNow, slots, worldT } from '../core/state.js';
+import { msg } from '../core/events.js';
 import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';

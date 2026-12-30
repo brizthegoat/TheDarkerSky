@@ -1,4 +1,5 @@
 /* Blood, pieces and pools */
+import { on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, rnd } from '../core/math.js';
@@ -8,7 +9,6 @@ import { BRUTE, zScale } from '../data/zombies.js';
 import { blood, dirt, spray } from './effects.js';
 import { scene } from './renderer.js';
 import { canvasTex } from './textures.js';
-import { areaHooks } from '../world/areas.js';
 import { groundAt } from '../world/collision.js';
 
 const gibs = [];
@@ -218,5 +218,5 @@ export function bootGore() {
     scene.add(m);
     return m;
   });
-  areaHooks.push(clearGore);
+  on('area:change', clearGore);
 }

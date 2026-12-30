@@ -1,6 +1,6 @@
 /* What happens where a pie lands */
+import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import { P, Z, isHost, me, my, ride, round } from '../core/state.js';
@@ -55,12 +55,4 @@ export function pieLands(t) {
     hitZ(q, (q.kind >= KEEPER ? 1500 : 900 + round * 110) * t.up * (1 - (d / 3.6) * 0.5), p, 70, false, 'blast');
   }
 }
-export function pied() {
-  const e = $('pie');
-  e.style.transition = 'none';
-  e.style.opacity = 0.95;
-  setTimeout(() => {
-    e.style.transition = 'opacity 1.6s';
-    e.style.opacity = 0;
-  }, 500);
-}
+export const pied = () => emit('pie:face');

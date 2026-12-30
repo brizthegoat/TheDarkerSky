@@ -1,0 +1,71 @@
+# Workflow
+
+**Active phase: 1.** Built and being tested. Waiting for the owner's go-ahead before Phase 2.
+**Live game (`main`): 0.16.** It changes only when the owner says to promote.
+
+Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
+
+## Rules for every phase
+
+1. **Live build safety.** `main` stays as it is until the phase passes its tests and the owner says to promote it.
+2. **Audit lock.** Everything in `MUST-KEEP.md` keeps working the same unless the phase adds to it on purpose.
+3. **Architecture lock.** Follow `ARCHITECTURE.md`: module boundaries, one owner per value, no circular imports, nothing global, no placeholders, version in one place.
+4. **One phase at a time.** Touch only what the active phase needs. If output runs out mid-phase, stop at a file boundary and ask for "continue".
+5. **Work economically.** Read only the files a step needs, by line range or symbol. Never paste whole files in chat. Batch edits and tests. Keep replies short.
+6. **Checkpoint.** If a phase gets too big for one chat, finish the current file, update the status here, and ask for a fresh chat pointing at the three documents.
+
+## Gate at the end of every phase
+
+Stop and report:
+
+1. What changed
+2. Exact test results: what passed here, and what the owner has to check (browser, graphics card, real two-player session)
+3. "Phase X is complete. Once you've tested it, reply 'Go ahead with Phase X+1' when you're ready for me to start ..."
+
+## Roadmap (strict order)
+
+The scope of each phase comes first. The owner's later notes are extras, done at the end of their phase.
+
+### Phase 1: clean modular split, no gameplay changes
+Native ES modules, locked dice order, the three documents, map fingerprint, solo and two-player tests. The paused speed work stays out.
+**Done when:** walls and props match 0.16, the console is clean, solo and two-player runs pass.
+
+### Phase 2: smoothness
+The paused speed work, pooled zombie bodies, projectiles, decals and effects, cheaper AI for distant zombies, no allocations per frame in the update loop.
+**Done when:** frame time, draw calls and garbage are measurably better with 24 or more zombies, and nothing looks or plays differently.
+
+### Phase 3: gunfeel, movement, new guns
+Movement weight, camera collision, field of view and sway, recoil recovery, aiming, hit reactions, zombie animation blending, new guns, every gun tested.
+**Done when:** every gun and move in the audit works cleanly and feels responsive.
+
+Extras from the owner (Dec 30):
+- [ ] Mod menu: a button that grabs all the woods parts
+- [ ] The Lamplighter lens sits inside the telescope instead of floating above it
+- [ ] Tap melee with a gun out: hit with the butt of the gun
+- [ ] Hold melee: take the knife out and run with it. Switching weapons puts it away
+- [ ] Clearing the tunnel home only opens it. A second press takes you through
+
+Found during the split, not fixed because Phase 1 changes nothing:
+- [ ] Boards on windows never visibly come off or go back on, and make no sound. Two functions had the same name, so the score screen's replaced the boards' one. The fix is to call `boardsTick(dt)` (`src/world/entries.js`) in `src/render/view.js`. Boards have worked underneath all along
+
+### Phase 4: visuals, lighting, models
+Lighting (power on and emergency states, fog, selective bloom, ACES, contact shadows), PBR materials, rounder shapes or free-license models. Models are listed for approval before any is added.
+**Done when:** a clear jump in quality within Phase 2's frame budget, with collisions and the fingerprint intact.
+
+Extras from the owner (Dec 30):
+- [ ] Film grain on/off switch in the graphics settings
+
+### Phase 5: HUD, gun art, audio mix
+Gun picture on the HUD like Call of Duty, polished HUD, hit markers and prompts, a balanced sound mix, final documents and tests.
+**Done when:** a full solo and co-op playthrough of every map and quest passes.
+
+Extras from the owner (Dec 30):
+- [ ] A cleaner, more modern, more game-like look for the main menu, mod menu, in-game interface and Tab screen
+
+### Phase 6: new features
+One at a time, picked by the owner: elemental ammo, chalkboard quest tracker at home, co-op pings, map traps, lobby modifiers, bank and weapon locker.
+**Done when:** each one passes solo and co-op without breaking the audit.
+
+## Parked work
+
+- **Speed work for Phase 2:** branch `more-guns`, commit `b064fda`, written against the old files. It skips lights that do not reach a spot, does not update maps nobody is in, and lays solid walls down as depth first. The picture was identical in the comparison shots.

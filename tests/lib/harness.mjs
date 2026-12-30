@@ -7,7 +7,14 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.glb': 'model/gltf-binary',
+};
 
 export function serve(dir) {
   return new Promise(done => {
@@ -45,7 +52,9 @@ export async function open(b, url, { init, wait = 1500, size = { width: 960, hei
       vals = {},
       sets = {};
     if (m)
-      for (const ns of await Promise.all(Object.values(JSON.parse(m.textContent).imports).map(u => import(new URL(u, document.baseURI).href))))
+      for (const ns of await Promise.all(
+        Object.values(JSON.parse(m.textContent).imports).map(u => import(new URL(u, document.baseURI).href)),
+      ))
         for (const k of Object.keys(ns)) vals[k] = ns;
     for (const k in vals) if (/^set[A-Z]/.test(k)) sets[k[3].toLowerCase() + k.slice(4)] = k;
     Object.assign(sets, { area: 'setAreaIndex', parts: 'setPartList' });
@@ -59,7 +68,10 @@ export async function open(b, url, { init, wait = 1500, size = { width: 960, hei
   return { p, errors };
 }
 export const run = (p, fn, arg) =>
-  p.evaluate(({ s, arg }) => new Function('__scope', '__arg', 'with(__scope){return (' + s + ')(__arg)}')(window.__G, arg), { s: String(fn), arg });
+  p.evaluate(({ s, arg }) => new Function('__scope', '__arg', 'with(__scope){return (' + s + ')(__arg)}')(window.__G, arg), {
+    s: String(fn),
+    arg,
+  });
 
 /* tiny scoreboard */
 export function checks(title) {

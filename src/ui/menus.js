@@ -2,7 +2,7 @@
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
-import { keys, mPrev, modOpen, paused, running, setMPrev, setPaused } from '../core/state.js';
+import { keys, modOpen, running, setMPrev, setPaused } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, join } from '../net/connection.js';

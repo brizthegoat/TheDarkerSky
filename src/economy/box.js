@@ -1,11 +1,12 @@
 /* The mystery box */
+import { on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { P, my, pw, roll } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { nadeModel } from '../player/throwables.js';
 import { scene } from '../render/renderer.js';
-import { BOX, areaHooks } from '../world/areas.js';
+import { BOX } from '../world/areas.js';
 
 export const boxName = k => (k === 'monkey' ? 'monkey bombs' : GUNS[k].name);
 export const boxCost = () => (pw.sale > 0 ? 0 : 950);
@@ -85,7 +86,7 @@ export function bootBox() {
     }),
   );
   shown.monkey = boxNade;
-  areaHooks.push(() => {
+  on('area:change', () => {
     for (const k in shown) shown[k].position.set(BOX.x, 1.45, BOX.z);
     roll.gun = null;
   });

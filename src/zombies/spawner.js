@@ -2,24 +2,7 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
-import {
-  AREAS,
-  P,
-  area,
-  bag,
-  brutes,
-  diff,
-  dropLeft,
-  newId,
-  round,
-  setBrutes,
-  setDropLeft,
-  setRound,
-  setSpawnT,
-  setToSpawn,
-  spawnT,
-  toSpawn,
-} from '../core/state.js';
+import { AREAS, P, area, bag, brutes, diff, newId, round, setBrutes, setDropLeft, setRound, setSpawnT, setToSpawn } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 import { BRUTE, CRAWLER, NORMAL, SCREAMER, WAYS } from '../data/zombies.js';
 import { send } from '../net/send.js';

@@ -29,27 +29,82 @@ const read = () => {
   const { imul, round: rnd_ } = Math; /* local copies: names from outside are looked up slowly in here */
   const fnv = () => {
     let h = 2166136261;
-    return { n: v => (h = imul(h ^ v, 16777619) >>> 0), s: t => { for (let i = 0; i < t.length; i++) h = imul(h ^ t.charCodeAt(i), 16777619) >>> 0; }, get v() { return h.toString(16); } };
+    return {
+      n: v => (h = imul(h ^ v, 16777619) >>> 0),
+      s: t => {
+        for (let i = 0; i < t.length; i++) h = imul(h ^ t.charCodeAt(i), 16777619) >>> 0;
+      },
+      get v() {
+        return h.toString(16);
+      },
+    };
   };
   const num = v => rnd_(v * 1e4) | 0,
-    plain = o => JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : typeof v === 'function' ? 'fn' : v && v.isColor ? v.getHex() : v && (v.isObject3D || v.isMaterial || v.isTexture) ? undefined : v)),
-    hash = t => { const h = fnv(); h.s(t); return h.v; },
+    plain = o =>
+      JSON.stringify(o, (k, v) =>
+        typeof v === 'number'
+          ? Math.round(v * 1e4) / 1e4
+          : typeof v === 'function'
+            ? 'fn'
+            : v && v.isColor
+              ? v.getHex()
+              : v && (v.isObject3D || v.isMaterial || v.isTexture)
+                ? undefined
+                : v,
+      ),
+    hash = t => {
+      const h = fnv();
+      h.s(t);
+      return h.v;
+    },
     tex = new Map(),
     texture = t => {
       if (!t) return '-';
       if (!tex.has(t)) {
         let v = 'file';
-        if (t.image && t.image.getContext) { const c = t.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, h = fnv(); for (let i = 0; i < d.length; i++) h.n(d[i]); v = c.width + 'x' + c.height + ':' + h.v; }
+        if (t.image && t.image.getContext) {
+          const c = t.image,
+            d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
+            h = fnv();
+          for (let i = 0; i < d.length; i++) h.n(d[i]);
+          v = c.width + 'x' + c.height + ':' + h.v;
+        }
         tex.set(t, v + [t.repeat.x, t.repeat.y, t.wrapS, t.encoding].join());
       }
       return tex.get(t);
     },
-    mat = m => (Array.isArray(m) ? m.map(mat).join('|') : [m.type, m.color && m.color.getHex(), m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.roughness, m.metalness, m.opacity, m.transparent, m.side, m.alphaTest, m.depthWrite, m.blending, m.fog, m.toneMapped, texture(m.map), texture(m.normalMap), texture(m.bumpMap), texture(m.roughnessMap), texture(m.emissiveMap)].join());
+    mat = m =>
+      Array.isArray(m)
+        ? m.map(mat).join('|')
+        : [
+            m.type,
+            m.color && m.color.getHex(),
+            m.emissive && m.emissive.getHex(),
+            m.emissiveIntensity,
+            m.roughness,
+            m.metalness,
+            m.opacity,
+            m.transparent,
+            m.side,
+            m.alphaTest,
+            m.depthWrite,
+            m.blending,
+            m.fog,
+            m.toneMapped,
+            texture(m.map),
+            texture(m.normalMap),
+            texture(m.bumpMap),
+            texture(m.roughnessMap),
+            texture(m.emissiveMap),
+          ].join();
   const out = { dice: seed, listeners: __listen.join(' '), areas: {} };
   AREAS.forEach((a, i) => {
     a.group.updateMatrixWorld(true);
-    let meshes = 0, tris = 0;
-    const shape = fnv(), place = fnv(), look = fnv();
+    let meshes = 0,
+      tris = 0;
+    const shape = fnv(),
+      place = fnv(),
+      look = fnv();
     a.group.traverse(o => {
       shape.s(o.type + o.children.length + (o.name || ''));
       for (const v of o.matrixWorld.elements) place.n(num(v));
@@ -58,38 +113,121 @@ const read = () => {
       meshes++;
       look.s(mat(o.material) + (o.castShadow | 0) + (o.receiveShadow | 0) + o.renderOrder);
       if (o.geometry) {
-        for (const k in o.geometry.attributes) { const d = o.geometry.attributes[k].array; shape.s(k + d.length); for (let q = 0; q < d.length; q++) shape.n(num(d[q])); }
+        for (const k in o.geometry.attributes) {
+          const d = o.geometry.attributes[k].array;
+          shape.s(k + d.length);
+          for (let q = 0; q < d.length; q++) shape.n(num(d[q]));
+        }
         const x = o.geometry.index;
-        if (x) { tris += x.count / 3; for (let q = 0; q < x.count; q++) shape.n(x.array[q]); }
+        if (x) {
+          tris += x.count / 3;
+          for (let q = 0; q < x.count; q++) shape.n(x.array[q]);
+        }
       }
     });
     const pick = {};
-    for (const k in a) if (!['group', 'walls', 'ticks', 'chunks', 'lid', 'beam', 'boards', 'rocks', 'sky', 'horses', 'fires', 'lan', 'floors', 'pre'].includes(k)) pick[k] = a[k];
-    out.areas[a.name || i] = { walls: a.walls.length, wallsHash: hash(plain(a.walls)), floorsHash: hash(plain(a.floors)), placesHash: hash(plain(pick)), sky: texture(a.sky), meshes, triangles: tris, shape: shape.v, place: place.v, look: look.v };
+    for (const k in a)
+      if (
+        !['group', 'walls', 'ticks', 'chunks', 'lid', 'beam', 'boards', 'rocks', 'sky', 'horses', 'fires', 'lan', 'floors', 'pre'].includes(
+          k,
+        )
+      )
+        pick[k] = a[k];
+    out.areas[a.name || i] = {
+      walls: a.walls.length,
+      wallsHash: hash(plain(a.walls)),
+      floorsHash: hash(plain(a.floors)),
+      placesHash: hash(plain(pick)),
+      sky: texture(a.sky),
+      meshes,
+      triangles: tris,
+      shape: shape.v,
+      place: place.v,
+      look: look.v,
+    };
   });
-  out.doors = hash(plain(DOORS)); out.ladders = hash(plain(LADDERS));
+  out.doors = hash(plain(DOORS));
+  out.ladders = hash(plain(LADDERS));
   out.scene = scene.children.map(o => o.type + (o.children.length ? o.children.length : '')).join(' ');
   out.camera = cam.children.map(o => o.type + o.children.length).join(' ');
   const models = fnv();
-  for (const k in MODELS) MODELS[k].traverse(o => { if (o.geometry && !o.isSprite) { models.s(k + mat(o.material)); const d = o.geometry.attributes.position.array; for (let q = 0; q < d.length; q++) models.n(num(d[q])); } });
+  for (const k in MODELS)
+    MODELS[k].traverse(o => {
+      if (o.geometry && !o.isSprite) {
+        models.s(k + mat(o.material));
+        const d = o.geometry.attributes.position.array;
+        for (let q = 0; q < d.length; q++) models.n(num(d[q]));
+      }
+    });
   out.gunModels = models.v;
-  out.tables = Object.fromEntries(Object.entries({ GUNS, UPG, SPECS, PERKS, POWERS, TIMED, DIFF, WAYS, LEVELS, ACTIONS, PARTS, STASH, LOOT, WPARTS, LANTERNS, STONE_AT, BUILDS, FUSES, RIDES, SPOTS, GUNFIRE, VIA, TITLES }).map(([k, v]) => [k, hash(plain(v))]));
+  out.tables = Object.fromEntries(
+    Object.entries({
+      GUNS,
+      UPG,
+      SPECS,
+      PERKS,
+      POWERS,
+      TIMED,
+      DIFF,
+      WAYS,
+      LEVELS,
+      ACTIONS,
+      PARTS,
+      STASH,
+      LOOT,
+      WPARTS,
+      LANTERNS,
+      STONE_AT,
+      BUILDS,
+      FUSES,
+      RIDES,
+      SPOTS,
+      GUNFIRE,
+      VIA,
+      TITLES,
+    }).map(([k, v]) => [k, hash(plain(v))]),
+  );
   out.counts = { guns: Object.keys(GUNS).length, perks: PERKS.length, sounds: Object.keys(S).length };
   const css = fnv();
-  document.querySelectorAll('body *').forEach(e => { if (e.tagName === 'SCRIPT' || e.closest('#menuruns') || e.id === 'gpu' || e.id === 'ver') return; const c = getComputedStyle(e); css.s(e.tagName + e.id + c.display + c.position + c.color + c.backgroundColor + c.font + c.padding + c.margin + c.border + c.zIndex + c.opacity + c.width); });
+  document.querySelectorAll('body *').forEach(e => {
+    if (e.tagName === 'SCRIPT' || e.closest('#menuruns') || e.id === 'gpu' || e.id === 'ver') return;
+    const c = getComputedStyle(e);
+    css.s(
+      e.tagName +
+        e.id +
+        c.display +
+        c.position +
+        c.color +
+        c.backgroundColor +
+        c.font +
+        c.padding +
+        c.margin +
+        c.border +
+        c.zIndex +
+        c.opacity +
+        c.width,
+    );
+  });
   out.page = css.v;
   return out;
 };
 
-const web = await serve(dir), b = await browser(), { p, errors } = await open(b, web.url, { init, wait: 5000 });
+const web = await serve(dir),
+  b = await browser(),
+  { p, errors } = await open(b, web.url, { init, wait: 5000 });
 const now = await run(p, read);
-await b.close(); web.close();
+await b.close();
+web.close();
 if (save > 0) {
   fs.writeFileSync(file, JSON.stringify(now, null, 1) + '\n');
   console.log('saved', path.relative(ROOT, file));
 } else {
-  const t = checks('Map fingerprint against ' + name), was = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const walk = (a, b_, k) => { if (a && typeof a === 'object') for (const q in a) walk(a[q], (b_ || {})[q], k ? k + '.' + q : q); else t.ok(k, a === b_, b_ === undefined ? 'nothing' : String(b_).slice(0, 200) + '  wanted ' + String(a).slice(0, 200)); };
+  const t = checks('Map fingerprint against ' + name),
+    was = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const walk = (a, b_, k) => {
+    if (a && typeof a === 'object') for (const q in a) walk(a[q], (b_ || {})[q], k ? k + '.' + q : q);
+    else t.ok(k, a === b_, b_ === undefined ? 'nothing' : String(b_).slice(0, 200) + '  wanted ' + String(a).slice(0, 200));
+  };
   walk(was, now, '');
   t.ok('clean console', !errors.length, errors);
   t.end();

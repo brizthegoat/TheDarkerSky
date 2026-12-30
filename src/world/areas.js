@@ -1,12 +1,12 @@
 /* Switching between maps */
+import { emit } from '../core/events.js';
 import { AREAS, area, baseFog, haze, setAreaIndex, setBaseFog, setWalls, walls } from '../core/state.js';
 import { GFX } from '../data/quality.js';
-import { POOL, ash, poolT, setPoolT, sky } from '../render/lighting.js';
+import { POOL, ash, setPoolT, sky } from '../render/lighting.js';
 import { hemi, moon, scene } from '../render/renderer.js';
 import { buildGrid } from './pathfinding.js';
 
 /* ---------- the live area: lights, sky, weather ---------- */
-export const areaHooks = [];
 export const CRATE = { x: 0, z: 0 };
 export const BOX = { x: 0, z: 0 };
 export function setArea(n) {
@@ -29,7 +29,7 @@ export function setArea(n) {
   ash.visible = !!a.ash;
   Object.assign(CRATE, a.crate);
   Object.assign(BOX, a.box);
-  for (const h of areaHooks) h();
+  emit('area:change');
   for (const p of POOL) {
     p.src = null;
     p.l.intensity = 0;

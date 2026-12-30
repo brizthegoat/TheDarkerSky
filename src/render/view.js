@@ -1,6 +1,6 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
-import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { clamp, rnd, v1, v2 } from '../core/math.js';
 import {
@@ -27,13 +27,11 @@ import {
   third,
   track,
   trip,
-  tripVia,
   upT,
   use_,
   walls,
   worldT,
 } from '../core/state.js';
-import { TITLES, VIA } from '../data/places.js';
 import { GFX } from '../data/quality.js';
 import { BRUTE, CRAWLER } from '../data/zombies.js';
 import { dropTick } from '../economy/powerups.js';
@@ -97,8 +95,7 @@ export function render(dt) {
   effects(dt);
   setShadeT(shadeT - dt);
   setShade(clamp(shade + (trip > 0 || shadeT > 1.2 ? dt * 1.1 : -dt * 0.9), 0, 1));
-  $('shade').style.opacity = shade;
-  $('shadetext').textContent = VIA[tripVia][trip > 0 ? 0 : 1] || TITLES[area];
+  drawShade();
   const p = my(),
     speed = Math.hypot(mv.vx, mv.vz),
     walking = !mv.air && p.pose !== 1 && p.pose !== 2 && !p.down && !p.dead ? Math.min(speed / 7, 1) : 0;
@@ -192,7 +189,7 @@ export function render(dt) {
   shieldView(dt);
   {
     const sc = W().scope && mv.ads > 0.86 && !third;
-    $('scope').hidden = !sc;
+    drawScope(sc);
     if (sc) gun.visible = false;
   }
   const fl = gun.userData.flash;
@@ -202,7 +199,7 @@ export function render(dt) {
   fl.scale.set(fs, fs, 1);
   gunLight.intensity = fx.since < 0.06 && gunS.id !== 'ray' ? 2.4 : 0.1;
   gunLight.distance = fx.since < 0.06 ? 9 : 2;
-  $('cross').style.opacity = use_ ? 0 : 1 - mv.ads;
+  drawCrosshair();
   mv.throwT = Math.max(0, (mv.throwT || 0) - dt);
   if (mv.throwT > 0) {
     const q = Math.sin(clamp(mv.throwT / 0.55, 0, 1) * Math.PI);
@@ -231,7 +228,7 @@ export function render(dt) {
   doorTick(dt);
   dropTick(dt);
   setFlashT(Math.max(0, flashT - dt));
-  $('flash').style.opacity = Math.min(1, flashT * 1.6);
+  drawFlash();
   {
     const l = AREAS[area].lid,
       b = AREAS[area].beam;

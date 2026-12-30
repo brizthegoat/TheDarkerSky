@@ -1,7 +1,7 @@
 /* The barricade shield */
 import { S } from '../audio/sounds.js';
 import { P, Z, fx, mv, my, paused, third } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { BRUTE } from '../data/zombies.js';
 import { both, say } from '../net/tell.js';
 import { shieldModel } from './shieldmodel.js';

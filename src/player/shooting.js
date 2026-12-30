@@ -1,6 +1,6 @@
 /* What a shot hits */
+import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
 import { AREAS, Z, area, fx, gunS, has, isHost, me, mv, my, walls } from '../core/state.js';
@@ -169,6 +169,5 @@ export function shoot() {
     dealt(z, t.dmg, t.head);
   }
   S.flesh(head);
-  $('hit').style.opacity = 1;
-  setTimeout(() => ($('hit').style.opacity = 0), 90);
+  emit('hit:landed');
 }

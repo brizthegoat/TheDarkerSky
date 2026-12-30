@@ -1,6 +1,7 @@
 /* Start-up. Nothing in src/ does anything by itself when it loads: every module that has work to do
    at the start offers one boot function, and this list runs them. THE ORDER IS LOCKED: maps roll seeded
    dice while they are built, so moving a line moves walls. tests/map-fingerprint.mjs checks it. */
+import { bootOverlay } from './ui/overlay.js';
 import { bootRenderer } from './render/renderer.js';
 import { bootTextures } from './render/textures.js';
 import { bootMaterials } from './render/materials.js';
@@ -50,6 +51,7 @@ import { bootPost } from './render/post.js';
 import { bootQuality } from './render/quality.js';
 import { bootLoop } from './core/loop.js';
 
+bootOverlay();
 bootRenderer();
 bootTextures();
 bootMaterials();

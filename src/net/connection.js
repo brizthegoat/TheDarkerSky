@@ -1,8 +1,8 @@
 /* Room codes and the connection itself */
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
-import { P, conn, draft, isHost, running, setConn, setIsHost, setRunning } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { P, conn, draft, running, setConn, setIsHost, setRunning } from '../core/state.js';
+import { msg } from '../core/events.js';
 import { guestMessage, hostMessage } from './messages.js';
 import { send } from './send.js';
 import { newPlayer } from '../player/players.js';

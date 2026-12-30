@@ -1,6 +1,6 @@
 /* Graphics settings and automatic quality */
 import { $ } from '../core/dom.js';
-import { AREAS, area, baseFog, setBaseFog } from '../core/state.js';
+import { AREAS, area, setBaseFog } from '../core/state.js';
 import { GFX, LEVELS } from '../data/quality.js';
 import { POOL } from './lighting.js';
 import { moon, renderer } from './renderer.js';

@@ -2,25 +2,8 @@
 import { clack } from '../audio/engine.js';
 import { cfg, keyName } from '../core/config.js';
 import { TAU, clamp, ease } from '../core/math.js';
-import {
-  area,
-  fun,
-  fx,
-  gunS,
-  isHost,
-  jumpV,
-  keys,
-  me,
-  mv,
-  padHold,
-  paused,
-  ride,
-  rideOn,
-  setJumpV,
-  setRide,
-  setRideOn,
-} from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { area, fun, fx, gunS, isHost, keys, me, mv, padHold, paused, ride, setJumpV, setRide, setRideOn } from '../core/state.js';
+import { msg } from '../core/events.js';
 import { send } from '../net/send.js';
 import { W } from '../player/inventory.js';
 import { reloadCues } from '../player/reload.js';

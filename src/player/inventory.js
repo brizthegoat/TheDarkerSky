@@ -2,7 +2,7 @@
 import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
 import { P, bag, fx, gunS, has, mv, my, paused, setGunS, setSlot, setSlots, slot, slots } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { GUNS } from '../data/guns.js';
 import { MULE } from '../data/perks.js';
 import { UPG } from '../data/upgrades.js';

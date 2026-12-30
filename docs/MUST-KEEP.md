@@ -1,0 +1,152 @@
+# Must keep
+
+The audit of version 0.16. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
+
+## Mechanics
+
+### Moving
+- Walk 4.8, sprint 7.2, aim 2.8, crouch 2.6, prone 1.3 meters a second, times the gun's own weight
+- Stamina: sprinting, sliding, diving, slamming and double jumps cost it. At zero you are tired until 25
+- Crouch, prone, slide out of a sprint, dive, double jump that can turn you, slam (dive out of a double jump)
+- Mantling onto things up to 2.45 high, ladders, stairs. No climbing on roofs or out of the map
+- Fall damage, unless you have Blast Cap Absinthe
+- Zombies lean on you and push you, hits knock you back
+- First and third person
+
+### Fighting
+- 27 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
+- Two guns, three with Pack Mule
+- Recoil climbs, drifts and settles part of the way back
+- Shots pass through windows and dugouts to whoever stands behind them
+- Knife. Grenades: start with 2, two more each round, at most 4. Monkey bombs lure zombies, at most 3
+- Barricade shield: raised it covers your front, on your back it covers your back, and it can bash. It wears out
+
+### Zombies
+- Six kinds: normal, crawler (from round 3), screamer (from round 10), brute (rounds 5, 8, 11 and so on), the Gatekeeper, Mister Grin
+- Five ways in: windows, rubble holes, out of the ground, out of trees, from under cars. Only spots near the players are live
+- They tear off boards one at a time, climb in, find their way around walls, climb ledges, and pack into crowds
+- Those left far behind come up again closer
+- States: burning, webbed, knocked down, stuck in cream
+- Speeds are mixed: shamblers and walkers, runners from round 5, sprinters from round 10
+- Brutes always leave a power up
+
+### Rounds
+- Zombies per round: (5 + 2 x round), times 1.5 with two players, times difficulty
+- Health: (60 + 22 x round) times difficulty
+- Easy, normal, hard
+- When everybody is down the round starts again, and everyone has at least 500 points
+
+### Going down
+- 30 seconds to bleed out. A friend revives in 3 seconds, 1.5 with Medic's Lager
+- Alone, Medic's Lager gets you up once
+- Dead players come back next round
+- The host picks what happens to perks: lose all, lose the newest, keep all
+
+### Money
+- 10 a hit, 50 a kill, 90 a headshot, 120 a knife kill, 400 more for a brute
+- Mystery box 950, ammo 250, wall guns at their price and half for ammo
+- Boards 50 each, paid up to 20 a round
+- Gun upgrade 5,000, refill 2,500. Tunnel home 1,000. Draft truck 3,000. Hall trap 1,000
+
+### Power ups
+Double points, one hit kills and fire sale (30 seconds each), carpenter, max ammo, nuke
+
+### Maps
+0 home, 1 the front with Station Nine under it, 2 the war woods, 3 Hollow Pines Funland. Travel by truck, teleporter, tunnel, on foot, through the gate, and by lift. Fog banks in the woods
+
+### Two players
+- Five letter room code. The host runs the game and keeps running it when tabbed out
+- 44 message types and a snapshot thirty times a second, listed in `ARCHITECTURE.md`
+- The other player and the zombies glide between received positions
+- A warning when the two versions differ
+
+### Screen and menus
+Blood tally rounds, points pop ups, health plates, ammo, perk icons, prompts, objective, boss bar, mini map, big map, score screen, name over your friend, easter egg guide, patch notes, leaderboard, settings, rebinding, controller, host mod menu
+
+### Picture
+Auto, high, medium and low, brightness, color, glow, contact shading, color grade, grain, blood and gore
+
+## Guns
+
+| Id | Gun | Upgraded | Magazine / spare | Box weight |
+|---|---|---|---|---|
+| `pistol` | Sidearm | Last Word | 12 / 96 | not in the box |
+| `smg` | Ripper SMG | Meat Ripper | 32 / 192 | 2 |
+| `rifle` | Marauder rifle | Marauder's Oath | 30 / 180 | 2 |
+| `shotgun` | Boomstick | Widowmaker | 6 / 42 | 2 |
+| `ballista` | Ballista | Siegebreaker | 7 / 35 | 2 |
+| `lmg` | Hellcat LMG | Hell Unchained | 100 / 300 | 1.5 |
+| `ray` | Ray pistol | Star Killer | 20 / 160 | 0.6 |
+| `revolver` | Judgement .44 | Final Judgement | 6 / 54 | 2 |
+| `hornet` | Hornet machine pistol | Angry Nest | 20 / 200 | 2 |
+| `dockside` | Dockside drum gun | Dead Man's Dock | 50 / 250 | 2 |
+| `garrison` | Garrison rifle | Garrison's Revenge | 8 / 96 | 2 |
+| `viper` | Viper carbine | Black Mamba | 28 / 196 | 2 |
+| `warden` | Warden battle rifle | Iron Warden | 20 / 140 | 2 |
+| `cattleman` | Cattleman lever gun | Rustler's Ghost | 9 / 72 | 2 |
+| `longfellow` | Longfellow sniper | Long Goodbye | 5 / 40 | 1 |
+| `double` | Double Trouble | Double Damnation | 2 / 46 | 2 |
+| `sweeper` | Street Sweeper | Street Undertaker | 12 / 72 | 1 |
+| `buzzcut` | Buzzcut heavy MG | Closed Casket | 120 / 360 | 1 |
+| `thumper` | Thumper launcher | Earthshaker | 6 / 30 | 1 |
+| `triad` | Triad burst rifle | Unholy Trinity | 27 / 189 | 2 |
+| `rivet` | Rivet gun | Crucifier | 36 / 216 | 1.6 |
+| `widow` | Widow crossbow | Black Widow | 1 / 36 | 1.4 |
+| `hammer` | Hammerfall rocket tube | Hammer of Hell | 1 / 16 | 1 |
+| `cinder` | Cinder flamethrower | The Crematorium | 120 / 360 | 1.2 |
+| `jester` | Jester cannon | Last Laugh | 8 / 56 | not in the box |
+| `lamp` | The Lamplighter | The Pale Beacon | 12 / 108 | not in the box |
+| `coil` | Storm coil | Judgement Day | 8 / 64 | 0.5 |
+
+## Perks
+
+| Perk | What it does | Cost |
+|---|---|---|
+| Old Widow Whiskey | Double health | 2500 |
+| Black Lung cigarettes | Reload twice as fast | 2500 |
+| Night Fog vape | Run faster and longer | 2000 |
+| Medic's Lager | Revive twice as fast, or get back up once when alone | 1500 |
+| Graveyard Moonshine | Shoot a third faster | 2500 |
+| Dead Eye Cigars | Steadier aim and harder headshots | 2000 |
+| Blast Cap Absinthe | No fall damage, and slams and dives explode | 2500 |
+| Live Wire Vodka | Reloading shocks everything near you | 2000 |
+| Pack Mule Tequila | Carry a third gun | 3500 |
+| Widow Web Wine | Zombies that hit you get stuck in webs | 3000 |
+| Carrion Chew | Kills drop more power ups and spare ammo | 2000 |
+| Slow Burn Hookah | Time slows for the dead when you are nearly down | 3000 |
+| Blood Brandy | Every kill heals you | 2500 |
+
+Each machine stands in one place in the whole game.
+
+## Quests and what sets them off
+
+1. **The draft.** A letter opens at the start; hold to choose. Accept: truck to the woods, a free gun and a perk. Dodge: stay home. The truck stays for sale until the teleporter is built.
+2. **Teleporter (home, dodge).** Five parts scrapped from real things, each in one of three places. Put together at the frame in the backyard, then step in. Three gun cases with random guns.
+3. **Barricade shield (home).** Car door, hand truck, window bars, then the bench in the living room.
+4. **Monkey bombs (woods).** Wind-up monkey, cymbals, dynamite, then the bench by the cabins. First set free, then 1,500.
+5. **The Lamplighter (woods).** Lens, burner, coil, then the bench in the lumber yard office. Everyone can take one.
+6. **The Gatekeeper (woods).** Four lanterns burning at once (80 seconds each) and the chapel bell, then the generator. He is weak to the Lamplighter. His death leaves the Stone of Ash and max ammo, pays 3,000 and a perk, and opens the black roots.
+7. **Stone of Iron (front).** An explosion next to the fallen bell in the chapel.
+8. **Stone of Hearth (home).** Once the Stone of Iron is in hand, search the fireplace, then pick it up.
+9. **The gate (front).** Set three stones, then hold out 75 seconds. It counts only while someone stands near. It pays 5,000. Everyone has to be there to leave.
+10. **Station Nine (front).** Three fuses, then the engine: 2,000 points, a Storm coil from the vault, and the trap in the great hall.
+11. **Seven tickets (Funland).** Three on rides, three hidden, one for shooting all ten ducks. Two buy everyone a perk.
+12. **The show (Funland).** All seven tickets, then the drum: three acts, then Mister Grin and his pies. The Jester cannon for everyone, 5,000 points, max ammo.
+
+A wipe or leaving the map sets the Gatekeeper, the gate and the show back one step, never further.
+
+## State
+
+- **Match:** `round`, `toSpawn`, `between`, `spawnT`, `brutes`, `over`, `overT`, `nextId`, `diff`, `perkRule`, `skipped`, `runId`
+- **World:** `area`, `trip`, `tripTo`, `tripVia`, `cameFrom`, `lastWar`, `tunnelOpen`, `haze`, each door's `open`, each window's `boards`
+- **Player (`P`):** `x y z yaw pitch hp points down dead bleed revive selfUp safe hurtT hitT perks order enlisted pose shield sh gun gunUp kills heads downs revs name god using on`
+- **Yours only:** `slots`, `slot`, `gunS`, `fx`, `mv`, `bag`, `keys`, `cfg`, `ride`, `use_`, `upT`
+- **Zombie (`Z`):** `id kind hp max speed st act ei atk tear climb knock down web burn rise lift stuck far pie show`
+- **Economy:** `drops`, `dropLeft`, `pw`, `roll`
+- **Quests:** `draft`, `parts`, `stashRoll`, `stashOpen`, `stashTaken`, `rigDone`, `quest`, `builds`, `freeMonkey`, `deep`, `fun`, `showNow`
+
+Owners are in `ARCHITECTURE.md`.
+
+## Saved in the browser
+
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`

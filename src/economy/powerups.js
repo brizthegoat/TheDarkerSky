@@ -1,8 +1,8 @@
 /* Dropped power ups */
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
-import { AREAS, P, Z, area, dropLeft, drops, flashT, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { AREAS, P, Z, area, dropLeft, drops, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
+import { msg } from '../core/events.js';
 import { BOARDS } from '../data/perks.js';
 import { POWERS, TIMED } from '../data/powerups.js';
 import { KEEPER } from '../data/zombies.js';

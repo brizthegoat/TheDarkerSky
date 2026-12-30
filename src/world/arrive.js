@@ -1,6 +1,6 @@
 /* Where you stand when you get there */
-import { AREAS, area, cameFrom, jumpV, me, mv, my, setCameFrom, setJumpV, setShadeT, shadeT, track, tripVia } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { AREAS, area, cameFrom, me, mv, my, setCameFrom, setJumpV, setShadeT, track, tripVia } from '../core/state.js';
+import { msg } from '../core/events.js';
 import { TITLES } from '../data/places.js';
 import { setArea } from './areas.js';
 

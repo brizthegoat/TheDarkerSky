@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import { P, Z, area, bag, fx, isHost, me, mv, my, over, paused, pw, round, thrown, use_, walls } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { BRUTE, KEEPER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { brass, dark, metal, olive, steel } from './gunmodels.js';

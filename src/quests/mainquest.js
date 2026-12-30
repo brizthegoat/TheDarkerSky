@@ -1,7 +1,7 @@
 /* The easter egg through the woods and the front, up to the gate */
+import { drawBossBar } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
-import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { TAU, near, rnd } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -14,7 +14,6 @@ import {
   dropLeft,
   fun,
   haze,
-  mapOpen,
   me,
   newId,
   quest,
@@ -452,19 +451,7 @@ export function questDraw() {
     g.visible = !!quest.placed;
     g.rotation.y = worldT * (i - 1 || 0.6) * (quest.wake > 0 ? 4 : 1);
   });
-  const boss = quest.boss === 1 && quest.hp > 0 && area === 2,
-    show = area === 3 && fun.s === 1,
-    wake = quest.wake > 0 && area === 1;
-  $('boss').hidden = mapOpen || !(boss || wake || show);
-  $('bossname').textContent = boss
-    ? 'The Gatekeeper'
-    : show
-      ? fun.w > 3
-        ? 'Mister Grin, the ringmaster'
-        : 'The show: act ' + fun.w + ' of 3'
-      : 'The gate is waking';
-  $('bosshp').style.width = (boss ? quest.hp : show ? fun.h : quest.wake / WAKETIME) * 100 + '%';
-  $('bosshp').style.background = boss || show ? '#a02a1c' : '#3f9fc4';
+  drawBossBar(WAKETIME);
 }
 
 /* filled in by bootMainquest */

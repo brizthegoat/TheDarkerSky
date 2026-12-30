@@ -1,6 +1,6 @@
 /* Starting a trip to another map */
 import { S } from '../audio/sounds.js';
-import { AREAS, area, setTrip, setTripTo, setTripVia, trip, tripTo, tripVia } from '../core/state.js';
+import { AREAS, area, setTrip, setTripTo, setTripVia, trip, tripVia } from '../core/state.js';
 
 export function startTrip(n, via) {
   if (trip > 0 || n === area || !AREAS[n]) return;

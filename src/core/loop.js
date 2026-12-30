@@ -4,7 +4,7 @@ import { cfg } from './config.js';
 import { $ } from './dom.js';
 import { r2, rnd } from './math.js';
 import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, roll, round, running, slots } from './state.js';
-import { msg } from './toast.js';
+import { msg } from './events.js';
 import { VERSION } from './version.js';
 import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';

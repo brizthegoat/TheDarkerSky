@@ -2,7 +2,12 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
-  ['0.16.1', 'Tidy workshop', 'December 30, 2026', ['The code behind the game was sorted into separate files. Nothing about the game itself changed']],
+  [
+    '0.16.1',
+    'Tidy workshop',
+    'December 30, 2026',
+    ['The code behind the game was sorted into separate files. Nothing about the game itself changed'],
+  ],
   ['0.16', 'Hands full', 'December 30, 2026', ['You now see the gun your friend is really carrying, upgraded finish included']],
   [
     '0.15',

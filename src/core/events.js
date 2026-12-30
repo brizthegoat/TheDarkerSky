@@ -1,0 +1,15 @@
+/* How game code tells the screen (or anyone else) that something happened, without knowing who listens.
+   Listeners run at once, in the order they signed up. The names are locked here: a typo is an error, not silence. */
+const EVENTS = {
+  message: [] /* (text, ms) the big line in the middle of the screen */,
+  'area:change': [] /* () the live map was switched, before anyone is placed in it */,
+  'hit:landed': [] /* () your shot or knife hit a zombie */,
+  'pie:face': [] /* () a pie landed on you */,
+};
+export function on(name, fn) {
+  EVENTS[name].push(fn);
+}
+export function emit(name, ...args) {
+  for (const fn of EVENTS[name]) fn(...args);
+}
+export const msg = (text, ms) => emit('message', text, ms);

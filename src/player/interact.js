@@ -1,7 +1,7 @@
 /* The use key: works out what is in front of you */
 import { S } from '../audio/sounds.js';
 import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { PERKS } from '../data/perks.js';
 import { boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
 import { buyPerk, perkNear } from '../economy/perks.js';

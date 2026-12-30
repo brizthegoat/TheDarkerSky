@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { P, area, fx, gunS, isHost, me, mv, my, setUpT, slots, upT, worldT } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { REFILL, UPCOST } from '../data/upgrades.js';
 import { send } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';

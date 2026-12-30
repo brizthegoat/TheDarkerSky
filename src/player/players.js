@@ -4,10 +4,7 @@ import {
   P,
   area,
   bag,
-  cameFrom,
   fx,
-  gunS,
-  jumpV,
   mv,
   my,
   perkRule,
@@ -18,9 +15,7 @@ import {
   setSlot,
   setSlots,
   setUse_,
-  slot,
   slots,
-  use_,
 } from '../core/state.js';
 import { BEER, WHISKEY } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';

@@ -1,6 +1,6 @@
 /* Knife */
+import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { $ } from '../core/dom.js';
 import { Z, draft, mv, my, over, paused, use_ } from '../core/state.js';
 import { bash } from './shield.js';
 import { doBump } from '../zombies/damage.js';
@@ -27,8 +27,7 @@ export function melee() {
   if (hit) {
     hit.flinch = 1;
     S.stab();
-    $('hit').style.opacity = 1;
-    setTimeout(() => ($('hit').style.opacity = 0), 90);
+    emit('hit:landed');
     doBump(hit, 'melee');
   }
 }

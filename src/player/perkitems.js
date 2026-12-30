@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { kf } from '../core/math.js';
 import { fx, hadPerks, has, mv, my, running, setHadPerks, setUse_, slot, slots, third, use_ } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { MULE, PERKS } from '../data/perks.js';
 import { perkItem } from '../economy/perks.js';
 import { hand } from './gunmodels.js';

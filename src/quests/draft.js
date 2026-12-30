@@ -1,14 +1,13 @@
 /* Accept or dodge, the five parts, the gun cases and the teleporter */
+import { drawDraftLetter } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
-import { $ } from '../core/dom.js';
+import { cfg, keyName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import {
   AREAS,
   P,
   area,
-  between,
   draft,
   isHost,
   keys,
@@ -29,7 +28,7 @@ import {
   stashTaken,
   worldT,
 } from '../core/state.js';
-import { msg } from '../core/toast.js';
+import { msg } from '../core/events.js';
 import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
@@ -415,23 +414,16 @@ export function storyTick(dt) {
     rigRing.rotation.z = worldT * 2;
     rigDisc.scale.setScalar(1 + Math.sin(worldT * 9) * 0.03);
   }
-  $('draft').hidden = !(running && !draft && area === 0 && !paused);
-  if (running && !draft && !paused) {
-    $('draftnote').textContent = isHost ? '' : 'The host decides for the squad.';
-    if (isHost) {
-      const a = !!(keys.use || padHold.use),
-        b = !!(keys.melee || padHold.melee);
-      draftT = a || b ? draftT + dt : 0;
-      $('drafta').style.width = (a ? Math.min(1, draftT / 0.9) * 100 : 0) + '%';
-      $('draftb').style.width = (b ? Math.min(1, draftT / 0.9) * 100 : 0) + '%';
-      if (draftT > 0.9) {
-        draftT = 0;
-        choose(a ? 1 : 2);
-      }
+  if (running && !draft && !paused && isHost) {
+    const a = !!(keys.use || padHold.use),
+      b = !!(keys.melee || padHold.melee);
+    draftT = a || b ? draftT + dt : 0;
+    drawDraftLetter(a ? draftT / 0.9 : 0, b ? draftT / 0.9 : 0);
+    if (draftT > 0.9) {
+      draftT = 0;
+      choose(a ? 1 : 2);
     }
-    $('dka').textContent = keyName(cfg.key.use) + ' / ' + padName(cfg.pad.use);
-    $('dkb').textContent = keyName(cfg.key.melee) + ' / ' + padName(cfg.pad.melee);
-  }
+  } else drawDraftLetter(0, 0);
 }
 let draftT = 0;
 
