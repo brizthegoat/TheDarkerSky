@@ -145,10 +145,15 @@ export function guideSteps() {
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],
+    [
+      'Side fun: the back lot',
+      'North of the prize booth: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket.',
+      false,
+    ],
     ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
     [
       'See the show',
-      'With all seven tickets found, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. He throws exploding pies, so keep moving. Beat him for the Jester cannon.',
+      'With all seven tickets found, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
       fun.s === 2,
     ],
     ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],

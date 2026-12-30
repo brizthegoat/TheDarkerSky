@@ -65,18 +65,19 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 38. `bootShield` (`player/shield.js`)
 39. `bootStation9` (`quests/station9.js`)
 40. `bootFunland` (`quests/funland.js`)
-41. `bootShow` (`quests/show.js`)
-42. `bootRinger` (`quests/ringer.js`)
-43. `bootHud` (`ui/hud.js`)
-44. `bootSettings` (`ui/settings.js`)
-45. `bootModmenu` (`ui/modmenu.js`)
-46. `bootConfig` (`core/config.js`)
-47. `bootInput` (`core/input.js`)
-48. `bootPerkitems` (`player/perkitems.js`)
-49. `bootContact` (`render/contact.js`)
-50. `bootPost` (`render/post.js`)
-51. `bootQuality` (`render/quality.js`)
-52. `bootLoop` (`core/loop.js`)
+41. `bootFair` (`quests/fair.js`)
+42. `bootShow` (`quests/show.js`)
+43. `bootRinger` (`quests/ringer.js`)
+44. `bootHud` (`ui/hud.js`)
+45. `bootSettings` (`ui/settings.js`)
+46. `bootModmenu` (`ui/modmenu.js`)
+47. `bootConfig` (`core/config.js`)
+48. `bootInput` (`core/input.js`)
+49. `bootPerkitems` (`player/perkitems.js`)
+50. `bootContact` (`render/contact.js`)
+51. `bootPost` (`render/post.js`)
+52. `bootQuality` (`render/quality.js`)
+53. `bootLoop` (`core/loop.js`)
 
 ## Dice
 
@@ -110,7 +111,7 @@ In `src/core/state.js`:
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
@@ -233,10 +234,10 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 45 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 47 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power`
 
 ## Tests
@@ -339,16 +340,19 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/quests/`**
 
 - `builds.js` Shield and monkey bomb parts and benches
+- `clown.js` What Mister Grin throws around besides pies: the shock of his mallet, and balloons that are not balloons
 - `draft.js` Accept or dodge, the five parts, the gun cases and the teleporter
+- `fair.js` Games you pay for: three shooting stalls, the strongman hammer and the prize wheel
 - `funland.js` Rides, tickets, ducks and prizes
 - `guide.js` What to do now, and the guide in the menu
 - `mainquest.js` The easter egg through the woods and the front, up to the gate
 - `oldoak.js` Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
 - `pies.js` What happens where a pie lands
 - `rides.js` Being carried by a ride
-- `ringer.js` Mister Grin's clothes
+- `ringer.js` Mister Grin: what is left of the clown who owned the place
 - `show.js` The show in the big top and Mister Grin
 - `station9.js` Lifts, fuses, vault and trap under the front
+- `thrills.js` The rides in the back lot
 
 **`src/render/`**
 
@@ -410,6 +414,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
+- `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
 - `funland.js` Map 3: Hollow Pines Funland
 - `home.js` Map 0: your house, the street and the woods behind it
 - `ruin.js` What the bombs left of the street: burning roofs, smoke over the houses, splinters everywhere

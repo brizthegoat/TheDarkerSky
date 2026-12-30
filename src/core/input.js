@@ -13,6 +13,7 @@ import { crouch, diveDown, diveUp } from '../player/movement.js';
 import { nearCrate, reload } from '../player/reload.js';
 import { raiseShield } from '../player/shield.js';
 import { throwIt } from '../player/throwables.js';
+import { fairNear } from '../quests/fair.js';
 import { oakNear } from '../quests/oldoak.js';
 import { buildNear } from '../quests/builds.js';
 import { partNear, rigNear, stashNear } from '../quests/draft.js';
@@ -97,6 +98,7 @@ export function pad(dt) {
         nearBox() ||
         buildNear(my()) ||
         oakNear(my()) ||
+        fairNear(my()) ||
         deepNear(my()) ||
         funNear(my()) ||
         upNear(my()) ||

@@ -11,6 +11,7 @@ import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { launch } from '../player/throwables.js';
+import { fairTick } from './fair.js';
 import { DRUM, parkDraw } from './funland.js';
 import { dirt, spray } from '../render/effects.js';
 import { flow } from '../world/pathfinding.js';
@@ -18,8 +19,95 @@ import { addZombie } from '../zombies/zombies.js';
 
 /* ---------- the show ---------- */
 const RING = [-44, 24];
+/* one of his tricks after the other: pies, the mallet, balloons, a charge. part: how angry he is, 0 to 2 */
+function turn(boss, part, dt) {
+  const live = P.filter(p => p.on && !p.down && !p.dead).sort(
+      (a, b) => Math.hypot(a.x - boss.x, a.z - boss.z) - Math.hypot(b.x - boss.x, b.z - boss.z),
+    ),
+    t = live[(Math.random() * Math.min(2, live.length)) | 0];
+  if (!t) return;
+  boss.pace = boss.pace || boss.speed;
+  boss.pie -= dt;
+  const m = boss.move;
+  if (m) {
+    m.t -= dt;
+    if (m.k === 'mallet') {
+      /* he stops and lifts it: that is your warning */
+      boss.speed = 0.05;
+      boss.lift = Math.max(0, 0.9 - Math.abs(m.t - 0.35) * 2.4);
+      if (m.t <= 0) {
+        loose({ k: 'ring', x: boss.x, y: 0.05, z: boss.z, vx: 0, vy: 0, vz: 0 });
+        S.blast(boss.x, boss.z);
+        send({ t: 'roar', x: boss.x, z: boss.z, k: 3 });
+        if (part > 1 && !m.again) {
+          m.t = 0.75;
+          m.again = true;
+          return;
+        }
+      }
+    } else boss.speed = boss.pace * (part > 1 ? 2.7 : 2.2);
+    if (m.t <= 0) {
+      boss.move = null;
+      boss.lift = 0;
+      boss.speed = boss.pace * (1 + part * 0.18);
+      boss.pie = part > 1 ? 1.1 : 1.9;
+    }
+    return;
+  }
+  if (boss.pie > 0) return;
+  const d = Math.hypot(t.x - boss.x, t.z - boss.z),
+    dice = Math.random();
+  if (d < 7 && dice < 0.45) {
+    boss.move = { k: 'mallet', t: 1.05 };
+    both('honk', boss.x, boss.z);
+  } else if (d > 9 && dice < 0.35) {
+    boss.move = { k: 'charge', t: 2.6 };
+    S.roar(boss.x, boss.z, 3);
+    send({ t: 'roar', x: boss.x, z: boss.z, k: 3 });
+  } else if (part && dice < 0.75) {
+    boss.pie = 2.6;
+    for (let i = 0; i < 3 + part; i++) {
+      const o = live[i % live.length],
+        a = rnd(0, TAU),
+        r = i ? rnd(1.5, 4) : 0;
+      loose({
+        k: 'balloon',
+        x: boss.x,
+        y: 3.2,
+        z: boss.z,
+        vx: (o.x + Math.cos(a) * r - boss.x) / 3.2,
+        vy: 0,
+        vz: (o.z + Math.sin(a) * r - boss.z) / 3.2,
+      });
+    }
+    both('giggle', boss.x, boss.z);
+  } else {
+    boss.pie = part > 1 ? 1.5 : 2.7;
+    const n = part > 1 ? 3 : 1,
+      T = clamp(Math.max(2, d) / 13, 0.45, 1.5);
+    for (let i = 0; i < n; i++) {
+      const o = i - (n - 1) / 2;
+      loose({
+        k: 'pie',
+        x: boss.x,
+        y: 2.6,
+        z: boss.z,
+        vx: (t.x - boss.x) / T + o * 2.4,
+        vy: (t.y + 0.9 - 2.6) / T + 5.5 * T,
+        vz: (t.z - boss.z) / T + o * 1.6,
+      });
+    }
+    S.swing();
+  }
+}
+function loose(m) {
+  m.by = 9;
+  launch(m);
+  send(Object.assign({ t: 'throw' }, m));
+}
 /* host: three acts, then the man himself */
 export function showTick(dt) {
+  fairTick(dt);
   if (fun.s !== 1 || area !== 3) return;
   const mine = [...Z.values()].filter(z => z.show),
     boss = mine.find(z => z.kind === RINGER);
@@ -71,33 +159,25 @@ export function showTick(dt) {
     fun.h = Math.max(0.001, boss.hp / boss.max);
     boss.seen = true;
     showNow.b = true;
-    /* he keeps a pie ready for whoever stays at range */ boss.pie -= dt;
-    const t =
-      P.filter(p => p.on && !p.down && !p.dead).sort(
-        (a, b) => Math.hypot(a.x - boss.x, a.z - boss.z) - Math.hypot(b.x - boss.x, b.z - boss.z),
-      )[(Math.random() * 2) | 0] || P.find(p => p.on && !p.down && !p.dead);
-    if (t && boss.pie <= 0 && !(boss.rise > 0)) {
-      const enraged = fun.h < 0.4;
-      boss.pie = enraged ? 1.5 : 2.7;
-      for (let i = 0; i < (enraged ? 3 : 1); i++) {
-        const d = Math.max(2, Math.hypot(t.x - boss.x, t.z - boss.z)),
-          T = clamp(d / 13, 0.45, 1.5),
-          o = i - (enraged ? 1 : 0),
-          m = {
-            k: 'pie',
-            by: 9,
-            x: boss.x,
-            y: 2.6,
-            z: boss.z,
-            vx: (t.x - boss.x) / T + o * 2.4,
-            vy: (t.y + 0.9 - 2.6) / T + 5.5 * T,
-            vz: (t.z - boss.z) / T + o * 1.6,
-          };
-        launch(m);
-        send(Object.assign({ t: 'throw' }, m));
+    /* a third of him gone, and two thirds: the whole troupe comes out */
+    const part = fun.h < 0.34 ? 2 : fun.h < 0.67 ? 1 : 0;
+    if (part > (boss.part || 0)) {
+      boss.part = part;
+      boss.move = null;
+      both('honk', boss.x, boss.z);
+      tellAll(part > 1 ? 'Mister Grin is not smiling any more' : 'Send in the clowns');
+      for (let i = 0; i < 4 + part * 2; i++) {
+        const a = (i / (4 + part * 2)) * TAU,
+          z = addZombie(newId(), i % 3 === 2 ? SCREAMER : NORMAL);
+        z.show = true;
+        z.x = z.tx = RING[0] + Math.cos(a) * 7;
+        z.z = z.tz = RING[1] + Math.sin(a) * 7;
+        z.rise = 1.3;
+        z.hp = z.max = z.full = (60 + round * 22) * DIFF[diff].hp;
+        z.speed = rnd(2, 3.4) * DIFF[diff].speed;
       }
-      S.swing();
     }
+    if (!(boss.rise > 0)) turn(boss, part, dt);
   } else if (showNow.b) {
     showNow.b = false;
     fun.s = 2;

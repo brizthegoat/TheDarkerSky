@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: none.** Phase 5 is finished as 0.20 on branch `phase-5-hud` and waits for the owner to promote it. Phase 6 starts when the owner picks a feature. Still open from Phase 4: outside models from Poly Haven. The owner said to use what fits; the site has to be allowed in the network settings first, or the files attached.
-**Live game (`main`): 0.19**. Commits to go back to: `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Active phase: 6.** 0.20 is promoted. On branch `phase-6-models-and-park`, waiting for the owner to promote: 0.21 (Poly Haven models and surfaces) and 0.22 (Funland back lot, rides, games, clown boss), both asked for by the owner on December 30, 2026.
+**Live game (`main`): 0.20**. Commits to go back to: `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 

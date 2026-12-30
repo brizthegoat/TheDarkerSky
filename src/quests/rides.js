@@ -9,6 +9,7 @@ import { send } from '../net/send.js';
 import { W } from '../player/inventory.js';
 import { reloadCues } from '../player/reload.js';
 import { shoot } from '../player/shooting.js';
+import { thrillTick } from './thrills.js';
 import { RIDES, takeTicket } from './funland.js';
 import { CAR, FER, FR, carG, cartG, coast } from '../world/maps/funland.js';
 
@@ -49,7 +50,8 @@ export function rideTick(p, dt) {
     p.y = FR + 1.9 + Math.sin(a) * FR - 1.15;
     p.z = FER[1];
     done = u > T[0] + T[1] + T[2];
-  } else {
+  } else if (r.k > 2) done = thrillTick(r, p, dt);
+  else {
     r.u = r.u || 0;
     const y = coast.getPointAt(r.u % 1).y;
     if (r.v === undefined) r.v = 3;
@@ -80,7 +82,7 @@ export function rideTick(p, dt) {
     }
     done = r.u >= 0.998;
   }
-  if (stop && !fun.t[r.k]) {
+  if (stop && r.k < 3 && !fun.t[r.k]) {
     if (!r.told) {
       r.told = true;
       msg('A ticket. Press ' + keyName(cfg.key.use) + ' to grab it', 5000);

@@ -82,6 +82,12 @@ export function bump(pi, id, kind) {
     hitZ(z, 240 + round * 30, p, 90);
     return;
   }
+  if (kind === 'derby') {
+    /* run over by a bumper car */
+    hitZ(z, pw.insta > 0 ? 1e6 : 260 + round * 42, p, 90, false, 'blast');
+    if (Z.has(z.id)) z.knock = 1.6;
+    return;
+  }
   if (kind === 'slide') {
     z.knock = 1.6;
     return;

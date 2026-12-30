@@ -145,7 +145,7 @@ export function bootMaterials() {
     rust: bumpy(ironTex, 0.03, { metalness: 0.35, roughness: 0.7 }),
     rubber: std({ color: 0x111112, roughness: 0.95 }),
     white2: std({ color: 0xc8ccca, roughness: 0.3 }),
-    red: std({ color: 0x8a1f18, roughness: 0.5 }),
+    red: std({ color: 0x5c100c, roughness: 0.5 }),
     green: std({ color: 0x33502c, roughness: 0.8 }),
     yellow: std({ color: 0xa8842a, roughness: 0.6 }),
     orange: std({ color: 0xb9541c, roughness: 0.6 }),

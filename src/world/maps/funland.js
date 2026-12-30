@@ -1,4 +1,6 @@
 /* Map 3: Hollow Pines Funland */
+import { model, relief } from '../../render/models.js';
+import { buildLot } from './funland-lot.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -71,8 +73,21 @@ function fence_(a, b, z) {
   barrier(x1 - x0, 0.3, (x0 + x1) / 2, z, 0.1);
 }
 /* ---- carousel, always turning ---- */
+/* the paint of a horse, on the shape of the carving */
+const coats = new Map();
+function carved(m) {
+  if (!coats.has(m)) coats.set(m, relief('horse_statue_01', m.color));
+  return coats.get(m);
+}
 export const CAR = [0, 10];
 const horse = (g, m) => {
+  /* carved horses, painted over so often the detail is going */
+  const real = model('horse_statue_01', 0, 1.35, 0, 0, 0.62, 0, Math.PI / 2, g, carved(m));
+  if (real) {
+    soft(0.42, 0.07, 0.46, M.red, 0, 1.45, 0.02, g, 0.03);
+    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.05, g, 10);
+    return;
+  }
   soft(0.3, 0.42, 1.05, m, 0, 1.05, 0, g, 0.14);
   const n = soft(0.2, 0.62, 0.28, m, 0, 1.42, -0.5, g, 0.09);
   n.rotation.x = 0.5;
@@ -112,7 +127,7 @@ const booth = (x, z, ry, name, c, fill) => {
     cyl(0.05, 0.05, 2.9, M.white, s * 1.95, 1.45, 1.45, g);
   }
   for (let i = 0; i < 8; i++) {
-    const q = box(0.53, 0.05, 3.5, tint(M.white, i % 2 ? 0xb02a24 : 0xd8ccaa), -1.86 + i * 0.53, 2.95, 0.1, g);
+    const q = box(0.53, 0.05, 3.5, tint(M.white, i % 2 ? 0x6e2620 : 0x9a917a), -1.86 + i * 0.53, 2.95, 0.1, g);
     q.rotation.x = 0.14;
   }
   sign([name], 3.4, 0.6, '#1a1226', '#ffcf5a', 0, 3.45, 1.5, 0, g);
@@ -173,12 +188,17 @@ export function buildFunland() {
       ['Big top', -42, 22],
       ['Midway', 0, -14],
       ['Prize booth', 0, -34],
+      ['Gallows Drop', 0, -92],
+      ['Flying Coffins', -36, -80],
+      ['Drowned Man', 34, -99],
+      ['Bumper cars', 34, -72],
+      ['Shooting stalls', -25, -106],
     ],
-    bounds: [-70, 70, -60, 60],
+    bounds: [-70, 70, -116, 60],
     spawn: [0, 49, 0],
     fog: 0x322d38,
     density: 0.0125,
-    hemi: [0xa39cb0, 0x2c2028, 0.72],
+    hemi: [0xa8a4b0, 0x322a2c, 0.95],
     sun: [0xc4bcd2, 0.85, -22, 34, 20],
     sky: funSky,
     spawns: [
@@ -205,10 +225,18 @@ export function buildFunland() {
       [56, 36],
       [-20, -48],
       [20, -48],
+      [-10, -66],
+      [10, -82],
+      [-22, -96],
+      [-54, -80],
+      [18, -104],
+      [54, -78],
+      [52, -98],
+      [-60, -62],
     ],
   });
   /* ground: old asphalt walks over trampled grass */
-  floor(150, 130, M.leaf, 0, 0, 0, 9);
+  floor(160, 190, M.leaf, 0, -28, 0, 9);
   {
     const w = tint(M.asphalt, 0xb0a4a8);
     floor(9, 74, w, 0, 14, 0.012, 4);
@@ -223,7 +251,7 @@ export function buildFunland() {
   }
   /* what keeps you in: a painted board fence, with the pines leaning over it */
   {
-    const col = [0x8a2a2a, 0xb8a888];
+    const col = [0x5c241f, 0x857b64];
     const run = (x0, z0, x1, z1) => {
       const l = Math.hypot(x1 - x0, z1 - z0),
         ax = Math.abs(x1 - x0) > 1,
@@ -244,14 +272,19 @@ export function buildFunland() {
       }
       ax ? barrier(l, 0.4, (x0 + x1) / 2, z0, 2.4) : barrier(0.4, l, x0, (z0 + z1) / 2, 2.4);
     };
-    run(-66, -56, 66, -56);
+    /* open in the middle now: the back lot starts there */
+    run(-66, -56, -7, -56);
+    run(7, -56, 66, -56);
+    run(-66, -112, 66, -112);
+    run(-66, -112, -66, -56);
+    run(66, -112, 66, -56);
     run(-66, 56, 66, 56);
     run(-66, -56, -66, 56);
     run(66, -56, 66, 56);
     for (let i = 0; i < 120; i++) {
       const a = sr() * TAU,
         r = 74 + sr() * 30;
-      pine(Math.cos(a) * r * 1.02, Math.sin(a) * r * 0.92, 1.1 + sr() * 0.7);
+      pine(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.26 - 28, 1.1 + sr() * 0.7);
     }
   }
   /* strings of bulbs between poles */
@@ -272,7 +305,7 @@ export function buildFunland() {
   /* main gate, and the other side of the stone ring */
   for (const s of [-1, 1]) {
     const g = group(s * 5.4, 42, 0);
-    for (let i = 0; i < 6; i++) box(1.5, 1, 1.5, tint(M.white, i % 2 ? 0xb83228 : 0xd8cfae), 0, 0.5 + i, 0, g);
+    for (let i = 0; i < 6; i++) box(1.5, 1, 1.5, tint(M.white, i % 2 ? 0x6e2620 : 0x9a917a), 0, 0.5 + i, 0, g);
     put(new THREE.ConeGeometry(1.2, 2.2, 6), tint(M.shingle, 0x8a2a2a), 0, 7.1, 0, g);
     collider(1.6, 0, 9, 1.6, s * 5.4, 42, TALL);
     fence_(s * 6.2, s * 66, 42);
@@ -324,7 +357,7 @@ export function buildFunland() {
       new THREE.MeshStandardMaterial({
         map: canvasTex(256, (g, s) => {
           for (let i = 0; i < 16; i++) {
-            g.fillStyle = i % 2 ? '#b02a24' : '#e2d6b4';
+            g.fillStyle = i % 2 ? '#6e2620' : '#a1967c';
             g.fillRect((i * s) / 16, 0, s / 16, s);
           }
         }),
@@ -339,7 +372,7 @@ export function buildFunland() {
       const a = (i / 30) * TAU;
       orb(0.09, bulbs[i % 4], Math.cos(a) * 7.05, 3.72, Math.sin(a) * 7.05, carG).castShadow = false;
     }
-    cyl(7.1, 7.1, 0.42, tint(M.white, 0xb03028), 0, 3.6, 0, carG, 44);
+    cyl(7.1, 7.1, 0.42, tint(M.wood, 0x9a4a3c), 0, 3.6, 0, carG, 44);
     building.horses = [];
     for (let i = 0; i < 14; i++) {
       const r = i % 2 ? 5.4 : 3.7,
@@ -563,7 +596,7 @@ export function buildFunland() {
       st = new THREE.MeshStandardMaterial({
         map: canvasTex(256, (g, s) => {
           for (let i = 0; i < 12; i++) {
-            g.fillStyle = i % 2 ? '#a8241e' : '#d8ccaa';
+            g.fillStyle = i % 2 ? '#6a231d' : '#9c9178';
             g.fillRect((i * s) / 12, 0, s / 12, s);
           }
           grime(g, s, 40, '#2a1a10');
@@ -613,7 +646,7 @@ export function buildFunland() {
       collider(1.4, 0, 0.7, 1.4, x + a, z + b);
     }
   }
-  booth(-18, -9, 0, 'DUCK SHOOT', 0x2a6a8a, g => {
+  booth(-18, -9, 0, 'DUCK SHOOT', 0x3f6470, g => {
     for (let r = 0; r < 2; r++)
       for (let i = 0; i < 5; i++) {
         soft(0.26, 0.17, 0.1, M.yellow, -1.4 + i * 0.7, 1.5 + r * 0.55, -1.05, g, 0.05);
@@ -621,12 +654,12 @@ export function buildFunland() {
       }
     for (const y of [1.36, 1.9]) box(3.8, 0.05, 0.2, M.wood, 0, y, -1.1, g);
   });
-  booth(-8, -9, 0, 'POPCORN', 0xb03a30, g => {
+  booth(-8, -9, 0, 'POPCORN', 0x7a3f36, g => {
     box(1.2, 1, 0.7, M.glass, -0.8, 1.6, 0.2, g);
     for (let i = 0; i < 50; i++) orb(0.05, M.cheese, -1.3 + sr() * 1, 1.12 + sr() * 0.35, sr() * 0.6 - 0.1, g);
     for (let i = 0; i < 5; i++) soft(0.16, 0.26, 0.14, i % 2 ? M.red : M.linen, 0.5 + i * 0.28, 1.2, 1.15, g, 0.02);
   });
-  booth(8, -9, 0, 'RING TOSS', 0x7a2a5a, g => {
+  booth(8, -9, 0, 'RING TOSS', 0x5f3f50, g => {
     for (let r = 0; r < 3; r++)
       for (let i = 0; i < 8; i++) {
         const x = -1.4 + i * 0.4,
@@ -636,24 +669,12 @@ export function buildFunland() {
       }
     box(3.6, 0.55, 1.6, M.wood, 0, 0.28, -0.4, g);
   });
-  booth(18, -9, 0, 'LUCKY WHEEL', 0x3a7a4a, g => {
-    const w = new THREE.Group();
-    w.position.set(0, 1.75, -1.1);
-    g.add(w);
-    for (let i = 0; i < 12; i++) {
-      const s = put(
-        new THREE.CircleGeometry(0.9, 6, (i / 12) * TAU, TAU / 12),
-        new THREE.MeshStandardMaterial({ color: [0xb02a24, 0xd8b04a, 0x2a6a8a, 0xe0d8c0][i % 4] }),
-        0,
-        0,
-        0.02,
-        w,
-      );
-    }
-    orb(0.1, brass_, 0, 0, 0.05, w);
+  booth(18, -9, 0, 'LUCKY WHEEL', 0x4f6a54, g => {
+    /* the wheel itself hangs in front, where it can turn: see the back lot */
+    for (let i = 0; i < 6; i++) box(0.5, 0.34, 0.3, tint(M.wood, 0x9a8a7a), -1.5 + i * 0.6, 1.2, -1, g);
   });
   /* the prize booth */
-  booth(0, -39.4, 0, 'PRIZES', 0x3a1a4a, g => {
+  booth(0, -39.4, 0, 'PRIZES', 0x43304a, g => {
     for (let r = 0; r < 3; r++)
       for (let i = 0; i < 7; i++) {
         const x = -1.6 + i * 0.53,
@@ -730,6 +751,7 @@ export function buildFunland() {
     if (z < 41) entry({ x, z, ry, w: 1.8, y0: 0, y1: 0.6, look: 'rubble', out: 0 });
   for (const q of [ferG, ...ferC, ...building.horses]) q.traverse(o => (o.castShadow = false));
   for (const q of [carG, ferG, cartG, ...ferC]) bake(q);
+  buildLot(bulbs);
   building.links = [{ x: 0, z: 50.6, to: 1, via: 'gate', arr: [0, 46.5, 0], name: 'go back through the gate' }];
   endArea();
 }

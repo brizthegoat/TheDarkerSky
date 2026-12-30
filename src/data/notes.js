@@ -2,10 +2,29 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
-  ['0.21', 'Real weight', 'December 30, 2026', [
-    'Brick, wood, concrete, mud, asphalt, bark, rust, roofs and forest floor are photographs of the real thing now, on every map',
-    'Real models for barrels, crates, ammo crates, sofas, armchairs, beds, the TV, lanterns, road barriers, rocks, fallen logs, tires and covered cars',
-    'Car paint is scratched and rusted. The dead wear duller, dirtier clothes']],
+  [
+    '0.22',
+    'Nightmare Alley',
+    'December 30, 2026',
+    [
+      'Funland is almost twice as big: a new back lot behind the prize booth, with trailers, picnic tables and the big rides',
+      'Four new rides: the Gallows Drop tower, the Flying Coffins, the Drowned Man, and bumper cars you drive yourself. Run the dead over with them',
+      'Games you can play: pop the balloons, shoot the bottles, a paid round of ducks once their ticket is gone, the strongman hammer and a prize wheel that really turns',
+      'Clear a whole stall and you get 1,200 points and a power up',
+      'Mister Grin is a proper clown now: a giant mallet with a shock wave you have to jump, balloons that blow up, a charge, and more clowns the angrier he gets',
+      'Carved horses on the carousel, dirtier tents and booths everywhere',
+    ],
+  ],
+  [
+    '0.21',
+    'Real weight',
+    'December 30, 2026',
+    [
+      'Brick, wood, concrete, mud, asphalt, bark, rust, roofs and forest floor are photographs of the real thing now, on every map',
+      'Real models for barrels, crates, ammo crates, sofas, armchairs, beds, the TV, lanterns, road barriers, rocks, fallen logs, tires and covered cars',
+      'Car paint is scratched and rusted. The dead wear duller, dirtier clothes',
+    ],
+  ],
   [
     '0.20',
     'Things that should not be fired',

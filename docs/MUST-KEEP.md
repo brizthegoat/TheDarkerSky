@@ -172,3 +172,8 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - The three stones only fit once the Gale Horn has blown the ash out of the gate. A thornwood arrow opens the hollow oak by the drop point, which gives everybody the Hollow Eye
 - Gun picture by the ammo, hit marks that show headshots, crosshair that shows spread, prompts with the key drawn as a key
 - Mod menu with sections and a search. Three volume sliders
+
+## Added in Phase 6 (0.21, 0.22)
+- Models and photographed surfaces from Poly Haven (CC0, see `assets/CREDITS.txt`), loaded before the maps are built. A model that does not load falls back to the code-built prop
+- Funland back lot: Gallows Drop, Flying Coffins, Drowned Man, bumper cars that kill, balloon and bottle stalls, paid duck rounds, strongman hammer, prize wheel
+- Mister Grin the clown: pies, mallet shock wave you jump, exploding balloons, a charge, helpers at two thirds and one third of his health

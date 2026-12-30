@@ -58,6 +58,7 @@ import { buyAmmo, gotAmmo, scav, takeGun } from '../player/inventory.js';
 import { hurt, respawn } from '../player/players.js';
 import { shock, slamBlast } from '../player/powers.js';
 import { launch } from '../player/throwables.js';
+import { hitTarget, useFair } from '../quests/fair.js';
 import { useOak } from '../quests/oldoak.js';
 import { BUILDS, useBuild } from '../quests/builds.js';
 import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
@@ -123,7 +124,9 @@ export function hostMessage(d) {
   else if (d.t === 'fun') useFun(1);
   else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
   else if (d.t === 'duck') hitDuck(d.i | 0, 1);
-  else if (d.t === 'pied') hurt(1, 18);
+  else if (d.t === 'pied') hurt(1, clamp(+d.k || 18, 0, 40));
+  else if (d.t === 'fair') useFair(1, d.k);
+  else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, 1);
   else if (d.t === 'up') workshopPay(1, !!d.re);
   else if (d.t === 'shock') shock(1, clamp(+d.k || 0, 0, 1));
   else if (d.t === 'name') P[1].name = cleanName(d.n);
@@ -162,7 +165,10 @@ export function guestMessage(d) {
   if (d.t === 'gift') return GUNS[d.gun] ? takeGun(d.gun) : d.gun === 'monkey' ? void (bag.monkey = 3) : 0;
   if (d.t === 'throw') return launch(d);
   if (d.t === 'sfx')
-    return ['lighter', 'stone', 'bell', 'zap', 'scrap', 'clang', 'equip', 'zap', 'bell'].includes(d.k) && S[d.k](my().x + 1, my().z + 1);
+    return (
+      ['lighter', 'stone', 'bell', 'zap', 'scrap', 'clang', 'equip', 'zap', 'bell', 'pop', 'giggle', 'honk'].includes(d.k) &&
+      S[d.k](my().x + 1, my().z + 1)
+    );
   if (d.t === 'boom') {
     fireball(new THREE.Vector3(+d.x || 0, +d.y || 0, +d.z || 0), 4);
     S.blast(+d.x || 0, +d.z || 0);
@@ -209,7 +215,7 @@ export function guestMessage(d) {
   setLastWar(d.lw | 0);
   if (DIFF[d.df]) setDiff(d.df);
   setSkipped(d.sk | 0);
-  if (d.fn && Array.isArray(d.fn.t)) setFun(d.fn);
+  if (d.fn && Array.isArray(d.fn.t) && Array.isArray(d.fn.g) && d.fn.g.length === 3 && d.fn.p && d.fn.w8) setFun(d.fn);
   if (d.dp && Array.isArray(d.dp.f) && Array.isArray(d.dp.s)) setDeep(d.dp);
   if (Array.isArray(d.bl) && d.bl.length === BUILDS.length) setBuilds(d.bl);
   if (typeof d.run === 'string') setRunId(d.run.slice(0, 20));

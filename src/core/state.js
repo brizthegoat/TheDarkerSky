@@ -97,7 +97,18 @@ export let deep = { s: [0, 0, 0], f: [0, 0, 0], p: 0, t: 0, c: 0 };
 export const showNow = {};
 /* ---------- the fairground: rides you can sit on, tickets, prizes ---------- */
 /* t: tickets found by the team. n: trades made. d: ducks still up */
-export let fun = { t: [0, 0, 0, 0, 0, 0, 0], n: 0, d: Array(10).fill(1), s: 0, w: 0, h: 1 };
+/* g: the three shooting stalls. p: the hammer's last swing. w8: the prize wheel, s the slice it lands on */
+export let fun = {
+  t: [0, 0, 0, 0, 0, 0, 0],
+  n: 0,
+  d: Array(10).fill(1),
+  s: 0,
+  w: 0,
+  h: 1,
+  g: [0, 1, 2].map(() => ({ t: 0, h: 0, by: 0 })),
+  p: { t: 0, v: 0 },
+  w8: { t: 0, s: -1, by: 0 },
+};
 export let ride = null;
 export let mapOpen = false;
 export const track = [[], []];

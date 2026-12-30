@@ -36,6 +36,7 @@ import { upNear, upPrompt } from '../economy/workshop.js';
 import { W, gunCap, inHand } from '../player/inventory.js';
 import { maxHp } from '../player/players.js';
 import { nearCrate } from '../player/reload.js';
+import { fairNear, fairPrompt } from '../quests/fair.js';
 import { oakNear, oakPrompt } from '../quests/oldoak.js';
 import { buildNear, buildPrompt } from '../quests/builds.js';
 import { PARTS, partNear, partsLeft, rigNear, stashGun, stashNear } from '../quests/draft.js';
@@ -316,6 +317,7 @@ export function hud() {
       : 'Press ' + keyName(cfg.key.use) + ' to open the gun case';
   else if (ride) t = '';
   else if (funNear(p)) t = funPrompt(p);
+  else if (fairNear(p)) t = fairPrompt(p);
   else if (deepNear(p)) t = deepPrompt(p);
   else if (oakNear(p)) t = oakPrompt();
   else if (buildNear(p)) t = buildPrompt(p);

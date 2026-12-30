@@ -22,6 +22,9 @@ const NAMES = {
   old_tyre: [0.95, 0],
   dead_tree_trunk: [1, 0],
   ammo_box: [0.6, 0.3],
+  horse_statue_01: [0.6, 0],
+  painted_wooden_bench: [0.9, 0],
+  wooden_picnic_table: [0.95, 0],
 };
 const ready = new Map();
 const PATIENCE = 12000;
@@ -56,6 +59,11 @@ export function model(name, w, h, d, x, y, z, ry, parent, m) {
   o.scale.set(w ? w / q.size.x : known, h ? h / q.size.y : known, d ? d / q.size.z : known);
   o.rotation.y = ry || 0;
   return o;
+}
+/* the bumps of a model with a paint of your own */
+export function relief(name, color) {
+  const q = ready.get(name);
+  return q ? std({ color: color.clone().multiplyScalar(0.42), normalMap: q.mat.normalMap, roughness: 0.55 }) : null;
 }
 /* a boulder of radius r, for anything that used to be a ball with corners */
 export function rock(r) {

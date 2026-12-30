@@ -6,13 +6,13 @@ import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, fun, isHost, me, my, paused, ride, running, setRide, setRideOn, showNow, slots, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
-import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
-import { maxHp } from '../player/players.js';
 import { M } from '../render/materials.js';
+import { fairDraw, fairShot, luckyPerk } from './fair.js';
+import { thrillDraw } from './thrills.js';
 import { std } from '../render/textures.js';
 import { soft } from '../world/kit.js';
 import { cartG, coast, ferA } from '../world/maps/funland.js';
@@ -23,6 +23,10 @@ export const RIDES = [
   { n: 'carousel', at: [7.6, 10], r: 2.2 },
   { n: 'ferris wheel', at: [38, -31.6], r: 2.6 },
   { n: 'Screamer', at: [-22, -40.6], r: 2.8 },
+  { n: 'Gallows Drop', at: [0, -86.6], r: 2.2 },
+  { n: 'Flying Coffins', at: [-34, -69.2], r: 2.4 },
+  { n: 'Drowned Man', at: [34, -93.2], r: 2.4 },
+  { n: 'bumper cars', at: [19, -72], r: 2.2 },
 ];
 export const SPOTS = [null, null, null, [45.6, 13.4], [-51, 24], [20.9, -11.3], null];
 export const PRIZE = [0, -37];
@@ -97,13 +101,7 @@ export function useFun(pi) {
     both('zap');
     for (const q of P)
       if (q.on) {
-        const free = PERKS.map((_, k) => k).filter(k => !(q.perks & (1 << k)));
-        if (free.length) {
-          const k = free[(Math.random() * free.length) | 0];
-          q.perks |= 1 << k;
-          q.order.push(k);
-          if (k === 0) q.hp = maxHp(q);
-        }
+        luckyPerk(q);
       }
     tellAll('Everybody wins a prize');
   }
@@ -130,12 +128,14 @@ export function startRide(k) {
   }
   p.sh = false;
   S.lift();
-  msg(['Hold on', 'Keep your hands inside the car', 'Here we go'][k], 2500);
+  msg(['Hold on', 'Keep your hands inside the car', 'Here we go', 'Do not look down', 'Feet up', 'All aboard', ''][k] || '', 2500);
 }
 /* ducks fall over when you hit them */
 export const duckAt = i => [-18 - 1.4 + (i % 5) * 0.7, 1.52 + (i > 4 ? 0.55 : 0), -10.05];
 export function duckShot(o, d) {
-  if (area !== 3 || fun.t[6]) return;
+  if (area !== 3) return;
+  fairShot(o, d);
+  if (fun.t[6]) return;
   for (let i = 0; i < 10; i++)
     if (fun.d[i]) {
       const q = duckAt(i),
@@ -181,6 +181,8 @@ export function parkDraw(dt) {
     m.visible = !!on;
     m.rotation.y = worldT * 1.6;
   });
+  thrillDraw();
+  fairDraw(dt);
   duckM.forEach((m, i) => (m.visible = !!fun.d[i] && !fun.t[6]));
   parkDraw.o = (parkDraw.o || 0) - dt;
   if (parkDraw.o <= 0 && !paused && running) {

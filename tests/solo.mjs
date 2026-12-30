@@ -799,6 +799,146 @@ const clash = await R(() => {
 });
 t.ok('parts and benches keep clear of everything else', !clash.length, clash);
 
+/* 0.22: the fairground */
+const park = await R(() => {
+  const o = {},
+    p = P[0];
+  paused = false;
+  over = false;
+  trip = 0;
+  draft = 1;
+  between = 1e9;
+  toSpawn = 0;
+  setArea(3);
+  for (const k of [...Z.keys()]) dropZombie(k);
+  p.god = true;
+  p.down = p.dead = false;
+  slots = [ammo('rifle')];
+  equip(0);
+  mv.swapT = 0;
+  const step = (n, f) => {
+    for (let i = 0; i < n; i++) {
+      update(0.05);
+      hostStep(0.05);
+      render(0.05);
+      f && f();
+    }
+  };
+  /* every ride can be reached, moves you, and sets you down where you got on */
+  DOORS.forEach((d, i) => d.area === 3 && openDoor(i));
+  flow([{ x: 0, z: 46 }]);
+  o.reach = [...RIDES.map(r => r.at), ...GAMES.map(g => g.at), [STRIKER[0], STRIKER[1] + 1.2], [WHEEL[0] - 1.2, WHEEL[1] + 1.6]].every(
+    q => pathAt(q[0], q[1]) >= 0,
+  );
+  o.rides = [3, 4, 5, 6].map(k => {
+    let top = 0,
+      far = 0;
+    [p.x, p.z] = RIDES[k].at;
+    p.y = 0;
+    startRide(k);
+    keys.forward = k === 6;
+    let n = 0;
+    while (ride && n++ < 1300)
+      step(1, () => {
+        top = Math.max(top, p.y);
+        far = Math.max(far, Math.hypot(p.x - RIDES[k].at[0], p.z - RIDES[k].at[1]));
+      });
+    keys.forward = false;
+    return (
+      !ride &&
+      p.y === 0 &&
+      Math.hypot(p.x - RIDES[k].at[0], p.z - RIDES[k].at[1]) < 0.1 &&
+      far > 3 &&
+      (k === 6 || top > 2.4) &&
+      (k !== 3 || top > 24)
+    );
+  });
+  o.rides = o.rides.every(Boolean) || o.rides;
+  /* the bumper car kills */
+  startRide(6);
+  step(2);
+  const z = addZombie(83e4, 0);
+  z.x = p.x + 4;
+  z.z = p.z;
+  z.hp = z.max = z.full = 200;
+  z.speed = 0.01;
+  keys.forward = true;
+  step(60);
+  keys.forward = false;
+  o.ram = !Z.has(83e4);
+  keys.use = false;
+  step(30);
+  keys.use = true;
+  step(3);
+  keys.use = false;
+  o.out = !ride;
+  /* stalls: pay, shoot them all, get paid */
+  fun.t.fill(1);
+  o.games = GAMES.map((g, i) => {
+    [p.x, p.z] = g.at;
+    p.y = 0;
+    p.points = 1000;
+    useFair(0, 0);
+    const paid = p.points === 750 && fun.g[i].t > 0;
+    for (let k = 0; k < g.n; k++) {
+      const q = g.pos(k),
+        e = new THREE.Vector3(p.x, 1.6, p.z),
+        d = new THREE.Vector3(...q).sub(e).normalize();
+      fairShot(e, d);
+    }
+    return paid && fun.g[i].t === 0 && p.points >= 750 + g.n * 60 + 1200;
+  });
+  o.games = o.games.every(Boolean) || o.games;
+  p.points = 1000;
+  [p.x, p.z] = [STRIKER[0], STRIKER[1] + 1.2];
+  useFair(0, 0.99);
+  o.bell = p.points === 1800;
+  useFair(0, 0.3);
+  o.miss = p.points === 1700;
+  [p.x, p.z] = [WHEEL[0] - 1.2, WHEEL[1] + 1.6];
+  useFair(0, 0);
+  const sl = fun.w8.s;
+  step(100);
+  const a = wheelG.rotation.z - ((sl + 0.5) / 8) * Math.PI * 2 - Math.PI / 2;
+  o.wheel = p.points >= 1200 && !(fun.w8.t > 0) && Math.abs(Math.sin(a)) < 0.01 && Math.cos(a) > 0.99;
+  setToSpawn(0);
+  for (const k of [...Z.keys()]) dropZombie(k);
+  /* Mister Grin uses everything he has */
+  fun.s = 1;
+  fun.w = 3;
+  showNow.n = 0;
+  showNow.t = 0.01;
+  [p.x, p.z] = [-44, 27];
+  const kinds = new Set();
+  let boss = null,
+    most = 0;
+  for (let i = 0; i < 1500; i++) {
+    step(1);
+    boss = [...Z.values()].find(q => q.kind === RINGER);
+    for (const t of thrown) kinds.add(t.k);
+    most = Math.max(most, Z.size);
+    if (boss && i === 500) boss.hp = boss.max * 0.5;
+    if (boss && i === 1000) boss.hp = boss.max * 0.2;
+    if (i % 200 < 60) p.z = 34;
+    else p.z = 27;
+  }
+  o.tricks = ['pie', 'ring', 'balloon'].every(k => kinds.has(k)) || [...kinds];
+  o.troupe = most >= 7;
+  if (boss) removeZombie(boss.id);
+  for (const k of [...Z.keys()]) dropZombie(k);
+  step(3);
+  o.over = fun.s === 2;
+  thrown.length = 0;
+  setArea(0);
+  place();
+  return o;
+});
+t.ok(
+  'new rides, stalls, hammer, wheel and Mister Grin',
+  Object.values(park).every(v => v === true),
+  park,
+);
+
 /* fighting leaves nothing behind */
 const pile = await R(async () => {
   paused = false;

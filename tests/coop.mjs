@@ -328,6 +328,43 @@ t.ok(
   (await H(() => fun.s === 2 && slots.some(s => s.id === 'jester'))) && (await G(() => slots.some(s => s.id === 'jester'))),
 );
 
+/* the guest at the fair */
+await quiet();
+await H(() => ((P[1].points = 5000), fun.t.fill(1)));
+await G(() => Object.assign(my(), { x: GAMES[1].at[0], z: GAMES[1].at[1], y: 0 }));
+await wait(400);
+await G(() => playFair());
+t.ok('the guest pays for a stall', (await until(G, () => fun.g[1].t > 0)) && (await H(() => P[1].points === 4750)));
+await G(() => {
+  for (let k = 0; k < 12; k++) {
+    const e = new THREE.Vector3(my().x, 1.6, my().z);
+    fairShot(e, new THREE.Vector3(...GAMES[1].pos(k)).sub(e).normalize());
+  }
+});
+t.ok('and clears it', await until(H, () => fun.g[1].t === 0 && P[1].points >= 4750 + 720 + 1200));
+await H(() => {
+  for (let i = 0; i < 6; i++) {
+    const z = addZombie(84e4 + i, 0);
+    z.x = z.tx = DERBY.x - 6 + i * 2;
+    z.z = z.tz = DERBY.z;
+    z.hp = z.max = z.full = 50;
+    z.speed = 0.001;
+  }
+});
+await G(() => {
+  startRide(6);
+  keys.forward = true;
+});
+t.ok(
+  "the guest's bumper car runs them over on the host",
+  await until(H, () => [...Z.keys()].filter(k => k >= 84e4 && k < 84e4 + 6).length < 5, 12000),
+);
+await G(() => {
+  keys.forward = false;
+  ride.t = 99;
+});
+await wait(300);
+
 /* the rest of the wire */
 await quiet();
 await G(() => {

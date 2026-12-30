@@ -1,6 +1,6 @@
 /* The use key: works out what is in front of you */
 import { S } from '../audio/sounds.js';
-import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken } from '../core/state.js';
+import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { PERKS } from '../data/perks.js';
 import { boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
@@ -10,6 +10,7 @@ import { upNear, useWorkshop } from '../economy/workshop.js';
 import { send } from '../net/send.js';
 import { buyAmmo, gotAmmo, takeGun } from './inventory.js';
 import { nearCrate } from './reload.js';
+import { fairNear, playFair } from '../quests/fair.js';
 import { oakNear, useOak } from '../quests/oldoak.js';
 import { buildNear, useBuild } from '../quests/builds.js';
 import { partNear, partsLeft, rigNear, stashGun, stashNear, takePart, useRig } from '../quests/draft.js';
@@ -58,6 +59,7 @@ export function useOnce() {
     stashTaken.add(sg);
     return takeGun(stashGun(sg));
   }
+  if (area === 3 && !ride && fairNear(p) && !funNear(p)) return playFair();
   if (funNear(p)) return isHost ? useFun(me) : send({ t: 'fun' });
   if (deepNear(p)) return isHost ? useDeep(me) : send({ t: 'deep' });
   if (oakNear(p)) return isHost ? useOak(me) : send({ t: 'oak' });

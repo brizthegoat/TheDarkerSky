@@ -102,10 +102,21 @@ export function bootSounds() {
       thump(0, 3, 0.35, 71, 220, to);
       N(0, 3.2, 0.25, 'bandpass', 300, 1500, 3, to, 0.4);
     }),
-    splat: quiet((x, z) => {
-      const to = from(x, z, 14);
-      N(0, 0.25, 0.8, 'lowpass', 900, 200, 1, to);
-      N(0.05, 1.3, 0.22, 'highpass', 3800, 2400, 0.8, to, 0.05);
+    pop: quiet((x, z) => {
+      const to = from(x, z, 12);
+      N(0, 0.05, 1.4, 'bandpass', 1500, 600, 0.8, to);
+      thump(0, 0.05, 0.7, 260, 90, to);
+    }),
+    honk: quiet((x, z) => {
+      const to = from(x, z, 16);
+      for (const [a, d] of [
+        [0, 0.16],
+        [0.2, 0.34],
+      ])
+        for (const f of [233, 294, 466]) {
+          thump(a, d, 0.8, f, f * 0.94, to);
+          N(a, d, 0.12, 'bandpass', f * 3, f * 2.8, 8, to);
+        }
     }),
     roots: quiet((x, z) => {
       const to = from(x, z, 14);
