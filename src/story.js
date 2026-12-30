@@ -47,7 +47,7 @@ const partsLeft=()=>parts.filter(q=>!q.got).length;
 function takePart(pi){const q=partNear(P[pi]);if(!q||P[pi].down)return;q.got=1;gain(P[pi],250);const at_p=PARTS[q.i].spots[q.s];S.scrap(at_p[0],at_p[1]);const t='You got the '+PARTS[q.i].name+'. '+(partsLeft()?partsLeft()+' left':'Take it all to the frame in the backyard');msg(t,4000);send({t:'say',m:t});send({t:'scrap',i:q.i})}
 function useRig(pi){const p=P[pi];if(!rigNear(p)||p.down||p.dead||partsLeft())return;if(!rigDone){rigDone=true;S.crash(RIG.x,RIG.z);send({t:'say',m:'The machine hums to life'});msg('The machine hums to life. Step in when you are ready',5000);return}startTrip(2,'teleport')}
 /* ---------- ways between the maps. Everyone still standing has to be there ---------- */
-const linkNear=p=>AREAS[area].links.findIndex(l=>Math.hypot(p.x-l.x,p.z-l.z)<1.9);
+const linkNear=p=>AREAS[area].links.findIndex(l=>l.via!=='lift'&&Math.hypot(p.x-l.x,p.z-l.z)<1.9);
 function say(pi,t){pi===me?msg(t,3000):send({t:'say',m:t})}
 function rideLink(pi){const p=P[pi],l=AREAS[area].links[linkNear(p)];if(!l||trip>0||p.down||p.dead)return;
   if(l.via==='tunnel'&&!tunnelOpen){if(area===0)return say(pi,'It will not move. It is bolted from the other side');if(p.points<1000)return say(pi,'You need 1000 points to clear the tunnel');p.points-=1000;tunnelOpen=true;S.crash(l.x,l.z);say(1-pi,'The tunnel home is open')}

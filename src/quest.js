@@ -95,6 +95,7 @@ function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area
  ['Kill the Gatekeeper','He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north open and he leaves the Stone of Ash.',quest.boss===2&&quest.st[0]===2],
  ['THE FRONT','',0],
  ['Break the bell','Go through the west trench to the ruined chapel. The bell lies in the corner by the side door. Throw a grenade at it and pick up the Stone of Iron.',quest.st[1]===2],
+ ['Side job: Station Nine','Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',!!deep.p,deep.p?'':fusesGot()+' of 3'],
  ['Go home for the last stone','Clear the tunnel for 1000 points, in the camp at the front or under the graveyard crypt. Search the fireplace in your living room, then pick up the Stone of Hearth. The storm cellar beside the house takes you back.',quest.st[2]===2],
  ['Wake the gate','Fight through no man\'s land to the dig, north of it. Set the stones, then hold out near the gate for '+WAKETIME+' seconds. It only moves while somebody stands close.',!!quest.open],
  ['TO BE CONTINUED','The gate leads to the next part of the map, which is not built yet.',0]]}

@@ -21,4 +21,5 @@ Co-op zombies in the browser. Open `index.html` through a web server (or GitHub 
 - `src/audio.js` all sounds, generated in code
 - `src/home.js` area 1: the house, the street and the woods
 - `src/front.js` area 2: the trenches, reached by the draft truck
+- `src/frontdeep.js`, `src/frontbig.js` the outer lines, bunkers and halls under the front, `src/deep.js` lifts, fuses, vault and trap
 - After changing anything in `src`, run `python3 src/build.py` to rebuild `index.html`

@@ -114,6 +114,7 @@ const S={
  die:quiet((x,z)=>{const to=from(x,z,8);throat({dur:jit(.75,.2),f:[jit(150,.2),jit(115,.2),52],vol:.65,breath:1,rough:26,growl:.2,att:.06},to);thump(.45,.14,.3,95,45,to)}),
  wood:quiet((x,z)=>{const to=from(x,z,14);N(0,.035,1.8,'bandpass',jit(1500,.2),800,1.5,to);N(.03,.16,1.6,'bandpass',jit(620,.2),260,3,to);for(let i=0;i<5;i++)N(.03+Math.random()*.2,.018,.3,'bandpass',900+Math.random()*2200,900,5,to);thump(0,.1,.6,170,70,to)}),
  clang:quiet((x,z)=>{const to=x===undefined?null:from(x,z,10);clack(0,.4,.42,to);thump(0,.22,.8,140,58,to);N(0,.25,.35,'bandpass',jit(1300,.2),700,6,to)}),
+ lift:quiet(()=>{clack(0,.4,.6);N(.1,2.2,.3,'bandpass',180,260,3,null,.3);thump(.1,2.2,.35,48,44);for(let i=0;i<12;i++)clack(.2+i*.16,.06,.9);clack(2.3,.5,.5)}),
  splat:quiet((x,z,big)=>{const to=from(x,z,9);N(0,.16,big?1:.6,'lowpass',jit(1300,.3),220,1,to);for(let i=0;i<(big?7:4);i++)N(.02+Math.random()*.22,.04,.35,'bandpass',jit(620,.5),240,3,to);thump(0,.12,big?.7:.35,120,50,to)}),
  thunder:quiet((x,z)=>{for(let i=0;i<7;i++)N(i*.012+Math.random()*.02,.05,.9,'highpass',jit(1500,.6),700,.7,blast_);N(0,.4,1,'lowpass',5200,260,.8,blast_);thump(0,.6,1,130,30,blast_);for(let i=0;i<14;i++)N(.04+Math.random()*.34,.02,.34,'bandpass',900+Math.random()*4200,900,4,blast_);N(.05,2.2,.55,'lowpass',420,70,1,wet,.05);thump(.12,1.4,.4,58,26,wet)}),
  charged:quiet(()=>{play(bank('pew',4,PEW),.16,.55);thump(0,.18,.35,70,34)}),

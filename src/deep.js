@@ -1,0 +1,29 @@
+/* ---------- under the front: lifts, the dead engine, the vault and the hall trap ---------- */
+/* f: fuses 0 lying around, 1 carried by the team. p: engine running. t: seconds left on the trap. c: seconds until it can fire again */
+let deep={s:[0,0,0],f:[0,0,0],p:0,t:0,c:0};const FUSES=[[[-66,111.4],[-53,120.6]],[[14,105.2+2],[62,117]],[[52,139.6],[20,143.4]]],TRAP=[0,107.2];
+const fuseM=FUSES.map(()=>{const g=new THREE.Group();cyl(.07,.07,.36,M.glass,0,.22,0,g,14);for(const y of[.04,.4])cyl(.085,.085,.08,brass_,0,y,0,g,14);const w=orb(.035,M.lamp,0,.22,0,g,2.4);const h=new THREE.Sprite(haloMat(0xffc070));h.scale.set(1.3,1.3,1);h.position.y=.25;g.add(h);g.visible=false;AREAS[1].group.add(g);return g});
+const fuseIn=FUSES.map((_,i)=>{const g=new THREE.Group();g.position.set(FUSEBOX[0]-.55+i*.55,1.2,130.78);cyl(.07,.07,.36,M.lamp,0,.2,0,g,14);for(const y of[.02,.38])cyl(.085,.085,.08,brass_,0,y,0,g,14);g.visible=false;AREAS[1].group.add(g);return g});
+const vaultG=new THREE.Group();vaultG.position.set(VAULT[0],0,122.9);AREAS[1].group.add(vaultG);{const r=put(new THREE.TorusGeometry(1.05,.16,12,36),M.black,0,1.35,0,vaultG);const d=cyl(.98,.98,.22,M.metal,0,1.35,-.05,vaultG,34);d.rotation.x=Math.PI/2;d.name='lid';const w=put(new THREE.TorusGeometry(.4,.04,8,24),M.chrome,0,1.35,-.2,vaultG);for(let i=0;i<8;i++)orb(.05,M.rust,Math.cos(i*.785)*.8,1.35+Math.sin(i*.785)*.8,-.17,vaultG)}
+const vaultGun=MODELS.coil.clone();for(let i=vaultGun.children.length;i--;)if(vaultGun.children[i].name==='arm'||vaultGun.children[i].isSprite)vaultGun.remove(vaultGun.children[i]);vaultGun.scale.setScalar(1.7);vaultGun.position.set(VAULT[0],1.35,122.4);vaultGun.rotation.y=Math.PI/2;vaultGun.visible=false;AREAS[1].group.add(vaultGun);
+const trapG=new THREE.Group();AREAS[1].group.add(trapG);for(const x of[-9.8,9.8]){const g=new THREE.Group();g.position.set(x,0,114);box(.4,3.4,.4,M.black,0,1.7,0,g);for(let i=0;i<5;i++){const t=put(new THREE.TorusGeometry(.3,.05,8,20),brass_,0,.6+i*.6,0,g);t.rotation.x=Math.PI/2}orb(.2,arcM,0,3.3,0,g);trapG.add(g)}
+{const g=new THREE.Group();g.position.set(TRAP[0],0,106.2);box(.7,1.1,.4,M.army,0,1.2,0,g);rod(0,1.3,.2,0,1.6,.45,.03,M.red,g);trapG.add(g)}
+const liftAt=p=>{const l=AREAS[area].links;for(const pr of area===1?LIFTS:[])for(const k of[0,1])if(Math.hypot(p.x-pr[k][0],p.z-pr[k][1])<1.35)return{to:pr[1-k],down:k===0};return null};
+const fuseNear=p=>area===1?FUSES.findIndex((q,i)=>!deep.f[i]&&Math.hypot(p.x-q[deep.s[i]][0],p.z-q[deep.s[i]][1])<1.6):-1,boxNear2=p=>area===1&&Math.hypot(p.x-FUSEBOX[0],p.z-FUSEBOX[1])<1.8,vaultNear=p=>area===1&&Math.hypot(p.x-VAULT[0],p.z-VAULT[1])<1.9,trapNear=p=>area===1&&Math.hypot(p.x-TRAP[0],p.z-TRAP[1])<1.6;
+const deepNear=p=>!!liftAt(p)||fuseNear(p)>=0||boxNear2(p)||vaultNear(p)||trapNear(p);const fusesGot=()=>deep.f.filter(Boolean).length;
+function deepPrompt(p){const u='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to ',l=liftAt(p);if(l)return u+(l.down?'ride the lift down':'ride the lift up');if(fuseNear(p)>=0)return u+'take the fuse';
+  if(boxNear2(p))return deep.p?'The engine is running':fusesGot()<3?'The engine needs three fuses. You have '+fusesGot():u+'put the fuses in and start the engine';
+  if(vaultNear(p))return deep.p?(slots.some(s=>s.id==='coil')?'You already carry a Storm coil':u+'take a Storm coil'):'A sealed vault. It wants power from the engine room';
+  return deep.p?deep.t>0?'':deep.c>0?'The trap is cooling down: '+Math.ceil(deep.c):u+'fire up the hall trap: 1000 points':'A trap. It has no power'}
+function useDeep(pi){const p=P[pi];if(p.down||p.dead)return;const l=liftAt(p),i=fuseNear(p);
+  if(l){const[x,z,ry]=l.to,g=[x+Math.sin(ry)*2.3,z+Math.cos(ry)*2.3,ry+Math.PI];pi===me?warp(g):(p.x=g[0],p.z=g[1],send({t:'warp',g}));return}
+  if(i>=0){deep.f[i]=1;gain(p,250);both('scrap',p.x,p.z);tellAll('You found a fuse. '+fusesGot()+' of 3 for the engine under the front');return}
+  if(boxNear2(p)){if(deep.p||fusesGot()<3)return;deep.p=1;both('zap');toSpawn+=10;for(const q of P)if(q.on)gain(q,2000);tellAll('The engine turns over. Light runs through the halls, and the vault in the armory unlocks');return}
+  if(vaultNear(p)){if(deep.p)pi===me?takeGun('coil'):send({t:'gift',gun:'coil'});return}
+  if(trapNear(p)&&deep.p&&deep.t<=0&&deep.c<=0){if(p.points<1000)return say(pi,'You need 1000 points');p.points-=1000;deep.t=22;deep.c=70;both('zap')}}
+function warp(g){const p=my();p.x=g[0];p.z=g[1];p.yaw=g[2]===undefined?p.yaw:g[2];p.y=0;mv.vx=mv.vz=0;mv.mantle=null;shadeT=2.2;shade=1;S.lift()}
+function deepTick(dt){if(!deepTick.on){deepTick.on=true;deep.s=FUSES.map(q=>Math.random()*q.length|0)}if(deep.c>0)deep.c-=dt;if(deep.t>0){deep.t-=dt;for(const z of[...Z.values()])if(z.kind!==KEEPER&&Math.abs(z.x)<9.8&&Math.abs(z.z-114)<1.6&&area===1){z.gib='bolt';hitZ(z,1e5*(z.kind===BRUTE?.02:1),P.find(q=>q.on),20,false,'bolt')}}}
+/* the light changes when you go under */
+let under_=false;function deepDraw(dt){fuseM.forEach((m,i)=>{const q=FUSES[i][deep.s[i]];m.visible=!deep.f[i];m.position.set(q[0],.05+Math.sin(worldT*2+i)*.03,q[1])});fuseIn.forEach(m=>m.visible=!!deep.p);vaultGun.visible=!!deep.p;vaultGun.rotation.y=worldT;const lid=vaultG.children;lid.forEach((m,i)=>{if(i)m.visible=!deep.p});
+  if(deep.t>0&&area===1&&(deepDraw.n=(deepDraw.n||0)-dt)<=0){deepDraw.n=.06;for(let i=0;i<2;i++)arcTo(new THREE.Vector3(-9.8,.6+rnd(0,2.7),114),new THREE.Vector3(9.8,.6+rnd(0,2.7),114))}
+  const u=area===1&&my().z>DEEP;if(u===under_&&!deepDraw.f&&deepDraw.p===deep.p)return;under_=u;deepDraw.p=deep.p;deepDraw.f=false;if(area!==1)return;const a=AREAS[1];sky.visible=!u;ash.visible=!u;scene.background.set(u?0x050607:a.fog);scene.fog.color.set(u?0x0b0f12:a.fog);baseFog=u?.02:a.density*(GFX.view<100?1.25:1);hemi.intensity=u?(deep.p?1.15:.78):a.hemi[2];hemi.color.set(u?0x8a9ab0:a.hemi[0]);moon.intensity=u?0:a.sun[1]}
+areaHooks.push(()=>{under_=false;deepDraw.f=true;sky.visible=true});

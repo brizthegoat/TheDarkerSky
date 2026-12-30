@@ -300,7 +300,7 @@ function ambience(dt,at){
   const sx=Math.round(at.x/2)*2,sz=Math.round(at.z/2)*2;sunDir.set(a.sun[2],a.sun[3],a.sun[4]);moon.position.set(sx,0,sz).add(sunDir);moon.target.position.set(sx,0,sz);
   haze.k+=((haze.on>0&&area===2?3.6:1)-haze.k)*Math.min(1,dt*.35);scene.fog.density=baseFog*haze.k;
   poolT-=dt;
-  if(poolT<=0){poolT=.2;for(const c of a.chunks)c.visible=Math.hypot(c.userData.cx-at.x,c.userData.cz-at.z)-c.userData.cr<GFX.view;const near=a.lamps.map(l=>[l,Math.hypot(l.x-at.x,l.z-at.z)-l.range*.6]).filter(q=>q[1]<34).sort((p,q)=>p[1]-q[1]).slice(0,GFX.lights).map(q=>q[0]);
+  if(poolT<=0){poolT=.2;for(const c of a.chunks)c.visible=Math.hypot(c.userData.cx-at.x,c.userData.cz-at.z)-c.userData.cr<GFX.view&&(area!==1||(c.userData.cz>76)===(at.z>DEEP));const near=a.lamps.map(l=>[l,Math.hypot(l.x-at.x,l.z-at.z)-l.range*.6]).filter(q=>q[1]<34).sort((p,q)=>p[1]-q[1]).slice(0,GFX.lights).map(q=>q[0]);
     for(const p of POOL)p.keep=near.includes(p.src);const free=near.filter(l=>!POOL.some(p=>p.src===l));
     for(const p of POOL)if(!p.keep&&p.l.intensity<.03&&free.length){p.src=free.shift();p.keep=true;p.l.color.copy(p.src.color);p.l.distance=p.src.range;p.l.position.set(p.src.x,p.src.y,p.src.z)}}
   for(const p of POOL){const want=p.keep&&p.src?p.src.power*(1-(p.src.flicker?p.src.flicker*(.5+.5*Math.sin(worldT*11+p.src.x)*Math.sin(worldT*17.3+p.src.z)):0)):0;p.l.intensity+=(want-p.l.intensity)*Math.min(1,dt*9)}
