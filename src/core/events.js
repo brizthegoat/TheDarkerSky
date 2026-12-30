@@ -2,6 +2,7 @@
    Listeners run at once, in the order they signed up. The names are locked here: a typo is an error, not silence. */
 const EVENTS = {
   message: [] /* (text, ms) the big line in the middle of the screen */,
+  'area:slip': [] /* (dx, dz) everybody walked through a passage: things in it move over by this much */,
   'area:change': [] /* () the live map was switched, before anyone is placed in it */,
   'hit:landed': [] /* (head) your shot or knife hit a zombie */,
   'bodies:ready': [] /* () every body, cloth and face has been painted */,

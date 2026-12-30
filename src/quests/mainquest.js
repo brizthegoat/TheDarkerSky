@@ -24,7 +24,6 @@ import {
   setToSpawn,
   slots,
   toSpawn,
-  trip,
   worldT,
 } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
@@ -33,7 +32,7 @@ import { KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
-import { both, say, tellAll } from '../net/tell.js';
+import { both, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { W, gunCap, takeGun } from '../player/inventory.js';
 import { dirt, spray } from '../render/effects.js';
@@ -43,7 +42,6 @@ import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { CHBELL, FLOODS, GEN } from '../world/maps/woods-places.js';
 import { buildGrid, flow } from '../world/pathfinding.js';
 import { haloMat } from '../world/props.js';
-import { startTrip } from '../world/trips.js';
 import { addZombie } from '../zombies/zombies.js';
 
 export const LANTERNS = [
@@ -194,7 +192,7 @@ const ropeNear = p => area === 2 && !quest.bell && near(p, CHBELL, 1.6);
 const genNear = p => area === 2 && quest.boss !== 2 && near(p, [GEN[0], GEN[1] + 0.6], 2.1) && !(quest.power && quest.boss === 1);
 const stoneNear = p => STONE_AT.findIndex((s, i) => area === [2, 1, 0][i] && quest.st[i] === 1 && near(p, s, 1.8));
 export const hearthNear = p => area === 0 && quest.st[1] === 2 && !quest.st[2] && Math.hypot(p.x + 7.4, p.z - 10) < 1.7;
-const gateNear = p => area === 1 && near(p, GATE, 4.6);
+const gateNear = p => area === 1 && !quest.open && near(p, GATE, 4.6);
 const stonesHeld = () => quest.st.filter(s => s === 2).length;
 export const wLeft = () => quest.w.filter(q => !q.got).length;
 export const questNear = p =>
@@ -225,17 +223,15 @@ export function questPrompt(p) {
   if ((i = stoneNear(p)) >= 0) return u + 'take the ' + KEYSTONES[i];
   if (hearthNear(p)) return u + 'search behind the fireplace';
   if (gateNear(p))
-    return quest.open
-      ? u + 'step through the gate'
-      : quest.wake > 0
-        ? ''
-        : quest.placed
-          ? u + 'wake the gate again'
-          : stonesHeld() === 3
-            ? quest.clear
-              ? u + 'set the three stones'
-              : 'Ash has choked the three hollows. It would take a gale to blow them clear'
-            : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
+    return quest.wake > 0
+      ? ''
+      : quest.placed
+        ? u + 'wake the gate again'
+        : stonesHeld() === 3
+          ? quest.clear
+            ? u + 'set the three stones'
+            : 'Ash has choked the three hollows. It would take a gale to blow them clear'
+          : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
   return '';
 }
 export function useQuest(pi) {
@@ -311,12 +307,6 @@ export function useQuest(pi) {
     tellAll('Something behind the fire comes loose');
     return;
   }
-  if (gateNear(p) && quest.open) {
-    if (trip > 0) return;
-    if (P.some(q => q.on && !q.dead && (q.down || !gateNear(q)))) return say(pi, 'Everyone has to be here first');
-    startTrip(3, 'gate');
-    return;
-  }
   if (gateNear(p) && !quest.open && quest.wake <= 0) {
     if (!quest.placed) {
       if (stonesHeld() < 3 || !quest.clear) return;
@@ -343,7 +333,7 @@ function keeperDead(z) {
   quest.boss = 2;
   quest.hp = 0;
   quest.st[0] = 1;
-  tellAll('The Gatekeeper falls, and the black roots at the front wither. Take the stone he guarded');
+  tellAll('The Gatekeeper falls, and the black roots in the north wither. There is an iron gate behind them. Take the stone he guarded');
   both('stone', GRAVE[0], GRAVE[1]);
   openDoor(DOORS.findIndex(d => d.quest));
   for (const p of P)
@@ -391,7 +381,7 @@ export function questTick(dt) {
       quest.wake = 0;
       setToSpawn(Math.min(toSpawn, 6));
       both('zap');
-      tellAll('The gate stands open. You can hear an organ playing on the other side');
+      tellAll('The stone sinks away. There is a way down behind it, and you can hear an organ');
       for (const p of P) if (p.on) gain(p, 5000);
       flow(P.filter(p => p.on));
       setDropLeft(dropLeft + 1);

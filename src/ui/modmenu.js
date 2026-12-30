@@ -137,7 +137,7 @@ export function bootModmenu() {
   });
   section('Maps and quests');
   mod('Open all doors', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)), true);
-  mod('Open the way to the front', () => openDoor(DOORS.findIndex(d => d.quest)), true);
+  mod('Open the way to the front', () => DOORS.forEach((d, i) => (d.quest || d.way) && openDoor(i)), true);
   mod(
     'Build the Lamplighter',
     () => {

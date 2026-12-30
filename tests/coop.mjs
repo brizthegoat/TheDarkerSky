@@ -10,9 +10,9 @@ const H = (f, a) => run(h.p, f, a),
   G = (f, a) => run(g.p, f, a),
   wait = ms => h.p.waitForTimeout(ms),
   seen = new Set();
-const until = async (F, f, ms = 9000) => {
+const until = async (F, f, arg, ms = 9000) => {
   for (const end = Date.now() + ms; Date.now() < end;) {
-    if (await F(f)) return true;
+    if (await F(f, arg)) return true;
     await wait(80);
   }
   return false;
@@ -170,12 +170,45 @@ t.ok('Stone of Ash', await H(() => quest.st[0] === 2));
 await quiet();
 
 /* the front */
-await H(() => {
-  my().x = 0;
-  my().z = -59;
-});
-await use(G, 1, -59);
-t.ok('walking to the front takes both', (await until(H, () => area === 1)) && (await until(G, () => area === 1)));
+/* both walk the passage. The grate stays shut until the second one is round the corner too */
+const walk = async (k, from, to) => {
+  const go = (F, x, d) =>
+    F(([k, x, d]) => ((my().x = PASSES[k].at[area][0] + x), (my().z = PASSES[k].at[area][1] - d), (my().yaw = 0)), [k, x, d]);
+  await go(H, -5.5, 11);
+  await go(G, 0, 3);
+  await wait(500);
+  const shut = await H(k => !PASSES[k].open, k);
+  await go(G, -5.4, 12);
+  const open = (await until(H, k => PASSES[k].open, k)) && (await until(G, k => PASSES[k].open, k));
+  /* one of the dead close behind */
+  const id = await H(k => {
+    const q = PASSES[k],
+      z = addZombie(77001 + k, 0);
+    Object.assign(z, { x: q.at[area][0] - 5.5, z: q.at[area][1] - 9.5, hp: 1e6, speed: 0.01, web: 0 });
+    return z.id;
+  }, k);
+  await wait(400);
+  await go(H, -5.5, 14.4);
+  await wait(150);
+  await go(H, -5.5, 15.2);
+  const both = (await until(H, n => area === n, to)) && (await until(G, n => area === n, to));
+  const place = await G(
+    k => Math.hypot(my().x - PASSES[k].at[area][0] + 5.4, PASSES[k].at[area][1] - my().z - 12) < 0.5 && shade < 0.05 && !(trip > 0),
+    k,
+  );
+  const dead = (await H(id => Z.has(id) && inPass(PASSES.find(q => q.at[area] && inPass(q, area, Z.get(id))) || PASSES[0], area, Z.get(id)), id)) && (await until(G, id => Z.has(id), id));
+  await H(id => dropZombie(id), id);
+  return { shut, open, both, place, dead };
+};
+await H(() => (P[0].points = 2000));
+await H(() => ((my().x = 0), (my().z = -59.6)));
+await use(H, 0, -59.6);
+t.ok(
+  'the iron gate behind the roots is bought',
+  (await until(H, () => DOORS.find(d => d.way).open)) && (await until(G, () => DOORS.find(d => d.way).open)),
+);
+const w1 = await walk(0, 2, 1);
+t.ok('walking to the front takes both, and the dead', Object.values(w1).every(Boolean), w1);
 await wait(400);
 await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200, 0));
 const iron = await H(() => STONE_AT[1]);
@@ -252,12 +285,8 @@ t.ok(
 await H(() => (quest.wake = 74.8));
 t.ok('it opens after holding out', await until(H, () => quest.open === 1));
 await quiet();
-await G(() => {
-  my().x = 1.5;
-  my().z = -45;
-});
-await use(H, 0, -45.4);
-t.ok('through the gate to Funland', (await until(H, () => area === 3)) && (await until(G, () => area === 3)));
+const w2 = await walk(1, 1, 3);
+t.ok('through the gate to Funland on foot', Object.values(w2).every(Boolean), w2);
 await wait(400);
 /* Funland */
 for (let r = 0; r < 3; r++) {
@@ -290,7 +319,7 @@ const prize = await H(() => PRIZE);
 await use(G, ...prize);
 t.ok(
   'two tickets buy the team a perk',
-  (await H(() => fun.n === 1)) && (await until(G, p => my().perks !== p, 2000).catch(() => true)),
+  (await H(() => fun.n === 1)) && (await until(G, p => my().perks !== p, undefined, 2000).catch(() => true)),
   perks0,
 );
 const drum = await H(() => DRUM);
@@ -315,7 +344,7 @@ t.ok('three acts, then Mister Grin', acts === 4 && (await until(G, () => $('boss
 await H(() => {
   for (let i = 0; i < 120; i++) hostStep(0.05);
 });
-t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', 6000));
+t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', undefined, 6000));
 await H(() => {
   const k = [...Z.values()].find(z => z.kind === RINGER);
   for (let i = 0; i < 80 && Z.has(k.id); i++) hitZ(k, 1e9, P[0], 0);
@@ -357,7 +386,7 @@ await G(() => {
 });
 t.ok(
   "the guest's bumper car runs them over on the host",
-  await until(H, () => [...Z.keys()].filter(k => k >= 84e4 && k < 84e4 + 6).length < 5, 12000),
+  await until(H, () => [...Z.keys()].filter(k => k >= 84e4 && k < 84e4 + 6).length < 5, undefined, 12000),
 );
 await G(() => {
   keys.forward = false;
@@ -387,7 +416,7 @@ await H(() => {
   my().z = P[1].z;
   keys.use = true;
 });
-t.ok('and is revived', await until(G, () => !my().down, 7000));
+t.ok('and is revived', await until(G, () => !my().down, undefined, 7000));
 await H(() => {
   keys.use = false;
   P[1].god = true;
@@ -438,7 +467,7 @@ await G(() => {
   mv.throwT = 0;
   throwIt('nade');
 });
-t.ok('grenades fly on both screens', await until(H, () => thrown.length > 0, 3000));
+t.ok('grenades fly on both screens', await until(H, () => thrown.length > 0, undefined, 3000));
 await G(() => {
   my().x = BOX.x;
   my().z = BOX.z + 1;

@@ -32,6 +32,7 @@ import { buildFrontHalls } from './front-halls.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank, tent } from './front-kit.js';
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
+import { buildPassages, gateOpen, inTheWay, seal } from './passages.js';
 import {
   storm,
   BAG,
@@ -143,7 +144,7 @@ export function buildFront() {
     ],
     title: 'The front',
     war: true,
-    bounds: [-137, 137, -61, 190],
+    bounds: [-137, 137, -82, 190],
     spawn: [0, 35.5, 0],
     fog: 0x56473d,
     density: 0.0135,
@@ -212,6 +213,8 @@ export function buildFront() {
         z + (d > 1 ? (sr() - 0.5) * 0.5 : 0),
       );
       uv.setXY(i, x / 5, z / 5);
+      /* the passages run through the earth here */
+      if (inTheWay(1, x, z, 0.8)) p.setXYZ(i, x, -0.2, z);
     }
     g.computeVertexNormals();
     put(g, M.mud, 0, 0, 0);
@@ -316,7 +319,7 @@ export function buildFront() {
   crate(5.4, 28.9, 0.7, M.wood, 0.9);
   crate(-14.9, 34.9, 0.9);
   crate(-8.2, 28.9, 0.8, M.army);
-  barrel(-2.4, 38.8, M.rust, true);
+  barrel(0.7, 38.8, M.rust, true);
   barrel(-6.6, 28.9);
   barrel(-5.9, 29, M.army);
   barrel(14.8, 29.2, M.rust);
@@ -375,17 +378,15 @@ export function buildFront() {
   cot(-5.6, 37.3, 0);
   tunnelMouth(3.4, 39.75, Math.PI);
   {
-    const g = group(-0.4, 39.8, Math.PI);
-    for (const s of [-1, 1]) box(0.18, 2.6, 0.18, M.wood, s * 1.1, 1.3, 0, g);
-    box(2.2, 2.2, 0.05, M.void, 0, 1.1, -0.02, g);
-    sign(['BACK TO', 'THE WOODS'], 1.3, 0.5, '#5a4630', '#d8cfae', 0, 2.5, 0.1, 0, g);
+    const g = group(-2, 39.86, Math.PI);
+    sign(['BACK TO', 'THE WOODS'], 1.3, 0.5, '#5a4630', '#d8cfae', 0, 2.95, 0.1, 0, g);
   }
   wallGun('rifle', -1.6, 28.16, 0, 1500);
   wallGun('lmg', 38, 23.8, Math.PI, 3000);
   building.links = [
-    { x: 0, z: -47.2, to: 3, via: 'gate', arr: [0, -42.6, Math.PI] },
+    { x: 0, z: -52, to: 3, via: 'gate', pass: true, arr: [0, -42.6, Math.PI] },
     { x: 3.4, z: 38.6, to: 0, via: 'tunnel', arr: [3.4, 37.2, 0] },
-    { x: -0.4, z: 38.6, to: 2, via: 'walk', arr: [-0.4, 36.6, 0], name: 'go back to the war woods' },
+    { x: -2, z: 39.6, to: 2, via: 'walk', pass: true, arr: [-2, 36.6, 0] },
   ];
   for (const [x, z] of [
     [-15.6, 33],
@@ -801,7 +802,12 @@ export function buildFront() {
       box(1.3, 1.4, 1.4, M.stone, X + s * 3.3, 0.6, Zc);
       collider(1.3, 0, 9, 1.4, X + s * 3.3, Zc, TALL);
     }
-    collider(6, 0, 9, 0.6, X, Zc, TALL);
+    const slab = new THREE.Group(),
+      shut = collider(6, 0, 9, 0.6, X, Zc, TALL);
+    slab.userData.live = true;
+    building.group.add(slab);
+    for (let i = 0; i < 5; i++) box(5.4 - Math.max(0, i - 2) * 1.1, 0.9, 0.3, M.stone, X, 0.45 + i * 0.88, Zc - 0.12, slab);
+    seal(1, slab, shut, gateOpen, 4.7);
     const pt = canvasTex(256, (g, s) => {
       const k = g.createRadialGradient(128, 128, 4, 128, 128, 126);
       k.addColorStop(0, '#dff8ff');
@@ -822,7 +828,7 @@ export function buildFront() {
         g.stroke();
       }
     });
-    const p = put(new THREE.CircleGeometry(2.9, 40), new THREE.MeshBasicMaterial({ map: pt }), X, 2.1, Zc + 0.1);
+    const p = put(new THREE.CircleGeometry(2.9, 40), new THREE.MeshBasicMaterial({ map: pt }), X, 2.1, Zc + 0.1, slab);
     p.userData.live = true;
     p.castShadow = false;
     p.scale.y = 1.12;
@@ -1075,5 +1081,6 @@ export function buildFront() {
       }
     });
   })();
+  buildPassages(1);
   endArea();
 }

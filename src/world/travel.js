@@ -8,6 +8,7 @@ import {
   draft,
   lastWar,
   over,
+  quest,
   rigDone,
   setDraft,
   setDrops,
@@ -25,7 +26,9 @@ import { say } from '../net/tell.js';
 import { enlist } from '../quests/draft.js';
 import { goalText } from '../quests/guide.js';
 import { questReset } from '../quests/mainquest.js';
-import { arrivalSpot, enterArea } from './arrive.js';
+import { arrivalSpot, enterArea, slip } from './arrive.js';
+import { PASSES, deepIn, farIn, inPass, other } from './maps/passages.js';
+import { DOORS, openDoor } from './doors.js';
 import { TRUCK } from './maps/home.js';
 import { startTrip } from './trips.js';
 import { dropZombie } from '../zombies/zombies.js';
@@ -65,9 +68,51 @@ export function arrive(n) {
   setSpawnT(8);
   if (n) setLastWar(n);
 }
+/* host, every tick: whoever walks past the grate in the middle of a passage takes everybody to the other map. Not
+   while somebody can still see daylight at the end that is about to close */
+const last = [0, 0];
+export function passTick() {
+  const q = PASSES.find(q => q.at[area] && P.some(p => p.on && !p.dead && inPass(q, area, p)));
+  if (!q) return;
+  const all = P.filter(p => p.on && !p.dead),
+    south = area === q.a;
+  P.forEach((p, i) => {
+    if (!p.on || p.dead || !inPass(q, area, p)) return (last[i] = 0);
+    const d = farIn(q, area, p);
+    if (last[i] && last[i] <= 14.7 && d > 14.7) passTick.to = q.b;
+    if (last[i] && last[i] >= 13.3 && d < 13.3) passTick.to = q.a;
+    last[i] = d;
+  });
+  if (passTick.to !== other(q, area)) return;
+  const seesOut = p => {
+    const d = farIn(q, area, p);
+    return !deepIn(q, area, p) && (south ? d < 14 : d > 14);
+  };
+  if (!all.every(p => inPass(q, area, p) && !seesOut(p))) return;
+  walkOver(q, passTick.to);
+  passTick.to = -1;
+}
+passTick.to = -1;
+function walkOver(q, n) {
+  const from = area,
+    o = P[1],
+    follows = Z.size;
+  if (!slip(n)) return;
+  setDrops([]);
+  questReset();
+  goalText.away = true;
+  setToSpawn(toSpawn + follows - Z.size);
+  for (const t of thrown) t.fuse = 0;
+  o.x += q.at[n][0] - q.at[from][0];
+  o.z += q.at[n][1] - q.at[from][1];
+  setSpawnT(4);
+  setLastWar(n);
+  /* nobody gets shut in: the way you are walking is open at both ends */
+  DOORS.forEach((d, i) => (d.quest || d.way) && openDoor(i));
+  if (q.via === 'gate') quest.open = 1;
+}
 /* ---------- ways between the maps. Everyone still standing has to be there ---------- */
-export const linkNear = p =>
-  AREAS[area].links.findIndex(l => l.via !== 'lift' && !(l.via === 'gate' && area === 1) && Math.hypot(p.x - l.x, p.z - l.z) < 1.9);
+export const linkNear = p => AREAS[area].links.findIndex(l => l.via !== 'lift' && !l.pass && Math.hypot(p.x - l.x, p.z - l.z) < 1.9);
 export function rideLink(pi) {
   const p = P[pi],
     l = AREAS[area].links[linkNear(p)];

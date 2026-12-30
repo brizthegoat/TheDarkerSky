@@ -3,6 +3,19 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.23',
+    'On Foot',
+    'December 30, 2026',
+    [
+      'You walk from the war woods to the front now. When the Gatekeeper falls the black roots wither, and behind them is an iron gate you can buy open. Go in, follow the passage, and you come out in the trenches. No fade and no loading',
+      'You walk from the front to Funland too: the stone in the gate sinks away and the dig turns into a fairground the deeper you go',
+      'Both passages work in both directions, and the dead close behind you follow you through',
+      'With two players the grate in the middle opens when you are both inside',
+      'Live build and Test build buttons at the top of the menu. The test button is gray when there is nothing new to try',
+      'Every place tells you why you are there, and the passages show what happened to the men who dug them',
+    ],
+  ],
+  [
     '0.22',
     'Nightmare Alley',
     'December 30, 2026',

@@ -287,9 +287,11 @@ export function render(dt) {
   avatars.forEach((a, i) => {
     const q = P[i];
     a.root.visible = q.on && !q.dead && (i !== me || third);
-    const s = i === me ? q : glide(track[i]) || q,
+    let s = i === me ? q : glide(track[i]) || q,
       r = a.root.position,
       raw = Math.hypot(s.x - prevPos[i].x, s.z - prevPos[i].z) / Math.max(dt, 0.001);
+    /* nobody runs this far in one frame: they went to another map */
+    if (raw > 200) raw = 0;
     prevPos[i].x = s.x;
     prevPos[i].z = s.z;
     a.sp = (a.sp || 0) + (Math.min(raw, 8) - (a.sp || 0)) * Math.min(1, dt * 9);

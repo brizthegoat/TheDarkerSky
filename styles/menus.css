@@ -365,3 +365,28 @@ input[type='checkbox'] {
   font-size: 17px;
   padding: 5px 10px;
 }
+
+/* live or test build */
+#builds {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#builds button {
+  margin: 0;
+  width: auto;
+  padding: 5px 12px;
+  font: 600 15px/1.2 var(--ui);
+  color: var(--fog);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+#builds button.on {
+  color: #14100c;
+  background: var(--ember);
+  border-color: var(--ember);
+}
+#builds button:disabled:not(.on) {
+  opacity: 0.38;
+  cursor: default;
+}

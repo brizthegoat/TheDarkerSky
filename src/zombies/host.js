@@ -42,7 +42,7 @@ import { deepTick } from '../quests/station9.js';
 import { STEP, collide, groundAt, topAt } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
-import { arrive } from '../world/travel.js';
+import { arrive, passTick } from '../world/travel.js';
 import { crowd, strike } from './attack.js';
 import { hitZ } from './damage.js';
 import { arriving, atEntry } from './entry.js';
@@ -71,6 +71,7 @@ export function hostStep(dt) {
     return;
   }
   dropsTick(dt);
+  passTick();
   for (const e of AREAS[area].entries) e.climb -= dt;
   if (toSpawn === 0 && Z.size === 0) {
     setBetween(between - dt);

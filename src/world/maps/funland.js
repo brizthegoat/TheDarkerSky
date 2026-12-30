@@ -29,23 +29,9 @@ import {
 } from '../kit.js';
 import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
+import { buildPassages } from './passages.js';
 import { shack } from './woods-kit.js';
-import {
-  storm,
-  ammoCrate,
-  barrel,
-  deadTree,
-  fire,
-  mistTex,
-  mysteryBox,
-  perch,
-  pine,
-  sign,
-  softCloud,
-  std0,
-  tufts,
-  wallGun,
-} from '../props.js';
+import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
 
 function festoon(x0, z0, x1, z1, h) {
   const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.1);
@@ -194,7 +180,7 @@ export function buildFunland() {
       ['Bumper cars', 34, -72],
       ['Shooting stalls', -25, -106],
     ],
-    bounds: [-70, 70, -116, 60],
+    bounds: [-70, 70, -116, 84],
     spawn: [0, 49, 0],
     fog: 0x322d38,
     density: 0.0125,
@@ -328,16 +314,7 @@ export function buildFunland() {
       const u = box(0.12, 0.42, 0.04, M.rune, x + Math.cos(a) * 3.3, 0.9 + Math.sin(a) * 3.7, z - 0.57);
       u.rotation.z = a;
     }
-    const q = put(
-      new THREE.CircleGeometry(2.9, 36),
-      new THREE.MeshBasicMaterial({ map: mistTex, color: 0x5fbfff, transparent: true, side: THREE.DoubleSide, toneMapped: false }),
-      x,
-      2.1,
-      z,
-    );
-    q.userData.live = true;
-    building.ticks.push(t => (q.rotation.z = t * 0.4));
-    collider(7.6, 0, 9, 0.8, x, z, TALL);
+    for (const s of [-1, 1]) collider(1.9, 0, 9, 0.8, x + s * 2.9, z, TALL);
     glowAt(x, 2.4, z - 2, 0x5fc8ff, 1.8, 15, 0.2);
   }
   carG = new THREE.Group();
@@ -752,6 +729,7 @@ export function buildFunland() {
   for (const q of [ferG, ...ferC, ...building.horses]) q.traverse(o => (o.castShadow = false));
   for (const q of [carG, ferG, cartG, ...ferC]) bake(q);
   buildLot(bulbs);
-  building.links = [{ x: 0, z: 50.6, to: 1, via: 'gate', arr: [0, 46.5, 0], name: 'go back through the gate' }];
+  building.links = [{ x: 0, z: 53.5, to: 1, via: 'gate', pass: true, arr: [0, 46.5, 0] }];
+  buildPassages(3);
   endArea();
 }

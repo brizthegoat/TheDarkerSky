@@ -1,4 +1,5 @@
 /* The bodies you see for players, and the gun in their hands */
+import { on } from '../core/events.js';
 import { knife } from './viewmodel.js';
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun, metal } from './gunmodels.js';
@@ -54,4 +55,12 @@ export let avatars;
 export function bootAvatars() {
   /* id -> zombie */
   avatars = [person(0xffffff), person(0xd9a48c)];
+  on('area:slip', (dx, dz) => {
+    for (const a of avatars) {
+      a.root.position.x += dx;
+      a.root.position.z += dz;
+      a.ox += dx;
+      a.oz += dz;
+    }
+  });
 }

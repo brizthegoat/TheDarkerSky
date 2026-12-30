@@ -1007,6 +1007,72 @@ const mods = await R(() => {
   modOpen = false;
   return n;
 });
+/* on foot from the woods to the front, on to Funland and back, with somebody after you */
+const foot = await R(async () => {
+  const o = {},
+    p = my();
+  if (!running) begin(0);
+  paused = false;
+  setTrip(0);
+  over = false;
+  draft = 1;
+  p.down = p.dead = false;
+  p.god = true;
+  p.hp = 100;
+  round = 1;
+  toSpawn = 0;
+  between = 1e9;
+  setArea(2);
+  for (const k of [...Z.keys()]) dropZombie(k);
+  const step = () => {
+    update(0.03);
+    hostStep(0.03);
+    ambience(0.03, p);
+  };
+  const go = (to, max) => {
+    for (let i = 0; i < max; i++) {
+      const [x, z] = to();
+      if (Math.hypot(p.x - x, p.z - z) < 0.5) return true;
+      p.yaw = Math.atan2(p.x - x, p.z - z);
+      keys.forward = true;
+      step();
+    }
+    return false;
+  };
+  const N = [[0, -3], [0, 9.8], [-5.5, 10.4], [-5.5, 17.8], [0, 18.2], [0, 31]];
+  const walk = (k, back) => PASSES[k].at[area] && (back ? [...N].reverse() : N).every(([x, d]) => go(() => [PASSES[k].at[area][0] + x, PASSES[k].at[area][1] - d], 700));
+  DOORS.forEach((d, i) => d.area === 2 && (d.quest || d.way) && openDoor(i));
+  Object.assign(p, { x: 0, z: -55, y: 0 });
+  buildGrid();
+  const z = addZombie(88001, 0);
+  Object.assign(z, { x: 0, z: -51, hp: 1e6, speed: 4 });
+  o.toFront = walk(0) && area === 1;
+  o.followed = Z.has(88001) && Math.hypot(z.x - p.x, z.z - p.z) < 12;
+  Object.assign(p, { x: 0, z: -46 });
+  o.sealed = !go(() => [0, -56], 120) && p.z > -51.5;
+  quest.open = 1;
+  for (let i = 0; i < 120; i++) ambience(0.03, p);
+  Object.assign(p, { x: 0, z: -47 });
+  o.toFunland = walk(1) && area === 3;
+  o.back = walk(1, true) && area === 1;
+  Object.assign(p, { x: -2, z: 36 });
+  o.woods = walk(0, true) && area === 2;
+  o.noFade = shade < 0.05;
+  keys.forward = false;
+  paused = true;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  quest.open = 0;
+  p.god = false;
+  setArea(0);
+  place();
+  return o;
+});
+t.ok('the passages can be walked both ways, and the dead follow', Object.values(foot).every(Boolean), foot);
+
+t.ok(
+  'no test build: the button is gray, the live one is marked',
+  await R(() => $('btest').disabled && $('blive').className === 'on'),
+);
 t.ok('mod menu', mods >= 40 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',

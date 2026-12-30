@@ -1,5 +1,6 @@
 /* What to do now, and the guide in the menu */
 import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
 import { funGoal } from './funland.js';
 import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
@@ -21,7 +22,10 @@ export function goalText(p) {
   if (area === 2) {
     if (quest.boss === 1) return 'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';
     if (quest.st[0] === 1) return 'Take the stone in the graveyard';
-    if (quest.boss === 2) return 'The roots are gone. Go north to the front';
+    if (quest.boss === 2)
+      return DOORS.some(d => d.way && !d.open)
+        ? 'The roots are gone. Open the iron gate in the north: 2000 points'
+        : 'Walk through the passage in the north to the front';
     const a = [];
     if (!quest.built)
       a.push(
@@ -33,7 +37,7 @@ export function goalText(p) {
     return t[0].toUpperCase() + t.slice(1);
   }
   if (area === 3) return funGoal();
-  if (quest.open) return 'Step through the gate at the dig';
+  if (quest.open) return 'Walk through the open gate at the dig and follow the music';
   if (quest.wake > 0) return 'Stay near the gate until it opens';
   if (!quest.st[1]) return 'Blow open the fallen bell in the chapel with a grenade';
   if (quest.st[1] === 1) return 'Pick up the stone by the chapel bell';
@@ -49,7 +53,7 @@ export function guideSteps() {
     d = draft,
     front = area === 1 || lastWar === 1;
   return [
-    ['HOME', '', 0],
+    ['HOME', 'The dead on your street wear army tags. They are walking home from the war. You go to find out why, and to stop it.', 0],
     [
       'Choose: accept or dodge the draft',
       'A letter opens when the game starts. Accept: you ride straight to the war woods with a free gun and one perk. Dodge: you stay home and build your own way, with three hidden gun cases on the side.',
@@ -67,7 +71,11 @@ export function guideSteps() {
       'Go to the metal frame in your backyard. Press use once to put it together, then again to step in. Everyone travels together.',
       d === 1 || rigDone || goalText.away,
     ],
-    ['THE WAR WOODS', '', 0],
+    [
+      'THE WAR WOODS',
+      'The road the dead take home. Black roots have grown over the passage they came through, and the Gatekeeper feeds them.',
+      0,
+    ],
     [
       'Build the Lamplighter',
       'Three things to scrap, each in one of two places. ' +
@@ -95,7 +103,7 @@ export function guideSteps() {
     ],
     [
       'Kill the Gatekeeper',
-      'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north open and he leaves the Stone of Ash.',
+      'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
@@ -103,7 +111,11 @@ export function guideSteps() {
       'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
       !!quest.oak,
     ],
-    ['THE FRONT', '', 0],
+    [
+      'THE FRONT',
+      'C Company dug up a stone gate here and heard music behind it. Every dead soldier since has had a ticket in his pocket.',
+      0,
+    ],
     [
       'Break the bell',
       'Go through the west trench to the ruined chapel. The bell lies in the corner by the side door. Throw a grenade at it and pick up the Stone of Iron.',
@@ -135,10 +147,10 @@ export function guideSteps() {
       'Wake the gate',
       "Fight through no man's land to the dig, north of it. Set the stones, then hold out near the gate for " +
         WAKETIME +
-        ' seconds. It only moves while somebody stands close.',
+        ' seconds. It only moves while somebody stands close. Then the stone sinks away and you walk on, following the music.',
       !!quest.open,
     ],
-    ['HOLLOW PINES FUNLAND', '', 0],
+    ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
       'Collect the seven tickets',
       'Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',

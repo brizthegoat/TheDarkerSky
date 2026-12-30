@@ -3,8 +3,9 @@ import { THREE } from '../core/lib.js';
 import { AREAS, area, baseFog, haze, setWorldT, worldT } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { canvasTex } from './textures.js';
-import { moon, scene } from './renderer.js';
+import { hemi, moon, scene } from './renderer.js';
 import { DEEP } from '../world/maps/front.js';
+import { passDepth } from '../world/maps/passages.js';
 
 export const POOL = [];
 const ASH = 700;
@@ -16,6 +17,37 @@ function around(v, c) {
   while (v > c + 15) v -= 30;
   while (v < c - 15) v += 30;
   return v;
+}
+/* inside a passage the light of the map outside fades into one that both maps share */
+const DIM = { fog: new THREE.Color(0x0d0c0b), sky: new THREE.Color(0x8d8a84), ground: new THREE.Color(0x2c2620), hemi: 0.5, density: 0.03 };
+let deep_ = 0;
+function underRoof(a, d) {
+  if (!d && !deep_) return;
+  deep_ = d;
+  scene.fog.color.set(a.fog).lerp(DIM.fog, d);
+  scene.background.copy(scene.fog.color);
+  scene.fog.density += (DIM.density - scene.fog.density) * d;
+  hemi.color.set(a.hemi[0]).lerp(DIM.sky, d);
+  hemi.groundColor.set(a.hemi[1]).lerp(DIM.ground, d);
+  hemi.intensity = a.hemi[2] + (DIM.hemi - a.hemi[2]) * d;
+  moon.intensity = a.sun[1] * (1 - d);
+  ash.visible = !!a.ash && d < 0.4;
+}
+/* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
+export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);
+export function carryLamps(old, dx, dz) {
+  const l = AREAS[area].lamps;
+  POOL.forEach((p, i) => {
+    const s = old[i][0],
+      t = s && l.find(q => Math.abs(q.x - s.x - dx) < 0.05 && Math.abs(q.z - s.z - dz) < 0.05 && Math.abs(q.y - s.y) < 0.05);
+    if (!t) return;
+    p.src = t;
+    p.keep = true;
+    p.l.color.copy(t.color);
+    p.l.distance = t.range;
+    p.l.position.set(t.x, t.y, t.z);
+    p.l.intensity = old[i][1];
+  });
 }
 export function ambience(dt, at) {
   const a = AREAS[area];
@@ -29,6 +61,7 @@ export function ambience(dt, at) {
   moon.target.position.set(sx, 0, sz);
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k;
+  underRoof(a, passDepth(at));
   poolT -= dt;
   if (poolT <= 0) {
     poolT = 0.2;
