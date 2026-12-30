@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: 6.** 0.22 is promoted. On branch `phase-6-walk-through`, waiting for the owner to promote: 0.23 (walking from the woods to the front and from the front to Funland, and why you go there). After that the owner picks the next item from the phase 6 list.
-**Live game (`main`): 0.22**. Commits to go back to: `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Active phase: 6.** 0.22 is promoted. 0.23 is promoted too (walking from the woods to the front and from the front to Funland, and why you go there). After that the owner picks the next item from the phase 6 list.
+**Live game (`main`): 0.23**. Commits to go back to: `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
@@ -13,6 +13,14 @@ Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`
 4. **One phase at a time.** Touch only what the active phase needs. If output runs out mid-phase, stop at a file boundary and ask for "continue".
 5. **Work economically.** Read only the files a step needs, by line range or symbol. Never paste whole files in chat. Batch edits and tests. Keep replies short.
 6. **Checkpoint.** If a phase gets too big for one chat, finish the current file, update the status here, and ask for a fresh chat pointing at the three documents.
+
+## Live and test build
+
+The menu has two buttons, Live build and Test build. The test build is a copy in `test/` on `main`, written only by `tools/builds.sh`.
+
+- Something new to try: `tools/builds.sh test BRANCH`. The live game does not change, so this needs no promote
+- The owner says promote: `tools/builds.sh live BRANCH`. The test button goes gray
+- New branches start from `origin/main` right after a promote
 
 ## Gate at the end of every phase
 

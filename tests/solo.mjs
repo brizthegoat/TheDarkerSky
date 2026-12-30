@@ -1069,6 +1069,10 @@ const foot = await R(async () => {
 });
 t.ok('the passages can be walked both ways, and the dead follow', Object.values(foot).every(Boolean), foot);
 
+t.ok(
+  'no test build: the button is gray, the live one is marked',
+  await R(() => $('btest').disabled && $('blive').className === 'on'),
+);
 t.ok('mod menu', mods >= 40 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',

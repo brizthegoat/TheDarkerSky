@@ -183,3 +183,4 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Behind the black roots is an iron gate for 2,000 points. The stone in the gate at the dig sinks away once it is awake
 - With two players the grate in the middle opens when both are round the corner. Zombies in the passage come along, the rest respawn
 - Every map says once per game why you are there (`STORY` in `data/places.js`)
+- Live build and Test build buttons in the menu. Gray when there is no test build

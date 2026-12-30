@@ -101,7 +101,37 @@ export function showNotes(on) {
   });
 }
 
+/* two builds live on the same page: the game itself, and in test/ the one that waits for a yes. builds.json next to
+   the live game says which test build there is, if any. tools/builds.sh writes it */
+async function bootSwitch() {
+  const testing = /\/test\/(index\.html)?$/.test(location.pathname),
+    here = $(testing ? 'btest' : 'blive'),
+    there = $(testing ? 'blive' : 'btest');
+  here.className = 'on';
+  here.disabled = true;
+  there.disabled = !testing;
+  if (testing) here.textContent += ' ' + VERSION;
+  else {
+    let b = null;
+    try {
+      b = await (await fetch('./builds.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    } catch (e) {}
+    if (b && b.test) {
+      there.disabled = false;
+      there.textContent += ' ' + String(b.test).slice(0, 8);
+    } else there.title = 'Nothing to test right now';
+  }
+  there.onclick = () => {
+    if (running && !there.sure) {
+      there.sure = true;
+      there.textContent = 'Leave this game?';
+      return;
+    }
+    location.href = testing ? '../' : './test/';
+  };
+}
 export function bootMenus() {
+  bootSwitch();
   $('guidebtn').onclick = () => showGuide(true);
   $('guidedone').onclick = () => showGuide(false);
   $('guidebtn2').onclick = () => {
