@@ -35,11 +35,11 @@ const win=(c,w,curtain,boards,y0,y1)=>({c,w,win:true,y0:y0||1.05,y1:y1||2.3,curt
 const way=(c,w)=>({c,w,win:true,entry:true,y0:.95,y1:2.3});
 
 /* ---- your house ---- */
-outer('x',0,-9,-.5,1,M.paintB,[win(-6.5,2,M.linen),win(-3,1.6,M.linen)]);outer('x',0,-.5,4.5,1,M.paintA,[{c:3,w:2.4}]);outer('x',0,4.5,9,1,M.paintC,[win(6.9,1.7,M.blue)]);
-outer('x',14,-9,1,-1,M.wall,[way(-7,1.7),{c:-1.2,w:1.6}]);outer('x',14,1,9,-1,M.paintD,[way(3.4,1.5),win(8,1.1,M.linen,2)]);
+outer('x',0,-9,-.5,1,M.paintB,[win(-6.5,2,M.linen),win(-3,1.6,M.linen)]);outer('x',0,-.5,4.5,1,M.paintA,[{c:3,w:1.4}]);outer('x',0,4.5,9,1,M.paintC,[win(6.9,1.7,M.blue)]);
+outer('x',14,-9,1,-1,M.wall,[way(-7,1.7),{c:-1.2,w:1.4}]);outer('x',14,1,9,-1,M.paintD,[way(3.4,1.5),win(8,1.1,M.linen,2)]);
 outer('z',-9,0,6,1,M.paintB,[way(3,1.7)]);outer('z',-9,6,14,1,M.wall,[way(7.4,1.4)]);
 outer('z',9,0,6,-1,M.paintC,[way(2.7,1.5)]);outer('z',9,6,9.5,-1,M.tileB,[win(7.75,.8,null,0,1.6,2.3)]);outer('z',9,9.5,14,-1,M.paintD,[way(11.6,1.5)]);
-inner('x',6,-9,-.5,M.paintB,M.wall,[{c:-3,w:1.6}]);inner('x',6,-.5,1,M.paintA,M.wall,[]);inner('x',6,1,4.5,M.paintA,M.paintA,[]);inner('x',6,4.5,5,M.paintC,M.paintA,[]);inner('x',6,5,9,M.paintC,M.tileB,[]);
+inner('x',6,-9,-.5,M.paintB,M.wall,[{c:-3,w:1.4}]);inner('x',6,-.5,1,M.paintA,M.wall,[]);inner('x',6,1,4.5,M.paintA,M.paintA,[]);inner('x',6,4.5,5,M.paintC,M.paintA,[]);inner('x',6,5,9,M.paintC,M.tileB,[]);
 inner('z',1,6,9.5,M.wall,M.paintA,[{c:7.75,w:2.3,y1:2.5}]);inner('z',1,9.5,14,M.wall,M.paintD,[]);
 inner('x',9.5,1,5,M.paintA,M.paintD,[{c:3,w:1.4}]);inner('x',9.5,5,9,M.tileB,M.paintD,[]);
 inner('z',5,6,9.5,M.paintA,M.tileB,[{c:7.8,w:1.3}]);
@@ -226,6 +226,8 @@ house(1,FRONT-4.6,-1,{kind:'music',color:0xb9a98c,roof:0x8a6a58,w:12,shut:0x4a2a
 house(24.5,FRONT-4.6,-1,{kind:'party',color:0x8c4a3a,brick:true,roof:0x55585e,two:true,lit:[2],shut:0x1c1f24,garage:1,drive:9.6,doorColor:0x8a1f18,paint:[M.paintC,M.paintA,M.paintD],sofa:M.cloth,perk:5});
 house(-50,FRONT-4.6,-1,{kind:'hunter',color:0xa7a29a,roof:0x5b4c42,porch:6,paint:[M.paintB,M.wall,M.paintA],sofa:M.army,quilt:M.army,wood:true,m:-1,perk:1});house(50,FRONT-4.6,-1,{kind:'study',color:0x8796a8,roof:0x4a4e55,two:true,lit:[1],garage:-1,drive:9.6,paint:[M.wall,M.paintA,M.paintB],sofa:M.dark,wood:true});
 /* your side of the road */
+/* the floor radios stand against the bedroom wall across the road, under a picture, on their own little rug */
+for(const hx of[-24,24.5,50]){picture(hx+1.33,1.78,-47.9,Math.PI/2,.62,.46,'#6a7a80','#33402f');flat(.9,1.3,tint(M.rug,0x9a8a78),hx+1.95,-47.9,.045)}
 house(-29,6,1,{kind:'nursery',color:0xc2b79a,roof:0x6d5a4c,two:true,lit:[0,2],shut:0x33404e,porch:5,garage:1,drive:22,doorColor:0x33404e,path:17,paint:[M.paintA,M.paintC,M.paintD],sofa:M.linen,perk:2});
 house(29,6,1,{kind:'trash',color:0x7f8f9e,roof:0x50545a,boarded:true,light:false,porch:4,doorColor:0x3a2c20,path:17,garage:-1,drive:22,paint:[M.wall,M.paintB,M.wall],sofa:M.cloth,quilt:M.linen,frontway:true});
 house(-55,5,1,{kind:'spare',color:0x96584a,brick:true,roof:0x5a5048,path:17,paint:[M.paintB,M.paintD,M.paintA],m:-1});house(55,5,1,{kind:'kid',color:0xb4b7a5,roof:0x70604f,two:true,lit:[2,0],garage:1,drive:22,path:17,paint:[M.paintC,M.paintB,M.paintD],sofa:M.teal,wood:true});
@@ -238,7 +240,7 @@ car(-10.5,-7,0x6b1d18,Math.PI/2,'wagon');
 railing(-16,-18.2,1.4,-18.2);railing(4.6,-18.2,16,-18.2);
 railing(-16,-18.2,-16,0);railing(16,-18.2,16,0);fence(9,16,0);fence(-11,-9,0);fence(-16,-13.8,0);
 door({name:'garden gate',x:3,z:-18.2,w:3.2,d:.3,cost:1250,look:'gate',tall:2.3,m:M.black});door({name:'side gate to the backyard',x:-12.4,z:0,w:2.8,d:.3,cost:750,look:'gate',tall:2.1,m:M.dark});
-door({name:'kitchen door',x:-3,z:6,w:1.6,d:.25,cost:750});door({name:'front door',x:3,z:0,w:2.4,d:.3,cost:1000,m:tint(M.white,0x5a2420)});door({name:'back door',x:-1.2,z:14,w:1.6,d:.3,cost:1000});
+door({name:'kitchen door',x:-3,z:6,w:1.4,d:.25,cost:750});door({name:'front door',x:3,z:0,w:1.4,d:.3,cost:1000,m:tint(M.white,0x5a2420)});door({name:'back door',x:-1.2,z:14,w:1.4,d:.3,cost:1000});
 for(const[x]of[[-7.6],[-6.6],[-5.6],[-4.4],[-3.4],[-2.4],[7.8],[8.6]])bush(x,-.85,.9);mailbox(5.2,-17.4,-1,'14');bin(-7.6,-16.8);bin(-6.8,-17,M.green);bagTrash(-6,-16.8);
 mysteryBox(10,-10);gnome(7.6,-1.6);gnome(-1.8,-2.6);bike(-5.4,-10,.6,M.red,true);lawnChair(12.4,-5,2.6,M.green);lawnChair(13.8,-4.4,3.6,M.green);cyl(.3,.3,.04,M.white2,13.1,.5,-5.2,null,16);cyl(.03,.03,.5,M.black,13.1,.25,-5.2);mug(13.1,.52,-5.2,M.red);
 /* the big old tree with a tire swing */

@@ -6,7 +6,7 @@ const MAP=['############################','##########xxxxxxxx##########','######
 '####,,,,,,,,,,,,,,,,,,,,####','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###',
 '####3##################4####','##ccccc##############wwwww##','##ccccc##...####...##wwwww##','##ccccc...#.####.#...wwwww##','##ccccc##.#.####.#.##wwwww##','##ccccc##...####...##wwwww##','##########1######2##########','##########bbbbbbbb##########','##########bbbbbbbb##########','##########bbbbbbbb##########','############################'];
 const MX=-56,MZ=-60,cx=c=>MX+c*4+2,cz=r=>MZ+r*4+2,mapAt=(c,r)=>(MAP[r]||'')[c]||'#';
-beginArea({name:'front',bare:'mud',pois:[['Camp',0,34],['Chapel',-38,14],['Tank works',38,14],["No man's land",0,-12],['The dig',0,-46]],title:'The front',war:true,bounds:[-57,57,-61,45],spawn:[0,35.5,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
+beginArea({name:'front',bare:'mud',pois:[['Field workshop',-10.5,-50],['Camp',0,34],['Chapel',-38,14],['Tank works',38,14],["No man's land",0,-12],['The dig',0,-46]],title:'The front',war:true,bounds:[-57,57,-61,45],spawn:[0,35.5,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
 spawns:[[-7.6,35.2],[14,33.5],[-10,10],[10,10],[-38,11.2],[30,6],[-38,18.6],[44,21],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-24],[20,-25],[0,-4],[-10,-14],[12,-16],[-24,-18],[30,-16],[-14,-54],[14,-54],[-17,-41],[17,-41]]});
 /* ground: flat where you walk, steep earth banks everywhere else */
 (function(){const pad=36,nx=112+pad*2,nz=104+pad*2,g=new THREE.PlaneGeometry(nx,nz,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,open=(x,z)=>mapAt(Math.floor((x-MX)/4),Math.floor((z-MZ)/4))!=='#';
@@ -47,7 +47,8 @@ for(const[x,z]of[[-15.6,33],[15.4,33],[0,28.3]])lantern(x,2,z,.8,10);
 for(const[c,r]of[[9,17],[11,19],[8,18],[18,17],[16,19],[19,18],[10,20],[17,20],[13,7],[9,19],[18,19]]){const X=cx(c),Zc=cz(r);lantern(X+(sr()<.5?-1.75:1.75)*(mapAt(c-1,r)==='#'?1:1),1.85,Zc,.85,9)}
 /* supports overhead and dugout doors in the walls */
 for(const[x,z,ry]of[[-18,10,0],[-10,20,Math.PI/2],[18,10,0],[10,20,Math.PI/2],[-2,-31,Math.PI/2]]){const g=group(x,z,ry);for(const s of[-1,1])box(.2,2.6,.2,M.dark,0,1.3,s*1.75,g);box(.24,.24,4.2,M.dark,0,2.65,0,g);box(1.5,.08,4.4,M.wood,.2,2.8,0,g);for(let i=0;i<6;i++)put(BAG,M.bag,.2,2.95,-1.7+i*.66,g).rotation.y=Math.PI/2}
-for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,29.8,Math.PI/2],[15.93,34.4,-Math.PI/2],[-47.85,22.4,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],])entry({x:x+Math.sin(ry)*.1,z:z+Math.cos(ry)*.1,ry,w:1.4,y0:.25,y1:1.95,out:1.5,look:'dugout'});
+for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,29.8,Math.PI/2],[15.93,34.4,-Math.PI/2],[-47.85,22.4,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],]){/* a burrow at the foot of the wall, with the earth that slid down behind it. No frames, no boards */
+  const px=x+Math.sin(ry)*1.05,pz=z+Math.cos(ry)*1.05;entry({x:px,z:pz,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});for(let i=0;i<9;i++){const s=.22+sr()*.34,o=(sr()-.5)*2,b=put(new THREE.DodecahedronGeometry(s,0),i%4?M.mud:M.stone,x+Math.sin(ry)*.22+Math.cos(ry)*o,s*.45+(1-Math.abs(o))*sr()*.55,z+Math.cos(ry)*.22-Math.sin(ry)*o);b.rotation.set(sr()*3,sr()*3,0)}}
 for(const[x,z,ry]of[[9.5,31.8,0],[-41.6,-14,Math.PI/2],[41.4,-12,-Math.PI/2],[-14,-24.8,0],[24,-26,0],[-7,-8.5,0],[17.4,-46.6,-Math.PI/2],[-17.4,-47,Math.PI/2]])entry({x,z,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
 perkMachine(4,12.6,28.8,0);perkMachine(9,-32.2,23.2,Math.PI);perkMachine(6,28.7,19.4,Math.PI/2);perkMachine(11,6,-27.1,0);
 for(const[x,z,s,m]of[[-19.4,9,.8],[-8.7,16,.7,M.army],[19.4,9,.8],[8.7,16,.7,M.army],[-11.3,23.3,.8],[19.2,23.2,.9]])crate(x,z,s,m);
@@ -58,7 +59,7 @@ floor(20,20,M.slab,-38,14,.012,2);
 {const X=-38,Z=14;
  /* the aisle runs from the big doors in the east to the altar in the west. A cross aisle leads out the side door to no man's land */
  floor(17.6,2.6,M.rug,X-.2,Z,.02,2.6);floor(2.8,8.6,tint(M.slab,0xb0a690),X,8.4,.024,2);
- const pew=(x,z,len,b)=>{const g=group(x,z,Math.PI/2+(b||0));box(len,.07,.45,M.wood,0,.45,0,g);box(len,.62,.06,M.wood,0,.76,-.22,g).rotation.x=b?-.35:0;for(const e of[-1,1])box(.08,.98,.52,M.dark,e*len/2,.49,-.02,g);collider(.6,0,.65,len,x,z)};
+ const pew=(x,z,len,b)=>{/* people sit facing the altar in the west */const g=group(x,z,-Math.PI/2+(b||0));box(len,.07,.45,M.wood,0,.45,0,g);box(len,.62,.06,M.wood,0,.76,-.22,g).rotation.x=b?-.35:0;for(const e of[-1,1])box(.08,.98,.52,M.dark,e*len/2,.49,-.02,g);collider(.6,0,.65,len,x,z)};
  for(const s of[-1,1]){for(const[k,x]of[-31,-33,-35].entries())pew(x,Z+s*3.75,3.6,s>0&&k===1?.28:0);for(const[k,x]of[-41.2,-43].entries())pew(x,Z+s*3.75,3.6,s<0&&k===1?-.24:0)}
  /* two rows of columns carry what is left of the arches */
  for(const s of[-1,1])for(const[i,x]of[-30,-35.2,-40.8,-46].entries()){const z=Z+s*6.6,h=[5.4,5.4,2.6,5.4][(i+(s>0?1:0))%4];cyl(.42,.46,h,M.stone,x,h/2,z,null,12);cyl(.62,.62,.3,M.stone,x,.15,z,null,12);if(h>4)box(1.2,.35,1.2,M.stone,x,h,z);collider(.95,0,9,.95,x,z,{noClimb:true,shot:h})}
@@ -124,6 +125,18 @@ floor(40,20,tint(M.mud,0xb8a898),0,-46,.014,5);
  for(const d of[-.45,.45])rod(-1.9+d,.06,-31,-1.9+d,.06,-42,.035,M.rust);for(let i=0;i<14;i++)box(1.4,.05,.18,M.dark,-1.9,.025,-31-i*.8);
  {const g=group(6.8,-41.6,.5);profile([[-.8,.5],[-.95,1.25],[.95,1.25],[.8,.5]],1.1,M.rust,g,.03);for(const a of[-.5,.5])for(const b of[-.5,.5])cyl(.2,.2,.08,M.black,a,.22,b,g,12).rotation.x=Math.PI/2;for(let i=0;i<8;i++)put(new THREE.DodecahedronGeometry(.25,0),i%3?M.stone:M.rune,(sr()-.5)*1.3,1.3,(sr()-.5)*.7,g);collider(2,0,1.3,1.5,6.8,-41.6)}
  crate(-7,-41,.9);crate(-8,-41.2,.8,M.army);for(let i=0;i<4;i++){rod(-6+i*.25,0,-40.4,-6+i*.25,1.3,-40.15,.02,M.wood)}post(4.3,-38.6,['EXCAVATION 9','DO NOT TOUCH','THE STONES'],'#5a4630','#d8cfae',0,1.5,.8)}
+
+/* ---- the field workshop: puts any gun back together better ---- */
+const UPBENCH=[-10.5,-51.9],upGlow=new THREE.Group();upGlow.userData.live=true;
+{const[x,z]=UPBENCH,g=group(x,z,0);box(2.6,.12,1.1,M.rust,0,.92,0,g);for(const s of[-1,1])for(const t of[-1,1])box(.14,.92,.14,M.black,s*1.15,.46,t*.42,g);box(2.4,.5,.9,M.metal,0,.45,0,g);for(let i=0;i<4;i++)box(.5,.4,.03,M.black,-.9+i*.6,.45,.46,g);
+ /* boiler, press, lathe wheel, pipes */
+ cyl(.42,.46,1.5,M.rust,-.95,1.7,-.15,g,20);const d=put(new THREE.SphereGeometry(.42,18,8,0,TAU,0,1.57),M.metal,-.95,2.45,-.15,g);d.scale.y=.6;for(const y of[1.15,1.7,2.25])cyl(.47,.47,.06,M.black,-.95,y,-.15,g,20);cyl(.12,.12,.05,M.chrome,-.95,1.85,.3,g,18).rotation.x=Math.PI/2;box(.012,.09,.01,M.red,-.93,1.88,.33,g);cyl(.13,.13,1.3,M.black,-.95,3.2,-.15,g,12);
+ for(const s of[-1,1])box(.13,1.5,.2,M.black,.35+s*.5,1.7,-.2,g);box(1.3,.24,.36,M.rust,.35,2.5,-.2,g);cyl(.13,.13,.7,M.chrome,.35,2.1,-.2,g,16);box(.7,.12,.34,M.metal,.35,1.72,-.2,g);
+ const w=put(new THREE.TorusGeometry(.34,.045,8,24),M.metal,1.25,1.75,.05,g);w.rotation.y=Math.PI/2;for(let i=0;i<3;i++)rod(1.25,1.75+Math.sin(i*1.05)*.33,.05+Math.cos(i*1.05)*.33,1.25,1.75-Math.sin(i*1.05)*.33,.05-Math.cos(i*1.05)*.33,.02,M.metal,g);rod(.85,1.75,.05,1.25,1.75,.05,.04,M.black,g);
+ rod(-.6,2.2,-.1,-.15,2.45,-.2,.05,M.black,g);rod(-.95,1.3,.3,-.5,1.02,.4,.035,M.rust,g);for(let i=0;i<6;i++)cyl(.03,.03,.1,i%2?M.metal:M.rust,.9+i*.06,1.03,.35,g,8);
+ sign(['FIELD WORKSHOP','ANY GUN, BETTER'],1.7,.44,'#4a1d14','#e6c98a',.2,2.98,-.02,0,g);box(.3,.4,.03,M.dark,1,1.25,.5,g);sign(['5000'],.26,.12,'#1a1714','#e6d9b4',1,1.3,.52,0,g);
+ upGlow.position.set(x+.35,1.35,z-.1);building.group.add(upGlow);const c=new THREE.Mesh(new THREE.BoxGeometry(.72,.05,.3),new THREE.MeshBasicMaterial({color:0xff7a2a,toneMapped:false}));c.position.y=-.34;upGlow.add(c);const h=new THREE.Sprite(haloMat(0xff8a3a));h.scale.set(2.2,1.6,1);upGlow.add(h);
+ collider(2.7,0,2.4,1.2,x,z,TALL);glowAt(x,2.1,z+1.1,0xff8a3a,1.1,9,.15)}
 
 /* paths you buy */
 door({name:'west trench',x:cx(10),z:cz(21),w:4,d:.8,cost:1000,look:'debris'});door({name:'east trench',x:cx(17),z:cz(21),w:4,d:.8,cost:1000,look:'debris'});

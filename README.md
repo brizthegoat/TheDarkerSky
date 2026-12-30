@@ -10,6 +10,9 @@ Co-op zombies in the browser. Open `index.html` through a web server (or GitHub 
 - `src/quest.js` the easter egg, its guide and the score screen
 - `src/arsenal.js` stats and models for the extra guns
 - `src/combat.js` difficulty, special zombies, grenades, monkey bombs, wall guns
+- `src/gore.js` blood, pieces, the lightning bolt and flames
+- `src/workshop.js` the gun upgrade machine at the front
+- `src/board.js` leaderboard, saved in each player's browser
 - `src/notes.js` version number, patch notes and graphics settings. Add a new entry with every update
 - `src/perks.js` perk machines, boarded windows, power ups
 - `src/guns.js` gun models and reload animations

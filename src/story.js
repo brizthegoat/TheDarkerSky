@@ -3,7 +3,7 @@ let draft=0,tunnelOpen=false,lastWar=2,tripVia='truck',cameFrom=0,rigDone=false;
 /* each part is inside something real. The host rolls which of its three places it is in */
 const PARTS=[
  {name:'car battery',thing:'ride-on mower',verb:'pull the battery out of the ride-on mower',where:'on a driveway',spots:[[-13.4,-9.5,.3],[21.4,.2,1.2],[9.1,-38.9,2.6]]},
- {name:'radio',thing:'floor radio',verb:'tear the insides out of the floor radio',where:'in a kitchen across the road',spots:[[-26.2,-44.1,2.4],[22.3,-44.1,2.4],[47.8,-44.1,2.4]]},
+ {name:'radio',thing:'floor radio',verb:'tear the insides out of the floor radio',where:'in a bedroom across the road',spots:[[-22.43,-47.9,-Math.PI/2],[26.07,-47.9,-Math.PI/2],[51.57,-47.9,-Math.PI/2]]},
  {name:'copper wire',thing:'power box',verb:'strip the copper out of the power box',where:'behind your house or in the woods past it',spots:[[-20.6,27.4,.4],[21.6,40.4,-1.57],[10.9,14.9,0]]},
  {name:'satellite dish',thing:'satellite dish',verb:'scrap the satellite dish',where:'standing in a yard',spots:[[52,-7.5,.6],[-43.5,-12,-.5],[20.5,18.4,2.6]]},
  {name:'clockwork',thing:'grandfather clock',verb:'break open the grandfather clock',where:'in a kitchen on your side of the road',spots:[[-57.55,5.6,0],[31.55,6.6,0],[57.55,5.6,0]]}];

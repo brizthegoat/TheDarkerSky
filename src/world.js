@@ -61,11 +61,22 @@ const AREAS=[];
 let area=0,root=scene,walls=[],building=null;
 function beginArea(o){building=Object.assign({group:new THREE.Group(),walls:[],lamps:[],fires:[],ticks:[]},o);AREAS.push(building);root=building.group;walls=building.walls}
 /* glue still pieces together by material and by 24 m tile, so a detailed map stays cheap to draw */
+/* nothing floats: a lantern either stands on something, hangs from what is above it, or gets a wall bracket or a pole */
+function hangLanterns(list,all){const soft_=new Set([M.needles,M.tuft,M.deadTuft,M.glass].filter(Boolean)),rc=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3(),c=new THREE.Vector3();
+  const near_=(x,y,z)=>all.filter(m=>{if(soft_.has(m.material)||m.material.transparent)return false;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);return c.distanceTo(o.set(x,y,z))<m.geometry.boundingSphere.radius*m.matrixWorld.getMaxScaleOnAxis()+3});
+  const hit=(ms,x,y,z,a,b,e,far)=>{rc.set(o.set(x,y,z),d.set(a,b,e));rc.near=0;rc.far=far;const h=rc.intersectObjects(ms,false)[0];return h?h.distance:-1};
+  for(const[x,y,z]of list){const ms=near_(x,y,z);if(y<.3||hit(ms,x,y-.145,z,0,-1,0,.2)>=0)continue;
+    const u=hit(ms,x,y+.2,z,0,1,0,1.7);const ring_=()=>{const t=put(new THREE.TorusGeometry(.07,.008,6,14),M.black,x,y+.21,z);t.castShadow=false};
+    if(u>=0){ring_();rod(x,y+.27,z,x,y+.2+u,z,.01,M.black);continue}
+    let best=null;for(let i=0;i<8;i++){const a=i*Math.PI/4,q=hit(ms,x+Math.cos(a)*.13,y+.3,z+Math.sin(a)*.13,Math.cos(a),0,Math.sin(a),1.5);if(q>=0&&(!best||q<best[1]))best=[a,q]}ring_();
+    if(best){const[a,q]=best,ex=x+Math.cos(a)*(q+.13),ez=z+Math.sin(a)*(q+.13);rod(x,y+.29,z,ex,y+.34,ez,.018,M.black);rod(x+Math.cos(a)*q*.45,y+.31,z+Math.sin(a)*q*.45,ex,y+.02,ez,.013,M.black)}
+    else{const px=x+.42;rod(px,0,z,px,y+.55,z,.045,M.dark);rod(px+.05,y+.46,z,x-.05,y+.4,z,.03,M.dark);rod(px,y+.12,z,x+.14,y+.42,z,.02,M.dark);rod(x,y+.27,z,x,y+.4,z,.01,M.black)}}}
 function endArea(){
   const g=building.group,bins=new Map(),nm=new THREE.Matrix3(),v=new THREE.Vector3();g.updateMatrixWorld(true);
   /* remember flat pieces near the ground: footsteps look them up */
   const bb=new THREE.Box3(),floors=building.floors=[];
-  const found=[];(function walk(o){if(o.userData.live)return;if(o.isMesh)found.push(o);o.children.forEach(walk)})(g);
+  const find=()=>{const l=[];(function walk(o){if(o.userData.live)return;if(o.isMesh)l.push(o);o.children.forEach(walk)})(g);return l};
+  if(building.lan){hangLanterns(building.lan,find());g.updateMatrixWorld(true)}const found=find();
   for(const o of found){const sf=o.material.userData.surf;if(sf){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z;if(bb.max.y<.4&&bb.max.y>-.05&&bb.max.y-bb.min.y<.35&&w*d>.35&&w>.28&&d>.28&&w*d<3000)floors.push([bb.min.x,bb.max.x,bb.min.z,bb.max.z,bb.max.y,sf])}
     v.setFromMatrixPosition(o.matrixWorld);const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0)+Math.floor(v.x/24)+','+Math.floor(v.z/24);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o)}
   for(const list of bins.values()){let nv=0,ni=0;for(const o of list){const a=o.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
@@ -189,7 +200,7 @@ const BAG=new THREE.RoundedBoxGeometry(.62,.25,.4,1,.11);
 /* coils of barbed wire */
 function wire(x0,z0,x1,z1,y,r){const pts=[],l=Math.hypot(x1-x0,z1-z0),n=Math.ceil(l*11),ux=(x1-x0)/l,uz=(z1-z0)/l,R=r||.42;for(let i=0;i<=n;i++){const t=i/n*l,a=i/n*l*TAU*1.15;pts.push(new THREE.Vector3(x0+ux*t-uz*Math.cos(a)*R,(y||0)+R+Math.sin(a)*R,z0+uz*t+ux*Math.cos(a)*R))}
   const m=put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,.013,3),M.black,0,0,0);m.castShadow=false;for(let t=0;t<=l;t+=2.5)rod(x0+ux*t,(y||0),z0+uz*t,x0+ux*t,(y||0)+R*2+.25,z0+uz*t,.03,M.rust)}
-function lantern(x,y,z,power,range){cyl(.08,.1,.2,M.lamp,x,y,z,null,8).castShadow=false;cyl(.03,.11,.08,M.black,x,y+.14,z,null,8);cyl(.11,.11,.04,M.black,x,y-.12,z,null,8);halo(x,y,z,.9,0xffa850);glowAt(x,y,z,0xffa850,power||.9,range||10,.08)}
+function lantern(x,y,z,power,range){(building.lan=building.lan||[]).push([x,y,z]);cyl(.08,.1,.2,M.lamp,x,y,z,null,8).castShadow=false;cyl(.03,.11,.08,M.black,x,y+.14,z,null,8);cyl(.11,.11,.04,M.black,x,y-.12,z,null,8);halo(x,y,z,.9,0xffa850);glowAt(x,y,z,0xffa850,power||.9,range||10,.08)}
 /* places you spend points */
 function ammoCrate(x,z){soft(1.4,.8,.8,M.army,x,.4,z,null,.05);box(1.42,.1,.82,M.lamp,x,.55,z).castShadow=false;for(let i=0;i<3;i++)soft(.3,.2,.18,M.metal,x-.4+i*.4,.88,z,null,.04);collider(1.4,0,.8,.8,x,z);building.crate={x,z}}
 const qGlow=new THREE.MeshBasicMaterial({color:0x4fc4f5,toneMapped:false});
@@ -217,10 +228,14 @@ function tunnelMouth(x,z,ry){const g=group(x,z,ry);box(1.7,2.1,.06,M.void,0,1.05
 const DOORS=[],LADDERS=[];
 function door(o){const d=Object.assign({area:AREAS.length-1,open:false,mesh:new THREE.Group()},o);d.mesh.userData.live=true;root.add(d.mesh);const keep=root;root=d.mesh;const alongX=d.w>=d.d,L=Math.max(d.w,d.d);
   const g=group(d.x,d.z,alongX?0:Math.PI/2);
-  if(d.look==='gate'){const h=d.tall||1.25;for(let i=0;i<=L/.2;i++)box(.13,h+(d.tall?0:Math.sin(i/(L/.2)*Math.PI)*.18),.05,d.m||M.white,-L/2+.06+i*(L-.12)/(L/.2),h/2+.05,0,g);for(const y of[.35,h-.2])box(L,.1,.09,d.m||M.white,0,y,0,g)}
+  /* anything wider than a person gets two leaves that swing apart */
+  const two=(!d.look||d.look==='gate')&&L>1.5,lw=two?L/2-.02:L,leafs=two?[-1,1].map(s=>{const q=group(s*L/2,0,0,0);g.add(q);const c=group(-s*lw/2,0,0,0);q.add(c);return[q,s,c]}):[[g,0,g]];if(two)d.leaves=leafs;
+  for(const[,s,c]of leafs){
+  if(d.look==='gate'){const h=d.tall||1.25,n=Math.round(lw/.2);for(let i=0;i<=n;i++)box(.13,h+(d.tall?0:Math.sin(i/n*Math.PI)*.18),.05,d.m||M.white,-lw/2+.06+i*(lw-.12)/n,h/2+.05,0,c);for(const y of[.35,h-.2])box(lw,.1,.09,d.m||M.white,0,y,0,c)}
+  else if(!d.look){box(lw,2.3,.08,d.m||M.wood,0,1.15,0,c);for(const e of lw>1?[-1,1]:[0])for(const y of[.6,1.65])box(lw*(lw>1?.34:.66),.8,.1,M.dark,e*lw*.22,y,0,c);const k=two?-s*lw*.4:lw*.4;orb(.05,M.chrome,k,1.05,.08,c);orb(.05,M.chrome,k,1.05,-.08,c)}}
+  if(d.look==='gate'||!d.look){}
   else if(d.look==='debris'){for(let i=0;i<9;i++){const b=box(L*(.7+sr()*.35),.24,.1,i%3?M.wood:M.dark,(sr()-.5)*.4,.3+i*.26,(sr()-.5)*.35,g);b.rotation.z=(sr()-.5)*.5}for(let i=0;i<4;i++){const b=box(.18,2.9,.18,M.dark,-L/2+.3+i*(L-.6)/3,1.35,0,g);b.rotation.z=(sr()-.5)*.35}for(let i=0;i<7;i++)put(BAG,M.bag,(sr()-.5)*L*.8,.13+(i%2)*.2,.4*(i%3-1),g);sandbags(d.x,d.z+(alongX?.5:0),L*.8,2,alongX?0:Math.PI/2,0,true)}
   else if(d.look==='roots'){for(let i=0;i<26;i++){const x=(sr()-.5)*L,h=1.6+sr()*1.8,b=(sr()-.5)*1.3;rod(x,-.1,(sr()-.5)*.5,x+b*.5,h*.55,(sr()-.5)*.5,.07+sr()*.05,M.bark,g);rod(x+b*.5,h*.55,0,x+b,h,(sr()-.5)*.5,.04+sr()*.03,M.bark,g)}for(let i=0;i<9;i++)rod(-L/2,.3+i*.3,(sr()-.5)*.4,L/2,.2+i*.3+(sr()-.5)*.8,(sr()-.5)*.4,.05,M.bark,g);for(let i=0;i<7;i++){const q=orb(.05,M.rune,(sr()-.5)*L*.8,.5+sr()*1.7,.28,g);q.castShadow=false}}
-  else{box(L,2.3,.08,d.m||M.wood,0,1.15,0,g);for(const s of[-1,1])for(const y of[.6,1.65]){box(L*.34,.8,.1,M.dark,s*L*.22,y,0,g)}orb(.05,M.chrome,L*.4,1.05,.08,g);orb(.05,M.chrome,L*.4,1.05,-.08,g)}
   root=keep;d.mesh.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   d.col=collider(d.w,0,d.look?9:3.2,d.d,d.x,d.z,{noClimb:true,shot:d.look==='gate'?(d.tall||1.2):3});DOORS.push(d);return d}
 const std0=bumpy(siding,.03,{roughness:.8});
@@ -257,6 +272,7 @@ function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;const w=A
 /* bought doors swing on their hinge, blockades get thrown aside */
 function doorTick(dt){for(const d of DOORS){if(!d.open||d.swing>=1)continue;d.swing=Math.min(1,d.swing+dt*(d.look==='debris'||d.look==='roots'?.6:1.5));const m=d.mesh,u=d.swing,e=u*u*(3-2*u);
   if(d.look==='debris'||d.look==='roots'){m.position.set(0,-e*3.4,0);if(u===1)m.visible=false}
+  else if(d.leaves)for(const[q,s]of d.leaves)q.rotation.y=e*1.7*s*(d.dir||1);
   else{const ax=d.w>=d.d,L=Math.max(d.w,d.d)/2,hx=ax?d.x-L:d.x,hz=ax?d.z:d.z-L,a=e*1.75*(d.dir||1);m.rotation.y=a;m.position.set(hx-(hx*Math.cos(a)+hz*Math.sin(a)),0,hz-(-hx*Math.sin(a)+hz*Math.cos(a)))}}}
 
 /* ---------- the live area: lights, sky, weather ---------- */

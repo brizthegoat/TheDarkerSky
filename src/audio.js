@@ -38,7 +38,13 @@ function play(buf,vol,rate,to){const s=ac.createBufferSource(),v=ac.createGain()
 function sample(len,fn){const r=ac.sampleRate,b=ac.createBuffer(1,len*r|0,r),d=b.getChannelData(0);fn(d,r);let m=0;for(let i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));const e=Math.min(400,d.length);for(let i=0;i<d.length;i++)d[i]*=.95/(m||1)*(i>d.length-e?(d.length-i)/e:1);return b}
 const nz=()=>Math.random()*2-1;
 /* snap: size of the first crack. body: seconds of roar. low: pitch of the punch. air: how long it rolls away */
-const GUNFIRE={pistol:{snap:1,body:.05,low:92,punch:1,air:.24,echo:.22,vol:.8},smg:{snap:.85,body:.036,low:105,punch:.8,air:.14,echo:.14,vol:.62},rifle:{snap:1.25,body:.06,low:78,punch:1.15,air:.3,echo:.28,vol:.8},shotgun:{snap:.9,body:.12,low:52,punch:1.6,air:.5,echo:.36,vol:1},ballista:{snap:1.6,body:.085,low:56,punch:1.5,air:.75,echo:.5,vol:1},lmg:{snap:1,body:.065,low:66,punch:1.3,air:.24,echo:.24,vol:.8}};
+const GUNFIRE={pistol:{snap:1,body:.05,low:92,punch:1,air:.24,echo:.22,vol:.8},smg:{snap:.85,body:.036,low:105,punch:.8,air:.14,echo:.14,vol:.62},rifle:{snap:1.25,body:.06,low:78,punch:1.15,air:.3,echo:.28,vol:.8},shotgun:{snap:.9,body:.12,low:52,punch:1.6,air:.5,echo:.36,vol:1},ballista:{snap:1.6,body:.085,low:56,punch:1.5,air:.75,echo:.5,vol:1},lmg:{snap:1,body:.065,low:66,punch:1.3,air:.24,echo:.24,vol:.8},
+ /* every gun has a voice of its own. clack: when its action slams. bell: metal that rings after */
+ revolver:{snap:1.7,body:.11,low:58,punch:1.5,air:.6,echo:.45,vol:.95},hornet:{snap:.7,body:.02,low:145,punch:.5,air:.09,echo:.1,vol:.56,clack:.022,bell:[[2100,.01,.12]]},dockside:{snap:.8,body:.055,low:82,punch:1.2,air:.2,echo:.18,vol:.74,clack:.034},
+ garrison:{snap:1.45,body:.07,low:70,punch:1.25,air:.45,echo:.42,vol:.85,clack:.055,bell:[[3150,.05,.05]]},viper:{snap:1.35,body:.036,low:112,punch:.75,air:.2,echo:.22,vol:.68},warden:{snap:1.4,body:.09,low:58,punch:1.6,air:.42,echo:.36,vol:.92,clack:.045},
+ cattleman:{snap:1.15,body:.12,low:64,punch:1.2,air:.62,echo:.5,vol:.92},longfellow:{snap:2,body:.1,low:44,punch:1.8,air:1.15,echo:.75,vol:1},double:{snap:1.1,body:.18,low:40,punch:2.1,air:.75,echo:.48,vol:1},sweeper:{snap:.75,body:.1,low:62,punch:1.3,air:.3,echo:.24,vol:.9,clack:.05},
+ buzzcut:{snap:1.2,body:.04,low:88,punch:1,air:.13,echo:.18,vol:.66,bell:[[1500,.012,.1]]},thumper:{snap:.22,body:.05,low:118,punch:2.1,air:.12,echo:.12,vol:.95,bell:[[240,.07,.8],[410,.05,.4]]},triad:{snap:1.3,body:.04,low:96,punch:.95,air:.24,echo:.26,vol:.74,clack:.026},
+ rivet:{snap:.45,body:.016,low:200,punch:.6,air:.05,echo:.06,vol:.66,clack:.018,bell:[[1450,.035,.4],[2620,.018,.22],[860,.03,.3]]},hammer:{snap:.5,body:.3,low:46,punch:1.3,air:1.1,echo:.5,vol:1}};
 function gunshot(g){return sample(Math.min(1.7,.35+g.air*2),(d,r)=>{const j=1+nz()*.06;let a=0,b=0,c=0,e=0,ph=0;
   for(let i=0;i<d.length;i++){const t=i/r,n=nz();
     a+=(n-a)*(1-Math.exp(-6.283*(700+9500*Math.exp(-t/.018))/r));      /* bright roar that closes down fast */
@@ -48,6 +54,7 @@ function gunshot(g){return sample(Math.min(1.7,.35+g.air*2),(d,r)=>{const j=1+nz
     const snap=t<.0022?(1-t/.0011)*g.snap*1.7:0;
     const x=snap+a*2.1*Math.exp(-t/g.body)*g.snap+(b*7.5+c*4)*Math.exp(-t/(g.body*2.4))+Math.sin(ph)*.95*g.punch*Math.exp(-t/(.055+g.body*.7))+e*3.2*g.echo*Math.exp(-t/g.air)*Math.min(1,t/.03);
     d[i]=Math.tanh(x*1.7)}
+  if(g.clack){hitNoise(d,r,g.clack,3800,.005,.55);hitNoise(d,r,g.clack+.018,2600,.004,.35)}if(g.bell)ring(d,r,.001,g.bell,1);
   /* slap back off houses and tree lines */
   for(const[s,v]of[[.052,.2],[.089,.14],[.147,.1]]){const o=s*r|0;let l=0;for(let i=d.length-1;i>=o;i--)d[i]+=d[i-o]*v*g.echo*1.6}})}
 /* ringing bodies: [pitch, seconds, amount] */
@@ -59,10 +66,12 @@ function grains(d,r,from_,to_,n,cut,v){for(let g=0;g<n;g++){const t=from_+(to_-f
 const PEW=()=>sample(.5,(d,r)=>{let a=0,b=0,c=0;const j=1+nz()*.05;for(let i=0;i<d.length;i++){const t=i/r,f=(170+2500*Math.exp(-t/.052))*j*(1+.07*Math.sin(6.283*46*t)*Math.min(1,t*25));a+=6.283*f/r;b+=6.283*f*1.503/r;c+=6.283*(68+150*Math.exp(-t/.05))/r;const e=Math.min(1,t/.0015)*Math.exp(-t/.12);
   d[i]=Math.tanh((Math.sin(a+1.7*Math.sin(b)*Math.exp(-t/.09))*1.5+Math.sin(a*.5)*.5)*1.5)*e+Math.sin(c)*.75*Math.exp(-t/.08)+nz()*.28*Math.exp(-t/.007)}
   for(const[s,v]of[[.085,.32],[.17,.16],[.255,.08]]){const o=s*r|0;for(let i=d.length-1;i>=o;i--)d[i]+=d[i-o]*v}});
-/* and what it does when it lands: a bubble of something bursting backwards */
-const ALIEN=()=>sample(1.1,(d,r)=>{let a=0,b=0,l=0;for(let i=0;i<d.length;i++){const t=i/r,w=Math.sin(6.283*(9+26*t)*t),f=90+420*Math.exp(-t/.11)+130*w*Math.exp(-t/.35);a+=6.283*f/r;b+=6.283*(f*2.76+40*w)/r;l+=(nz()-l)*(1-Math.exp(-6.283*(300+3800*Math.exp(-t/.07))/r));
-  d[i]=Math.tanh((Math.sin(a+2.4*Math.sin(b*.5)*Math.exp(-t/.25))*1.1*Math.exp(-t/.26)+Math.sin(b)*.4*Math.exp(-t/.12)+l*3.2*Math.exp(-t/.09))*1.4)*Math.min(1,t/.002)}
-  for(let k=0;k<11;k++){const o=(.12+Math.random()*.6)*r|0,f0=240+Math.random()*700,n=(.05+Math.random()*.06)*r|0;let q=0;for(let i=0;i<n&&o+i<d.length;i++){const u=i/n;q+=6.283*f0*(1+1.6*u)/r;d[o+i]+=Math.sin(q)*Math.sin(u*Math.PI)*.3*(1-k/16)}}});
+/* and what it does when it lands: a burst of energy. A soft punch, a falling hum with a swirl through it, and a faint glassy shimmer that fades */
+const ALIEN=()=>sample(.95,(d,r)=>{let a=0,b=0,l=0;const j=1+nz()*.06,sh=[622,933,1401].map(f=>[f*j,Math.random()*6]);for(let i=0;i<d.length;i++){const t=i/r,f=(62+560*Math.exp(-t/.085))*j;a+=6.283*f/r;b+=6.283*f*1.414/r;l+=(nz()-l)*(1-Math.exp(-6.283*(220+5200*Math.exp(-t/.06))/r));
+  let x=Math.sin(a+1.1*Math.sin(b)*Math.exp(-t/.16))*1.25*Math.exp(-t/.2)+l*3*Math.exp(-t/.075)+Math.sin(6.283*(44*t+2.2*(1-Math.exp(-t/.04))))*.8*Math.exp(-t/.16);
+  for(const[q,o]of sh)x+=Math.sin(6.283*q*t+o)*.06*(1+Math.sin(6.283*11*t+o)*.5)*Math.exp(-t/.26)*Math.min(1,t/.03);d[i]=Math.tanh(x*1.15)*Math.min(1,t/.0015)}
+  /* a slow sweep through the whole thing, like it is bending the air */
+  const c=d.slice();for(let i=0;i<d.length;i++){const t=i/r,k=(.0028+.0021*Math.sin(6.283*2.6*t+1))*r,o=i-k,n=Math.floor(o);if(n>0)d[i]=(d[i]+(c[n]+(c[n+1]-c[n])*(o-n))*.75)*.66}});
 const PLANK=()=>sample(.42,(d,r)=>{hitNoise(d,r,0,4200,.005,2.6);hitNoise(d,r,0,900,.03,4.2);ring(d,r,0,[[92,.06,1.1],[168,.055,1.2],[283,.045,1.2],[447,.03,1],[716,.018,.7],[1120,.009,.45]],1);hitNoise(d,r,.021,2600,.008,1.2)});
 const STONES=()=>sample(.5,(d,r)=>{for(let k=0;k<5;k++){const t=k?.03+Math.random()*.26:0,v=k?.3+Math.random()*.4:1;hitNoise(d,r,t,1800,.006,1.4*v);hitNoise(d,r,t,380,.028,1.8*v);ring(d,r,t,[[95+Math.random()*50,.04,1],[610+Math.random()*500,.008,.3]],v)}grains(d,r,.05,.45,40,3200,.8)});
 const STEP_={
@@ -75,10 +84,12 @@ const STEP_={
  metal:()=>sample(.36,(d,r)=>{hitNoise(d,r,0,2600,.004,.8);ring(d,r,0,[[96,.05,1.1],[318,.06,.5],[742,.05,.26],[1290,.03,.12]],1)})};
 const quiet=f=>(...a)=>{if(ac)f(...a)};
 const S={
- shot:quiet((id,to)=>{if(id==='coil'){N(0,.05,.9,'highpass',2500,1800,1,to);thump(0,.35,.8,150,34,to);for(let i=0;i<9;i++)N(.01+Math.random()*.3,.03,.35,'bandpass',900+Math.random()*3600,700,4,to);N(0,.8,.4,'lowpass',2200,180,1,wet);return}
+ shot:quiet((id,to)=>{if(id==='coil'){N(0,.07,.5,'bandpass',500,4200,3,to);return}
+   if(id==='widow'){thump(0,.07,.7,210,90,to);N(0,.03,.6,'bandpass',1900,900,2,to);for(const[f,v]of[[172,.4],[346,.18]])thump(.004,.22,v,f*jit(1,.04),f*.9,to);N(.02,.16,.18,'bandpass',2600,900,1.4,to);return}
+   if(id==='cinder'){N(0,.16,.5,'lowpass',jit(900,.2),420,.8,to,.02);N(0,.12,.24,'bandpass',jit(2400,.3),1300,.8,to,.02);if(Math.random()<.4)thump(0,.12,.3,80,48,to);return}
    if(id==='ray'){play(bank('pew',4,PEW),1,jit(1,.05),to||blast_);if(!to)play(bank('pew',4,PEW),.35,.97,wet);return}
    if(id==='lamp'){N(0,.5,.7,'bandpass',500,2400,1.4,to,.04);thump(0,.45,.9,95,42,to);for(let i=0;i<6;i++)N(.05+i*.05,.09,.25,'bandpass',jit(900,.4),500,7,to);N(.05,1.1,.45,'lowpass',1500,200,1,wet);return}
-   const q=(GUNS[id]||{}).snd||[GUNFIRE[id]?id:'pistol',1],g=GUNFIRE[q[0]],b=bank('gun-'+q[0],3,()=>gunshot(g));play(b,g.vol,jit(q[1],.035),to||blast_);if(!to)play(b,g.vol*.35,.9,wet)}),
+   const q=GUNFIRE[id]?[id,1]:['pistol',1],g=GUNFIRE[q[0]],b=bank('gun-'+q[0],3,()=>gunshot(g));play(b,g.vol,jit(1,.05),to||blast_);if(!to)play(b,g.vol*.35,.9,wet)}),
  dry:quiet(()=>clack(0,.16,1.5)),
  magOut:quiet(()=>{clack(0,.16,.9);N(.03,.11,.08,'bandpass',1500,900,2)}),
  magIn:quiet(()=>{N(0,.05,.07,'bandpass',900,1600,2);clack(.05,.26,.75);thump(.05,.07,.25,150,70)}),
@@ -102,7 +113,11 @@ const S={
  snarl:quiet((x,z)=>throat({dur:.5,f:[jit(130,.15),jit(185,.15),90],vol:.85,breath:.9,rough:34,growl:.28,size:1.04,att:.08},from(x,z,7))),
  die:quiet((x,z)=>{const to=from(x,z,8);throat({dur:jit(.75,.2),f:[jit(150,.2),jit(115,.2),52],vol:.65,breath:1,rough:26,growl:.2,att:.06},to);thump(.45,.14,.3,95,45,to)}),
  wood:quiet((x,z)=>{const to=from(x,z,14);N(0,.035,1.8,'bandpass',jit(1500,.2),800,1.5,to);N(.03,.16,1.6,'bandpass',jit(620,.2),260,3,to);for(let i=0;i<5;i++)N(.03+Math.random()*.2,.018,.3,'bandpass',900+Math.random()*2200,900,5,to);thump(0,.1,.6,170,70,to)}),
- alien:quiet((x,z)=>{const to=from(x,z,14);play(bank('alien',4,ALIEN),1.5,jit(1,.1),to);play(bank('alien',4,ALIEN),.3,.8,wet)}),
+ splat:quiet((x,z,big)=>{const to=from(x,z,9);N(0,.16,big?1:.6,'lowpass',jit(1300,.3),220,1,to);for(let i=0;i<(big?7:4);i++)N(.02+Math.random()*.22,.04,.35,'bandpass',jit(620,.5),240,3,to);thump(0,.12,big?.7:.35,120,50,to)}),
+ thunder:quiet((x,z)=>{for(let i=0;i<7;i++)N(i*.012+Math.random()*.02,.05,.9,'highpass',jit(1500,.6),700,.7,blast_);N(0,.4,1,'lowpass',5200,260,.8,blast_);thump(0,.6,1,130,30,blast_);for(let i=0;i<14;i++)N(.04+Math.random()*.34,.02,.34,'bandpass',900+Math.random()*4200,900,4,blast_);N(.05,2.2,.55,'lowpass',420,70,1,wet,.05);thump(.12,1.4,.4,58,26,wet)}),
+ charged:quiet(()=>{play(bank('pew',4,PEW),.16,.55);thump(0,.18,.35,70,34)}),
+ press:quiet(()=>{for(const t of[.45,1,1.55,2.1,2.65]){clack(t,.6,.5);thump(t,.3,.9,90,36);N(t,.3,.3,'bandpass',3200,1200,3)}N(0,3.2,.14,'lowpass',340,240,1,null,.4);N(3.05,.5,.4,'highpass',3200,5200,.7,null,.03)}),
+ alien:quiet((x,z)=>{const to=from(x,z,14);play(bank('alien',4,ALIEN),1.05,jit(1,.06),to);play(bank('alien',4,ALIEN),.16,.85,wet)}),
  wisp:quiet((x,z)=>{const to=from(x,z,14);thump(0,.5,.8,120,34,to);N(0,.6,.7,'bandpass',1400,260,1,to);for(let i=0;i<7;i++)N(.05+Math.random()*.5,.12,.3,'bandpass',jit(1100,.5),600,8,to)}),
  crackle:quiet((x,z)=>{const to=from(x,z,12);for(let i=0;i<16;i++)N(Math.random()*.45,.025,.5,'highpass',2200+Math.random()*3500,1600,2,to);thump(0,.2,.5,190,60,to)}),
  bell:quiet((x,z)=>{const to=from(x,z,20);for(const[f,v]of[[164,.5],[328,.3],[392,.25],[655,.16],[985,.08]])thump(0,2.6,v,f,f*.995,to);N(0,.06,.6,'bandpass',2200,900,2,to);S.crash(x,z)}),

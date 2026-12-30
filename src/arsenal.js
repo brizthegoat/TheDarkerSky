@@ -12,8 +12,13 @@ Object.assign(GUNS,{
  sweeper:{name:'Street Sweeper',mag:12,res:72,rate:.26,body:26,head:40,kick:.05,spread:.085,reload:3.2,zoom:14,ads:9,move:.92,auto:true,pellets:8,range:20,snd:['shotgun',1.12],w:1},
  buzzcut:{name:'Buzzcut heavy MG',mag:120,res:360,rate:.05,body:38,head:84,kick:.011,spread:.042,reload:4.6,zoom:22,ads:6,move:.8,auto:true,snd:['lmg',1.14],w:1},
  thumper:{name:'Thumper launcher',mag:6,res:30,rate:.7,body:0,head:0,kick:.07,spread:0,reload:3.6,zoom:16,ads:10,move:.9,auto:false,launcher:true,snd:['shotgun',.74],w:1},
+ triad:{name:'Triad burst rifle',mag:27,res:189,rate:.36,gap:.058,burst:3,body:66,head:150,kick:.011,spread:.012,reload:2,zoom:30,ads:13,move:1,auto:false,w:2},
+ rivet:{name:'Rivet gun',mag:36,res:216,rate:.125,body:82,head:150,kick:.012,spread:.018,reload:2.6,zoom:20,ads:12,move:.98,auto:true,pierce:3,w:1.6},
+ widow:{name:'Widow crossbow',mag:1,res:36,rate:.4,body:900,head:2400,kick:.02,spread:.004,reload:1.25,zoom:34,ads:13,move:1.02,auto:false,splash:2.3,w:1.4},
+ hammer:{name:'Hammerfall rocket tube',mag:1,res:16,rate:.8,body:0,head:0,kick:.06,spread:0,reload:3,zoom:24,ads:8,move:.86,auto:false,launcher:'rocket',w:1},
+ cinder:{name:'Cinder flamethrower',mag:120,res:360,rate:.055,body:17,head:20,kick:.002,spread:.05,reload:3.6,zoom:12,ads:9,move:.9,auto:true,flame:true,range:8.5,wide:.3,pierce:6,w:1.2},
  lamp:{name:'The Lamplighter',mag:12,res:108,rate:.48,body:1000,head:1500,kick:.03,spread:.008,reload:2.4,zoom:20,ads:12,move:1,auto:false,splash:3.2,w:0},
- coil:{name:'Storm coil',mag:14,res:98,rate:.42,body:520,head:760,kick:.03,spread:.006,reload:2.6,zoom:20,ads:12,move:.98,auto:false,chain:5,w:.5}});
+ coil:{name:'Storm coil',mag:8,res:64,rate:.85,body:1500,head:1900,kick:.05,spread:.006,reload:2.6,zoom:20,ads:12,move:.98,auto:false,bolt:true,pierce:10,wide:.32,w:.5}});
 for(const[k,w]of Object.entries({smg:2,rifle:2,shotgun:2,ballista:2,lmg:1.5,ray:.6}))GUNS[k].w=w;
 /* f,b: receiver front and back. hg: handguard. bl,br: barrel length and radius */
 const SPECS={
@@ -28,6 +33,11 @@ const SPECS={
  sweeper:{f:.2,b:.16,h:.09,w:.06,m:'dark',hg:.12,hm:'metal',bl:.2,br:.017,mag:'drum',big:true,mz:.07,grip:-.11,fore:.27,stock:'wire',vents:4},
  buzzcut:{f:.26,b:.2,h:.1,w:.07,m:'metal',hg:.06,hm:'dark',bl:.4,br:.017,shroud:true,mag:'crate',mz:.1,grip:-.14,stock:'solid',kind:'belt',bipod:true,nose:.06},
  thumper:{f:.09,b:.14,h:.08,w:.056,m:'worn',hg:0,bl:.3,br:.03,cyl6:true,mag:'none',mz:.1,grip:-.1,fore:.3,stock:'solid',kind:'shell',still:true},
+ triad:{f:.17,b:.2,h:.08,w:.05,m:'olive',hg:.21,hm:'dark',bl:.17,br:.0115,mag:'curve',mz:.05,grip:-.09,stock:'solid',rail:true,vents:4,nose:.05},
+ rivet:{f:.18,b:.12,h:.1,w:.064,m:'metal',hg:0,bl:.11,br:.021,mag:'drum',big:true,mz:.03,grip:-.11,fore:.15,stock:'wire',nose:.02,air:true},
+ widow:{f:.2,b:.16,h:.05,w:.042,m:'worn',hg:.12,hm:'grip',bl:.03,br:.007,mag:'none',mz:0,grip:0,stock:'rifle',bow:true,kind:'shell',still:true},
+ hammer:{f:.14,b:.3,h:.07,w:.06,m:'olive',hg:0,bl:.42,br:.048,mag:'none',mz:.05,grip:-.06,fore:.2,stock:'none',kind:'shell',still:true,rocket:true},
+ cinder:{f:.16,b:.15,h:.07,w:.052,m:'worn',hg:.08,hm:'dark',bl:.3,br:.014,mag:'none',mz:0,grip:-.1,fore:.2,stock:'wire',tanks:true},
  lamp:{f:.17,b:.15,h:.08,w:.056,m:'brass',hg:.1,hm:'grip',bl:.2,br:.026,mag:'cell',mz:-.03,grip:-.1,stock:'rifle',nose:.04,globe:true},
  coil:{f:.18,b:.16,h:.085,w:.058,m:'brass',hg:0,bl:.3,br:.012,coils:true,mag:'cell',mz:-.02,grip:-.1,stock:'wood',nose:.03}};
 function buildSpec(s,g,u,K){const{B,tube,bore,guard,screw,irons,mag,slide,pump,cover}=K,MT={metal,dark,steel,worn,olive,brass,grip},m=MT[s.m],h=s.h,w=s.w,f=s.f,b=s.b,top=h*.55,end=f+s.hg;
@@ -40,6 +50,10 @@ function buildSpec(s,g,u,K){const{B,tube,bore,guard,screw,irons,mag,slide,pump,c
   if(s.fins)for(let i=0;i<s.fins;i++)tube(s.br*1.7,.005,worn,by,-(end+.02+i*.013));if(s.shroud){tube(.031,s.bl*.62,dark,by,-(end+s.bl*.3));for(let i=0;i<6;i++)for(const a of[0,1.05,2.1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.065,8),M.black);c.position.set(0,by,-(end+.03+i*.036));c.rotation.z=a;g.add(c)}}
   if(s.coils){for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.036-i*.003,.007,8,20),i%2?brass:arcM);t.position.set(0,by,-(end+.04+i*.042));g.add(t)}for(const x of[-1,1])rod(x*.03,by+.02,-end,x*.012,by+.012,-tip+.01,.004,steel,g);const t=new THREE.Mesh(new THREE.SphereGeometry(.02,14,10),arcM);t.position.set(0,by,-tip-.012);g.add(t)}
   if(s.globe){const q=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),M.glass);q.position.set(0,-h*.75,-(f+.045));q.scale.y=1.2;g.add(q);const e=new THREE.Mesh(new THREE.SphereGeometry(.026,12,9),arcM);e.position.copy(q.position);e.scale.y=1.7;g.add(e);for(const y of[-.06,.06]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.012,14),brass);c.position.set(0,-h*.75+y,-(f+.045));g.add(c)}tube(.036,.03,brass,h*.12,-(f+s.hg+.17));const z_=new THREE.Mesh(new THREE.CircleGeometry(.028,18),arcM);z_.position.set(0,h*.12,-(f+s.hg+.187));z_.rotation.y=Math.PI;g.add(z_)}
+  if(s.air){tube(.024,.2,red,top+.03,.02);tube(.027,.012,steel,top+.03,-.06);rod(.03,top+.03,.1,.04,-h*.1,.05,.006,M.rubber,g)}
+  if(s.bow){const z0=-(end-.02);for(const x of[-1,1]){let px=0,pz=z0;for(let i=1;i<=5;i++){const k=i/5,nx=x*.235*k,nz=z0+.115*k*k;rod(px,.012,pz,nx,.012,nz,.0105-.0012*i,i<2?steel:dark,g);px=nx;pz=nz}rod(px,.012,pz,0,.03,-.02,.0022,M.linen,g);tube(.013,.02,brass,.012,pz,g,px)}tube(.0055,.36,steel,.036,-.2,mag);const t=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.05,10),red);t.rotation.x=Math.PI/2;t.position.set(0,.036,-.39);mag.add(t)}
+  if(s.rocket){tube(.058,.1,worn,by,-tip+.05);tube(.055,.08,worn,by,b-.02);const c=new THREE.Mesh(new THREE.ConeGeometry(.036,.1,14),brass);c.rotation.x=-Math.PI/2;c.position.set(0,by,-tip-.03);mag.add(c);for(const q of[-.1,.12])tube(.053,.018,dark,by,q);tube(.047,.42,m,by,b*.2)}
+  if(s.tanks){for(const x of[-.036,.036]){tube(.034,.24,red,-h*.42-.05,.0,g,x);tube(.036,.012,steel,-h*.42-.05,-.09,g,x);tube(.036,.012,steel,-h*.42-.05,.08,g,x)}rod(0,-h*.4,-.12,0,by-.03,-(end+.2),.007,brass,g);tube(.024,.09,dark,by,-tip+.045);const e=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),M.ember);e.position.set(0,by-.035,-tip+.0);g.add(e);const q=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.16,14),red);q.position.set(0,-h*.42-.06,-.02);q.visible=false;mag.add(q)}
   if(s.cyl6){const c=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.13,18),dark);c.rotation.x=Math.PI/2;c.position.set(0,-h*.12,-f+.02);g.add(c);for(let i=0;i<6;i++){const q=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.135,12),brass);q.rotation.x=Math.PI/2;q.position.set(Math.cos(i*1.047)*.038,-h*.12+Math.sin(i*1.047)*.038,-f+.02);g.add(q)}}
   if(s.rail)for(let i=0;i<9;i++)B(.022,.007,.009,dark,0,top+.004,b*.5-i*.024);if(s.carry){B(.018,.016,.13,dark,0,top+.036,.0);for(const z of[-.055,.055])B(.014,.034,.016,dark,0,top+.018,z)}
   if(s.grip){const q=s.grip;slab3([[q,-h*.4],[q-.03,-h*.4-.115],[q-.077,-h*.4-.105],[q-.05,-h*.4]],.036,s.m==='dark'||s.m==='metal'?dark:grip,g,.008);guard(-q-.022,-h*.43);u.gz=-q+.035}else{guard(.045,-h*.44);u.gz=.15}
