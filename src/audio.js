@@ -67,8 +67,9 @@ const STEP_={
  metal:()=>sample(.36,(d,r)=>{hitNoise(d,r,0,2600,.004,.8);ring(d,r,0,[[96,.05,1.1],[318,.06,.5],[742,.05,.26],[1290,.03,.12]],1)})};
 const quiet=f=>(...a)=>{if(ac)f(...a)};
 const S={
- shot:quiet((id,to)=>{if(id==='ray'){N(0,.35,.35,'bandpass',2600,260,3,to);thump(0,.3,.5,230,38,to);N(.02,.5,.14,'highpass',5000,2500,1,to);N(0,.7,.3,'lowpass',1800,200,1,wet);return}
-   const g=GUNFIRE[id]||GUNFIRE.pistol,b=bank('gun-'+id,3,()=>gunshot(g));play(b,g.vol,jit(1,.035),to||blast_);if(!to)play(b,g.vol*.35,.9,wet)}),
+ shot:quiet((id,to)=>{if(id==='coil'){N(0,.05,.9,'highpass',2500,1800,1,to);thump(0,.35,.8,150,34,to);for(let i=0;i<9;i++)N(.01+Math.random()*.3,.03,.35,'bandpass',900+Math.random()*3600,700,4,to);N(0,.8,.4,'lowpass',2200,180,1,wet);return}
+   if(id==='ray'){N(0,.35,.35,'bandpass',2600,260,3,to);thump(0,.3,.5,230,38,to);N(.02,.5,.14,'highpass',5000,2500,1,to);N(0,.7,.3,'lowpass',1800,200,1,wet);return}
+   const q=(GUNS[id]||{}).snd||[GUNFIRE[id]?id:'pistol',1],g=GUNFIRE[q[0]],b=bank('gun-'+q[0],3,()=>gunshot(g));play(b,g.vol,jit(q[1],.035),to||blast_);if(!to)play(b,g.vol*.35,.9,wet)}),
  dry:quiet(()=>clack(0,.16,1.5)),
  magOut:quiet(()=>{clack(0,.16,.9);N(.03,.11,.08,'bandpass',1500,900,2)}),
  magIn:quiet(()=>{N(0,.05,.07,'bandpass',900,1600,2);clack(.05,.26,.75);thump(.05,.07,.25,150,70)}),
@@ -92,6 +93,9 @@ const S={
  snarl:quiet((x,z)=>throat({dur:.5,f:[jit(130,.15),jit(185,.15),90],vol:.85,breath:.9,rough:34,growl:.28,size:1.04,att:.08},from(x,z,7))),
  die:quiet((x,z)=>{const to=from(x,z,8);throat({dur:jit(.75,.2),f:[jit(150,.2),jit(115,.2),52],vol:.65,breath:1,rough:26,growl:.2,att:.06},to);thump(.45,.14,.3,95,45,to)}),
  wood:quiet((x,z)=>{const to=from(x,z,14);N(0,.035,1.8,'bandpass',jit(1500,.2),800,1.5,to);N(.03,.16,1.6,'bandpass',jit(620,.2),260,3,to);for(let i=0;i<5;i++)N(.03+Math.random()*.2,.018,.3,'bandpass',900+Math.random()*2200,900,5,to);thump(0,.1,.6,170,70,to)}),
+ bell:quiet((x,z)=>{const to=from(x,z,20);for(const[f,v]of[[164,.5],[328,.3],[392,.25],[655,.16],[985,.08]])thump(0,2.6,v,f,f*.995,to);N(0,.06,.6,'bandpass',2200,900,2,to);S.crash(x,z)}),
+ stone:quiet((x,z)=>{const to=from(x,z,14);N(0,1.2,.5,'lowpass',420,160,1,to,.2);thump(.9,.4,.8,70,34,to);thump(0,1.8,.35,98,99,to)}),
+ scrap:quiet((x,z)=>{const to=from(x,z,10);for(const t of[0,.16,.34]){clack(t,.5,.55+Math.random()*.3,to);thump(t,.1,.5,170,80,to);N(t,.12,.3,'bandpass',1900+Math.random()*900,900,5,to)}}),
  plank:quiet((x,z)=>play(bank('plank',4,PLANK),1.5,jit(.95,.07),from(x,z,9))),
  rocks:quiet((x,z)=>play(bank('rocks',4,STONES),1.3,jit(1,.1),from(x,z,9))),
  leaves:quiet((x,z)=>{const to=from(x,z,14);for(let i=0;i<4;i++)setTimeout(()=>ac&&play(bank('step-leaf',6,STEP_.leaf),1,jit(1.1,.2),to),i*90)}),

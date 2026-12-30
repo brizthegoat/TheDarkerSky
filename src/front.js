@@ -116,7 +116,7 @@ floor(40,20,tint(M.mud,0xb8a898),0,-46,.014,5);
  for(const s of[-1,1]){box(1.3,1.4,1.4,M.stone,X+s*3.3,.6,Zc);collider(1.3,0,9,1.4,X+s*3.3,Zc,TALL)}collider(6,0,9,.6,X,Zc,TALL);
  const pt=canvasTex(256,(g,s)=>{const k=g.createRadialGradient(128,128,4,128,128,126);k.addColorStop(0,'#dff8ff');k.addColorStop(.25,'#4fbfe8');k.addColorStop(.7,'#12405e');k.addColorStop(1,'#020a12');g.fillStyle=k;g.fillRect(0,0,s,s);g.lineWidth=5;for(let i=0;i<7;i++){g.strokeStyle='rgba(190,240,255,.35)';g.beginPath();for(let t=0;t<40;t++){const a=i*.9+t*.13,r=t*3.1;g.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}g.stroke()}});
  const p=put(new THREE.CircleGeometry(2.9,40),new THREE.MeshBasicMaterial({map:pt}),X,2.1,Zc+.1);p.userData.live=true;p.castShadow=false;p.scale.y=1.12;building.ticks.push(t=>{p.rotation.z=-t*.35});glowAt(X,2.4,Zc+2.4,0x5fc8ff,2,17,.2);
- cyl(4.6,5,.24,M.stone,X,.12,Zc+3.6,null,32).castShadow=false;collider(6.6,0,.24,8,X,Zc+3.6);
+ cyl(4.6,5,.07,M.stone,X,.035,Zc+3.6,null,32).castShadow=false;
  for(let i=0;i<8;i++){const a=i/8*TAU+.4,x=X+Math.cos(a)*9.5,z=-46+Math.sin(a)*6.6,h=2.2+sr()*1.6;if(Math.abs(x)<3)continue;const b=box(1,h,.55,M.stone,x,h/2,z);b.rotation.set((sr()-.5)*.12,-a+Math.PI/2,(sr()-.5)*.16);box(.1,.7,.04,M.rune,x+(X-x)*.035,h*.6,z+(-46-z)*.05).rotation.y=-a-Math.PI/2;collider(1.1,0,9,1.1,x,z,{noClimb:true,shot:h})}
  for(const[x,z]of[[-15,-41.5],[15,-41.5],[-17.5,-49],[17.5,-49],[-12,-55],[12,-55]]){for(let i=0;i<5;i++){const c=put(new THREE.ConeGeometry(.16+sr()*.14,1+sr()*1.3,5),M.rune,x+(sr()-.5)*.9,.5,z+(sr()-.5)*.9);c.rotation.set((sr()-.5)*.7,sr(),(sr()-.5)*.7);c.castShadow=false}glowAt(x,1.2,z,0x5fc8ff,1.1,9,.15);collider(1,0,1.2,1,x,z)}
  /* scaffolds, rails and carts */
