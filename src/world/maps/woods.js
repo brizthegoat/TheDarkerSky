@@ -11,6 +11,7 @@ import { entry } from '../entries.js';
 import { TALL, beginArea, box, building, collider, cyl, endArea, floor, glowAt, group, orb, put, rod, soft } from '../kit.js';
 import { cot, tent } from './front-kit.js';
 import { HILLS, bed, bottle, flat, gable, mug, picture, plate, post, shelf } from './home.js';
+import { buildPassages } from './passages.js';
 import { WX, WZ, logs, shack, wx, wz } from './woods-kit.js';
 import { buildWoodsPlaces } from './woods-places.js';
 import {
@@ -248,7 +249,7 @@ export function buildWoods() {
     name: 'woods',
     bare: 'leaf',
     title: 'The war woods',
-    bounds: [-97, 97, -63, 51],
+    bounds: [-97, 97, -91, 51],
     pois: [
       ['Drop point', 0, 38],
       ['Cabins', -46, 6],
@@ -710,9 +711,9 @@ export function buildWoods() {
     sign(['THE FRONT'], 2.6, 0.6, '#5a4630', '#d8cfae', x, 3.45, z + 0.05, 0);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) sandbags(x + s * 3.6, z + i * 1.1, 1.4, 4, Math.PI / 2, 0, true);
     lantern(-2.4, 2.4, z + 0.3, 1.2, 12);
-    collider(9, 0, 9, 0.5, x, -61.8, TALL);
+    for (const s of [-1, 1]) collider(3, 0, 9, 0.5, x + s * 3.4, -61.8, TALL);
     door({ name: 'black roots', quest: true, x: 0, z: -57.4, w: 5.2, d: 0.9, cost: 0, look: 'roots' });
-    box(9, 3.4, 0.2, M.void, x, 1.7, -61.6);
+    door({ name: 'iron gate to the front', way: true, x: 0, z: -60.72, w: 3, d: 0.2, cost: 2000, look: 'gate', tall: 2.35, m: M.black });
   }
   /* where they come from: burrows under roots and holes in the thicket */
   for (const [x, z, ry] of [
@@ -734,7 +735,7 @@ export function buildWoods() {
   door({ name: 'barricade to the wire', x: wx(14), z: wz(5), w: 4, d: 0.9, cost: 1500, look: 'debris' });
   building.links = [
     { x: 34.4, z: -28.4, to: 0, via: 'tunnel', arr: [34.4, -24.6, Math.PI] },
-    { x: 0, z: -59.4, to: 1, via: 'walk', arr: [0, -55, Math.PI], name: 'push on to the front' },
+    { x: 0, z: -61, to: 1, via: 'walk', pass: true, arr: [0, -55, Math.PI] },
   ];
   for (const [x, z, s, o] of [
     [0, 34, 22, 0.12],
@@ -748,5 +749,6 @@ export function buildWoods() {
     [16, 16, 22, 0.12],
   ])
     mist(x, z, s, 0x9fb4ae, o);
+  buildPassages(2);
   endArea();
 }

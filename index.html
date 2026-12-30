@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.22';
+window.GAME_VERSION = '0.23';
 (() => {
 const FILES = {
   '.': 'main',
@@ -22,7 +22,7 @@ const FILES = {
   'render/people': 'animate body motion person',
   'ui': 'gunart hud leaderboard map menus modmenu overlay scoreboard session settings',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips',
-  'world/maps': 'front front-halls front-kit front-outer funland funland-lot home woods woods-kit ruin woods-places',
+  'world/maps': 'front front-halls front-kit front-outer funland funland-lot passages home woods woods-kit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));

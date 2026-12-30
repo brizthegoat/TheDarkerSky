@@ -177,3 +177,9 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Models and photographed surfaces from Poly Haven (CC0, see `assets/CREDITS.txt`), loaded before the maps are built. A model that does not load falls back to the code-built prop
 - Funland back lot: Gallows Drop, Flying Coffins, Drowned Man, bumper cars that kill, balloon and bottle stalls, paid duck rounds, strongman hammer, prize wheel
 - Mister Grin the clown: pies, mallet shock wave you jump, exploding balloons, a charge, helpers at two thirds and one third of his health
+
+## Added in Phase 6 (0.23)
+- Woods to front and front to Funland are walked, both ways, without a fade: `world/maps/passages.js`. Each passage is built the same on both maps and the game changes maps in the middle. Home to woods stays the truck or the teleporter
+- Behind the black roots is an iron gate for 2,000 points. The stone in the gate at the dig sinks away once it is awake
+- With two players the grate in the middle opens when both are round the corner. Zombies in the passage come along, the rest respawn
+- Every map says once per game why you are there (`STORY` in `data/places.js`)

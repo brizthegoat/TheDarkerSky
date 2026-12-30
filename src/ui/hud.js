@@ -1,6 +1,7 @@
 /* Everything on screen while you play */
 import { cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
+import { msg } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import {
@@ -25,10 +26,15 @@ import {
   slots,
   stashOpen,
   tunnelOpen,
+  draft,
+  quest,
+  runId,
+  shade,
+  trip,
 } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
-import { TITLES } from '../data/places.js';
+import { STORY, TITLES } from '../data/places.js';
 import { boxCost, boxName, nearBox } from '../economy/box.js';
 import { perkIcon, perkNear } from '../economy/perks.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
@@ -50,10 +56,31 @@ import { PCOL, bigMap, maps, miniMap, seenAt, takeMap, toggleMap } from './map.j
 import { DOORS, doorNear } from '../world/doors.js';
 import { entryNear } from '../world/entries.js';
 import { TRUCK } from '../world/maps/home.js';
+import { passAt } from '../world/maps/passages.js';
 import { linkNear, truckNear } from '../world/travel.js';
 
 const tagV = new THREE.Vector3();
 let mapWait = 0;
+/* tells you once per game, on every map, why you are there. Coming out of a passage also shows the name of the map */
+const told = new Set();
+let storyT = 0,
+  roofed = false;
+function story(dt) {
+  if (!draft) return;
+  const inside = passAt(my());
+  if (roofed && !inside) msg(TITLES[area], 3500);
+  roofed = !!inside;
+  const k = runId + '-' + area;
+  if (inside || shade > 0.1 || trip > 0 || told.has(k)) return void (storyT = 0);
+  if ((storyT += dt) < 4.5) return;
+  told.add(k);
+  msg(STORY[area], 9000);
+}
+/* the next map is drawn once while its gate opens, so that walking into it does not stutter */
+function readAhead() {
+  const n = area === 2 && DOORS.some(d => d.way && d.open) ? 1 : area === 1 && quest.open ? 3 : -1;
+  if (n > 0 && !maps[n]) takeMap(n);
+}
 export function hudTick(dt) {
   const p = my(),
     o = P[1 - me];
@@ -61,6 +88,8 @@ export function hudTick(dt) {
     mapWait = 0;
     takeMap(area);
   }
+  story(dt);
+  readAhead();
   if (mapOpen && (paused || (p.dead && 0))) toggleMap(false);
   hudTick.t = (hudTick.t || 0) - dt;
   if (hudTick.t <= 0) {
@@ -331,17 +360,14 @@ export function hud() {
         : 'Press ' + keyName(cfg.key.use) + ' to put it together';
   else if (linkNear(p) >= 0) {
     const l = AREAS[area].links[linkNear(p)];
-    t =
-      l.via === 'walk' || l.via === 'gate'
-        ? 'Press ' + keyName(cfg.key.use) + ' to ' + l.name
-        : !tunnelOpen
-          ? area
-            ? 'Press ' + keyName(cfg.key.use) + ' to clear the tunnel home: 1000 points'
-            : 'A storm cellar, bolted from the other side'
-          : 'Press ' +
-            keyName(cfg.key.use) +
-            ' to take the tunnel ' +
-            (area ? 'home' : 'back to ' + (lastWar === 1 ? 'the front' : 'the war woods'));
+    t = !tunnelOpen
+      ? area
+        ? 'Press ' + keyName(cfg.key.use) + ' to clear the tunnel home: 1000 points'
+        : 'A storm cellar, bolted from the other side'
+      : 'Press ' +
+        keyName(cfg.key.use) +
+        ' to take the tunnel ' +
+        (area ? 'home' : 'back to ' + (lastWar === 1 ? 'the front' : 'the war woods'));
   } else if (wallNear(p) >= 0) {
     const w = AREAS[area].guns[wallNear(p)],
       h = slots.some(s => s.id === w.id);

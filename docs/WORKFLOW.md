@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: 6.** 0.20 is promoted. On branch `phase-6-models-and-park`, waiting for the owner to promote: 0.21 (Poly Haven models and surfaces) and 0.22 (Funland back lot, rides, games, clown boss), both asked for by the owner on December 30, 2026.
-**Live game (`main`): 0.20**. Commits to go back to: `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Active phase: 6.** 0.22 is promoted. On branch `phase-6-walk-through`, waiting for the owner to promote: 0.23 (walking from the woods to the front and from the front to Funland, and why you go there). After that the owner picks the next item from the phase 6 list.
+**Live game (`main`): 0.22**. Commits to go back to: `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 

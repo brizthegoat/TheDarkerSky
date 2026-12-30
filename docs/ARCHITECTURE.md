@@ -125,7 +125,7 @@ In `src/core/state.js`:
 | `flashT` | `setFlashT` | `economy/powerups.js`, `render/view.js` |
 | `draft` | `setDraft` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js`, `world/travel.js` |
 | `tripTo` | `setTripTo` | `world/trips.js` |
-| `tripVia` | `setTripVia` | `net/messages.js`, `world/trips.js` |
+| `tripVia` | `setTripVia` | `net/messages.js`, `world/arrive.js`, `world/trips.js` |
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
 | `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js` |
@@ -227,6 +227,7 @@ In `src/core/events.js`. An unknown name is an error.
 | Event | Sent when | Listeners |
 |---|---|---|
 | `message` | `msg(text, ms)`: the big line on screen | `ui/overlay.js` |
+| `area:slip` | Everybody walked through a passage: things in it move over by this much | `player/avatars.js` |
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
@@ -415,6 +416,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
+- `passages.js` The two passages you walk through between maps, built the same on both sides
 - `funland.js` Map 3: Hollow Pines Funland
 - `home.js` Map 0: your house, the street and the woods behind it
 - `ruin.js` What the bombs left of the street: burning roofs, smoke over the houses, splinters everywhere

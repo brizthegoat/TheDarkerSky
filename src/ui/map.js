@@ -45,6 +45,8 @@ export function takeMap(n) {
   scene.children.forEach(o => {
     if (o !== a.group && !o.isLight) hide_(o);
   });
+  const shown_ = a.group.visible;
+  a.group.visible = true;
   a.group.traverse(o => {
     if (
       o.isSprite ||
@@ -75,7 +77,9 @@ export function takeMap(n) {
   POOL.forEach((q, i) => (q.l.intensity = ls[i]));
   torch.visible = true;
   hid.forEach(o => (o.visible = true));
+  if (!shown_) renderer.compile(scene, c);
   a.chunks.forEach((q, i) => (q.visible = vis[i]));
+  a.group.visible = shown_;
   const e = document.createElement('canvas');
   e.width = w;
   e.height = h;

@@ -70,7 +70,7 @@ import { useDeep, warp } from '../quests/station9.js';
 import { flyBlade, sparkRing } from '../render/effects.js';
 import { fireball } from '../render/explosions.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
-import { enterArea } from '../world/arrive.js';
+import { enterArea, slip } from '../world/arrive.js';
 import { buyDoor, openDoor } from '../world/doors.js';
 import { rideLink, rideTruck } from '../world/travel.js';
 import { tripSound } from '../world/trips.js';
@@ -220,8 +220,10 @@ export function guestMessage(d) {
   if (Array.isArray(d.bl) && d.bl.length === BUILDS.length) setBuilds(d.bl);
   if (typeof d.run === 'string') setRunId(d.run.slice(0, 20));
   if (Number.isInteger(d.area) && AREAS[d.area] && d.area !== area) {
-    for (const id of [...Z.keys()]) dropZombie(id);
-    enterArea(d.area);
+    if (d.trip > 0 || !slip(d.area)) {
+      for (const id of [...Z.keys()]) dropZombie(id);
+      enterArea(d.area);
+    }
   }
   if (d.trip > 0 && !(trip > 0)) tripSound();
   setTrip(+d.trip || 0);
