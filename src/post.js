@@ -1,0 +1,19 @@
+/* ---------- the camera: light bleeds round bright things, shadows go cold, edges fall off, a little film grain ---------- */
+const lens=(()=>{const gl=renderer.getContext();if(!renderer.capabilities.isWebGL2||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))return{off:true};
+  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),tri=new THREE.Mesh(new THREE.PlaneGeometry(2,2));tri.frustumCulled=false;qs.add(tri);const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mat=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,toneMapped:false});
+  const pick=mat({t:{value:null},px:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)c+=min(texture2D(t,v+vec2(x,y)*px).rgb,vec3(12.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.72,1.5,l),1.);}');
+  const blur=mat({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.2270;c+=(texture2D(t,v+d*1.3846).rgb+texture2D(t,v-d*1.3846).rgb)*.3162;c+=(texture2D(t,v+d*3.2308).rgb+texture2D(t,v-d*3.2308).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
+  const last=mat({t:{value:null},b:{value:null},b2:{value:null},e:{value:1},s:{value:0},hurt:{value:0}},`uniform sampler2D t,b,b2;uniform float e,s,hurt;
+   vec3 fit(vec3 x){vec3 a=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return a/q;}
+   void main(){vec2 q=v-.5;float r=dot(q,q);vec3 c=texture2D(t,v).rgb;c+=texture2D(b,v).rgb*.34+texture2D(b2,v).rgb*.42;c*=e/.6;
+    c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=fit(c);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);
+    float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.32,l))*.55);c=mix(c,c*vec3(1.05,1.0,.93),smoothstep(.35,.9,l)*.5);c=mix(vec3(l),c,1.04-hurt*.6);
+    c*=1.-smoothstep(.16,.62,r)*.4;c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),.05);
+    c+=(fract(sin(dot(gl_FragCoord.xy+s*61.7,vec2(12.9898,78.233)))*43758.5453)-.5)*.022*(1.-l*.7);gl_FragColor=vec4(c,1.);}`);
+  let A=null,B=null,w=0,h=0,sm=-1;const sz=new THREE.Vector2(),opt={type:THREE.HalfFloatType,depthBuffer:false};
+  function size(){renderer.getDrawingBufferSize(sz);const s=GFX.view<100?2:4;if(A&&sz.x===w&&sz.y===h&&s===sm)return;w=sz.x;h=sz.y;sm=s;for(const r of A?[A,...B]:[])r.dispose();A=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:s});B=[4,4,16,16].map(k=>new THREE.WebGLRenderTarget(Math.max(2,w/k|0),Math.max(2,h/k|0),opt))}
+  const pass=(m,to)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(qs,qc)};
+  return{draw(){size();renderer.setRenderTarget(A);renderer.render(scene,cam);const sh=renderer.shadowMap.needsUpdate;renderer.shadowMap.needsUpdate=false;pick.uniforms.t.value=A.texture;pick.uniforms.px.value.set(1/w,1/h);pass(pick,B[0]);
+    for(const[a,b]of[[B[0],B[1]],[B[2],B[3]]]){if(a===B[2]){blur.uniforms.t.value=B[0].texture;blur.uniforms.d.value.set(1/B[0].width,0);pass(blur,B[2])}for(let i=0;i<(a===B[2]?2:1);i++){blur.uniforms.t.value=a.texture;blur.uniforms.d.value.set(1/a.width,0);pass(blur,b);blur.uniforms.t.value=b.texture;blur.uniforms.d.value.set(0,1/a.height);pass(blur,a)}}
+    const u=last.uniforms;u.t.value=A.texture;u.b.value=B[0].texture;u.b2.value=B[2].texture;u.e.value=renderer.toneMappingExposure;u.s.value=Math.random();const p=P[me];u.hurt.value=running&&p?clamp((45-p.hp)/45,0,1):0;pass(last,null)}}})();
+function draw(){lens.off?renderer.render(scene,cam):lens.draw()}

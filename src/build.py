@@ -27,6 +27,7 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div class="a" id="msg" style="left:0;right:0;top:18%;text-align:center;font-size:34px;color:#d9482b"></div>
 <div class="a" id="hurt" style="inset:0;box-shadow:inset 0 0 160px 60px #8b0000;opacity:0"></div>
 </div>
+<div class="a" id="pie" style="inset:0;opacity:0;background:radial-gradient(circle at 30% 30%,#fff3e2 0 16%,transparent 24%),radial-gradient(circle at 72% 26%,#ffe0ee 0 13%,transparent 21%),radial-gradient(circle at 54% 64%,#fff6ea 0 24%,transparent 33%),radial-gradient(circle at 16% 76%,#ffd6ea 0 12%,transparent 19%),radial-gradient(circle at 86% 78%,#fff3e2 0 14%,transparent 22%)"></div>
 <div class="a" id="flash" style="inset:0;background:#fff4d8;opacity:0"></div>
 <div id="scope" hidden></div>
 <div class="a" id="boss" hidden style="left:50%;top:44px;transform:translateX(-50%);width:min(520px,70vw);text-align:center;font-size:18px;color:#d8cfae"><span id="bossname"></span><div style="height:10px;background:rgba(0,0,0,.6);border:1px solid #6a5a3a;margin-top:4px"><div id="bosshp" style="height:100%;background:#a02a1c"></div></div></div>

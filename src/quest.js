@@ -65,13 +65,13 @@ function questTick(dt){if(!quest.w.length)rollW();
   if(quest.wake>0&&!quest.open){const near_=P.some(p=>p.on&&!p.down&&!p.dead&&near(p,GATE,24));if(near_)quest.wake+=dt;if(toSpawn<4)toSpawn+=6;if(quest.wake>=WAKETIME){quest.open=1;quest.wake=0;toSpawn=Math.min(toSpawn,6);both('zap');tellAll('The gate stands open. You can hear an organ playing on the other side');for(const p of P)if(p.on)gain(p,5000);flow(P.filter(p=>p.on));dropLeft++;addDrop(0,-43,'ammo')}}
   /* fog banks */haze.next-=dt;haze.on-=dt;if(haze.next<=0){haze.next=rnd(100,210);haze.on=rnd(35,60)}}
 /* leaving or wiping in the middle sends things back a step, never further */
-function questReset(){if(quest.boss===1){quest.boss=0;quest.hp=0;questTick.seen=false}if(!quest.open)quest.wake=0}
+function questReset(){if(fun.s===1){fun.s=0;fun.w=0}if(quest.boss===1){quest.boss=0;quest.hp=0;questTick.seen=false}if(!quest.open)quest.wake=0}
 function questBlast(at,r){if(area===1&&!quest.st[1]&&Math.hypot(at.x-BELL[0],at.z-BELL[1])<r){quest.st[1]=1;both('bell',BELL[0],BELL[1]);tellAll('The bell cracks open. There was something inside it')}}
 function questDraw(){lanM.forEach((g,i)=>{const on=quest.lan[i]>0||quest.lit>0,k=quest.lit?1:quest.lan[i]/LANTIME;g.userData.f[0].visible=g.userData.f[1].visible=on;if(on){const s=2.6*(.45+k*.55)*(1+Math.sin(worldT*9+i)*.05);g.userData.f[1].scale.set(s,s,1)}});
   wM.forEach(m=>m.visible=false);quest.w.forEach(q=>{const m=wM[q.i],s=WPARTS[q.i].spots[q.s];m.visible=true;m.position.set(s[0],0,s[1]);m.rotation.y=s[2];m.getObjectByName('good').visible=!q.got;m.getObjectByName('bad').visible=!!q.got});benchGun.visible=!!quest.built;
   floodM.forEach((g,i)=>{const flick=quest.boss===1&&Math.sin(worldT*23+i*2)*Math.sin(worldT*7.1+i)>.55;g.visible=!!quest.power&&!flick;floodL[i].power=quest.power&&!flick?2.6:0});
   stoneM.forEach((g,i)=>{g.visible=quest.st[i]===1;g.rotation.y=worldT;g.position.y=.75+Math.sin(worldT*1.8)*.07});setM.forEach((g,i)=>{g.visible=!!quest.placed;g.rotation.y=worldT*(i-1||.6)*(quest.wake>0?4:1)});
-  const boss=quest.boss===1&&quest.hp>0&&area===2,wake=quest.wake>0&&area===1;$('boss').hidden=mapOpen||!(boss||wake);$('bossname').textContent=boss?'The Gatekeeper':'The gate is waking';$('bosshp').style.width=(boss?quest.hp:quest.wake/WAKETIME)*100+'%';$('bosshp').style.background=boss?'#a02a1c':'#3f9fc4'}
+  const boss=quest.boss===1&&quest.hp>0&&area===2,show=area===3&&fun.s===1,wake=quest.wake>0&&area===1;$('boss').hidden=mapOpen||!(boss||wake||show);$('bossname').textContent=boss?'The Gatekeeper':show?(fun.w>3?'Mister Grin, the ringmaster':'The show: act '+fun.w+' of 3'):'The gate is waking';$('bosshp').style.width=(boss?quest.hp:show?fun.h:quest.wake/WAKETIME)*100+'%';$('bosshp').style.background=boss||show?'#a02a1c':'#3f9fc4'}
 /* ---------- what to do now ---------- */
 function goalText(p){if(!draft)return'';
   if(area===0){if(quest.st[2]===1)return'Pick up the stone by the fireplace';if(hearthNear(p)||quest.st[1]===2&&!quest.st[2])return'Search behind the fireplace in your living room';
@@ -102,7 +102,8 @@ function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area
  ['HOLLOW PINES FUNLAND','',0],
  ['Collect the seven tickets','Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',fun.t.every(Boolean),fun.t.filter(Boolean).length+' of 7'],
  ['Trade them in','The prize booth at the north end gives the whole team a random perk for every two tickets.',fun.n>=3],
- ['TO BE CONTINUED','The big top is getting ready for its show. This part is still being built.',0]]}
+ ['See the show','With all seven tickets found, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. He throws exploding pies, so keep moving. Beat him for the Jester cannon.',fun.s===2],
+ ['TO BE CONTINUED','Something is climbing around in the trees behind the park. The next map is not built yet.',0]]}
 function showGuide(on){$('guide').hidden=!on;$('main').hidden=on;if(!on)return;const l=$('guidelist');l.textContent='';let next=true,n=0;guideSteps().forEach(([t,d,ok,c])=>{if(ok===0){const h=document.createElement('p');h.style.cssText='color:#d9482b;font-weight:700;margin:14px 0 2px';h.textContent=t;l.appendChild(h);if(d){const p=document.createElement('p');p.textContent=d;l.appendChild(p)}return}
   n++;const b=document.createElement('details'),s=document.createElement('summary'),now=running&&!ok&&next;if(now){next=false;b.open=true}s.textContent=(running&&ok?'\u2713 ':'')+n+'. '+t+(c?' ('+c+')':'')+(now?'  \u2190 you are here':'');if(running&&ok)s.style.color='#7fae6a';b.appendChild(s);const p=document.createElement('p');p.textContent=d;b.appendChild(p);l.appendChild(b)})}
 $('guidebtn').onclick=()=>showGuide(true);$('guidedone').onclick=()=>showGuide(false);$('guidebtn2').onclick=()=>{showSettings(false);showGuide(true)};

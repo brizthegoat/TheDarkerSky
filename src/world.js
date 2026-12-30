@@ -47,7 +47,7 @@ const M={
  glass:new THREE.MeshStandardMaterial({color:0x26384a,transparent:true,opacity:0.28,roughness:0.08,metalness:0.3,depthWrite:false}),
  lamp:new THREE.MeshBasicMaterial({color:0xffdc9c,toneMapped:false}),night:new THREE.MeshBasicMaterial({color:0x2a4468}),pane:std({color:0x0d141c,roughness:0.12,metalness:0.4}),
  lit:new THREE.MeshBasicMaterial({color:0xd08a3a,toneMapped:false}),ember:new THREE.MeshBasicMaterial({color:0xff6a1c,toneMapped:false}),redlit:new THREE.MeshBasicMaterial({color:0xf0301c,toneMapped:false}),rune:new THREE.MeshBasicMaterial({color:0x3fb4ea,toneMapped:false}),
- needles:std({map:needleTex,alphaTest:0.35,side:THREE.DoubleSide,roughness:1,color:0xb4a88c}),tuft:std({map:grassTex,alphaTest:0.4,side:THREE.DoubleSide,roughness:1,color:0x8b8a6c}),deadTuft:std({map:grassTex,alphaTest:0.4,side:THREE.DoubleSide,roughness:1,color:0xa88f68})
+ needles:std({map:needleTex,alphaTest:0.35,side:THREE.DoubleSide,roughness:1,color:0xb4a88c}),tuft:std({map:grassTex,alphaTest:0.4,side:THREE.DoubleSide,roughness:1,color:0x55583f}),deadTuft:std({map:grassTex,alphaTest:0.4,side:THREE.DoubleSide,roughness:1,color:0x6e5c42})
 };
 /* leaf cards are lit the same from both sides, otherwise half of them turn black */
 for(const m of[M.needles,M.tuft,M.deadTuft]){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))};m.customProgramCacheKey=()=>'leaf'}

@@ -21,7 +21,7 @@ function useDeep(pi){const p=P[pi];if(p.down||p.dead)return;const l=liftAt(p),i=
   if(vaultNear(p)){if(deep.p)pi===me?takeGun('coil'):send({t:'gift',gun:'coil'});return}
   if(trapNear(p)&&deep.p&&deep.t<=0&&deep.c<=0){if(p.points<1000)return say(pi,'You need 1000 points');p.points-=1000;deep.t=22;deep.c=70;both('zap')}}
 function warp(g){const p=my();p.x=g[0];p.z=g[1];p.yaw=g[2]===undefined?p.yaw:g[2];p.y=0;mv.vx=mv.vz=0;mv.mantle=null;shadeT=2.2;shade=1;S.lift()}
-function deepTick(dt){if(!deepTick.on){deepTick.on=true;deep.s=FUSES.map(q=>Math.random()*q.length|0)}if(deep.c>0)deep.c-=dt;if(deep.t>0){deep.t-=dt;for(const z of[...Z.values()])if(z.kind!==KEEPER&&Math.abs(z.x)<9.8&&Math.abs(z.z-114)<1.6&&area===1){z.gib='bolt';hitZ(z,1e5*(z.kind===BRUTE?.02:1),P.find(q=>q.on),20,false,'bolt')}}}
+function deepTick(dt){if(!deepTick.on){deepTick.on=true;deep.s=FUSES.map(q=>Math.random()*q.length|0)}if(deep.c>0)deep.c-=dt;if(deep.t>0){deep.t-=dt;for(const z of[...Z.values()])if(z.kind<KEEPER&&Math.abs(z.x)<9.8&&Math.abs(z.z-114)<1.6&&area===1){z.gib='bolt';hitZ(z,1e5*(z.kind===BRUTE?.02:1),P.find(q=>q.on),20,false,'bolt')}}}
 /* the light changes when you go under */
 let under_=false;function deepDraw(dt){fuseM.forEach((m,i)=>{const q=FUSES[i][deep.s[i]];m.visible=!deep.f[i];m.position.set(q[0],.05+Math.sin(worldT*2+i)*.03,q[1])});fuseIn.forEach(m=>m.visible=!!deep.p);vaultGun.visible=!!deep.p;vaultGun.rotation.y=worldT;const lid=vaultG.children;lid.forEach((m,i)=>{if(i)m.visible=!deep.p});
   if(deep.t>0&&area===1&&(deepDraw.n=(deepDraw.n||0)-dt)<=0){deepDraw.n=.06;for(let i=0;i<2;i++)arcTo(new THREE.Vector3(-9.8,.6+rnd(0,2.7),114),new THREE.Vector3(9.8,.6+rnd(0,2.7),114))}
