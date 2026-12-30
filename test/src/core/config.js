@@ -1,0 +1,98 @@
+/* Controls: the list of actions, what they are bound to, and saving that */
+
+/* rebindable controls, saved per browser */
+export const ACTIONS = [
+  ['forward', 'Move forward', 'KeyW', -1],
+  ['back', 'Move back', 'KeyS', -1],
+  ['left', 'Move left', 'KeyA', -1],
+  ['right', 'Move right', 'KeyD', -1],
+  ['fire', 'Shoot', 'Mouse0', 7],
+  ['aim', 'Aim down sights', 'Mouse2', 6],
+  ['jump', 'Jump / double jump', 'Space', 0],
+  ['sprint', 'Sprint', 'ShiftLeft', 10],
+  ['crouch', 'Crouch / slide', 'KeyC', 1],
+  ['dive', 'Tap: dive. Hold: lie down', 'KeyQ', 4],
+  ['swap', 'Switch gun', 'Digit1', 3],
+  ['melee', 'Melee', 'KeyF', 11],
+  ['reload', 'Reload', 'KeyR', 2],
+  ['use', 'Use / revive', 'KeyE', 2],
+  ['nade', 'Grenade', 'KeyG', 5],
+  ['monkey', 'Monkey bomb', 'KeyT', 14],
+  ['score', 'Score and objective (hold)', 'Tab', 12],
+  ['shield', 'Raise or lower the shield', 'KeyX', 15],
+  ['ping', 'Ping what you look at', 'Mouse1', -1],
+  ['view', 'First / third person', 'KeyV', 8],
+  ['map', 'Map', 'KeyM', 13],
+  ['mods', 'Host mod menu', 'KeyN', -1],
+];
+export const defaults = () => ({
+  key: Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])),
+  pad: Object.fromEntries(ACTIONS.map(a => [a[0], a[3]])),
+  mouse: 1,
+  /* how loud: everything, guns, the rest */
+  loud: 1,
+  loudGuns: 1,
+  loudWorld: 1,
+  stick: 1,
+  invert: false,
+});
+export let binding = null;
+export const saveCfg = () => {
+  try {
+    localStorage.setItem('dn-controls', JSON.stringify(cfg));
+  } catch (e) {}
+};
+export const keyName = c =>
+  !c
+    ? 'none'
+    : {
+        Mouse0: 'Left click',
+        Mouse1: 'Middle click',
+        Mouse2: 'Right click',
+        Mouse3: 'Mouse back',
+        Mouse4: 'Mouse forward',
+        Space: 'Space',
+        ShiftLeft: 'Left Shift',
+        ShiftRight: 'Right Shift',
+        ControlLeft: 'Left Ctrl',
+        ControlRight: 'Right Ctrl',
+        AltLeft: 'Left Alt',
+      }[c] || c.replace(/^Key|^Digit/, '').replace('Arrow', 'Arrow ');
+const PADNAMES = [
+  'A / Cross',
+  'B / Circle',
+  'X / Square',
+  'Y / Triangle',
+  'LB / L1',
+  'RB / R1',
+  'LT / L2',
+  'RT / R2',
+  'Back / Share',
+  'Start / Options',
+  'L3',
+  'R3',
+  'D-pad up',
+  'D-pad down',
+  'D-pad left',
+  'D-pad right',
+];
+export const padName = i => (i < 0 ? 'none' : PADNAMES[i] || 'Button ' + i);
+
+export const setBinding = v => (binding = v);
+export const setCfg = v => (cfg = v);
+
+/* filled in by bootConfig */
+export let cfg;
+
+export function bootConfig() {
+  cfg = defaults();
+  try {
+    const c = JSON.parse(localStorage.getItem('dn-controls'));
+    if (c) {
+      if (c.key && c.key.mods === 'KeyM' && !c.key.map) c.key.mods = 'KeyN';
+      Object.assign(cfg.key, c.key);
+      Object.assign(cfg.pad, c.pad);
+      for (const k of ['mouse', 'stick', 'invert', 'loud', 'loudGuns', 'loudWorld']) if (k in c) cfg[k] = c[k];
+    }
+  } catch (e) {}
+}

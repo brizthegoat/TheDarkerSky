@@ -1,0 +1,151 @@
+/* The clock: the host's simulation timer, the network timer and the frame */
+import { S } from '../audio/sounds.js';
+import { cfg } from './config.js';
+import { $ } from './dom.js';
+import { r2, rnd } from './math.js';
+import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, roll, round, running, slots } from './state.js';
+import { msg } from './events.js';
+import { VERSION } from './version.js';
+import { GUNS } from '../data/guns.js';
+import { send } from '../net/send.js';
+import { snapshot } from '../net/snapshot.js';
+import { avatars } from '../player/avatars.js';
+import { MODELS } from '../player/gunmodels.js';
+import { inHand, takeGun } from '../player/inventory.js';
+import { melee } from '../player/melee.js';
+import { update } from '../player/update.js';
+import { knife } from '../player/viewmodel.js';
+import { ambience } from '../render/lighting.js';
+import { draw } from '../render/post.js';
+import { autoQuality } from '../render/quality.js';
+import { cam, renderer } from '../render/renderer.js';
+import { render, setShN, shN } from '../render/view.js';
+import { hud } from '../ui/hud.js';
+import { closeMods, openMods } from '../ui/modmenu.js';
+import { setArea } from '../world/areas.js';
+import { DOORS } from '../world/doors.js';
+import { clearLine } from '../world/pathfinding.js';
+import { startTrip } from '../world/trips.js';
+import { damage } from '../zombies/damage.js';
+import { hostStep } from '../zombies/host.js';
+
+let netT = 0;
+let simT = 0;
+export let frames = 0;
+let fpsT = 0;
+let groanT = 3;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  frames++;
+  fpsT += dt;
+  if (fpsT >= 0.5) {
+    $('fps').textContent = Math.round(frames / fpsT) + ' fps';
+    if (running && !paused) autoQuality(frames / fpsT);
+    frames = 0;
+    fpsT = 0;
+  }
+  if (running) {
+    update(dt);
+    render(dt);
+    hud();
+    groanT -= dt;
+    if (groanT < 0 && Z.size) {
+      groanT = rnd(0.5, 2.2) / Math.min(2, 0.6 + Z.size / 12);
+      const l = [...Z.values()].sort((a, b) => Math.hypot(a.x - my().x, a.z - my().z) - Math.hypot(b.x - my().x, b.z - my().z)),
+        z = l[(Math.random() * Math.min(6, l.length)) | 0];
+      z.act === 1 && Math.random() < 0.7 ? S.snarl(z.x, z.z) : S.groan(z.x, z.z, z.speed > 3);
+    }
+    if (round !== frame.round) {
+      frame.round = round;
+      if (round) S.round();
+    }
+  } else {
+    cam.position.set(4 + Math.sin(now / 9000) * 9, 3.6, -29);
+    cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
+    ambience(dt, cam.position);
+    for (const k in MODELS) MODELS[k].visible = false;
+    knife.visible = false;
+    avatars.forEach(a => (a.root.visible = false));
+    renderer.shadowMap.needsUpdate = shN % 4 === 0;
+    setShN(shN + 1);
+    draw();
+  }
+}
+
+/* filled in by bootLoop */
+export let last;
+
+export function bootLoop() {
+  /* ---------- frame ---------- */
+  last = performance.now();
+  /* the host keeps simulating from a timer, so the game does not freeze for the friend if the host tabs out */
+  let simLast = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    let dt = Math.min(1, (now - simLast) / 1000);
+    simLast = now;
+    if (!running || !isHost) return;
+    if (paused && !P[1].on) return; /* solo: the menu really pauses */
+    while (dt > 0) {
+      const s = Math.min(0.05, dt);
+      hostStep(s);
+      dt -= s;
+    }
+    if (hostStep.round !== round) {
+      hostStep.round = round;
+      if (round) msg('Round ' + round);
+    }
+  }, 16);
+  setInterval(() => {
+    if (!running) return;
+    const p = my();
+    if (isHost) send(snapshot());
+    else
+      send({
+        t: 'i',
+        v: VERSION,
+        n: r2(performance.now()),
+        x: r2(p.x),
+        y: r2(p.y),
+        z: r2(p.z),
+        yaw: r2(p.yaw),
+        using: p.using,
+        pose: p.pose,
+        sh: p.sh ? 1 : 0,
+        g: inHand(),
+        u: gunS.up ? 1 : 0,
+        area,
+      });
+  }, 33);
+  requestAnimationFrame(frame);
+  setArea(area);
+  window.__t = {
+    startTrip,
+    setArea,
+    DOORS,
+    openMods,
+    closeMods,
+    clearLine,
+    takeGun,
+    roll,
+    GUNS,
+    get slots() {
+      return slots;
+    },
+    get gun() {
+      return gunS;
+    },
+    get cfg() {
+      return cfg;
+    },
+    keys,
+    melee,
+    mv,
+    P,
+    Z,
+    state: () => ({ round, me, running, over }),
+    damage,
+  };
+}

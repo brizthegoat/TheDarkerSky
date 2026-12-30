@@ -1,0 +1,76 @@
+/* Real models for the things you see all the time. They are loaded before the maps are built, so they become part of them.
+   All from Poly Haven, public domain (CC0). If one does not arrive, the code-built version stands in */
+import { THREE } from '../core/lib.js';
+import { put } from '../world/kit.js';
+import { std } from './textures.js';
+
+/* how shiny each one is */
+const NAMES = {
+  covered_car: [0.75, 0],
+  barrel_01: [0.5, 0.45],
+  barrel_03: [0.5, 0.45],
+  wooden_crate_01: [0.85, 0],
+  old_military_crate: [0.75, 0],
+  television_01: [0.45, 0],
+  sofa_01: [0.9, 0],
+  armchair_01: [0.85, 0],
+  concrete_road_barrier_02: [0.95, 0],
+  wooden_lantern_01: [0.7, 0],
+  vintage_day_bed: [0.9, 0],
+  moon_rock_02: [1, 0],
+  metal_jerrycan_green: [0.5, 0.4],
+  old_tyre: [0.95, 0],
+  dead_tree_trunk: [1, 0],
+  ammo_box: [0.6, 0.3],
+  horse_statue_01: [0.6, 0],
+  painted_wooden_bench: [0.9, 0],
+  wooden_picnic_table: [0.95, 0],
+};
+const ready = new Map();
+const PATIENCE = 12000;
+export async function loadModels() {
+  const from = new THREE.GLTFLoader(),
+    late = new Promise(r => setTimeout(r, PATIENCE)),
+    one = async name => {
+      const g = await from.loadAsync('assets/models/' + name + '.glb');
+      g.scene.updateMatrixWorld(true);
+      let m = null;
+      g.scene.traverse(o => (m = m || (o.isMesh ? o : null)));
+      const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
+      geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      /* standing on the floor, in the middle */
+      geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+      for (const t of [m.material.map, m.material.normalMap]) if (t) t.anisotropy = 8;
+      ready.set(name, {
+        geo,
+        size: b.getSize(new THREE.Vector3()),
+        mat: std({ map: m.material.map, normalMap: m.material.normalMap, roughness: NAMES[name][0], metalness: NAMES[name][1] }),
+      });
+    };
+  await Promise.race([Promise.allSettled(Object.keys(NAMES).map(one)), late]);
+}
+/* stretch a model to a size (0 keeps its own shape on that side) and stand it somewhere. Gives nothing if it never loaded */
+export function model(name, w, h, d, x, y, z, ry, parent, m) {
+  const q = ready.get(name);
+  if (!q) return null;
+  const known = [w / q.size.x, h / q.size.y, d / q.size.z].find(v => v > 0) || 1,
+    o = put(q.geo, m || q.mat, x, y, z, parent);
+  o.scale.set(w ? w / q.size.x : known, h ? h / q.size.y : known, d ? d / q.size.z : known);
+  o.rotation.y = ry || 0;
+  return o;
+}
+/* the bumps of a model with a paint of your own */
+export function relief(name, color) {
+  const q = ready.get(name);
+  return q ? std({ color: color.clone().multiplyScalar(0.42), normalMap: q.mat.normalMap, roughness: 0.55 }) : null;
+}
+/* a boulder of radius r, for anything that used to be a ball with corners */
+export function rock(r) {
+  const q = ready.get('moon_rock_02');
+  if (!q) return new THREE.DodecahedronGeometry(r, 1);
+  const g = q.geo.clone(),
+    k = (2 * r) / Math.max(q.size.x, q.size.z);
+  g.translate(0, -q.size.y / 2, 0);
+  return g.scale(k, k * 1.1, k);
+}

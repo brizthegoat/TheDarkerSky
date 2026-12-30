@@ -1,0 +1,75 @@
+/* Floors, walls and what you can stand on */
+import { clamp } from '../core/math.js';
+import { AREAS, area, walls } from '../core/state.js';
+
+/* Walls sorted into squares four meters wide, so nobody has to look at the far side of the map. Each square also
+   knows the walls just past its edge. Anyone who changes walls calls buildGrid(), which calls this */
+const SQUARE = 4,
+  EDGE = 1.6,
+  NONE = [];
+let near = new Map(),
+  of = null,
+  count = 0;
+const spot = (i, j) => i * 4096 + j;
+export function sortWalls() {
+  near = new Map();
+  of = walls;
+  count = walls.length;
+  for (const w of walls)
+    for (let i = Math.floor((w.x0 - EDGE) / SQUARE); i <= Math.floor((w.x1 + EDGE) / SQUARE); i++)
+      for (let j = Math.floor((w.z0 - EDGE) / SQUARE); j <= Math.floor((w.z1 + EDGE) / SQUARE); j++) {
+        const l = near.get(spot(i, j));
+        l ? l.push(w) : near.set(spot(i, j), [w]);
+      }
+}
+export function wallsNear(x, z) {
+  if (of !== walls || count !== walls.length) sortWalls();
+  return near.get(spot(Math.floor(x / SQUARE), Math.floor(z / SQUARE))) || NONE;
+}
+
+export const STEP = 0.45;
+export function groundAt(p, r) {
+  let g = 0;
+  for (const w of wallsNear(p.x, p.z)) {
+    if (w.h <= g || w.h > p.y + STEP) continue;
+    const dx = p.x - clamp(p.x, w.x0, w.x1),
+      dz = p.z - clamp(p.z, w.z0, w.z1);
+    if (dx * dx + dz * dz < r * r) g = w.h;
+  }
+  return g;
+}
+export function topAt(x, z, under) {
+  let t = null;
+  for (const w of wallsNear(x, z)) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && w.y0 < under && (!t || w.h > t.h)) t = w;
+  return t;
+}
+/* tall: for players. Anything over head height counts as endless, so nobody ends up on a roof or over the edge of the map */
+export const TOO_HIGH = 2.45;
+export function collide(p, r, tall) {
+  const y = p.y || 0;
+  for (const w of wallsNear(p.x, p.z)) {
+    if ((y >= w.h - STEP && !(tall && w.h > TOO_HIGH)) || y + 1.6 <= w.y0) continue;
+    const nx = clamp(p.x, w.x0, w.x1),
+      nz = clamp(p.z, w.z0, w.z1),
+      dx = p.x - nx,
+      dz = p.z - nz,
+      d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-6) {
+      const d = Math.sqrt(d2);
+      p.x = nx + (dx / d) * r;
+      p.z = nz + (dz / d) * r;
+    } else {
+      const o = [p.x - w.x0 + r, w.x1 - p.x + r, p.z - w.z0 + r, w.z1 - p.z + r],
+        m = Math.min(...o),
+        k = o.indexOf(m);
+      if (k === 0) p.x -= m;
+      else if (k === 1) p.x += m;
+      else if (k === 2) p.z -= m;
+      else p.z += m;
+    }
+  }
+  const b = AREAS[area].bounds;
+  p.x = clamp(p.x, b[0] + 1, b[1] - 1);
+  p.z = clamp(p.z, b[2] + 1, b[3] - 1);
+}
