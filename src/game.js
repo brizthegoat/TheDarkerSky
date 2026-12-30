@@ -7,7 +7,9 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b111a);scene.fog=new THREE.FogExp2(0x0b111a,0.022);
+/* a lamp that does not reach a spot, or sits behind it, adds nothing: skip the maths instead of adding zero */
+THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight, geometry, material, reflectedLight \);/g,'if(directLight.visible&&dot(geometry.normal,directLight.direction)>0.){RE_Direct( directLight, geometry, material, reflectedLight );}').replace(/directLight\.visible && receiveShadow/g,'directLight.visible && receiveShadow && dot(geometry.normal,directLight.direction)>0.').replace(/all\( bvec2\( directLight\.visible, receiveShadow \) \)/g,'(directLight.visible&&receiveShadow&&dot(geometry.normal,directLight.direction)>0.)');
+const scene=new THREE.Scene();scene.matrixAutoUpdate=false;scene.background=new THREE.Color(0x0b111a);scene.fog=new THREE.FogExp2(0x0b111a,0.022);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,300);cam.rotation.order='YXZ';scene.add(cam);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const hemi=new THREE.HemisphereLight(0x8ea6cc,0x2a2018,0.55);scene.add(hemi);

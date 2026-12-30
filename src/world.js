@@ -76,6 +76,8 @@ function hangLanterns(list,all){const soft_=new Set([M.needles,M.tuft,M.deadTuft
 function bake(g){for(const c of[...g.children])if(!c.isMesh&&!c.isSprite&&c.children.length)bake(c);const bins=new Map();for(const m of g.children){if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||m.children.length||!m.visible||m.name||Array.isArray(m.material))continue;const k=m.material.uuid+(m.castShadow?1:0)+(m.receiveShadow?1:0);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(m)}
   const v=new THREE.Vector3(),nm=new THREE.Matrix3();for(const l of bins.values()){if(l.length<2)continue;const P_=[],N_=[],U_=[],I_=[];for(const m of l){m.updateMatrix();nm.getNormalMatrix(m.matrix);const a=m.geometry.attributes,b=P_.length/3;for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(m.matrix);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);U_.push(a.uv?a.uv.getX(i):0,a.uv?a.uv.getY(i):0)}if(m.geometry.index)for(const i of m.geometry.index.array)I_.push(i+b);else for(let i=0;i<a.position.count;i++)I_.push(i+b);g.remove(m)}
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));q.setIndex(I_);const o=new THREE.Mesh(q,l[0].material);o.castShadow=l[0].castShadow;o.receiveShadow=l[0].receiveShadow;g.add(o)}return g}
+/* the solid parts of the map laid down as bare depth first, so nothing hidden behind a wall is ever lit */
+const preM=new THREE.MeshBasicMaterial({colorWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),preScene=new THREE.Scene();preScene.matrixAutoUpdate=false;
 function endArea(){
   const g=building.group,bins=new Map(),nm=new THREE.Matrix3(),v=new THREE.Vector3();g.updateMatrixWorld(true);
   /* remember flat pieces near the ground: footsteps look them up */
@@ -92,7 +94,8 @@ function endArea(){
       pv+=p.count;o.parent.remove(o)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1));
     const b=new THREE.Mesh(geo,list[0].material);b.castShadow=list[0].castShadow;b.receiveShadow=list[0].receiveShadow;b.matrixAutoUpdate=false;geo.computeBoundingSphere();b.userData.cx=geo.boundingSphere.center.x;b.userData.cz=geo.boundingSphere.center.z;b.userData.cr=geo.boundingSphere.radius;(building.chunks=building.chunks||[]).push(b);g.add(b)}
-  boardMesh(building);g.visible=false;scene.add(g);building=null;root=scene;
+  boardMesh(building);g.visible=false;scene.add(g);g.updateMatrixWorld(true);g.matrixAutoUpdate=false;/* places you are not in cost nothing */{const n=AREAS.indexOf(building),up=g.updateMatrixWorld;g.updateMatrixWorld=function(f){if(area===n)up.call(this,f)};
+    building.pre=[];for(const c of building.chunks){const m=c.material;if(m.transparent||m.alphaTest>0||!m.depthWrite||m.side!==THREE.FrontSide)continue;const t=new THREE.Mesh(c.geometry,preM);t.matrixAutoUpdate=false;t.userData.of=c;building.pre.push(t)}}building=null;root=scene;
 }
 
 /* ---------- building blocks ---------- */
