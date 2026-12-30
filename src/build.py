@@ -16,9 +16,11 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div class="a" style="left:50%;bottom:24px;transform:translateX(-50%);width:220px;height:7px;background:rgba(255,255,255,.15)"><div id="stam" style="height:100%;width:100%"></div></div>
 <div class="a" id="hit" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:#ff4a2a;opacity:0">&#10005;</div>
 <div class="a" id="prompt" style="left:0;right:0;top:62%;text-align:center;font-size:20px"></div>
+<div class="a" id="goal" style="left:0;right:0;top:14px;text-align:center;font-size:15px;color:#cfc7b0"></div>
 <div class="a" id="msg" style="left:0;right:0;top:18%;text-align:center;font-size:34px;color:#d9482b"></div>
 <div class="a" id="hurt" style="inset:0;box-shadow:inset 0 0 160px 60px #8b0000;opacity:0"></div>
 </div>
+<div class="a" id="shade" style="inset:0;background:#000;opacity:0;display:flex;align-items:center;justify-content:center"><div id="shadetext" style="font-size:30px;color:#cfc7b0"></div></div>
 <div class="a" id="fps" style="right:12px;top:10px"></div>
 <div id="mods" hidden style="position:fixed;left:16px;top:60px;width:300px;background:rgba(14,16,18,.95);border:1px solid #d9482b;border-radius:10px;padding:14px"><b>Host mod menu</b><div id="modlist"></div><p id="modnote" aria-live="polite"></p><button id="modclose">Back to game</button></div>
 <div id="menu"><div id="card"><div id="main"><h1>Draft Night</h1>
@@ -35,5 +37,16 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <p id="note" aria-live="polite"></p><button id="done">Done</button><button id="defaults">Reset to default</button></div>
 </div></div>
 '''
-def lib(p): return '<script>'+open(p).read().replace('</script','<\\/script')+'</script>\n'
-open('draft-night-test.html','w').write(head+lib('lib.bundle.js')+lib('node_modules/peerjs/dist/peerjs.min.js')+lib('game.js')+'</body></html>')
+# Rebuilds ../index.html. The bundled libraries (three.js and PeerJS) are carried over from the current index.html,
+# so changing the game only needs: python3 src/build.py
+import os,re
+here=os.path.dirname(os.path.abspath(__file__));out=os.path.join(here,'..','index.html')
+def read(name):
+    text=open(os.path.join(here,name),encoding='utf-8').read()
+    return re.sub(r'^//@include (\S+)$',lambda m:read(m.group(1)),text,flags=re.M)
+page=open(out,encoding='utf-8').read()
+first,last=page.index('<script>'),page.rindex('<script>')
+libs=page[first:last]
+assert libs.count('<script>')==2,'expected the two library scripts in index.html'
+open(out,'w',encoding='utf-8').write(head+libs+'<script>'+read('game.js').replace('</script','<\\/script')+'</script>\n</body></html>')
+print('wrote index.html')

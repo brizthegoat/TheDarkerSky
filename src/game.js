@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id), TAU=Math.PI*2, HALF=55;
+const $=id=>document.getElementById(id), TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 /* ---------- scene ---------- */
@@ -10,7 +10,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b111a);scene.fog=new THREE.FogExp2(0x0b111a,0.022);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,300);cam.rotation.order='YXZ';scene.add(cam);
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-scene.add(new THREE.HemisphereLight(0x8ea6cc,0x2a2018,0.55));
+const hemi=new THREE.HemisphereLight(0x8ea6cc,0x2a2018,0.55);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xaec4ee,1.1);moon.position.set(-18,32,-34);moon.target.position.set(0,0,-10);moon.castShadow=true;
 moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:100});moon.shadow.bias=-0.0006;scene.add(moon,moon.target);
 const torch=new THREE.SpotLight(0xfff0d0,1.1,30,0.5,0.7,1.4);scene.add(torch,torch.target);
@@ -26,125 +26,7 @@ const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:0.85,metaln
 const mat=(c,extra)=>std(Object.assign({color:c},extra));
 const wallpaper=canvasTex(256,(g,s)=>{g.fillStyle='#6d6a55';g.fillRect(0,0,s,s);for(let x=0;x<s;x+=32){g.fillStyle='#625f4b';g.fillRect(x,0,14,s);g.fillStyle='#7c775e';g.fillRect(x+22,0,2,s)}
   for(let i=0;i<900;i++){g.fillStyle='rgba(30,22,10,'+sr()*0.12+')';g.beginPath();g.arc(sr()*s,sr()*s,sr()*7,0,TAU);g.fill()}});
-const M={
- brick:std({map:file('brick_diffuse.jpg',true),bumpMap:file('brick_bump.jpg'),bumpScale:0.04,color:0xb9a79a}),
- floor:std({map:file('hardwood2_diffuse.jpg',true),bumpMap:file('hardwood2_bump.jpg'),bumpScale:0.015,roughness:0.55,color:0xb8a590}),
- grass:std({map:file('grasslight-big.jpg',true,14,14),normalMap:file('grasslight-big-nm.jpg',false,14,14),color:0x59604a,roughness:1}),
- wall:std({map:wallpaper,roughness:0.95}),
- asphalt:std({map:speckle('#2b2c2e',['#55575a','#101113','#6b6a63'],9000,3),roughness:0.95}),
- wood:std({map:speckle('#4a3322',['#2a1c10','#6a4a30','#38260f'],4000,9),roughness:0.7}),
- cloth:std({map:speckle('#4a2a26',['#2e1a18','#6a3d36'],9000,2),roughness:1}),
- linen:std({map:speckle('#9a968a',['#77736a','#bbb7aa'],6000,2),roughness:1}),
- army:std({map:speckle('#4a5236',['#2f3522','#65704a','#3a3f2a'],2500,22),roughness:0.9}),
- metal:std({color:0x8a9096,metalness:0.7,roughness:0.4}),
- black:std({color:0x14161a,roughness:0.6}),
- roof:std({color:0x2a2624,roughness:1}),
- lamp:new THREE.MeshBasicMaterial({color:0xffd9a0}),
- night:new THREE.MeshBasicMaterial({color:0x2a4468})
-};
-/* textures repeat every couple of meters instead of stretching across a whole face */
-function tile(geo,w,h,d,s){const uv=geo.attributes.uv,dim=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
-  for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i;uv.setXY(k,uv.getX(k)*dim[f][0]/s,uv.getY(k)*dim[f][1]/s)}}
-const box=(w,h,d,m,x,y,z,parent)=>{const geo=new THREE.BoxGeometry(w,h,d);if(m.map&&!parent)tile(geo,w,h,d,2.2);
-  const b=new THREE.Mesh(geo,m);b.position.set(x,y,z);if(!parent){b.castShadow=b.receiveShadow=true}(parent||scene).add(b);return b};
-const soft=(w,h,d,m,x,y,z,parent,r)=>{const b=new THREE.Mesh(new THREE.RoundedBoxGeometry(w,h,d,2,r||Math.min(w,h,d)*0.22),m);b.position.set(x,y,z);if(!parent){b.castShadow=b.receiveShadow=true}(parent||scene).add(b);return b};
-
-/* ---------- world ---------- */
-const walls=[];/* axis aligned boxes: x0 x1 z0 z1, bottom y0, top h */
-const collider=(w,y0,h,d,x,z,extra)=>{const c=Object.assign({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0,h},extra);walls.push(c);return c};
-function solid(w,h,d,m,x,z,extra){box(w,h,d,m,x,h/2,z);return collider(w,0,h,d,x,z,extra)}
-function lamp(x,y,z,color,power,range){box(0.3,0.16,0.3,M.lamp,x,y,z).castShadow=false;const l=new THREE.PointLight(color,power,range,1.6);l.position.set(x,y-0.3,z);scene.add(l)}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),M.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function floor(w,d,m,x,z,y){const geo=new THREE.PlaneGeometry(w,d),uv=geo.attributes.uv;for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*d/3);
-  const p=new THREE.Mesh(geo,m);p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.receiveShadow=true;scene.add(p)}
-floor(18,14,M.floor,0,7,0.012);floor(44,16,M.asphalt,0,-26,0.014);floor(3,18,M.asphalt,3,-9,0.016);
-const TALL={noClimb:true};
-/* the house */
-solid(0.35,3.2,14.35,M.brick,-9,7,TALL);solid(0.35,3.2,14.35,M.brick,9,7,TALL);solid(18,3.2,0.35,M.brick,0,14,TALL);
-solid(10.8,3.2,0.35,M.brick,-3.6,0,TALL);solid(4.8,3.2,0.35,M.brick,6.6,0,TALL);
-solid(8.2,3.2,0.25,M.wall,-4.9,6,TALL);solid(8.2,3.2,0.25,M.wall,4.9,6,TALL);
-for(const[x,z,side]of[[-8.8,10,1],[8.8,10,-1],[-8.8,3,1],[8.8,3,-1]])box(0.03,3.1,7.6,M.wall,x,1.58,x*0+(z>6?10:3)).scale.z=z>6?1:0.77;
-box(18,3.1,0.03,M.wall,0,1.58,13.8);
-box(18.6,0.2,14.6,M.roof,0,3.3,7);collider(18.6,3.2,3.4,14.6,0,7,TALL);
-for(const[x,z,ry]of[[-8.76,11,1],[8.76,11,1],[-8.76,3,1],[8.76,3,1],[-4,13.76,0],[4,13.76,0]]){const g=new THREE.Group();g.position.set(x,1.7,z);g.rotation.y=ry*Math.PI/2;scene.add(g);
-  box(1.6,1.2,0.02,M.night,0,0,0,g);for(const dx of[-0.8,0,0.8])box(0.07,1.3,0.07,M.wood,dx,0,0,g);for(const dy of[-0.6,0,0.6])box(1.67,0.07,0.07,M.wood,0,dy,0,g)}
-/* living room, where you start */
-function prop(w,h,d,m,x,z,y){return soft(w,h,d,m,x,y===undefined?h/2:y,z,null,Math.min(w,h,d)*0.18)}
-prop(3.2,0.5,1.1,M.cloth,-6.6,12.9);prop(3.2,0.6,0.35,M.cloth,-6.6,13.4,0.75);prop(0.3,0.75,1.1,M.cloth,-8.35,12.9);prop(0.3,0.75,1.1,M.cloth,-4.85,12.9);collider(3.8,0,0.75,1.2,-6.6,12.9);
-prop(1.6,0.1,0.9,M.wood,-6.4,11,0.48);for(const dx of[-0.7,0.7])for(const dz of[-0.35,0.35])box(0.08,0.45,0.08,M.wood,-6.4+dx,0.22,11+dz);collider(1.6,0,0.53,0.9,-6.4,11);
-prop(2,0.55,0.55,M.wood,-6.4,6.5);prop(1.5,0.9,0.07,M.black,-6.4,6.45,1.07);box(1.36,0.76,0.02,M.night,-6.4,1.07,6.5);collider(2,0,0.55,0.55,-6.4,6.5);
-prop(2.2,0.45,3,M.wood,7.4,11.8);prop(2.1,0.22,2.8,M.linen,7.4,11.75,0.55);prop(0.8,0.16,0.45,M.linen,7.4,13,0.74);prop(2.2,1.1,0.15,M.wood,7.4,13.6,0.55);collider(2.2,0,0.66,3,7.4,11.8);
-prop(1.4,2.1,0.6,M.wood,8.35,7.2);collider(1.4,0,2.1,0.6,8.35,7.2,TALL);
-prop(0.9,0.5,0.5,M.army,4.2,12.8);box(0.92,0.04,0.1,M.black,4.2,0.51,12.8);
-/* kitchen */
-prop(5,0.92,0.75,M.wood,-6.2,0.6);box(5.1,0.06,0.85,M.metal,-6.2,0.95,0.6);collider(5,0,0.98,0.8,-6.2,0.6);
-prop(1,2,0.8,M.metal,-8.3,4.9);collider(1,0,2,0.8,-8.3,4.9,TALL);
-prop(1.8,0.1,1.2,M.wood,-3.8,3.4,0.78);for(const dx of[-0.8,0.8])for(const dz of[-0.5,0.5])box(0.09,0.75,0.09,M.wood,-3.8+dx,0.37,3.4+dz);collider(1.8,0,0.83,1.2,-3.8,3.4);
-lamp(0,3.08,10,0xffb366,0.85,14);lamp(0,3.08,3,0xbfd6ff,0.6,11);
-/* front yard */
-const FENCE=3;
-function fence(x0,x1,z){for(let x=x0;x<x1-0.01;x+=0.3)box(0.2,2.2+sr()*0.15,0.07,M.wood,x+0.15,1.1,z);box(x1-x0,0.12,0.1,M.wood,(x0+x1)/2,1.7,z+0.07);collider(x1-x0,0,FENCE,0.3,(x0+x1)/2,z,TALL)}
-function sideFence(x,z0,z1){for(let z=z0;z<z1-0.01;z+=0.3)box(0.07,2.2+sr()*0.15,0.2,M.wood,x,1.1,z+0.15);collider(0.3,0,FENCE,z1-z0,x,(z0+z1)/2,TALL)}
-sideFence(-16,-18,0);sideFence(16,-18,0);fence(-16,-9,0);fence(9,16,0);
-fence(-16,-2,-18);fence(2,16,-18);
-function car(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const paint=std({color,metalness:0.55,roughness:0.35});
-  const part=(w,h,d,m,px,py,pz,r)=>{const b=soft(w,h,d,m,px,py,pz,g,r);b.castShadow=b.receiveShadow=true;return b};
-  part(4.3,0.7,1.9,paint,0,0.75,0,0.25);part(2.3,0.7,1.75,paint,-0.2,1.35,0,0.3);part(2.1,0.45,1.78,M.black,-0.2,1.42,0,0.15);
-  for(const wx of[-1.4,1.4])for(const wz of[-0.95,0.95]){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.3,18),M.black);w.rotation.x=Math.PI/2;w.position.set(wx,0.42,wz);w.castShadow=true;g.add(w)}
-  collider(4.3,0,1.7,2,x,z)}
-car(-8,-6,0x6b1d18);
-/* the street and the draft truck */
-sideFence(-22,-34,-18);sideFence(22,-34,-18);fence(-22,-16,-18);fence(16,22,-18);fence(-22,22,-34);
-const TRUCK={x:9,z:-27};
-(function(){const{x,z}=TRUCK;soft(4.6,2,2.6,M.army,x+1,2.1,z,null,0.5);soft(2,1.9,2.5,M.army,x-2.5,1.75,z,null,0.25);box(0.05,0.7,2.1,M.night,x-3.52,2.2,z);box(6.8,0.3,2.3,M.black,x-0.2,0.95,z);
-  for(const wx of[-2.6,0.4,2.4])for(const wz of[-1.25,1.25]){const w=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.4,18),M.black);w.rotation.x=Math.PI/2;w.position.set(x+wx,0.62,z+wz);w.castShadow=true;scene.add(w)}
-  collider(7,0,3.1,2.7,x-0.1,z,TALL);lamp(x-3,3.2,z+2,0xff5a3c,1.2,11)})();
-for(const[x,z]of[[-10,-23],[-8.6,-23],[-9.3,-23],[-12,-30],[13,-21]])prop(1.2,1,1.2,M.army,x,z),collider(1.2,0,1,1.2,x,z);
-for(let i=0;i<7;i++)prop(0.9,0.35,0.5,M.linen,-4+i*0.85,-30.5),prop(0.9,0.35,0.5,M.linen,-3.6+i*0.85,-30.5,0.52);collider(6,0,0.7,0.6,-1.4,-30.5);
-prop(2.2,0.9,0.9,M.wood,-15,-26);collider(2.2,0,0.9,0.9,-15,-26);box(2.6,0.6,0.06,M.linen,-15,2.3,-26.4);box(0.08,2.6,0.08,M.wood,-16.2,1.3,-26.4);box(0.08,2.6,0.08,M.wood,-13.8,1.3,-26.4);
-for(const x of[-18,18]){box(0.16,4.4,0.16,M.black,x,2.2,-20);lamp(x,4.4,-20,0xffc27a,1.3,17)}
-lamp(3.9,2.7,-0.45,0xffc27a,0.9,10);
-/* dead trees beyond the fences */
-(function(){const bark=std({color:0x241b14,roughness:1}),trunk=new THREE.CylinderGeometry(0.12,0.38,7,7),limb=new THREE.CylinderGeometry(0.03,0.12,2.6,5);
-  for(let i=0;i<60;i++){const x=(sr()<0.5?-1:1)*(25+sr()*20),z=sr()*70-48,g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(0.8+sr()*0.7);
-    const t=new THREE.Mesh(trunk,bark);t.position.y=3.5;g.add(t);for(let k=0;k<5;k++){const b=new THREE.Mesh(limb,bark);const a=sr()*TAU;b.position.set(Math.cos(a)*0.8,3+sr()*3.5,Math.sin(a)*0.8);b.rotation.set(Math.sin(a)*0.9,0,-Math.cos(a)*0.9);g.add(b)}scene.add(g)}})();
-const LADDERS=[];
-/* ammo crate */
-const CRATE={x:6,z:1};solid(1.4,0.8,0.8,M.army,CRATE.x,CRATE.z);box(1.42,0.1,0.82,M.lamp,CRATE.x,0.55,CRATE.z);
-/* doors: bought with points */
-const DOORS=[
- {name:'kitchen door',x:0,z:6,w:1.6,d:0.25,cost:750,zone:1},
- {name:'front door',x:3,z:0,w:2.4,d:0.3,cost:1000,zone:2},
- {name:'street gate',x:0,z:-18,w:4,d:0.3,cost:1250,zone:3}];
-for(const d of DOORS){const h=d.zone===3?2.4:2.7;d.mesh=new THREE.Group();scene.add(d.mesh);
-  const panel=box(d.w,h,0.14,d.zone===3?M.metal:M.wood,d.x,h/2,d.z);d.mesh.add(panel);
-  for(const y of[0.6,h-0.6])d.mesh.add(box(d.w*0.96,0.14,0.2,M.black,d.x,y,d.z));
-  d.mesh.add(box(0.34,0.14,0.22,M.lamp,d.x,1.25,d.z));
-  if(d.zone<3)box(d.w,3.2-h,0.3,d.zone===1?M.wall:M.brick,d.x,(3.2+h)/2,d.z);
-  d.col=collider(d.w,0,3.2,d.d,d.x,d.z,TALL);d.open=false}
-/* where zombies claw their way up, by area */
-const SPAWNS=[[[-8,8],[8,8],[1,13],[-2,7.2]],[[-8,1.8],[8,1.8],[3,4.8]],[[-14,-15],[14,-15],[-14,-3],[13,-4],[0,-14]],[[-20,-31],[20,-31],[2,-33],[-20,-21],[20,-21]]];
-
-/* ---------- pathfinding: distances from the players, spread across a grid ---------- */
-const GX=-23,GZ=-35,CELL=0.5,NX=92,NZ=100,blocked=new Uint8Array(NX*NZ),dist=new Int32Array(NX*NZ),queue=new Int32Array(NX*NZ);
-function buildGrid(){for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX+(i+0.5)*CELL,z=GZ+(j+0.5)*CELL;
-  blocked[j*NX+i]=walls.some(w=>w.y0<1&&x>w.x0-0.3&&x<w.x1+0.3&&z>w.z0-0.3&&z<w.z1+0.3)?1:0}}
-const cellAt=(x,z)=>clamp((z-GZ)/CELL|0,0,NZ-1)*NX+clamp((x-GX)/CELL|0,0,NX-1);
-const STEPS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-function neighbours(c,fn){const i=c%NX,j=c/NX|0;for(const[dx,dz]of STEPS){const a=i+dx,b=j+dz;if(a<0||b<0||a>=NX||b>=NZ||blocked[b*NX+a])continue;
-  if(dx&&dz&&(blocked[j*NX+a]||blocked[b*NX+i]))continue;fn(b*NX+a)}}
-function flow(targets){dist.fill(-1);let head=0,tail=0;for(const p of targets){const c=cellAt(p.x,p.z);dist[c]=0;queue[tail++]=c}
-  while(head<tail){const c=queue[head++];neighbours(c,n=>{if(dist[n]<0){dist[n]=dist[c]+1;queue[tail++]=n}})}}
-function clearLine(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/0.3);for(let k=1;k<n;k++)if(blocked[cellAt(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n)])return false;return true}
-function heading(z,t){ /* angle a zombie should walk to reach its target */
-  if(clearLine(z,t))return Math.atan2(t.z-z.z,t.x-z.x);
-  let c=cellAt(z.x,z.z),best=-1,low=dist[c]<0?1e9:dist[c];neighbours(c,n=>{if(dist[n]>=0&&dist[n]<low){low=dist[n];best=n}});
-  if(best<0)return Math.atan2(t.z-z.z,t.x-z.x);
-  return Math.atan2(GZ+((best/NX|0)+0.5)*CELL-z.z,GX+(best%NX+0.5)*CELL-z.x);
-}
-function openDoor(i){const d=DOORS[i];if(!d||d.open)return;d.open=true;walls.splice(walls.indexOf(d.col),1);d.mesh.visible=false;buildGrid();sound(90,0.7,'sawtooth',0.18,40)}
-buildGrid();
-
+//@include world.js
 const STEP=0.45;
 function groundAt(p,r){let g=0;for(const w of walls){if(w.h<=g||w.h>p.y+STEP)continue;const dx=p.x-clamp(p.x,w.x0,w.x1),dz=p.z-clamp(p.z,w.z0,w.z1);if(dx*dx+dz*dz<r*r)g=w.h}return g}
 function topAt(x,z,under){let t=null;for(const w of walls)if(x>w.x0&&x<w.x1&&z>w.z0&&z<w.z1&&w.y0<under&&(!t||w.h>t.h))t=w;return t}
@@ -158,7 +40,7 @@ function collide(p,r){
     else{const o=[p.x-w.x0+r,w.x1-p.x+r,p.z-w.z0+r,w.z1-p.z+r],m=Math.min(...o),k=o.indexOf(m);
       if(k===0)p.x-=m;else if(k===1)p.x+=m;else if(k===2)p.z-=m;else p.z+=m}
   }
-  p.x=clamp(p.x,-HALF+1,HALF-1);p.z=clamp(p.z,-HALF+1,HALF-1);
+  const b=AREAS[area].bounds;p.x=clamp(p.x,b[0]+1,b[1]-1);p.z=clamp(p.z,b[2]+1,b[3]-1);
 }
 
 /* ---------- characters: one rigged soldier model, rotted for the zombies ---------- */
@@ -182,6 +64,7 @@ const Z_MAT={
  pants:std({map:hide('#2e2c28',[['#141210',140,18,.7],['#4a3a24',60,16,.5],['#4e0a06',14,18,.9]]),roughness:1}),
  gore:std({color:0x4a0604,roughness:0.35}),bone:std({color:0xb5a98a,roughness:0.6}),hole:std({color:0x0b0503,roughness:1}),
  boot:std({color:0x17120d,roughness:0.8}),hair:std({color:0x1d1710,roughness:1})};
+const helmGeo=new THREE.SphereGeometry(1,14,7,0,TAU,0,Math.PI/2);
 const unit={ball:new THREE.SphereGeometry(1,12,9),tube:new THREE.CylinderGeometry(1,0.78,1,10,1),spike:new THREE.ConeGeometry(1,1,6)};
 function skull(){const g=new THREE.SphereGeometry(1,28,22),p=g.attributes.position,v=new THREE.Vector3();
   const dent=(x,y,z,r,d)=>Math.max(0,1-Math.hypot(v.x-x,v.y-y,v.z-z)/r)*d;
@@ -215,6 +98,7 @@ function zombieBody(c){
   ball(Z_MAT.skin,mouth.clone().add(V(0,-0.05,0.012)),0.05,0.02,0.04,'Head');ball(Z_MAT.gore,mouth.clone().add(V(0.01,-0.04,-0.012)),0.02,0.016,0.01,'Head');
   for(let i=-2;i<=2;i++){part(unit.spike,Z_MAT.bone,mouth.clone().add(V(i*0.013,0.022,-0.02)),V(0.0055,0.019,0.0055),'Head',new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI,0,0)));
     part(unit.spike,Z_MAT.bone,mouth.clone().add(V(i*0.012,-0.03,-0.022)),V(0.005,0.015,0.005),'Head')}
+  if(area===1&&Math.random()<.55){part(helmGeo,M.army,mid.clone().add(V(0,.035,.004)),V(.135,.12,.15),'Head',null,true);part(unit.tube,M.army,mid.clone().add(V(0,.035,.004)),V(.17,.012,.185),'Head')}
   for(let i=0;i<6;i++){const a=rnd(1.6,4.7),u=rnd(0.55,0.95);ball(Z_MAT.hair,mid.clone().add(V(Math.sin(a)*0.085*(1.3-u),u*0.128,-Math.cos(a)*0.09*(1.3-u))),rnd(0.012,0.024),0.006,rnd(0.02,0.04),'Head')}
   for(const[side,s]of[['Left',1],['Right',-1]]){
     /* arms: one sleeve torn off */
@@ -316,10 +200,8 @@ cam.add(new THREE.PointLight(0xfff2dd,.35,2));/* lifts the gun out of the dark *
 const knife=new THREE.Group();soft(0.01,0.055,0.27,steel,0,0,-0.13,knife,0.004);soft(0.035,0.045,0.11,grip,0,0,0.05,knife);arm(knife,0,0,0.06,0.16,-0.24,0.38);knife.visible=false;cam.add(knife);
 
 /* mystery box */
-const BOX={x:10,z:-10};solid(1.8,0.8,0.9,M.wood,BOX.x,BOX.z);box(1.84,0.1,0.94,M.metal,BOX.x,0.75,BOX.z);buildGrid();
-const qGlow=new THREE.MeshBasicMaterial({color:0x6fd8ff});for(const x of[-0.45,0.45])box(0.16,0.22,0.02,qGlow,BOX.x+x,0.42,BOX.z+0.46);
-const boxLight=new THREE.PointLight(0x55c8ff,0.9,9);boxLight.position.set(BOX.x,1.8,BOX.z);scene.add(boxLight);
 const shown=Object.fromEntries(Object.keys(GUNS).map(k=>{const m=MODELS[k].clone();m.scale.setScalar(2);m.rotation.y=Math.PI/2;m.position.set(BOX.x,1.45,BOX.z);m.visible=false;scene.add(m);return[k,m]}));
+areaHooks.push(()=>{for(const k in shown)shown[k].position.set(BOX.x,1.45,BOX.z);roll.gun=null});
 const roll={t:0,gun:null,show:null,wait:false};
 
 /* ---------- sound ---------- */
@@ -330,8 +212,12 @@ function sound(freq,dur,type,vol,slide){
   o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur);
 }
 
+/* low wind under everything */
+function wind(){const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=v*.98+(Math.random()*2-1)*.02;d[i]=v*6*Math.min(1,i/9000,(n-i)/9000)}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),k=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=420;k.gain.value=.05;l.frequency.value=.09;lg.gain.value=.025;l.connect(lg).connect(k.gain);s.connect(f).connect(k).connect(ac.destination);s.start();l.start()}
+
 /* ---------- state ---------- */
-const newPlayer=(x)=>({x,y:0,z:10,yaw:0,pitch:0,hp:100,down:false,dead:false,points:500,revive:0,bleed:0,hurtT:0,on:false,safe:0,pose:0});
+const newPlayer=(x)=>({x:AREAS[area].spawn[0]+x*.8,y:0,z:AREAS[area].spawn[1],yaw:AREAS[area].spawn[2],pitch:0,hp:100,down:false,dead:false,points:500,revive:0,bleed:0,hurtT:0,on:false,safe:0,pose:0});
 const P=[newPlayer(-1),newPlayer(1)];P[0].on=true;
 let me=0,isHost=true,conn=null,peer=null,running=false,paused=true,third=false;
 let round=0,toSpawn=0,between=3,over=false,overT=0,spawnT=0,nextId=1;
@@ -356,6 +242,7 @@ function msg(t,ms){const e=$('msg');e.textContent=t;clearTimeout(msg.t);msg.t=se
 function addZombie(id){const c=person(0xffffff,0,true);c.lean=rnd(-0.1,0.1);c.tilt_=rnd(-0.3,0.3);c.root.scale.setScalar(rnd(0.94,1.07));
   const z={id,c,rise:0,knock:0,down:false,kd:0,flinch:0,y:0,ty:0,x:0,z:0,yaw:0,hp:1,speed:1,atk:0,tx:0,tz:0,tyaw:0,stuck:0};Z.set(id,z);return z}
 const corpses=[];
+function dropZombie(id){const z=Z.get(id);if(z){Z.delete(id);dropCorpse(z.c.root)}}
 function dropCorpse(root){scene.remove(root);root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})}
 function removeZombie(id){const z=Z.get(id);if(!z)return;Z.delete(id);corpses.push({root:z.c.root,base:z.y,t:0,side:rnd(-0.5,0.5),dir:Math.random()<0.7?1:-1})}
 function startRound(n){
@@ -363,25 +250,27 @@ function startRound(n){
   for(const p of P)if(p.on){if(p.dead||p.down){p.dead=p.down=false;p.hp=100;p.respawn=true}}
 }
 function spawnZombie(){
-  const alive=P.filter(p=>p.on&&!p.dead);if(!alive.length)return;
-  const zones=new Set([0]);DOORS.forEach(d=>{if(d.open)zones.add(d.zone)});
+  const alive=P.filter(p=>p.on&&!p.dead);if(!alive.length)return false;
   flow(alive);
-  let spots=[...zones].flatMap(i=>SPAWNS[i]).filter(([x,z])=>{const d=dist[cellAt(x,z)];return d>=0&&alive.every(p=>Math.hypot(p.x-x,p.z-z)>5)});
-  if(!spots.length)spots=SPAWNS[0];
+  /* any hole the players can be reached from: closed doors keep their side quiet */
+  let spots=AREAS[area].spawns.filter(([x,z])=>{const d=dist[cellAt(x,z)];return d>=0&&alive.every(p=>Math.hypot(p.x-x,p.z-z)>5)});
+  if(!spots.length)spots=AREAS[area].spawns.filter(([x,z])=>dist[cellAt(x,z)]>=0);
+  if(!spots.length)return false;
   /* mostly the nearer holes, so rounds do not drag */
   spots.sort((a_,b_)=>dist[cellAt(a_[0],a_[1])]-dist[cellAt(b_[0],b_[1])]);
   const[x,z]=spots[Math.random()*Math.min(6,spots.length)|0];
   const zb=addZombie(nextId++);zb.x=zb.tx=x+rnd(-0.3,0.3);zb.z=zb.tz=z+rnd(-0.3,0.3);zb.rise=1.3;zb.hp=60+round*22;
   spray(new THREE.Vector3(x,0.1,z),dirt,14,1.6);
   const sprint=round>=4&&Math.random()<Math.min(0.08*(round-3),0.4);
-  zb.speed=sprint?rnd(3.6,4.4):rnd(1.1,1.7)+Math.min(round*0.08,1);
+  zb.speed=sprint?rnd(3.6,4.4):rnd(1.1,1.7)+Math.min(round*0.08,1);return true;
 }
 let flowT=0;
 function hostStep(dt){
+  if(trip>0){trip-=dt;if(trip<=0)arrive(tripTo);return}
   if(over){overT-=dt;if(overT<=0)restart();return}
   const live=P.filter(p=>p.on&&!p.dead);
   if(toSpawn===0&&Z.size===0){between-=dt;if(between<=0){startRound(round+1);between=8}}
-  else{spawnT-=dt;if(toSpawn>0&&Z.size<24&&spawnT<=0){spawnZombie();toSpawn--;spawnT=Math.max(0.5,2-round*0.1)}}
+  else{spawnT-=dt;if(toSpawn>0&&Z.size<24&&spawnT<=0){if(spawnZombie())toSpawn--;spawnT=Math.max(0.5,2-round*0.1)}}
   const up=live.filter(p=>!p.down);
   flowT-=dt;if(flowT<=0&&up.length){flowT=0.3;flow(up)}
   for(const z of Z.values()){
@@ -446,8 +335,20 @@ function contact(p,dt){
   }
 }
 function hurt(pi,d){const p=P[pi];if(!p.on||p.down||p.dead||p.god)return;p.hp-=d;p.hurtT=4;if(p.hp<=0){p.hp=0;p.down=true;p.bleed=30;p.revive=0}}
-const doorNear=p=>DOORS.findIndex(d=>!d.open&&Math.hypot(p.x-d.x,p.z-d.z)<2.2);
+const doorNear=p=>DOORS.findIndex(d=>d.area===area&&!d.open&&Math.hypot(Math.max(0,Math.abs(p.x-d.x)-d.w/2),Math.max(0,Math.abs(p.z-d.z)-d.d/2))<1.7);
 function buyDoor(pi){const p=P[pi],i=doorNear(p);if(i<0||p.points<DOORS[i].cost)return;p.points-=DOORS[i].cost;openDoor(i)}
+/* the draft truck: one player pays, everyone rides */
+let trip=0,tripTo=0,shade=0,shadeT=0;
+const truckNear=p=>area===0&&Math.abs(p.x-TRUCK.x)<6&&Math.abs(p.z-TRUCK.z)<4;
+function rideTruck(pi){const p=P[pi];if(trip>0||over||p.down||p.dead||!truckNear(p)||p.points<TRUCK.cost)return;p.points-=TRUCK.cost;startTrip(1)}
+function startTrip(n){if(trip>0||n===area)return;tripTo=n;trip=3.2;sound(60,3,'sawtooth',.12,95)}
+function arrive(n){ /* host only: the guest follows from the next snapshot */
+  trip=0;toSpawn+=Z.size;for(const id of[...Z.keys()])dropZombie(id);
+  for(const p of P)if(p.on){if(p.down){p.down=false;p.hp=60}p.safe=6;p.revive=0}
+  enterArea(n);P[1].x=AREAS[n].spawn[0]+.8;P[1].z=AREAS[n].spawn[1];P[1].y=0;spawnT=8}
+function enterArea(n){setArea(n);place();shadeT=n?5:2;if(n)msg('The front. No way back tonight.',6000)}
+/* stand at the start of the area, keeping guns and points */
+function place(){const p=my(),s=AREAS[area].spawn;mv.air=false;mv.mantle=null;jumpV=0;mv.vx=mv.vz=0;mv.stance=0;mv.slide=mv.dive=0;p.x=s[0]+(me?.8:-.8);p.z=s[1];p.y=0;p.yaw=s[2];p.pitch=0}
 function buyAmmo(pi){const p=P[pi];if(p.points<250||Math.hypot(p.x-CRATE.x,p.z-CRATE.z)>2.8)return false;p.points-=250;return true}
 function gotAmmo(){for(const g_ of slots){g_.mag=GUNS[g_.id].mag;g_.res=GUNS[g_.id].res}msg('Ammo refilled')}
 function buyBox(pi,held){const p=P[pi];if(p.points<950||Math.hypot(p.x-BOX.x,p.z-BOX.z)>3)return null;p.points-=950;
@@ -467,16 +368,17 @@ const nearBox=()=>Math.hypot(my().x-BOX.x,my().z-BOX.z)<3;
 const send=o=>{if(conn&&conn.open)conn.send(o)};
 const r2=v=>Math.round(v*100)/100;
 function snapshot(){
-  return{t:'s',round,over,
+  return{t:'s',round,over,area,trip:r2(trip),
     p:P.map(p=>({x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),hp:p.hp|0,down:p.down,dead:p.dead,points:p.points,revive:r2(p.revive),bleed:p.bleed|0,on:p.on,pose:p.pose})),
     z:[...Z.values()].map(z=>[z.id,r2(z.x),r2(z.z),r2(z.yaw),r2(z.y),z.down?1:0,r2(z.rise)]),doors:DOORS.map(d=>d.open?1:0)};
 }
 function hostMessage(d){
   const p=P[1];if(!d||typeof d!=='object')return;
-  if(d.t==='i'){if([d.x,d.y,d.z,d.yaw].every(Number.isFinite)){p.x=d.x;p.y=d.y;p.z=d.z;p.yaw=d.yaw;p.using=!!d.using;p.pose=d.pose|0}}
+  if(d.t==='i'){if(d.area===area&&[d.x,d.y,d.z,d.yaw].every(Number.isFinite)){p.x=d.x;p.y=d.y;p.z=d.z;p.yaw=d.yaw;p.using=!!d.using;p.pose=d.pose|0}}
   else if(d.t==='hit'){if(Number.isFinite(d.dmg))damage(1,d.id,clamp(d.dmg,0,1200),!!d.head)}
   else if(d.t==='shot')shotFx(1);
   else if(d.t==='door')buyDoor(1);
+  else if(d.t==='truck')rideTruck(1);
   else if(d.t==='box'){const id=buyBox(1,Array.isArray(d.held)?d.held:[]);if(id)send({t:'roll',gun:id})}
   else if(d.t==='bump')bump(1,d.id,d.kind);
   else if(d.t==='fall'){if(Number.isFinite(d.d))hurt(1,clamp(d.d,0,100))}
@@ -488,6 +390,8 @@ function guestMessage(d){
   if(d.t==='shot')return shotFx(0);
   if(d.t==='respawn')return respawn();
   if(d.t!=='s')return;
+  if(Number.isInteger(d.area)&&AREAS[d.area]&&d.area!==area){for(const id of[...Z.keys()])dropZombie(id);enterArea(d.area)}
+  if(d.trip>0&&!(trip>0))sound(60,3,'sawtooth',.12,95);trip=+d.trip||0;
   if(d.round!==round){round=d.round;if(round)msg('Round '+round)}
   over=d.over;if(Array.isArray(d.doors))d.doors.forEach((o,i)=>o&&openDoor(i));
   d.p.forEach((s,i)=>{const p=P[i];if(i===me){const{x,y,z,yaw,pose,...rest}=s;Object.assign(p,rest)}else Object.assign(p,s)});
@@ -496,7 +400,7 @@ function guestMessage(d){
   for(const id of [...Z.keys()])if(!seen.has(id))removeZombie(id);
 }
 function shotFx(i){const p=P[i];const d=Math.hypot(p.x-my().x,p.z-my().z);sound(150,0.12,'square',Math.max(0.01,0.12-d*0.002),50)}
-function respawn(){const p=my();mv.air=false;mv.mantle=null;jumpV=0;mv.stance=0;mv.stam=100;mv.tired=false;p.x=me?1:-1;p.z=10;p.y=0;slots=[ammo('pistol')];slot=0;gunS=slots[0];fx.reload=0;roll.gun=null}
+function respawn(){const p=my();mv.air=false;mv.mantle=null;jumpV=0;mv.stance=0;mv.stam=100;mv.tired=false;place();slots=[ammo('pistol')];slot=0;gunS=slots[0];fx.reload=0;roll.gun=null}
 const PEER_OPTS=()=>window.PEER_OPTS||{};
 const PREFIX='zgdraft-';
 function status(t){$('status').textContent=t}
@@ -530,7 +434,7 @@ function begin(i){
   me=i;running=true;respawn();$('lobby').hidden=true;$('resume').hidden=false;$('hud').hidden=false;
 }
 function resume(){
-  ac=ac||new AudioContext();ac.resume();paused=false;$('menu').hidden=true;
+  if(!ac){ac=new AudioContext();wind()}ac.resume();paused=false;$('menu').hidden=true;
   const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{});
 }
 function pause(){if(!running||modOpen)return;paused=true;$('menu').hidden=false;for(const k in keys)keys[k]=false}
@@ -590,8 +494,8 @@ function mod(label,fn){const b=document.createElement('button');b.type='button';
 for(const id in GUNS)mod(GUNS[id].name,()=>takeGun(id));
 mod('+1,000 points',()=>P[me].points+=1000);mod('+10,000 points',()=>P[me].points+=10000);mod('Max ammo',gotAmmo);
 mod('God mode on/off',()=>{const p=P[me];p.god=!p.god;msg(p.god?'God mode on':'God mode off')});
-mod('Open all doors',()=>DOORS.forEach((d,i)=>openDoor(i)));mod('Kill all zombies',()=>{for(const id of[...Z.keys()])removeZombie(id)});
-mod('Skip to next round',()=>{for(const id of[...Z.keys()])removeZombie(id);toSpawn=0;between=0.1});
+mod('Open all doors',()=>DOORS.forEach((d,i)=>d.area===area&&openDoor(i)));mod('Kill all zombies',()=>{for(const id of[...Z.keys()])removeZombie(id)});
+mod('Go to the front',()=>startTrip(1));mod('Go back home',()=>startTrip(0));mod('Skip to next round',()=>{for(const id of[...Z.keys()])removeZombie(id);toSpawn=0;between=0.1});
 $('modclose').onclick=closeMods;
 $('host').onclick=host;$('join').onclick=join;$('resume').onclick=resume;
 
@@ -656,6 +560,7 @@ function reload(){if(!fx.reload&&gunS.mag<W().mag&&gunS.res>0){fx.reload=W().rel
 const nearCrate=()=>Math.hypot(my().x-CRATE.x,my().z-CRATE.z)<2.8;
 function useOnce(){const p=my();if(p.down||p.dead)return;
   const di=doorNear(p);if(di>=0){if(p.points<DOORS[di].cost)return msg('You need '+DOORS[di].cost+' points');if(isHost)buyDoor(me);else send({t:'door'});return}
+  if(truckNear(p)){if(p.points<TRUCK.cost)return msg('You need '+TRUCK.cost+' points for the truck');if(isHost)rideTruck(me);else send({t:'truck'});return}
   if(nearBox()){
     if(roll.gun){if(roll.t<=8){takeGun(roll.gun);roll.gun=null}return}
     if(roll.wait)return;if(p.points<950)return msg('You need 950 points');
@@ -673,7 +578,7 @@ function pad(dt){
   out.fire=b(B.fire);out.aim=b(B.aim);out.sprint=b(B.sprint);out.use=b(B.use);out.jump=b(B.jump);
   if(once(B.crouch))crouch();if(once(B.dive))diveDown();if(!b(B.dive)&&padPrev[B.dive])diveUp();if(once(B.swap))swapGun();
   if(once(B.jump))mv.wantJump=true;if(once(B.melee))melee();if(once(B.view))third=!third;
-  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
+  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||truckNear(my())||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
   padPrev=gp.buttons.map(x=>x.pressed);return out;
 }
 
@@ -692,7 +597,7 @@ function shoot(){
   for(let n=0;n<(g_.pellets||1);n++){
     ray.direction.copy(tmpDir);ray.direction.x+=rnd(-spread,spread);ray.direction.y+=rnd(-spread,spread);ray.direction.z+=rnd(-spread,spread);ray.direction.normalize();
     let wall=g_.range||90;
-    for(const w of walls){bx.min.set(w.x0,w.y0,w.z0);bx.max.set(w.x1,w.h,w.z1);if(ray.intersectBox(bx,v1))wall=Math.min(wall,v1.distanceTo(ray.origin))}
+    for(const w of walls){const top=w.shot===undefined?w.h:w.shot;if(top<=w.y0)continue;bx.min.set(w.x0,w.y0,w.z0);bx.max.set(w.x1,top,w.z1);if(ray.intersectBox(bx,v1))wall=Math.min(wall,v1.distanceTo(ray.origin))}
     if(ray.direction.y<0)wall=Math.min(wall,-ray.origin.y/ray.direction.y);
     const hits=[];
     for(const z of Z.values()){let best=wall,head=false;
@@ -820,6 +725,7 @@ function update(dt){
 }
 function render(dt){
   effects(dt);
+  shadeT-=dt;shade=clamp(shade+(trip>0||shadeT>1.2?dt*1.1:-dt*.9),0,1);$('shade').style.opacity=shade;$('shadetext').textContent=trip>0||!area?'The truck pulls away into the dark':'The front. Three days later.';
   const p=my(),speed=Math.hypot(mv.vx,mv.vz),walking=!mv.air&&p.pose!==1&&p.pose!==2&&!p.down&&!p.dead?Math.min(speed/7,1):0;
   mv.bob+=dt*speed*1.7;mv.dip*=Math.exp(-dt*9);mv.swayX*=Math.exp(-dt*10);mv.swayY*=Math.exp(-dt*10);
   const height=p.dead?6:p.down?0.6:p.pose===2?0.6:p.pose===4?0.45:p.pose===1?0.95:p.pose===3?1.15:1.65;mv.eye+=(height-mv.eye)*Math.min(1,dt*12);
@@ -833,7 +739,7 @@ function render(dt){
   if(Math.abs(cam.fov-fov)>0.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix()}
   if(third&&!p.dead){
     v1.set(0.7,0.35,3.2).applyQuaternion(cam.quaternion);
-    let t=1;for(;t>0.1;t-=0.1){const x=p.x+v1.x*t,z=p.z+v1.z*t;if(!walls.some(w=>x>w.x0-0.2&&x<w.x1+0.2&&z>w.z0-0.2&&z<w.z1+0.2&&cam.position.y+v1.y*t<w.h+0.2&&cam.position.y+v1.y*t>w.y0-0.2))break}
+    let t=1;for(;t>0.1;t-=0.1){const x=p.x+v1.x*t,z=p.z+v1.z*t;if(!walls.some(w=>x>w.x0-0.2&&x<w.x1+0.2&&z>w.z0-0.2&&z<w.z1+0.2&&cam.position.y+v1.y*t<(w.shot===undefined?w.h:w.shot)+0.2&&cam.position.y+v1.y*t>w.y0-0.2))break}
     cam.position.addScaledVector(v1,t);cam.position.y=Math.max(p.y+0.3,cam.position.y);
   }
   for(const k in MODELS)MODELS[k].visible=false;
@@ -845,6 +751,7 @@ function render(dt){
   gun.rotation.set(fx.recoil*0.12*heavy*(1-mv.ads*0.7)+(fx.reload?-0.7:0)-mv.run*0.25,mv.swayX*1.5*hip+mv.run*0.5,(p.pose===1?0.25:0)+mv.swayX*2*hip);
   gun.userData.flash.visible=fx.recoil>0.6;$('cross').style.opacity=1-mv.ads;
   for(let i=blasts.length-1;i>=0;i--){const q=blasts[i];q.t+=dt;q.m.scale.setScalar(0.3+q.t*9);q.m.material.opacity=0.7-q.t*2.4;if(q.t>0.28){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();blasts.splice(i,1)}}
+  ambience(dt,cam.position);
   torch.position.set(p.x,eye,p.z);v2.set(0,0,-1).applyEuler(cam.rotation);torch.target.position.copy(torch.position).add(v2);
   avatars.forEach((a,i)=>{
     const q=P[i];a.root.visible=q.on&&!q.dead&&(i!==me||third);
@@ -878,13 +785,15 @@ function hud(){
   $('ammo').textContent=W().name+'  '+(fx.reload?'Reloading':gunS.mag+' / '+gunS.res);
   $('hurt').style.opacity=p.down?0.8:(100-p.hp)/110;
   $('mate').textContent=o.on?'Friend: '+(o.dead?'dead until next round':o.down?'DOWN, go revive':o.hp+' health, '+o.points+' points'):'';
+  $('goal').textContent=area?'Fight through the trenches and reach the dig':p.points>=TRUCK.cost?'Get to the draft truck at the end of the street':'Save up '+TRUCK.cost+' points for the draft truck';
   let t='';
   if(over)t='Everyone went down. Restarting at round '+Math.max(1,round)+'...';
   else if(p.dead)t='You bled out. You come back next round.';
   else if(p.down)t=p.revive>0?'Being revived '+Math.round(p.revive*100)+'%':'You are down: '+Math.ceil(p.bleed)+'s';
   else if(o.on&&o.down&&Math.hypot(o.x-p.x,o.z-p.z)<2.2)t=o.revive>0?'Reviving '+Math.round(o.revive*100)+'%':'Hold '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to revive';
   else if(doorNear(p)>=0){const d=DOORS[doorNear(p)];t='Press '+keyName(cfg.key.use)+' to open the '+d.name+': '+d.cost+' points'}
-  else if(Math.hypot(p.x-TRUCK.x,p.z-TRUCK.z)<6)t='The draft truck. The war woods are the next area to build.';
+  else if(truckNear(p))t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to take the draft truck to the front: '+TRUCK.cost+' points';
+  else if(area===1&&Math.hypot(p.x,p.z+48)<7)t='The gate is sealed. Something is still missing.';
   else if(nearBox())t=roll.gun?(roll.t<=8?'Press '+keyName(cfg.key.use)+' to take the '+GUNS[roll.gun].name:''):'Press '+keyName(cfg.key.use)+' for the mystery box: 950 points';
   else if(nearCrate())t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') for ammo: 250 points';
   $('prompt').textContent=t;
@@ -899,13 +808,13 @@ setInterval(()=>{
   if(hostStep.round!==round){hostStep.round=round;if(round)msg('Round '+round)}
 },16);
 setInterval(()=>{if(!running)return;const p=my();
-  if(isHost)send(snapshot());else send({t:'i',x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),using:p.using,pose:p.pose})},50);
+  if(isHost)send(snapshot());else send({t:'i',x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),using:p.using,pose:p.pose,area})},50);
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;
   frames++;fpsT+=dt;if(fpsT>=0.5){$('fps').textContent=Math.round(frames/fpsT)+' fps';frames=0;fpsT=0}
   if(running){update(dt);render(dt);hud();
     groanT-=dt;if(groanT<0&&Z.size){groanT=rnd(1.5,4);sound(rnd(70,120),0.9,'sawtooth',0.04,45)}}
-  else{cam.position.set(Math.sin(now/9000)*14,5,Math.cos(now/9000)*14);cam.lookAt(0,1.5,0);for(const k in MODELS)MODELS[k].visible=false;knife.visible=false;avatars.forEach(a=>a.root.visible=false);renderer.render(scene,cam)}
+  else{cam.position.set(4+Math.sin(now/9000)*9,3.6,-29);cam.lookAt(1+Math.sin(now/9000)*3,2.2,0);ambience(dt,cam.position);for(const k in MODELS)MODELS[k].visible=false;knife.visible=false;avatars.forEach(a=>a.root.visible=false);renderer.render(scene,cam)}
 }
 requestAnimationFrame(frame);
-window.__t={DOORS,openMods,closeMods,clearLine,takeGun,roll,GUNS,get slots(){return slots},get gun(){return gunS},get cfg(){return cfg},keys,melee,mv,P,Z,state:()=>({round,me,running,over}),damage};
+window.__t={startTrip,setArea,DOORS,openMods,closeMods,clearLine,takeGun,roll,GUNS,get slots(){return slots},get gun(){return gunS},get cfg(){return cfg},keys,melee,mv,P,Z,state:()=>({round,me,running,over}),damage};
