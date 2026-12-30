@@ -12,7 +12,8 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div class="a" id="points" style="left:20px;bottom:20px;font-size:22px"></div>
 <div class="a" id="ammo" style="right:20px;bottom:20px;font-size:30px"></div>
 <div class="a" id="mate" style="left:20px;top:20px"></div>
-<div class="a" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">+</div>
+<div class="a" id="cross" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">+</div>
+<div class="a" style="left:50%;bottom:24px;transform:translateX(-50%);width:220px;height:7px;background:rgba(255,255,255,.15)"><div id="stam" style="height:100%;width:100%"></div></div>
 <div class="a" id="hit" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:#ff4a2a;opacity:0">&#10005;</div>
 <div class="a" id="prompt" style="left:0;right:0;top:62%;text-align:center;font-size:20px"></div>
 <div class="a" id="msg" style="left:0;right:0;top:18%;text-align:center;font-size:34px;color:#d9482b"></div>
@@ -23,8 +24,8 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div id="lobby"><p>One player hosts. The other types the room code.</p>
 <button id="host">Host a game</button><br><input id="joincode" maxlength="5" placeholder="CODE" aria-label="Room code"><button id="join">Join</button></div>
 <div id="code"></div><p id="status"></p><button id="resume" hidden>Resume</button>
-<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C slide, Q dive, Space jump, R reload, E use or revive, V first/third person, Esc menu.<br>
-<b>Controller:</b> sticks move and aim, RT shoot, LT aim, L3 sprint, B slide, LB dive, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
+<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C crouch (slide while sprinting), Z lie down, Q dolphin dive, Space jump (twice to double jump), R reload, E use or revive, V first/third person, Esc menu.<br>
+<b>Controller:</b> sticks move and aim, RT shoot, LT aim, L3 sprint, tap B crouch or slide, hold B dive or lie down, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
 </div></div>
 '''
 def lib(p): return '<script>'+open(p).read().replace('</script','<\\/script')+'</script>\n'

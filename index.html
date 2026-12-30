@@ -12,7 +12,8 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div class="a" id="points" style="left:20px;bottom:20px;font-size:22px"></div>
 <div class="a" id="ammo" style="right:20px;bottom:20px;font-size:30px"></div>
 <div class="a" id="mate" style="left:20px;top:20px"></div>
-<div class="a" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">+</div>
+<div class="a" id="cross" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px">+</div>
+<div class="a" style="left:50%;bottom:24px;transform:translateX(-50%);width:220px;height:7px;background:rgba(255,255,255,.15)"><div id="stam" style="height:100%;width:100%"></div></div>
 <div class="a" id="hit" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:#ff4a2a;opacity:0">&#10005;</div>
 <div class="a" id="prompt" style="left:0;right:0;top:62%;text-align:center;font-size:20px"></div>
 <div class="a" id="msg" style="left:0;right:0;top:18%;text-align:center;font-size:34px;color:#d9482b"></div>
@@ -23,8 +24,8 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div id="lobby"><p>One player hosts. The other types the room code.</p>
 <button id="host">Host a game</button><br><input id="joincode" maxlength="5" placeholder="CODE" aria-label="Room code"><button id="join">Join</button></div>
 <div id="code"></div><p id="status"></p><button id="resume" hidden>Resume</button>
-<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C slide, Q dive, Space jump, R reload, E use or revive, V first/third person, Esc menu.<br>
-<b>Controller:</b> sticks move and aim, RT shoot, LT aim, L3 sprint, B slide, LB dive, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
+<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C crouch (slide while sprinting), Z lie down, Q dolphin dive, Space jump (twice to double jump), R reload, E use or revive, V first/third person, Esc menu.<br>
+<b>Controller:</b> sticks move and aim, RT shoot, LT aim, L3 sprint, tap B crouch or slide, hold B dive or lie down, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
 </div></div>
 <script>/**
  * @license
@@ -123,6 +124,7 @@ function animate(c,speed,dt,zombie){
 const gun=new THREE.Group();const metal=mat(0x2a2d31),grip=mat(0x3b2a1c);
 box(0.07,0.09,0.34,metal,0,0,0,gun);box(0.06,0.16,0.08,grip,0,-0.1,0.11,gun);box(0.015,0.03,0.015,glow,0,0.06,-0.15,gun);
 const flash=box(0.09,0.09,0.09,new THREE.MeshBasicMaterial({color:0xffe08a}),0,0.02,-0.23,gun);flash.visible=false;
+box(0.012,0.03,0.015,metal,-0.022,0.058,0.14,gun);box(0.012,0.03,0.015,metal,0.022,0.058,0.14,gun);
 cam.add(gun);
 
 /* ---------- sound ---------- */
@@ -232,7 +234,7 @@ function guestMessage(d){
   for(const id of [...Z.keys()])if(!seen.has(id))removeZombie(id);
 }
 function shotFx(i){const p=P[i];const d=Math.hypot(p.x-my().x,p.z-my().z);sound(150,0.12,'square',Math.max(0.01,0.12-d*0.002),50)}
-function respawn(){const p=my();p.x=me?1:-1;p.z=2;p.y=0;gunS.mag=12;gunS.res=Math.max(gunS.res,48)}
+function respawn(){const p=my();mv.stance=0;mv.stam=100;mv.tired=false;p.x=me?1:-1;p.z=2;p.y=0;gunS.mag=12;gunS.res=Math.max(gunS.res,48)}
 const PEER_OPTS=()=>window.PEER_OPTS||{};
 const PREFIX='zgdraft-';
 function status(t){$('status').textContent=t}
@@ -274,14 +276,21 @@ $('host').onclick=host;$('join').onclick=join;$('resume').onclick=resume;
 
 /* ---------- input ---------- */
 const keys={};let firing=false,jumpV=0,aiming=false;
-const mv={vx:0,vz:0,slide:0,dive:0,cool:0,dx:0,dz:0,bob:0,dip:0,roll:0,ads:0,eye:1.65,swayX:0,swayY:0,sprint:false,strafe:0};
+const mv={vx:0,vz:0,slide:0,dive:0,cool:0,dx:0,dz:0,bob:0,dip:0,roll:0,ads:0,eye:1.65,swayX:0,swayY:0,sprint:false,strafe:0,stance:0,stam:100,rest:0,tired:false,jumps:0,wantJump:false,padB:0};
+const spend=n=>{mv.stam=Math.max(0,mv.stam-n);mv.rest=0.8;if(!mv.stam)mv.tired=true};
+/* crouch (C): slides if sprinting. lie down (Z): toggles prone */
+function crouch(){const p=my();if(paused||p.down||p.dead||mv.slide>0||mv.dive>0)return;
+  if(mv.sprint&&p.y===0&&Math.hypot(mv.vx,mv.vz)>=5)return startMove('slide');
+  mv.stance=mv.stance===1?0:1}
+function prone(){const p=my();if(paused||p.down||p.dead||mv.slide>0||mv.dive>0||p.y>0)return;mv.stance=mv.stance===2?0:2}
 function startMove(type){
   const p=my();if(paused||p.down||p.dead||mv.cool>0||mv.slide>0||mv.dive>0)return;
-  const speed=Math.hypot(mv.vx,mv.vz);if(speed<(type==='slide'?5:2)||p.y>0)return;
+  const speed=Math.hypot(mv.vx,mv.vz);if(speed<(type==='slide'?5:2)||p.y>0||mv.tired||mv.stance===2)return;
+  spend(type==='slide'?15:22);mv.stance=type==='slide'?1:0;
   mv.dx=mv.vx/speed;mv.dz=mv.vz/speed;
-  if(type==='slide'){mv.slide=0.75;sound(90,0.5,'sawtooth',0.07,40)}else{mv.dive=0.9;jumpV=4.2;sound(120,0.2,'triangle',0.1,60)}
+  if(type==='slide'){mv.slide=0.75;sound(90,0.5,'sawtooth',0.07,40)}else{mv.dive=0.9;jumpV=4.8;sound(120,0.2,'triangle',0.1,60)}
 }
-addEventListener('keydown',e=>{if(paused)return;keys[e.code]=true;if(e.code==='KeyV')third=!third;if(e.code==='KeyR')reload();if(e.code==='KeyE')useOnce();if(e.code==='KeyC'&&!e.repeat)startMove('slide');if(e.code==='KeyQ'&&!e.repeat)startMove('dive');if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(paused)return;keys[e.code]=true;if(e.code==='KeyV')third=!third;if(e.code==='KeyR')reload();if(e.code==='KeyE')useOnce();if(e.code==='KeyC'&&!e.repeat)crouch();if(e.code==='KeyZ'&&!e.repeat)prone();if(e.code==='Space'&&!e.repeat)mv.wantJump=true;if(e.code==='KeyQ'&&!e.repeat)startMove('dive');if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',e=>{if(paused)return;if(e.button===0)firing=true;if(e.button===2)aiming=true});
 addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2)aiming=false});addEventListener('contextmenu',e=>e.preventDefault());
@@ -301,7 +310,8 @@ function pad(dt){
   const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(!gp||paused)return out;
   const dz=v=>Math.abs(v)<0.15?0:v,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),once=i=>b(i)&&!padPrev[i];
   out.x=dz(gp.axes[0]||0);out.y=dz(gp.axes[1]||0);look(dz(gp.axes[2]||0)*2.8*dt,dz(gp.axes[3]||0)*2.2*dt);
-  out.fire=b(7);out.aim=b(6);if(once(1))startMove('slide');if(once(4))startMove('dive');out.sprint=b(10);out.use=b(2);out.jump=b(0);
+  out.fire=b(7);out.aim=b(6);if(b(1)){const was=mv.padB;mv.padB+=dt;if(was<0.3&&mv.padB>=0.3){if(Math.hypot(mv.vx,mv.vz)>=2&&!mv.slide)startMove('dive');else prone()}}else{if(mv.padB>0&&mv.padB<0.3)crouch();mv.padB=0}
+  if(once(0))mv.wantJump=true;if(once(4))startMove('dive');out.sprint=b(10);out.use=b(2);out.jump=b(0);
   if(once(2)){if(nearCrate())useOnce();else reload()}if(once(3))third=!third;
   padPrev=gp.buttons.map(x=>x.pressed);return out;
 }
@@ -341,8 +351,11 @@ function update(dt){
   if(!paused){mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+g_.x;mz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+g_.y}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
   mv.strafe=mx;
-  mv.sprint=up&&len>0.2&&!aiming&&!g_.aim&&!!(keys.ShiftLeft||g_.sprint);
-  const sp=p.down?0.8:p.dead?9:(aiming||g_.aim)?2.8:mv.sprint?7.2:4.8,s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+  const wantRun=up&&len>0.2&&!aiming&&!g_.aim&&!!(keys.ShiftLeft||g_.sprint);
+  mv.sprint=wantRun&&!mv.tired;if(mv.sprint&&mv.dive<=0&&mv.slide<=0){if(mv.cool<=0)mv.stance=0;spend(14*dt)}
+  mv.rest-=dt;if(mv.rest<=0)mv.stam=Math.min(100,mv.stam+30*dt);if(mv.tired&&mv.stam>=25)mv.tired=false;
+  if(!up){mv.stance=0;mv.jumps=0}
+  const sp=p.down?0.8:p.dead?9:mv.stance===2?1.3:mv.stance===1?2.6:(aiming||g_.aim)?2.8:mv.sprint?7.2:4.8,s=Math.sin(p.yaw),c=Math.cos(p.yaw);
   let tx=(mx*c+mz*s)*sp,tz=(mz*c-mx*s)*sp,accel=p.y>0?3:12;
   if(!up){mv.slide=mv.dive=0}
   if(mv.slide>0){mv.slide-=dt;const v=5+mv.slide*8;tx=mv.dx*v;tz=mv.dz*v;accel=20;if(mv.slide<=0)mv.cool=0.25}
@@ -351,10 +364,15 @@ function update(dt){
   const a=1-Math.exp(-accel*dt);mv.vx+=(tx-mv.vx)*a;mv.vz+=(tz-mv.vz)*a;
   const ox=p.x,oz=p.z;p.x+=mv.vx*dt;p.z+=mv.vz*dt;collide(p,0.4);
   if(dt>0){mv.vx=(p.x-ox)/dt;mv.vz=(p.z-oz)/dt}
-  if(!paused&&up&&p.y===0&&!(mv.dive>0)&&(keys.Space||g_.jump)){jumpV=5.2;mv.slide=0}
+  if(mv.wantJump&&!paused&&up&&mv.dive<=0){
+    if(mv.stance===2)mv.stance=0;
+    else if(p.y===0){jumpV=5.2;mv.jumps=1;mv.slide=0;mv.stance=0}
+    else if(mv.jumps<2&&mv.stam>=10){jumpV=4.3;mv.jumps=2;spend(10);sound(200,0.12,'triangle',0.08,420)}
+  }
+  mv.wantJump=false;
   const air=p.y>0;
-  jumpV-=16*dt;p.y=Math.max(0,p.y+jumpV*dt);if(p.y===0){if(air)mv.dip=Math.min(0.22,-jumpV*0.03);jumpV=0}
-  p.pose=mv.dive>0?2:mv.slide>0?1:0;
+  jumpV-=16*dt;p.y=Math.max(0,p.y+jumpV*dt);if(p.y===0){if(air){mv.dip=Math.min(0.22,-jumpV*0.03);if(mv.dive>0){mv.dive=0;mv.stance=2;mv.cool=0.6;mv.dip=0.25;sound(70,0.25,'square',0.14,35)}}jumpV=0;mv.jumps=0}
+  p.pose=mv.dive>0?2:mv.slide>0?1:mv.stance===2?4:mv.stance===1?3:0;
   mv.ads+=(((!paused&&up&&(aiming||g_.aim)&&!gunS.reload)?1:0)-mv.ads)*Math.min(1,dt*14);
   p.using=!paused&&(!!keys.KeyE||g_.use);
   gunS.cool-=dt;gunS.recoil=Math.max(0,gunS.recoil-dt*8);
@@ -363,15 +381,15 @@ function update(dt){
   if(!paused&&up&&!over&&(firing||g_.fire)&&gunS.cool<=0&&!gunS.reload)shoot();
 }
 function render(dt){
-  const p=my(),speed=Math.hypot(mv.vx,mv.vz),walking=p.y===0&&!p.pose&&!p.down&&!p.dead?Math.min(speed/7,1):0;
+  const p=my(),speed=Math.hypot(mv.vx,mv.vz),walking=p.y===0&&p.pose!==1&&p.pose!==2&&!p.down&&!p.dead?Math.min(speed/7,1):0;
   mv.bob+=dt*speed*1.7;mv.dip*=Math.exp(-dt*9);mv.swayX*=Math.exp(-dt*10);mv.swayY*=Math.exp(-dt*10);
-  const height=p.dead?6:p.down?0.6:p.pose===2?0.5:p.pose===1?0.95:1.65;mv.eye+=(height-mv.eye)*Math.min(1,dt*12);
+  const height=p.dead?6:p.down?0.6:p.pose===2?0.6:p.pose===4?0.45:p.pose===1?0.95:p.pose===3?1.15:1.65;mv.eye+=(height-mv.eye)*Math.min(1,dt*12);
   const calm=1-mv.ads*0.85,bobY=Math.abs(Math.sin(mv.bob))*0.07*walking*calm,bobX=Math.cos(mv.bob)*0.035*walking*calm;
   const eye=mv.eye+p.y+bobY-mv.dip;
   mv.roll+=((p.pose===1?0.07:-mv.strafe*0.025)-mv.roll)*Math.min(1,dt*9);
   cam.rotation.set(p.pitch+gunS.recoil*0.012,p.yaw,mv.roll);
   cam.position.set(p.x+Math.cos(p.yaw)*bobX,eye,p.z-Math.sin(p.yaw)*bobX);
-  const fov=75+(mv.sprint?7:0)+(p.pose?11:0)-mv.ads*24;
+  const fov=75+(mv.sprint?7:0)+(p.pose===1||p.pose===2?11:0)-mv.ads*24;
   if(Math.abs(cam.fov-fov)>0.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix()}
   if(third&&!p.dead){
     v1.set(0.7,0.35,3.2).applyQuaternion(cam.quaternion);
@@ -380,9 +398,9 @@ function render(dt){
   }
   gun.visible=!third&&!p.dead;
   const hip=1-mv.ads,run=mv.sprint&&!gunS.recoil?1:0;mv.run=(mv.run||0)+(run-(mv.run||0))*Math.min(1,dt*10);
-  gun.position.set(0.2*hip+mv.swayX+bobX*0.4,-0.18*hip-0.075*mv.ads+mv.swayY-bobY*0.35+(gunS.reload?-0.18:0)-mv.run*0.05,-0.42+gunS.recoil*0.07);
+  gun.position.set(0.2*hip+mv.swayX+bobX*0.4,-0.18*hip-0.062*mv.ads+mv.swayY-bobY*0.35+(gunS.reload?-0.18:0)-mv.run*0.05,-0.42+gunS.recoil*0.07);
   gun.rotation.set(gunS.recoil*0.25+(gunS.reload?-0.7:0)-mv.run*0.25,mv.swayX*1.5+mv.run*0.5,(p.pose===1?0.25:0)+mv.swayX*2);
-  flash.visible=gunS.recoil>0.6;
+  flash.visible=gunS.recoil>0.6;$('cross').style.opacity=1-mv.ads;
   torch.position.set(p.x,eye,p.z);v2.set(0,0,-1).applyEuler(cam.rotation);torch.target.position.copy(torch.position).add(v2);
   avatars.forEach((a,i)=>{
     const q=P[i];a.root.visible=q.on&&!q.dead&&(i!==me||third);
@@ -390,8 +408,8 @@ function render(dt){
     animate(a,q.down?0:Math.min(sp,7),dt);
     const t=i===me?1:Math.min(1,dt*15),r=a.root.position;
     if(Math.hypot(q.x-r.x,q.z-r.z)>4){r.x=q.x;r.z=q.z}
-    r.x+=(q.x-r.x)*t;r.z+=(q.z-r.z)*t;r.y+=((q.down?0.3:q.pose===2?q.y+0.35:q.y)-r.y)*t;
-    const tilt=q.down?1.4:q.pose===2?-1.4:q.pose===1?0.9:0;a.tilt=(a.tilt||0)+(tilt-(a.tilt||0))*Math.min(1,dt*12);
+    r.x+=(q.x-r.x)*t;r.z+=(q.z-r.z)*t;r.y+=((q.down?0.3:q.pose===2||q.pose===4?q.y+0.25:q.y)-r.y)*t;
+    const tilt=q.down?1.4:q.pose===2||q.pose===4?-1.45:q.pose===1?0.9:0;a.root.scale.y+=((q.pose===3?0.72:1)-a.root.scale.y)*Math.min(1,dt*12);a.tilt=(a.tilt||0)+(tilt-(a.tilt||0))*Math.min(1,dt*12);
     a.root.rotation.set(a.tilt,q.yaw,0,'YXZ');
   });
   const k=Math.min(1,dt*12);
@@ -409,6 +427,7 @@ function render(dt){
   renderer.render(scene,cam);
 }
 function hud(){
+  $('stam').style.width=mv.stam+'%';$('stam').style.background=mv.tired?'#c0392b':'#e8e2c8';
   const p=my(),o=P[1-me];
   $('round').textContent=round?'Round '+round:'Get ready';
   $('points').textContent=p.points+' points';
@@ -442,6 +461,6 @@ function frame(now){
   else{cam.position.set(Math.sin(now/9000)*14,5,Math.cos(now/9000)*14);cam.lookAt(0,1.5,0);gun.visible=false;avatars.forEach(a=>a.root.visible=false);renderer.render(scene,cam)}
 }
 requestAnimationFrame(frame);
-window.__t={P,Z,state:()=>({round,me,running,over}),damage};
+window.__t={mv,P,Z,state:()=>({round,me,running,over}),damage};
 </script>
 </body></html>
