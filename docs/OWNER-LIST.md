@@ -57,3 +57,12 @@ Tick a line when it is in a test build. Work top to bottom.
 - [ ] D7 More buildings with a purpose at the front, use the empty space
 - [ ] D8 Thicker fog and trees outside the maps
 - [ ] D9 Story: why each part of the front is there
+
+## E. Next map: the buried town (answers from December 30, after A to D)
+- When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
+- Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)
+- Helper: the carnival strongman, locked up in the town
+- A hedge or mine maze, upstairs and rooftops everywhere
+- New gear: tools you build, a special melee weapon, new perks
+- Easter egg steps: defending something, symbols and codes, Call of Duty style steps. The guide line stays as clear as it is now (good for testing, changes later)
+- Special round every 6 rounds: smoke soldiers (gas masks, vanish in smoke, show up behind you)
