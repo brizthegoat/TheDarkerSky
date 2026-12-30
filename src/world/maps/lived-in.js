@@ -11,9 +11,9 @@ import { TALL, box, building, collider, cyl, put, rod, soft } from '../kit.js';
 import { DOORS } from '../doors.js';
 
 let seed = 77;
-const roll = () => (seed = (seed * 48271) % 2147483647) / 2147483647,
-  span = (a, b) => a + roll() * (b - a),
-  pick = l => l[(roll() * l.length) | 0];
+export const toss = () => (seed = (seed * 48271) % 2147483647) / 2147483647,
+  span = (a, b) => a + toss() * (b - a),
+  pick = l => l[(toss() * l.length) | 0];
 
 /* spots people walk up to: parts, benches, machines, levers. Tests check nothing stands on them */
 const CLEAR = {
@@ -143,18 +143,19 @@ const BIG = {
   stool: ['metal_stool_01', 0.36, 0.7, 0.36],
 };
 
-const block = (x0, x1, z0, z1) => building.walls.some(w => w.y0 < 1.5 && w.h > 0.1 && x1 > w.x0 && x0 < w.x1 && z1 > w.z0 && z0 < w.z1);
+export const block = (x0, x1, z0, z1) =>
+  building.walls.some(w => w.y0 < 1.5 && w.h > 0.1 && x1 > w.x0 && x0 < w.x1 && z1 > w.z0 && z0 < w.z1);
 /* a shut door counts as a wall, so doors are asked for by name */
 const byDoor = (x, z, r) => DOORS.some(d => AREAS[d.area] === building && Math.hypot(d.x - x, d.z - z) < r + Math.max(d.w, d.d) / 2);
-const near = (x, z, r) => byDoor(x, z, 0.9) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
+export const inUse = (x, z, r) => byDoor(x, z, 0.9) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
 const byWindow = (x, z, r) => (building.entries || []).some(e => Math.hypot(e.x + e.nx * 0.7 - x, e.z + e.nz * 0.7 - z) < r);
 /* a free place against one of the walls of a room [x0, x1, z0, z1], w wide and d deep. Leaves a way to walk in front of it */
-function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
+export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
   const l = [];
   for (let side = 0; side < 4; side++) {
     const up = side > 1,
       len = up ? z1 - z0 : x1 - x0;
-    for (let t = w / 2 + 0.05; t < len - w / 2; t += 0.25) l.push([side, t, roll()]);
+    for (let t = w / 2 + 0.05; t < len - w / 2; t += 0.25) l.push([side, t, toss()]);
   }
   l.sort((a, b) => a[2] - b[2]);
   for (const [side, t] of l) {
@@ -185,17 +186,17 @@ function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
       )
     )
       continue;
-    if (near(x, z, 1.9) || byWindow(x, z, 1.75)) continue;
+    if (inUse(x, z, 1.9) || byWindow(x, z, 1.75)) continue;
     return { x, z, ry: Math.atan2(nx, nz), nx, nz, hx, hz };
   }
   return null;
 }
 /* a free spot on the floor */
-function onFloor([x0, x1, z0, z1], r) {
+export function onFloor([x0, x1, z0, z1], r) {
   for (let i = 0; i < 30; i++) {
     const x = span(x0 + r, x1 - r),
       z = span(z0 + r, z1 - r);
-    if (!block(x - r, x + r, z - r, z + r) && !near(x, z, 1)) return [x, z];
+    if (!block(x - r, x + r, z - r, z + r) && !inUse(x, z, 1)) return [x, z];
   }
   return null;
 }
@@ -219,7 +220,7 @@ function shirt() {
     for (let k = 0; k < 4; k++) {
       const fine = new THREE.PlaneGeometry(1, 1, 14, 14),
         p = fine.attributes.position,
-        a = roll() * 6;
+        a = toss() * 6;
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i),
           y = p.getY(i),
@@ -236,22 +237,22 @@ function shirt() {
     }
   return pick(crumple).clone();
 }
-function clothes(room, n) {
+export function clothes(room, n) {
   for (let i = 0; i < n; i++) {
     const q = onFloor(room, 0.22);
     if (!q) return;
     const b = put(shirt(), cloth(), q[0], 0.045, q[1]);
     b.scale.set(span(0.6, 0.95), 1, span(0.45, 0.75));
-    b.rotation.y = roll() * TAU;
+    b.rotation.y = toss() * TAU;
     b.castShadow = false;
   }
 }
-function papers(room, n) {
+export function papers(room, n) {
   for (let i = 0; i < n; i++) {
     const q = onFloor(room, 0.1);
     if (!q) return;
-    const b = box(0.21, 0.003, 0.29, M.paper, q[0], 0.045 + roll() * 0.004, q[1]);
-    b.rotation.y = roll() * TAU;
+    const b = box(0.21, 0.003, 0.29, M.paper, q[0], 0.045 + toss() * 0.004, q[1]);
+    b.rotation.y = toss() * TAU;
     b.castShadow = false;
   }
 }
@@ -261,7 +262,7 @@ function drawer(room) {
   if (!q) return;
   const g = new THREE.Group();
   g.position.set(q[0], 0.03, q[1]);
-  g.rotation.set(0, roll() * TAU, roll() < 0.4 ? 0.5 : 0);
+  g.rotation.set(0, toss() * TAU, toss() < 0.4 ? 0.5 : 0);
   building.group.add(g);
   box(0.6, 0.02, 0.36, M.wood, 0, 0.02, 0, g);
   for (const s of [-1, 1]) {
@@ -270,7 +271,7 @@ function drawer(room) {
   }
   soft(0.4, 0.08, 0.24, cloth(), 0.03, 0.08, 0, g, 0.03);
 }
-const bottles = (x, y, z, n) => {
+export const bottles = (x, y, z, n) => {
   for (let i = 0; i < n; i++) {
     const m = pick([M.green, M.glass, M.yellow, M.dark]),
       a = x + span(-0.16, 0.16),
@@ -279,7 +280,7 @@ const bottles = (x, y, z, n) => {
     cyl(0.013, 0.03, 0.08, m, a, y + 0.2, b, null, 8);
   }
 };
-const cans = (x, y, z, n) => {
+export const cans = (x, y, z, n) => {
   for (let i = 0; i < n; i++)
     cyl(0.037, 0.037, 0.11, pick([M.red, M.metal, M.rust, M.yellow]), x + span(-0.2, 0.2), y + 0.055, z + span(-0.09, 0.09), null, 12);
 };
@@ -288,27 +289,27 @@ function boxes(room, n) {
     /* boxes stand in the corners, never in front of a window */
     const q = alongWall(room, 0.56, 0.56, 0.8);
     if (!q) return;
-    const ry = roll() * TAU;
+    const ry = toss() * TAU;
     model('cardboard_box_01', 0.5, 0.4, 0.62, q.x, 0.02, q.z, ry);
-    if (roll() < 0.35) model('cardboard_box_01', 0.42, 0.34, 0.52, q.x + 0.03, 0.42, q.z, ry + 0.4);
+    if (toss() < 0.35) model('cardboard_box_01', 0.42, 0.34, 0.52, q.x + 0.03, 0.42, q.z, ry + 0.4);
     collider(0.5, 0, 0.42, 0.5, q.x, q.z);
   }
 }
 /* they were packing when it happened */
-function suitcase(room) {
+export function suitcase(room) {
   const q = onFloor(room, 0.45);
   if (!q) return;
-  const o = model('vintage_suitcase', 0.75, 0, 0, q[0], 0.03, q[1], roll() * TAU);
-  if (o && roll() < 0.5) o.rotation.x = 0;
+  const o = model('vintage_suitcase', 0.75, 0, 0, q[0], 0.03, q[1], toss() * TAU);
+  if (o && toss() < 0.5) o.rotation.x = 0;
   const b = put(shirt(), cloth(), q[0] + 0.42, 0.045, q[1] + 0.25);
   b.scale.set(0.7, 1, 0.5);
-  b.rotation.y = roll() * 3;
+  b.rotation.y = toss() * 3;
 }
 function fallen(room) {
   const q = onFloor(room, 0.5);
   if (!q) return;
   const o = model('painted_wooden_chair_01', 0.45, 0.95, 0.5, q[0], 0.26, q[1], 0);
-  if (o) o.rotation.set(-Math.PI / 2, 0, roll() * TAU);
+  if (o) o.rotation.set(-Math.PI / 2, 0, toss() * TAU);
 }
 
 /* ---------- what happened here: stains on walls and floors ---------- */
@@ -358,9 +359,9 @@ function paintMarks() {
     splash: mat(
       tex(g => {
         for (let i = 0; i < 90; i++) {
-          const a = roll() * TAU,
-            r = roll() ** 1.7 * 112;
-          g.fillStyle = 'rgba(' + ((60 + roll() * 40) | 0) + ',6,3,' + span(0.45, 0.9) + ')';
+          const a = toss() * TAU,
+            r = toss() ** 1.7 * 112;
+          g.fillStyle = 'rgba(' + ((60 + toss() * 40) | 0) + ',6,3,' + span(0.45, 0.9) + ')';
           g.beginPath();
           g.ellipse(128 + Math.cos(a) * r, 118 + Math.sin(a) * r, span(2, 20) * (1 - r / 150), span(2, 14) * (1 - r / 150), a, 0, TAU);
           g.fill();
@@ -428,8 +429,8 @@ function wallMark(room, kind, w, h, y) {
 function floorMark(room, kind, w, d) {
   const q = onFloor(room, 0.4);
   if (!q) return;
-  const p = put(new THREE.PlaneGeometry(w, d), marks[kind], q[0], 0.05 + roll() * 0.004, q[1]);
-  p.rotation.set(-Math.PI / 2, 0, roll() * TAU);
+  const p = put(new THREE.PlaneGeometry(w, d), marks[kind], q[0], 0.05 + toss() * 0.004, q[1]);
+  p.rotation.set(-Math.PI / 2, 0, toss() * TAU);
   p.castShadow = false;
 }
 
@@ -438,18 +439,18 @@ const ROOMS = {
   living(r, dark) {
     stand(r, pick(['books', 'clock']));
     const s = stand(r, 'sidetable');
-    if (s) roll() < 0.5 ? bottles(s.x, s.top, s.z, 2) : model('wicker_basket_01', 0.34, 0, 0, s.x, s.top, s.z, roll() * 3);
+    if (s) toss() < 0.5 ? bottles(s.x, s.top, s.z, 2) : model('wicker_basket_01', 0.34, 0, 0, s.x, s.top, s.z, toss() * 3);
     stand(r, 'rocker');
     suitcase(r);
     clothes(r, 3);
     papers(r, 6);
     wallMark(r, 'damp', 1.6, 1.4, 2.1);
-    if (dark || roll() < 0.5) floorMark(r, 'drag', 1, 2);
-    if (roll() < 0.6) wallMark(r, 'hand', 0.42, 0.55, 1.35);
+    if (dark || toss() < 0.5) floorMark(r, 'drag', 1, 2);
+    if (toss() < 0.6) wallMark(r, 'hand', 0.42, 0.55, 1.35);
   },
   kitchen(r, dark) {
     const s = stand(r, 'stove');
-    if (s) model('brass_pot_01', 0.27, 0, 0, s.x, s.top, s.z, roll() * 3);
+    if (s) model('brass_pot_01', 0.27, 0, 0, s.x, s.top, s.z, toss() * 3);
     const c = stand(r, 'cupboard');
     if (c) {
       model('wicker_basket_01', 0.38, 0, 0, c.x, c.top, c.z, 0.5);
@@ -458,7 +459,7 @@ const ROOMS = {
     fallen(r);
     stand(r, 'can');
     const t = onFloor(r, 0.3);
-    if (t) model('trashbag', 0.5, 0, 0, t[0], 0.02, t[1], roll() * 6);
+    if (t) model('trashbag', 0.5, 0, 0, t[0], 0.02, t[1], toss() * 6);
     for (let i = 0; i < 3; i++) {
       const q = onFloor(r, 0.2);
       if (q) cans(q[0], 0.03, q[1], 2);
@@ -482,7 +483,7 @@ const ROOMS = {
   },
   spare(r) {
     boxes(r, 2);
-    if (roll() < 0.6) stand(r, 'wardrobe');
+    if (toss() < 0.6) stand(r, 'wardrobe');
     drawer(r);
     clothes(r, 2);
     papers(r, 5);
@@ -544,7 +545,7 @@ function papersOn(d) {
       d.top + 0.004 + i * 0.003,
       d.z + span(-0.2, 0.2) * (d.nx ? 2 : 0.6),
     );
-    b.rotation.y = roll() * 3;
+    b.rotation.y = toss() * 3;
     b.castShadow = false;
   }
 }
@@ -585,17 +586,17 @@ export function liveIn(rooms) {
 /* trash day never came */
 export function curb(list) {
   for (const [x, z] of list) {
-    if (block(x - 0.6, x + 0.6, z - 0.4, z + 0.4) || near(x, z, 1.6)) continue;
-    model('metal_trash_can', 0.5, 0.66, 0.5, x, 0.02, z, roll() * 6);
-    for (let i = 0; i < 3; i++) model('trashbag', span(0.5, 0.7), 0, 0, x + 0.55 + i * 0.32, 0.02, z + span(-0.3, 0.3), roll() * 6);
+    if (block(x - 0.6, x + 0.6, z - 0.4, z + 0.4) || inUse(x, z, 1.6)) continue;
+    model('metal_trash_can', 0.5, 0.66, 0.5, x, 0.02, z, toss() * 6);
+    for (let i = 0; i < 3; i++) model('trashbag', span(0.5, 0.7), 0, 0, x + 0.55 + i * 0.32, 0.02, z + span(-0.3, 0.3), toss() * 6);
     collider(1.5, 0, 0.6, 0.6, x + 0.5, z);
     const o = model('metal_trash_can', 0.5, 0.66, 0.5, x - 0.8, 0.27, z + 0.3, 0);
-    if (o) o.rotation.set(Math.PI / 2, 0, roll() * 6);
+    if (o) o.rotation.set(Math.PI / 2, 0, toss() * 6);
     for (let i = 0; i < 5; i++) cans(x - 1.3 + span(-0.5, 0.5), 0.02, z + span(-0.4, 0.5), 1);
   }
 }
 function pile(x, z) {
-  if (block(x - 0.4, x + 0.4, z - 0.4, z + 0.4) || near(x, z, 1.5)) return;
+  if (block(x - 0.4, x + 0.4, z - 0.4, z + 0.4) || inUse(x, z, 1.5)) return;
   model('cardboard_box_01', 0.5, 0.4, 0.62, x, 0.02, z, 0.4);
   model('cardboard_box_01', 0.42, 0.34, 0.52, x, 0.42, z, 0.9);
   model('cardboard_box_01', 0.5, 0.4, 0.62, x + 0.62, 0.02, z + 0.2, 1.3);
@@ -640,7 +641,7 @@ export function washing(x0, z0, x1, z1) {
     p.castShadow = p.receiveShadow = true;
     g.add(p);
     building.group.add(g);
-    const at = roll() * 6;
+    const at = toss() * 6;
     building.ticks.push(q => (p.rotation.x = Math.sin(q * 1.1 + at) * 0.13 + Math.sin(q * 2.7 + at) * 0.05));
   }
 }

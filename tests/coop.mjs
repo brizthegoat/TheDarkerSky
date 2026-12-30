@@ -503,9 +503,11 @@ await G(() => {
   my().z = BOX.z + 1;
 });
 await H(() => (P[1].points = 2000));
-await wait(500);
+await until(G, () => my().points === 2000);
+await wait(300);
+const at_ = await G(() => ({ area, x: my().x - BOX.x, z: my().z - BOX.z, y: my().y, down: my().down, dead: my().dead, hp: my().hp, pts: my().points, door: doorNear(my()), fair: area === 3 && fairNear(my()), bank: bankNear(my()), snare: snareNear(my()), jar: jarNear(my()), part: !!partNear(my()), link: linkNear(my()), wait: roll.wait, gun: roll.gun }));
 await G(() => useOnce());
-t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)));
+t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)), at_);
 console.log('  messages seen: ' + [...seen].sort().join(', '));
 t.ok('clean console on both', !h.errors.length && !g.errors.length, [...h.errors, ...g.errors]);
 t.end();

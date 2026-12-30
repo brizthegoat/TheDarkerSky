@@ -3,6 +3,19 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.26',
+    'People Were Here',
+    'December 30, 2026',
+    [
+      'Runs lighter: shadows are drawn from a few joined pieces now, about a third less work per frame at home, and they look the same',
+      'Signs of the people who lived here: search marks beside every front door, missing posters and warnings on the fences, a hopscotch on the sidewalk, a small memorial by the road, boots by the door',
+      'Letters home and gas masks on nails at the front, wheelchairs and crutches in the hospital bunker, tools left at the dig',
+      'A camp in the woods with chairs around the fire, wood somebody was splitting, notes on the cabin walls',
+      'Ticket stubs, popcorn boxes and lost child posters in Funland',
+      '21 more real models, from fire hydrants to garden gnomes',
+    ],
+  ],
+  [
     '0.25',
     'Nobody Home',
     'December 30, 2026',

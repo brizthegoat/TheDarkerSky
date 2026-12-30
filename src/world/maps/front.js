@@ -32,6 +32,7 @@ import { buildFrontHalls } from './front-halls.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank, tent } from './front-kit.js';
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
+import { trenchTraces } from './traces.js';
 import { liveIn } from './lived-in.js';
 import { buildPassages, gateOpen, inTheWay, seal } from './passages.js';
 import {
@@ -1094,6 +1095,7 @@ export function buildFront() {
     ['bunker', 4.2, 27.8, 132.2, 151.8, false, 2],
     ['bunker', 40.2, 71.8, 132.2, 151.8, false, 2],
   ]);
+  trenchTraces();
   buildPassages(1);
   endArea();
 }

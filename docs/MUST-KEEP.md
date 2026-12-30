@@ -192,3 +192,7 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 ## Added in Phase 6 (0.25)
 - Furnished rooms (`world/maps/lived-in.js`): furniture finds its own place along the walls, never in front of a door, a window or anything you can use. The solo test checks every window can be reached
 - Two alleys from the street into the woods, 750 points each. No branches through roofs (`world/maps/cut.js`)
+
+## Added in Phase 6 (0.26)
+- Shadows of everything that stands still come from joined shadow-only pieces (`shades()` in `world/kit.js`, switched on in `render/renderer.js`)
+- Traces of people on every map (`world/maps/traces.js`): search marks, posters, letters, gas masks, chalk, memorial, camp. No living animals: the owner does not want them

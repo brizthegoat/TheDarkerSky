@@ -174,7 +174,7 @@ export function bootTraps() {
           e.rotation.z = n * 0.349 + 0.6;
         }
         cyl(0.12, 0.12, 0.06, M.black, 0, 0, 0, q, 16).rotation.x = Math.PI / 2;
-        saws.add(q);
+        saws.add(bake(q));
       }
       A.group.add(saws);
     }
