@@ -1,7 +1,7 @@
 # Workflow
 
 **Active phase: 6.** On branch `phase-6-systems`, behind the Test button, waiting for the owner: 0.24 (soul pedestals, pings, friend marker, special ammo, bank and locker, traps, lobby modifiers, compact HUD) and 0.25 (furnished houses, cabins and bunkers, two alleys, street props) , 0.26 (lighter shadows, traces of people, 21 models) and 0.27 (overgrown Funland, wall gun racks, life-size guns).
-**Live game (`main`): 0.23**. Commits to go back to: `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Live game (`main`): 0.27**. Commits to go back to: `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
