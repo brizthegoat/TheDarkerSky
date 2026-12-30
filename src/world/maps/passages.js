@@ -10,6 +10,7 @@ import { M } from '../../render/materials.js';
 import { model, rock } from '../../render/models.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, orb, put, rod } from '../kit.js';
 import { buildGrid } from '../pathfinding.js';
+import { carveOut, clearOut } from './cut.js';
 import { BAG, haloMat, sign } from '../props.js';
 
 /* a: the map at the south end, b: the one at the north end. at: where the south mouth stands on each map */
@@ -61,59 +62,6 @@ export function passDepth(p) {
 /* is there passage here, or right beside it? For keeping ground and trees out of it */
 export const inTheWay = (n, x, z, m) => PASSES.some(q => q.at[n] && within(...spot(q, n, { x, z }), m));
 
-/* cut the passage out of walls that were there before */
-function carve(q, n) {
-  const w = building.walls;
-  for (const [x0, x1, d0, d1] of ROOMS) {
-    const X0 = q.at[n][0] + x0,
-      X1 = q.at[n][0] + x1,
-      Z0 = q.at[n][1] - d1,
-      Z1 = q.at[n][1] - d0;
-    for (let i = w.length - 1; i >= 0; i--) {
-      const c = w[i];
-      if (c.x1 <= X0 || c.x0 >= X1 || c.z1 <= Z0 || c.z0 >= Z1 || c.h < 1) continue;
-      const left = [];
-      if (c.x0 < X0) left.push({ ...c, x1: X0 });
-      if (c.x1 > X1) left.push({ ...c, x0: X1 });
-      const m = { ...c, x0: Math.max(c.x0, X0), x1: Math.min(c.x1, X1) };
-      if (c.z0 < Z0) left.push({ ...m, z1: Z0 });
-      if (c.z1 > Z1) left.push({ ...m, z0: Z1 });
-      w.splice(i, 1, ...left);
-    }
-  }
-}
-/* trees and boards that stand where the passage runs */
-function clearing(n) {
-  const g = building.group,
-    b = new THREE.Box3(),
-    v = new THREE.Vector3(),
-    cut = [];
-  g.updateMatrixWorld(true);
-  for (const o of [...g.children]) {
-    if (o.userData.live || o.isLight) continue;
-    b.setFromObject(o);
-    b.getSize(v);
-    const wide = v.x > 14 || v.z > 14;
-    b.getCenter(v);
-    /* branches that hang in are cut, everything else over head height may stay */
-    const leaves = o.material === M.needles || (o.isGroup && o.children.some(c => c.material === M.needles));
-    if (wide || (!leaves && b.min.y > 2.4)) continue;
-    if (leaves && b.min.y < 3) {
-      let hit = false;
-      for (let x = b.min.x; x <= b.max.x && !hit; x += 0.5)
-        for (let z = b.min.z; z <= b.max.z && !hit; z += 0.5) hit = inTheWay(n, x, z, 0);
-      if (hit) {
-        g.remove(o);
-        cut.push([v.x, v.z]);
-      }
-      continue;
-    }
-    if (inTheWay(n, v.x, v.z, 0.7)) g.remove(o);
-  }
-  /* no bare trunks without their branches */
-  for (const o of [...g.children])
-    if (o.material === M.bark && cut.some(c => Math.hypot(o.position.x - c[0], o.position.z - c[1]) < 0.8)) g.remove(o);
-}
 /* stains and puddles go by the place on the map, so in here everything uses a plain copy */
 const plain = new Map();
 const own = (m, color) => {
@@ -131,8 +79,8 @@ let bulb;
 /* call this last in a map, just before endArea() */
 export function buildPassages(n) {
   const here = PASSES.filter(q => q.at[n]);
-  for (const q of here) carve(q, n);
-  clearing(n);
+  for (const q of here) for (const [x0, x1, d0, d1] of ROOMS) carveOut(q.at[n][0] + x0, q.at[n][0] + x1, q.at[n][1] - d1, q.at[n][1] - d0);
+  clearOut((x, z, m) => inTheWay(n, x, z, m));
   for (const q of here) aside(q.stone ? 9091 : 4242, () => lay(q, n));
 }
 function lay(q, n) {

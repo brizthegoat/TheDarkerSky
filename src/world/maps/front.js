@@ -32,6 +32,7 @@ import { buildFrontHalls } from './front-halls.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank, tent } from './front-kit.js';
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
+import { liveIn } from './lived-in.js';
 import { buildPassages, gateOpen, inTheWay, seal } from './passages.js';
 import {
   storm,
@@ -1081,6 +1082,18 @@ export function buildFront() {
       }
     });
   })();
+  liveIn([
+    ['bunker', -127.8, -108.2, -51.8, -36.2, false, 2],
+    ['bunker', -127.8, -104.2, 8.2, 23.8, false, 2],
+    ['bunker', 80.2, 103.8, 8.2, 23.8, false, 2],
+    ['bunker', -71.8, -48.2, 104.2, 123.8, false, 2],
+    ['bunker', -31.8, 31.8, 104.2, 123.8, false, 2],
+    ['bunker', 48.2, 71.8, 104.2, 123.8, false, 2],
+    ['bunker', -71.8, -40.2, 132.2, 151.8, false, 2],
+    ['bunker', -27.8, -4.2, 132.2, 151.8, false, 2],
+    ['bunker', 4.2, 27.8, 132.2, 151.8, false, 2],
+    ['bunker', 40.2, 71.8, 132.2, 151.8, false, 2],
+  ]);
   buildPassages(1);
   endArea();
 }

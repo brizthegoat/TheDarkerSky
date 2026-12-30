@@ -8,7 +8,7 @@ import path from 'node:path';
 import { ROOT, serve, browser, open, run, checks } from './lib/harness.mjs';
 
 const save = process.argv.indexOf('--save'),
-  name = save > 0 ? process.argv[save + 1] : '0.24',
+  name = save > 0 ? process.argv[save + 1] : '0.25',
   dir = save > 0 ? path.resolve(process.argv[save + 2]) : ROOT,
   file = path.join(ROOT, 'tests/baseline', name + '.json');
 

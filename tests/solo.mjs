@@ -1230,6 +1230,25 @@ const more = await R(() => {
   return o;
 });
 t.ok('pedestals, traps, bank, locker, special ammo, modifiers, pings', Object.values(more).every(Boolean) && more.pinged === 'Mystery box', more);
+/* furniture never shuts anybody in or out: every window and hole leads to you, on every map */
+const ways = await R(() => {
+  const was = DOORS.map(d => d.open),
+    o = [0, 2, 3].map(n => {
+      setArea(n);
+      DOORS.forEach((d, i) => d.area === n && openDoor(i));
+      buildGrid();
+      flow([{ x: AREAS[n].spawn[0], z: AREAS[n].spawn[1] }]);
+      return AREAS[n].entries.filter(e => pathAt(e.x + e.nx * 0.95, e.z + e.nz * 0.95) < 0).map(e => [e.x, e.z].join());
+    });
+  setArea(0);
+  flow([{ x: -17.6, z: -1 }]);
+  const west = pathAt(-17.6, 18);
+  flow([{ x: 17.6, z: -1 }]);
+  const east = pathAt(17.6, 18);
+  place();
+  return { cut: o.flat(), west, east, was: was.length };
+});
+t.ok('every window is reachable, both alleys lead to the woods', !ways.cut.length && ways.west > 0 && ways.west < 70 && ways.east > 0 && ways.east < 70, ways);
 t.ok(
   'no test build: the button is gray, the live one is marked',
   await R(() => $('btest').disabled && $('blive').className === 'on'),

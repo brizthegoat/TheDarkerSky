@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.25',
+    'Nobody Home',
+    'December 30, 2026',
+    [
+      'Every house on the street is lived in: stoves, cupboards, bookshelves, clocks, dressers, half packed suitcases, clothes, paper and stains on the walls. They left in a hurry',
+      'The cabins, the farm, the barn, the ranger station, the bunkers and the halls under the front got the same treatment',
+      'Two alleys beside your house now lead from the street straight into the woods, so you can run in circles instead of into a corner. 750 points each',
+      'Bins, bags and families that did not get far, along the street',
+      'Fixed: branches poking through the walls of the farmhouse and the chapel',
+    ],
+  ],
+  [
     '0.24',
     'Feed the Bowl',
     'December 30, 2026',

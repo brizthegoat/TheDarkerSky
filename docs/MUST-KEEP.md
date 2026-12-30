@@ -188,3 +188,7 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 ## Added in Phase 6 (0.24)
 - Soul pedestals (`quests/souls.js`): jar of sap (any kill), pressure valve (headshots), Stone of Iron (any kill), heart of the organ (leaks when nobody is near). Builds, the gate and the show wait for them
 - Pings (middle mouse), friend marker with edge arrow, special ammo from the workshop, bank and gun locker saved per browser, one lever trap per map, eight lobby modifiers
+
+## Added in Phase 6 (0.25)
+- Furnished rooms (`world/maps/lived-in.js`): furniture finds its own place along the walls, never in front of a door, a window or anything you can use. The solo test checks every window can be reached
+- Two alleys from the street into the woods, 750 points each. No branches through roofs (`world/maps/cut.js`)

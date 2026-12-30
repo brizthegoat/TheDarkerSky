@@ -427,6 +427,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
+- `lived-in.js` Furniture, clothes, stains and half packed bags, inside and out
+- `cut.js` Takes pieces out of a map that is already standing
 - `passages.js` The two passages you walk through between maps, built the same on both sides
 - `funland.js` Map 3: Hollow Pines Funland
 - `home.js` Map 0: your house, the street and the woods behind it
