@@ -59,5 +59,6 @@ for(let i=0;i<70;i++){const x=-62+sr()*124,z=-52+sr()*90;i%3?flat(.16,.22,[M.pap
 for(const[x,z,s]of[[-56,8,1.4],[22,32,1.2],[-20,34,1.3],[58,-12,1.3],[14,-50,1.2],[-10,-50,1.1]]){deadTree(x,z,s,M.bark);collider(.6,0,9,.6,x,z,TALL);perch(x,z)}for(const[x,z]of[[-24,-6],[26,-12],[-36,6],[14,38],[-14,-38]])barrel(x,z,M.rust,sr()<.5);fire(24,.05,40,1,1.5);
 mysteryBox(20,16);ammoCrate(-9,38);wallGun('sweeper',26,-9.2+.0,0,0);building.guns.pop();
 for(const[x,z,ry]of[[-14,44,0],[14,44,0],[-34,-4,0],[36,4,0],[-12,-26,0],[16,-26,0],[-60,-8,1.57],[60,-24,-1.57],[-32,40,3.14],[34,38,3.14],[2,-52,0],[-48,-28,0],[24,-46,0],[-42,30,0]])if(z<41)entry({x,z,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
+for(const q of[ferG,...ferC,...building.horses])q.traverse(o=>o.castShadow=false);for(const q of[carG,ferG,cartG,...ferC])bake(q);
 building.links=[{x:0,z:50.6,to:1,via:'gate',arr:[0,46.5,0],name:'go back through the gate'}];
 endArea();

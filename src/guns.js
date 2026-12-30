@@ -74,7 +74,7 @@ function makeGun(id){
   const gripZ={pistol:.09,smg:.145,rifle:.135,shotgun:.16,ballista:.14,lmg:.165,ray:.08}[id]||u.gz;
   const rh=hand(g,.008,-.085,gripZ,.15,-.32,gripZ+.36,1),lh=hand(g,u.rest.x,u.rest.y,u.rest.z,u.elbow.x,u.elbow.y,u.elbow.z,-1);rh.rotation.x=.25;
   const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:id==='ray'?0x9dffa8:id==='coil'||id==='lamp'?0x9fd8ff:0xffd27a,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.3,.3,1);f.position.set(0,.01,u.muzzle-.05);f.visible=false;g.add(f);u.flash=f;
-  Object.assign(u,{mag,slide,pump,cover,rh,lh,rh0:rh.position.clone(),cover0:cover.position.clone()});g.userData=u;g.visible=false;cam.add(g);return g;
+  Object.assign(u,{mag,slide,pump,cover,rh,lh,rh0:rh.position.clone(),cover0:cover.position.clone()});const h_=g.children.filter(c=>c===rh||c===lh);bake(g);g.userData=u;g.visible=false;cam.add(g);return g;
 }
 const MODELS=Object.fromEntries(Object.keys(GUNS).map(k=>[k,makeGun(k)]));
 const gunLight=new THREE.PointLight(0xfff2dd,.1,2);gunLight.position.set(-.25,.45,.15);cam.add(gunLight);/* lifts the gun out of the dark */

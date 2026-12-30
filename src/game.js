@@ -56,8 +56,8 @@ function collide(p,r,tall){
 
 /* ---------- characters: one rigged soldier model, rotted for the zombies ---------- */
 let soldier=null;const waiting=[];
-const ready_=()=>{if(soldier||!ready_.s||!headGeo||!(faceTex.image&&faceTex.image.width))return;soldier=ready_.s;soldier.scene.traverse(o=>{if(o.isMesh&&o.material.map&&(!bodyImg||o.geometry.attributes.position.count>1000)){bodyImg=o.material.map.image;bodyNor=o.material.normalMap}});waiting.splice(0).forEach(dress)};setTimeout(function again(){ready_();if(!soldier)setTimeout(again,60)},60);
-new THREE.GLTFLoader().load('assets/Soldier.glb',g=>{ready_.s=g},undefined,e=>console.error('model failed to load',e));new THREE.GLTFLoader().load('assets/Head.glb',g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)headGeo=trimHead(o.geometry)})},undefined,e=>console.error('head failed to load',e));
+const ready_=()=>{if(soldier||!ready_.s||!headGeo||!lightIdx||lightIdx.head&&!headLow||!(faceTex.image&&faceTex.image.width))return;soldier=ready_.s;soldier.scene.traverse(o=>{if(o.isMesh&&o.material.map&&(!bodyImg||o.geometry.attributes.position.count>1000)){bodyImg=o.material.map.image;bodyNor=o.material.normalMap}});waiting.splice(0).forEach(dress)};setTimeout(function again(){ready_();if(!soldier)setTimeout(again,60)},60);
+new THREE.GLTFLoader().load('assets/Soldier.glb',g=>{ready_.s=g},undefined,e=>console.error('model failed to load',e));new THREE.GLTFLoader().load('assets/Head.glb',g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh){headGeo=trimHead(o.geometry);const w=()=>{if(!lightIdx)return setTimeout(w,40);if(lightIdx.head){const q=o.geometry.clone();q.setIndex(lightIdx.head);headLow=trimHead(q)}};w()}})},undefined,e=>console.error('head failed to load',e));
 function person(tint,unused,zombie,kind){
   const root=new THREE.Group(),c={root,zombie,kind:kind||0,tint,phase0:rnd(0,6),phase:rnd(0,6),body:null};scene.add(root);
   if(soldier)dress(c);else waiting.push(c);return c;
@@ -1022,6 +1022,7 @@ function render(dt){
     z.flinch=Math.max(0,z.flinch-dt*4);z.face=z.face===undefined?z.yaw:z.face+Math.atan2(Math.sin(z.yaw-z.face),Math.cos(z.yaw-z.face))*Math.min(1,dt*5.5);
     {const v=Math.min(8,Math.hypot(z.x-(z.ox===undefined?z.x:z.ox),z.z-(z.oz===undefined?z.z:z.oz))/Math.max(dt,.001));z.ox=z.x;z.oz=z.z;z.gs=(z.gs===undefined?1:z.gs)+(v-(z.gs===undefined?1:z.gs))*Math.min(1,dt*5)}
     if(GFX.view>100||i_++%2===zf%2||Math.hypot(z.x-p.x,z.z-p.z)<14)animate(z.c,z.act===1?.15:z.kind===CRAWLER?.9:z.kind>=BRUTE?Math.min(z.gs,1.6):z.gs,dt*(GFX.view>100||Math.hypot(z.x-p.x,z.z-p.z)<14?1:2),true,z.kind===CRAWLER&&!z.act||z.act===3?1:z.act);
+    {const q=z.c.skin;if(q){const dx=z.x-p.x,dz=z.z-p.z,d=Math.hypot(dx,dz);q.castShadow=d<GFX.far;q.visible=third||d<6||(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/d>.12}}
     const sway=Math.sin(z.c.phase*0.5);z.rise=Math.max(0,(z.rise||0)-dt);z.c.root.position.set(z.x,z.y+(isHost?z.lift||0:0)-z.rise*1.3,z.z);z.climb=(z.climb||0)+((z.act===2?1:0)-(z.climb||0))*Math.min(1,dt*9);
     z.kd+=((z.down?1:0)-z.kd)*Math.min(1,dt*9);
     z.c.root.rotation.set(z.flinch*0.35-(z.speed>3?0.22:0.06)-z.climb*.85+z.kd*1.55,z.face,(z.c.lean*sway+z.c.lean)*(1-z.kd),'YXZ');z.c.root.position.y+=z.kd*0.18;webTick(z);burnTick(z);z.prone=(z.prone===undefined?(z.act===3||z.st===4?1:0):z.prone)+((z.act===3||z.kind===CRAWLER?1:0)-(z.prone||0))*Math.min(1,dt*6);if(z.prone>.01){const q=z.prone*(1-(z.climb||0));z.c.root.rotation.x=z.c.root.rotation.x*(1-q)+(-1.32*q-z.climb*.85+z.flinch*.2)*(z.prone>.5?1:q);z.c.root.rotation.z=Math.sin(z.c.phase*.6)*.12*q;z.c.root.position.x+=Math.sin(z.face)*.75*q;z.c.root.position.z+=Math.cos(z.face)*.75*q;z.c.root.position.y+=.2*q}

@@ -71,6 +71,10 @@ function hangLanterns(list,all){const soft_=new Set([M.needles,M.tuft,M.deadTuft
     let best=null;for(let i=0;i<8;i++){const a=i*Math.PI/4,q=hit(ms,x+Math.cos(a)*.13,y+.3,z+Math.sin(a)*.13,Math.cos(a),0,Math.sin(a),1.5);if(q>=0&&(!best||q<best[1]))best=[a,q]}ring_();
     if(best){const[a,q]=best,ex=x+Math.cos(a)*(q+.13),ez=z+Math.sin(a)*(q+.13);rod(x,y+.29,z,ex,y+.34,ez,.018,M.black);rod(x+Math.cos(a)*q*.45,y+.31,z+Math.sin(a)*q*.45,ex,y+.02,ez,.013,M.black)}
     else{const px=x+.42;rod(px,0,z,px,y+.55,z,.045,M.dark);rod(px+.05,y+.46,z,x-.05,y+.4,z,.03,M.dark);rod(px,y+.12,z,x+.14,y+.42,z,.02,M.dark);rod(x,y+.27,z,x,y+.4,z,.01,M.black)}}}
+/* things that move as one piece get drawn as one piece: joins the loose meshes directly inside each group, by material */
+function bake(g){for(const c of[...g.children])if(!c.isMesh&&!c.isSprite&&c.children.length)bake(c);const bins=new Map();for(const m of g.children){if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||m.children.length||!m.visible||m.name||Array.isArray(m.material))continue;const k=m.material.uuid+(m.castShadow?1:0)+(m.receiveShadow?1:0);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(m)}
+  const v=new THREE.Vector3(),nm=new THREE.Matrix3();for(const l of bins.values()){if(l.length<2)continue;const P_=[],N_=[],U_=[],I_=[];for(const m of l){m.updateMatrix();nm.getNormalMatrix(m.matrix);const a=m.geometry.attributes,b=P_.length/3;for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(m.matrix);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);U_.push(a.uv?a.uv.getX(i):0,a.uv?a.uv.getY(i):0)}if(m.geometry.index)for(const i of m.geometry.index.array)I_.push(i+b);else for(let i=0;i<a.position.count;i++)I_.push(i+b);g.remove(m)}
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));q.setIndex(I_);const o=new THREE.Mesh(q,l[0].material);o.castShadow=l[0].castShadow;o.receiveShadow=l[0].receiveShadow;g.add(o)}return g}
 function endArea(){
   const g=building.group,bins=new Map(),nm=new THREE.Matrix3(),v=new THREE.Vector3();g.updateMatrixWorld(true);
   /* remember flat pieces near the ground: footsteps look them up */
@@ -78,7 +82,7 @@ function endArea(){
   const find=()=>{const l=[];(function walk(o){if(o.userData.live)return;if(o.isMesh)l.push(o);o.children.forEach(walk)})(g);return l};
   if(building.lan){hangLanterns(building.lan,find());g.updateMatrixWorld(true)}const found=find();
   for(const o of found){const sf=o.material.userData.surf;if(sf){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z;if(bb.max.y<.4&&bb.max.y>-.05&&bb.max.y-bb.min.y<.35&&w*d>.35&&w>.28&&d>.28&&w*d<3000)floors.push([bb.min.x,bb.max.x,bb.min.z,bb.max.z,bb.max.y,sf])}
-    v.setFromMatrixPosition(o.matrixWorld);const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0)+Math.floor(v.x/24)+','+Math.floor(v.z/24);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o)}
+    v.setFromMatrixPosition(o.matrixWorld);const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0)+Math.floor(v.x/36)+','+Math.floor(v.z/36);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(o)}
   for(const list of bins.values()){let nv=0,ni=0;for(const o of list){const a=o.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
     const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=new Uint32Array(ni);let pv=0,pi=0;
     for(const o of list){const a=o.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
@@ -285,7 +289,7 @@ let worldT=0,poolT=0,baseFog=.02;
 /* fog bank that rolls through the war woods now and then. The host decides when */
 const haze={on:0,k:1,next:70};
 /* graphics levels. Auto steps between them by watching the frame rate */
-const LEVELS={high:{view:150,lights:8,shadow:2048,every:1,scale:1.25},medium:{view:115,lights:6,shadow:1536,every:2,scale:1},low:{view:80,lights:4,shadow:1024,every:3,scale:.8}};
+const LEVELS={high:{far:24,view:150,lights:8,shadow:2048,every:1,scale:1.25},medium:{far:15,view:115,lights:6,shadow:1536,every:2,scale:1},low:{far:7,view:80,lights:4,shadow:1024,every:3,scale:.8}};
 const GFX=Object.assign({},LEVELS.high);
 function setArea(n){
   area=n;const a=AREAS[n];walls=a.walls;AREAS.forEach((b,i)=>b.group.visible=i===n);
