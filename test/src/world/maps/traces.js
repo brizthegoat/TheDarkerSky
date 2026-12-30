@@ -33,7 +33,7 @@ const clear_ = draw =>
 /* sprayed by whoever searched the house: when, who, and how many they found */
 const searched = (day, who, found) =>
   clear_(g => {
-    g.strokeStyle = g.fillStyle = 'rgba(190,44,20,.88)';
+    g.strokeStyle = g.fillStyle = 'rgba(150,34,18,.7)';
     g.lineWidth = 11;
     g.lineCap = 'round';
     for (const [a, b, c, d] of [
@@ -170,7 +170,7 @@ export function streetTraces(houses, group) {
     const X = a => h.x + h.f * h.m * a,
       Z = b => h.z + h.f * b,
       out = h.f > 0 ? Math.PI : 0;
-    decal(searched(DAY[i % 4], WHO[i % 3], FOUND[i % 9]), 0.95, 0.95, X(-1.35), 1.6, Z(-4.5) - h.f * 0.2, out);
+    decal(searched(DAY[i % 4], WHO[i % 3], FOUND[i % 9]), 0.52, 0.52, X(-1.35), 1.6, Z(-4.5) - h.f * 0.2, out);
     /* boots by the door, inside */
     model('rubber_boots', 0, 0.34, 0, X(-0.98), 0.03, Z(-4.1), out + 0.3);
   });
@@ -205,26 +205,11 @@ export function streetTraces(houses, group) {
     [1, 11],
   ])
     pinned(lost[(z | 0) % 4], k * 18.99, 1.4, z, k > 0 ? -Math.PI / 2 : Math.PI / 2);
-  const paint = (text, w, c) =>
-    clear_(g => {
-      /* the picture is square, the wall is not: squeeze it, so it comes out right */
-      const W = (256 * w) / 1.3,
-        l = text.split('|');
-      g.save();
-      g.scale(1.3 / w, 1);
-      g.fillStyle = c;
-      g.textAlign = 'center';
-      g.font = 'bold ' + Math.min(96, (W * 1.35) / Math.max(...l.map(q => q.length))) + 'px ' + HAND;
-      l.forEach((q, i) => g.fillText(q, W / 2, 128 + (i - (l.length - 1) / 2) * 100 + 30));
-      g.restore();
-    });
-  decal(paint('THEY KNOW|YOUR NAME', 4.4, 'rgba(222,216,196,.85)'), 4.4, 1.3, 41, 1.15, 1.35, Math.PI);
-  decal(paint('GONE TO|MOTHER', 3.4, 'rgba(222,216,196,.8)'), 3.4, 1.3, -39.8, 1.15, -40.95, 0);
   /* a game somebody was called in from */
   decal(
     clear_(g => {
-      g.strokeStyle = 'rgba(232,228,214,.75)';
-      g.fillStyle = 'rgba(232,228,214,.75)';
+      g.strokeStyle = 'rgba(226,222,208,.42)';
+      g.fillStyle = 'rgba(226,222,208,.42)';
       g.lineWidth = 3;
       g.font = '26px ' + HAND;
       g.textAlign = 'center';
@@ -239,8 +224,8 @@ export function streetTraces(houses, group) {
         return n + k;
       }, 1);
     }),
+    1.15,
     1.9,
-    3,
     -34,
     0.036,
     -20,

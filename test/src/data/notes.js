@@ -3,6 +3,17 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.27',
+    'Overgrown',
+    'December 30, 2026',
+    [
+      'Funland has been left alone for years: tall grass, weeds in the cracks and along every booth, ivy on the fences and booths, young trees where the crowds stood, and storm-felled ones leaning over the fence',
+      'Guns on the wall hang on wooden racks with a small price tag. No more chalk rings',
+      'Guns in the mystery box, on the wall and in the hands of your friend are life size now',
+      'The big chalk writing on the fences is gone. The search marks by the doors and the hopscotch are smaller and fainter',
+    ],
+  ],
+  [
     '0.26',
     'People Were Here',
     'December 30, 2026',
