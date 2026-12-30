@@ -494,6 +494,7 @@ const nearBox=()=>Math.hypot(my().x-BOX.x,my().z-BOX.z)<3;
 //@include board.js
 //@include builds.js
 //@include deep.js
+//@include fun.js
 //@include hud.js
 
 /* ---------- networking ---------- */
@@ -509,7 +510,7 @@ function glide(b){const t=performance.now()-LAG,n=b.length;if(!n)return null;let
 const send=o=>{if(conn&&conn.open)conn.send(o)};
 const r2=v=>Math.round(v*100)/100;
 function snapshot(){
-  return{t:'s',n:r2(performance.now()),round,over,v:VERSION,area,trip:r2(trip),via:tripVia,draft,parts:parts.map(q=>[q.i,q.s,q.got]),rig:rigDone?1:0,sr:stashRoll,q:Object.assign({},quest,{lan:quest.lan.map(r2),hp:r2(quest.hp),wake:r2(quest.wake)}),hz:haze.on>0?1:0,aw:goalText.away?1:0,tn:tunnelOpen?1:0,lw:lastWar,df:diff,sk:skipped,bl:builds,dp:Object.assign({},deep,{t:r2(deep.t),c:r2(deep.c)}),run:runId,
+  return{t:'s',n:r2(performance.now()),round,over,v:VERSION,area,trip:r2(trip),via:tripVia,draft,parts:parts.map(q=>[q.i,q.s,q.got]),rig:rigDone?1:0,sr:stashRoll,q:Object.assign({},quest,{lan:quest.lan.map(r2),hp:r2(quest.hp),wake:r2(quest.wake)}),hz:haze.on>0?1:0,aw:goalText.away?1:0,tn:tunnelOpen?1:0,lw:lastWar,df:diff,sk:skipped,bl:builds,fn:fun,dp:Object.assign({},deep,{t:r2(deep.t),c:r2(deep.c)}),run:runId,
     p:P.map(p=>({x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),hp:p.hp|0,down:p.down,dead:p.dead,points:p.points,revive:r2(p.revive),bleed:p.bleed|0,on:p.on,pose:p.pose,perks:p.perks,selfUp:r2(p.selfUp),kills:p.kills|0,heads:p.heads|0,downs:p.downs|0,revs:p.revs|0,name:p.name,shield:Math.ceil(p.shield||0),sh:p.sh?1:0})),
     z:[...Z.values()].map(z=>[z.id,r2(z.x),r2(z.z),r2(z.yaw),r2(z.y+(z.lift||0)),(z.down?1:0)|z.act<<1|(z.web>0?8:0)|(z.burn>0?16:0),r2(z.rise),z.kind]),b:AREAS[area].entries.map(e=>e.boards).join(''),dr:drops.map(d=>[d.id,d.t,r2(d.x),r2(d.z),r2(d.left)]),pw:[r2(pw.double),r2(pw.insta),r2(pw.sale)],doors:DOORS.map(d=>d.open?1:0)};
 }
@@ -532,6 +533,9 @@ function hostMessage(d){
   else if(d.t==='slam')slamBlast(1);
   else if(d.t==='build')useBuild(1);
   else if(d.t==='deep')useDeep(1);
+  else if(d.t==='fun')useFun(1);
+  else if(d.t==='ticket')takeTicket(d.i|0,1);
+  else if(d.t==='duck')hitDuck(d.i|0,1);
   else if(d.t==='up')workshopPay(1,!!d.re);
   else if(d.t==='shock')shock(1,clamp(+d.k||0,0,1));
   else if(d.t==='name')P[1].name=cleanName(d.n);
@@ -545,13 +549,14 @@ function guestMessage(d){
   if(d.t==='ammo')return gotAmmo();
   if(d.t==='roll')return shown[d.gun]&&startRoll(d.gun,d.by|0);
   if(d.t==='up')return workshopGo(!!d.re);
+  if(d.t==='ride')return startRide(d.k|0);
   if(d.t==='warp')return Array.isArray(d.g)&&d.g.every(Number.isFinite)&&warp(d.g);
   if(d.t==='gib'){const z=Z.get(d.id);if(z)z.gib=String(d.k);return}
   if(d.t==='bolt')return heardBolt(d);
   if(d.t==='nades'){bag.nade=Math.min(4,bag.nade+2);return}
   if(d.t==='gift')return GUNS[d.gun]?takeGun(d.gun):d.gun==='monkey'?void(bag.monkey=3):0;
   if(d.t==='throw')return launch(d);
-  if(d.t==='sfx')return['lighter','stone','bell','zap','scrap','clang','equip'].includes(d.k)&&S[d.k](my().x+1,my().z+1);
+  if(d.t==='sfx')return['lighter','stone','bell','zap','scrap','clang','equip','zap','bell'].includes(d.k)&&S[d.k](my().x+1,my().z+1);
   if(d.t==='boom'){fireball(new THREE.Vector3(+d.x||0,+d.y||0,+d.z||0),4);S.blast(+d.x||0,+d.z||0);return}
   if(d.t==='spark')return sparkRing(+d.x||0,+d.y||0,+d.z||0,clamp(+d.r||3,1,6));
   if(d.t==='scav')return scav();
@@ -564,7 +569,7 @@ function guestMessage(d){
   if(d.t==='power')return POWERS[d.k]&&gotPower(d.k);
   if(d.t!=='s')return;
   if(d.v!==VERSION&&!guestMessage.old){guestMessage.old=true;msg('You and your friend have different versions. Both press Ctrl+Shift+R',9000)}
-  if(VIA[d.via])tripVia=d.via;draft=d.draft|0;if(Array.isArray(d.parts))setParts(d.parts.filter(q=>PARTS[q[0]]&&PARTS[q[0]].spots[q[1]]).map(q=>({i:q[0],s:q[1],got:q[2]})));if(Array.isArray(d.sr))stashRoll=d.sr.map(n=>n|0);if(d.q&&Array.isArray(d.q.lan)&&Array.isArray(d.q.st)&&Array.isArray(d.q.w)){const w=d.q.w.filter(q=>WPARTS[q.i]&&WPARTS[q.i].spots[q.s]);quest=d.q;setW(w)}haze.on=d.hz?1:0;goalText.away=!!d.aw;rigDone=!!d.rig;tunnelOpen=!!d.tn;lastWar=d.lw|0;if(DIFF[d.df])diff=d.df;skipped=d.sk|0;if(d.dp&&Array.isArray(d.dp.f)&&Array.isArray(d.dp.s))deep=d.dp;if(Array.isArray(d.bl)&&d.bl.length===BUILDS.length)builds=d.bl;if(typeof d.run==='string')runId=d.run.slice(0,20);
+  if(VIA[d.via])tripVia=d.via;draft=d.draft|0;if(Array.isArray(d.parts))setParts(d.parts.filter(q=>PARTS[q[0]]&&PARTS[q[0]].spots[q[1]]).map(q=>({i:q[0],s:q[1],got:q[2]})));if(Array.isArray(d.sr))stashRoll=d.sr.map(n=>n|0);if(d.q&&Array.isArray(d.q.lan)&&Array.isArray(d.q.st)&&Array.isArray(d.q.w)){const w=d.q.w.filter(q=>WPARTS[q.i]&&WPARTS[q.i].spots[q.s]);quest=d.q;setW(w)}haze.on=d.hz?1:0;goalText.away=!!d.aw;rigDone=!!d.rig;tunnelOpen=!!d.tn;lastWar=d.lw|0;if(DIFF[d.df])diff=d.df;skipped=d.sk|0;if(d.fn&&Array.isArray(d.fn.t))fun=d.fn;if(d.dp&&Array.isArray(d.dp.f)&&Array.isArray(d.dp.s))deep=d.dp;if(Array.isArray(d.bl)&&d.bl.length===BUILDS.length)builds=d.bl;if(typeof d.run==='string')runId=d.run.slice(0,20);
   if(Number.isInteger(d.area)&&AREAS[d.area]&&d.area!==area){for(const id of[...Z.keys()])dropZombie(id);enterArea(d.area)}
   if(d.trip>0&&!(trip>0))tripSound();trip=+d.trip||0;
   if(d.round!==round){round=d.round;if(round)msg('Round '+round)}
@@ -775,6 +780,7 @@ function useOnce(){const p=my();if(p.down||p.dead||!draft)return;
   const pk=perkNear(p);if(pk){const q=PERKS[pk.i];if(p.perks&1<<pk.i)return msg('You already had one');if(p.points<q.cost){S.deny();return msg('You need '+q.cost+' points')}S.vend(pk.x,pk.z);if(isHost)buyPerk(me);else send({t:'perk'});return}
   if(partNear(p))return isHost?takePart(me):send({t:'part'});
   const sg=stashNear(p);if(sg>=0){if(!stashOpen.has(sg)){stashOpen.add(sg);S.crate(p.x,p.z);return}stashTaken.add(sg);return takeGun(stashGun(sg))}
+  if(funNear(p))return isHost?useFun(me):send({t:'fun'});
   if(deepNear(p))return isHost?useDeep(me):send({t:'deep'});
   if(buildNear(p))return isHost?useBuild(me):send({t:'build'});
   if(upNear(p))return useWorkshop();
@@ -800,7 +806,7 @@ function pad(dt){
   out.fire=b(B.fire);out.aim=b(B.aim);out.sprint=b(B.sprint);out.use=b(B.use);out.jump=b(B.jump);
   if(once(B.crouch))crouch();if(once(B.dive))diveDown();if(!b(B.dive)&&padPrev[B.dive])diveUp();if(once(B.swap))swapGun();
   if(once(B.jump))mv.wantJump=true;padHold.use=b(B.use);padHold.score=b(B.score);padHold.melee=b(B.melee);if(once(B.map))toggleMap();if(once(B.shield))raiseShield();if(once(B.nade))throwIt('nade');if(once(B.monkey))throwIt('monkey');if(once(B.melee))melee();if(once(B.view))third=!third;
-  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||buildNear(my())||deepNear(my())||upNear(my())||truckNear(my())||perkNear(my())||partNear(my())||questNear(my())||stashNear(my())>=0||rigNear(my())||linkNear(my())>=0||wallNear(my())>=0||entryNear(my())||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
+  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||buildNear(my())||deepNear(my())||funNear(my())||upNear(my())||truckNear(my())||perkNear(my())||partNear(my())||questNear(my())||stashNear(my())>=0||rigNear(my())||linkNear(my())>=0||wallNear(my())>=0||entryNear(my())||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
   padPrev=gp.buttons.map(x=>x.pressed);return out;
 }
 
@@ -818,7 +824,7 @@ function shoot(){
   gunS.mag--;fx.recoil=1;fx.since=0;fx.roll=rnd(0,6);shellOut();S.shot(gunS.id);if(gunS.up)S.charged();send({t:'shot',gun:gunS.id});if(g_.launcher)return lob();
   const p=my(),moving=Math.min(Math.hypot(mv.vx,mv.vz)/6,1),steady=(p.pose===3||p.pose===4)?0.6:1;
   const spread=(has(CIGAR)?.55:1)*g_.spread*(1-mv.ads*0.93)*(1+moving*0.8+(mv.air?1:0))*steady+(g_.pellets?g_.spread*0.6*mv.ads:0);
-  cam.getWorldPosition(ray.origin);cam.getWorldDirection(tmpDir);
+  cam.getWorldPosition(ray.origin);cam.getWorldDirection(tmpDir);duckShot(ray.origin,tmpDir);
   const total=new Map();let impact=null;
   const muzzle=new THREE.Vector3(0.16,-0.13,-0.8).applyQuaternion(cam.quaternion).add(cam.position);
   for(let n=0;n<(g_.pellets||1);n++){
@@ -914,7 +920,7 @@ function climb(p,dt,up,mz,len){
   else{const floor=groundAt(p,0.32);if(p.y<=floor){p.y=floor;land(p)}}
 }
 function update(dt){
-  const p=my();
+  const p=my();if(ride&&rideTick(p,dt))return;
   if(p.respawn){p.respawn=false;respawn()}
   if(isHost&&P[1].respawn){P[1].respawn=false;send({t:'respawn'})}
   const g_=pad(dt);
@@ -991,12 +997,12 @@ function render(dt){
   gun.visible=gun.visible&&!use_&&!(upT>0)&&!p.sh;shieldView(dt);{const sc=W().scope&&mv.ads>.86&&!third;$('scope').hidden=!sc;if(sc)gun.visible=false}const fl=gun.userData.flash;fl.visible=fx.since<.045;fl.material.rotation=fx.roll||0;const fs=(W().pellets||W().launcher?.55:.34)*(1-mv.ads*.35);fl.scale.set(fs,fs,1);gunLight.intensity=fx.since<.06&&gunS.id!=='ray'?2.4:.1;gunLight.distance=fx.since<.06?9:2;$('cross').style.opacity=use_?0:1-mv.ads;
   mv.throwT=Math.max(0,(mv.throwT||0)-dt);if(mv.throwT>0){const q=Math.sin(clamp(mv.throwT/.55,0,1)*Math.PI);gun.position.y-=q*.16;gun.rotation.z-=q*.35;gun.userData.lh.position.y-=q*.5}
   if(mv.shake>0){cam.rotation.x+=rnd(-.02,.02)*mv.shake;cam.rotation.z+=rnd(-.025,.025)*mv.shake;cam.position.y+=rnd(-.03,.03)*mv.shake}
-  thrownTick(dt);bitsTick(dt);storyTick(dt);questDraw();boardTick();hudTick(dt);workshopTick(dt);boardWatch();deepDraw(dt);useTick(dt);casingTick(dt);boardTick(dt);doorTick(dt);dropTick(dt);flashT=Math.max(0,flashT-dt);$('flash').style.opacity=Math.min(1,flashT*1.6);
+  thrownTick(dt);bitsTick(dt);storyTick(dt);questDraw();boardTick();hudTick(dt);workshopTick(dt);boardWatch();deepDraw(dt);funDraw(dt);useTick(dt);casingTick(dt);boardTick(dt);doorTick(dt);dropTick(dt);flashT=Math.max(0,flashT-dt);$('flash').style.opacity=Math.min(1,flashT*1.6);
   {const l=AREAS[area].lid,b=AREAS[area].beam;if(l)l.rotation.x+=((roll.gun?-1.85:0)-l.rotation.x)*Math.min(1,dt*(roll.gun?6:9));if(b)b.material.opacity+=((pw.sale>0?.2:roll.gun?.13:.06)-b.material.opacity)*Math.min(1,dt*4)}
   /* footsteps, heartbeat and the far guns */
   mv.foot=(mv.foot||0)+(walking?speed*dt:0);if(mv.foot>(mv.sprint?2.3:1.75)){mv.foot=0;if(p.pose!==4)S.step(mv.sprint)}
   if(p.hp<(hud.hp||0)-8){S.ouch();/* a hit knocks you away from whoever landed it */let n=null,b=2.4;for(const z of Z.values()){const d=Math.hypot(z.x-p.x,z.z-p.z);if(d<b&&d>.01){b=d;n=z}}if(n){const k=(n.kind>=BRUTE?9:3.4)/b;mv.kx=clamp((p.x-n.x)*k,-7,7);mv.kz=clamp((p.z-n.z)*k,-7,7);mv.shake=Math.max(mv.shake||0,n.kind>=BRUTE?.7:.28)}}hud.hp=p.hp;mv.beat=(mv.beat||0)-dt;if(p.hp<45&&!p.dead&&mv.beat<=0){mv.beat=.85;S.heart()}
-  mv.war=(mv.war||4)-dt;if(mv.war<=0){mv.war=area?rnd(3,9):rnd(16,34);S.guns()}
+  mv.war=(mv.war||4)-dt;if(mv.war<=0){mv.war=area===3?99:area?rnd(3,9):rnd(16,34);S.guns()}
   for(let i=blasts.length-1;i>=0;i--){const q=blasts[i];q.t+=dt;q.m.scale.setScalar(0.3+q.t*9);q.m.material.opacity=0.7-q.t*2.4;if(q.t>0.28){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();blasts.splice(i,1)}}
   ambience(dt,cam.position);
   v2.set(0,0,-1).applyEuler(cam.rotation);torch.position.set(p.x,eye,p.z);torch.target.position.copy(torch.position).add(v2);torch.position.addScaledVector(v2,-.7);
@@ -1048,12 +1054,14 @@ function hud(){
   else if(doorNear(p)>=0){const d=DOORS[doorNear(p)];t=d.quest?'Black roots, thick as a leg. They answer to something in the graveyard':'Press '+keyName(cfg.key.use)+' to open the '+d.name+': '+d.cost+' points'}
   else if(partNear(p))t='Press '+keyName(cfg.key.use)+' to '+PARTS[partNear(p).i].verb;
   else if(stashNear(p)>=0)t=stashOpen.has(stashNear(p))?'Press '+keyName(cfg.key.use)+' to take the '+GUNS[stashGun(stashNear(p))].name+(slots.length>=gunCap()?' (replaces your '+W().name+')':''):'Press '+keyName(cfg.key.use)+' to open the gun case';
+  else if(ride)t='';
+  else if(funNear(p))t=funPrompt(p);
   else if(deepNear(p))t=deepPrompt(p);
   else if(buildNear(p))t=buildPrompt(p);
   else if(upNear(p))t=upPrompt();
   else if(questNear(p))t=questPrompt(p);
   else if(rigNear(p))t=partsLeft()?'A half built machine. '+partsLeft()+' parts missing':rigDone?'Press '+keyName(cfg.key.use)+' to step in':'Press '+keyName(cfg.key.use)+' to put it together';
-  else if(linkNear(p)>=0){const l=AREAS[area].links[linkNear(p)];t=l.via==='walk'?'Press '+keyName(cfg.key.use)+' to '+l.name:!tunnelOpen?(area?'Press '+keyName(cfg.key.use)+' to clear the tunnel home: 1000 points':'A storm cellar, bolted from the other side'):'Press '+keyName(cfg.key.use)+' to take the tunnel '+(area?'home':'back to '+(lastWar===1?'the front':'the war woods'))}
+  else if(linkNear(p)>=0){const l=AREAS[area].links[linkNear(p)];t=l.via==='walk'||l.via==='gate'?'Press '+keyName(cfg.key.use)+' to '+l.name:!tunnelOpen?(area?'Press '+keyName(cfg.key.use)+' to clear the tunnel home: 1000 points':'A storm cellar, bolted from the other side'):'Press '+keyName(cfg.key.use)+' to take the tunnel '+(area?'home':'back to '+(lastWar===1?'the front':'the war woods'))}
   else if(wallNear(p)>=0){const w=AREAS[area].guns[wallNear(p)],h=slots.some(s=>s.id===w.id);t='Press '+keyName(cfg.key.use)+(h?' for '+GUNS[w.id].name+' ammo: ':' to buy the '+GUNS[w.id].name+': ')+wallCost(w)+' points'}
   else if(truckNear(p)&&rigDone)t='The army gave up on you. Take the machine in the backyard';
   else if(truckNear(p))t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to turn yourself in and take the truck: '+TRUCK.cost+' points';

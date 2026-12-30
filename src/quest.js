@@ -45,7 +45,7 @@ function questPrompt(p){const u='Press '+keyName(cfg.key.use)+' (or '+padName(cf
   if(ropeNear(p))return u+'ring the chapel bell';
   if(genNear(p))return quest.lit&&quest.bell?u+(quest.power?'call him out again':'light up the lumber yard'):'The generator is dead cold. '+(quest.lit?'Something in the chapel has to wake first':'Four lanterns and a bell have to wake first');
   if((i=stoneNear(p))>=0)return u+'take the '+KEYSTONES[i];if(hearthNear(p))return u+'search behind the fireplace';
-  if(gateNear(p))return quest.open?'The way is open, but the far side is still dark. Not yet':quest.wake>0?'':quest.placed?u+'wake the gate again':stonesHeld()===3?u+'set the three stones':'Three hollows in the arch. You hold '+stonesHeld()+' of 3 stones';return''}
+  if(gateNear(p))return quest.open?u+'step through the gate':quest.wake>0?'':quest.placed?u+'wake the gate again':stonesHeld()===3?u+'set the three stones':'Three hollows in the arch. You hold '+stonesHeld()+' of 3 stones';return''}
 function useQuest(pi){const p=P[pi];if(p.down||p.dead)return;let i;const wq=wNear(p);
   if(wq){wq.got=1;gain(p,250);both('scrap',p.x,p.z);tellAll('You got the '+WPARTS[wq.i].name+'. '+(wLeft()?wLeft()+' more for the bench in the lumber yard office':'Take it all to the bench in the lumber yard office'));return}
   if(benchNear(p)){if(!quest.built){if(wLeft())return;quest.built=1;both('scrap',p.x,p.z);tellAll('The Lamplighter is finished. Everyone can take one from the bench');return}pi===me?takeGun('lamp'):send({t:'gift',gun:'lamp'});return}
@@ -54,6 +54,7 @@ function useQuest(pi){const p=P[pi];if(p.down||p.dead)return;let i;const wq=wNea
   if(genNear(p)){if(!quest.lit||!quest.bell)return;const first=!quest.power;quest.power=1;quest.boss=1;both('zap');tellAll(first?'Light floods the lumber yard. Across the woods, a grave splits open':'The lights flare. He is coming back up');setTimeout(()=>{if(quest.boss===1&&area===2)callKeeper()},5000);return}
   i=stoneNear(p);if(i>=0){quest.st[i]=2;both('stone',p.x,p.z);tellAll('You have the '+KEYSTONES[i]+'. '+stonesHeld()+' of 3');return}
   if(hearthNear(p)){quest.st[2]=1;S.rocks(-8,10);tellAll('Something behind the fire comes loose');return}
+  if(gateNear(p)&&quest.open){if(trip>0)return;if(P.some(q=>q.on&&!q.dead&&(q.down||!gateNear(q))))return say(pi,'Everyone has to be here first');startTrip(3,'gate');return}
   if(gateNear(p)&&!quest.open&&quest.wake<=0){if(!quest.placed){if(stonesHeld()<3)return;quest.placed=1}quest.wake=.01;toSpawn+=26;both('stone',0,-50);tellAll('The gate is waking. Hold the dig until it opens')}}
 function callKeeper(){const z=addZombie(nextId++,KEEPER);z.x=z.tx=GRAVE[0];z.z=z.tz=GRAVE[1];z.rise=2.4;z.max=z.hp=(7000+round*800)*DIFF[diff].hp*(P.filter(p=>p.on).length>1?1.5:1);z.speed=1.9*DIFF[diff].speed;spray(new THREE.Vector3(z.x,.2,z.z),dirt,40,4);S.roar(z.x,z.z,3);send({t:'roar',x:z.x,z:z.z,k:3})}
 function keeperDead(z){quest.boss=2;quest.hp=0;quest.st[0]=1;tellAll('The Gatekeeper falls, and the black roots at the front wither. Take the stone he guarded');both('stone',GRAVE[0],GRAVE[1]);openDoor(DOORS.findIndex(d=>d.quest));for(const p of P)if(p.on){gain(p,3000);const free=PERKS.map((_,i)=>i).filter(i=>!(p.perks&1<<i));if(free.length){const k=free[Math.random()*free.length|0];p.perks|=1<<k;p.order.push(k)}}dropLeft++;flow(P.filter(p=>p.on));addDrop(35.6,-20.4,'ammo')}
@@ -61,7 +62,7 @@ function keeperDead(z){quest.boss=2;quest.hp=0;quest.st[0]=1;tellAll('The Gateke
 function questTick(dt){if(!quest.w.length)rollW();
   if(!quest.lit)for(let i=0;i<4;i++)if(quest.lan[i]>0){quest.lan[i]-=dt;if(quest.lan[i]<=0){quest.lan[i]=0;tellAll('A lantern has gone out')}}
   if(quest.boss===1){const k=[...Z.values()].find(z=>z.kind===KEEPER);if(k){quest.hp=Math.max(0,k.hp/k.max);questTick.seen=true}else if(questTick.seen){questTick.seen=false;keeperDead()}}else questTick.seen=false;
-  if(quest.wake>0&&!quest.open){const near_=P.some(p=>p.on&&!p.down&&!p.dead&&near(p,GATE,24));if(near_)quest.wake+=dt;if(toSpawn<4)toSpawn+=6;if(quest.wake>=WAKETIME){quest.open=1;quest.wake=0;toSpawn=Math.min(toSpawn,6);both('zap');tellAll('The gate stands open. Whatever is on the other side is waiting');for(const p of P)if(p.on)gain(p,5000);flow(P.filter(p=>p.on));dropLeft++;addDrop(0,-43,'ammo')}}
+  if(quest.wake>0&&!quest.open){const near_=P.some(p=>p.on&&!p.down&&!p.dead&&near(p,GATE,24));if(near_)quest.wake+=dt;if(toSpawn<4)toSpawn+=6;if(quest.wake>=WAKETIME){quest.open=1;quest.wake=0;toSpawn=Math.min(toSpawn,6);both('zap');tellAll('The gate stands open. You can hear an organ playing on the other side');for(const p of P)if(p.on)gain(p,5000);flow(P.filter(p=>p.on));dropLeft++;addDrop(0,-43,'ammo')}}
   /* fog banks */haze.next-=dt;haze.on-=dt;if(haze.next<=0){haze.next=rnd(100,210);haze.on=rnd(35,60)}}
 /* leaving or wiping in the middle sends things back a step, never further */
 function questReset(){if(quest.boss===1){quest.boss=0;quest.hp=0;questTick.seen=false}if(!quest.open)quest.wake=0}
@@ -79,7 +80,7 @@ function goalText(p){if(!draft)return'';
   if(area===2){if(quest.boss===1)return'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';if(quest.st[0]===1)return'Take the stone in the graveyard';if(quest.boss===2)return'The roots are gone. Go north to the front';
     const a=[];if(!quest.built)a.push(wLeft()?'Find what the gunsmith\'s bench needs: '+(3-wLeft())+' of 3':'Build the Lamplighter in the lumber yard office');if(!quest.lit)a.push('light four lanterns: '+quest.lan.filter(t=>t>0).length+' of 4');if(!quest.bell)a.push('ring the chapel bell');
     const t=a.length?a[0]:'Start the generator in the lumber yard';return t[0].toUpperCase()+t.slice(1)}
-  if(quest.open)return'The gate is open. Hold the front';if(quest.wake>0)return'Stay near the gate until it opens';if(!quest.st[1])return'Blow open the fallen bell in the chapel with a grenade';if(quest.st[1]===1)return'Pick up the stone by the chapel bell';if(quest.st[0]<2)return'Go back to the woods graveyard for the Stone of Ash';if(quest.st[2]<2)return'Take the tunnel in camp home and search the fireplace';
+  if(area===3)return funGoal();if(quest.open)return'Step through the gate at the dig';if(quest.wake>0)return'Stay near the gate until it opens';if(!quest.st[1])return'Blow open the fallen bell in the chapel with a grenade';if(quest.st[1]===1)return'Pick up the stone by the chapel bell';if(quest.st[0]<2)return'Go back to the woods graveyard for the Stone of Ash';if(quest.st[2]<2)return'Take the tunnel in camp home and search the fireplace';
   return'Set the three stones in the gate at the dig'}
 /* ---------- the guide in the menu ---------- */
 function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area===1||lastWar===1;return[
@@ -98,7 +99,10 @@ function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area
  ['Side job: Station Nine','Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',!!deep.p,deep.p?'':fusesGot()+' of 3'],
  ['Go home for the last stone','Clear the tunnel for 1000 points, in the camp at the front or under the graveyard crypt. Search the fireplace in your living room, then pick up the Stone of Hearth. The storm cellar beside the house takes you back.',quest.st[2]===2],
  ['Wake the gate','Fight through no man\'s land to the dig, north of it. Set the stones, then hold out near the gate for '+WAKETIME+' seconds. It only moves while somebody stands close.',!!quest.open],
- ['TO BE CONTINUED','The gate leads to the next part of the map, which is not built yet.',0]]}
+ ['HOLLOW PINES FUNLAND','',0],
+ ['Collect the seven tickets','Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',fun.t.every(Boolean),fun.t.filter(Boolean).length+' of 7'],
+ ['Trade them in','The prize booth at the north end gives the whole team a random perk for every two tickets.',fun.n>=3],
+ ['TO BE CONTINUED','The big top is getting ready for its show. This part is still being built.',0]]}
 function showGuide(on){$('guide').hidden=!on;$('main').hidden=on;if(!on)return;const l=$('guidelist');l.textContent='';let next=true,n=0;guideSteps().forEach(([t,d,ok,c])=>{if(ok===0){const h=document.createElement('p');h.style.cssText='color:#d9482b;font-weight:700;margin:14px 0 2px';h.textContent=t;l.appendChild(h);if(d){const p=document.createElement('p');p.textContent=d;l.appendChild(p)}return}
   n++;const b=document.createElement('details'),s=document.createElement('summary'),now=running&&!ok&&next;if(now){next=false;b.open=true}s.textContent=(running&&ok?'\u2713 ':'')+n+'. '+t+(c?' ('+c+')':'')+(now?'  \u2190 you are here':'');if(running&&ok)s.style.color='#7fae6a';b.appendChild(s);const p=document.createElement('p');p.textContent=d;b.appendChild(p);l.appendChild(b)})}
 $('guidebtn').onclick=()=>showGuide(true);$('guidedone').onclick=()=>showGuide(false);$('guidebtn2').onclick=()=>{showSettings(false);showGuide(true)};

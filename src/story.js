@@ -47,14 +47,14 @@ const partsLeft=()=>parts.filter(q=>!q.got).length;
 function takePart(pi){const q=partNear(P[pi]);if(!q||P[pi].down)return;q.got=1;gain(P[pi],250);const at_p=PARTS[q.i].spots[q.s];S.scrap(at_p[0],at_p[1]);const t='You got the '+PARTS[q.i].name+'. '+(partsLeft()?partsLeft()+' left':'Take it all to the frame in the backyard');msg(t,4000);send({t:'say',m:t});send({t:'scrap',i:q.i})}
 function useRig(pi){const p=P[pi];if(!rigNear(p)||p.down||p.dead||partsLeft())return;if(!rigDone){rigDone=true;S.crash(RIG.x,RIG.z);send({t:'say',m:'The machine hums to life'});msg('The machine hums to life. Step in when you are ready',5000);return}startTrip(2,'teleport')}
 /* ---------- ways between the maps. Everyone still standing has to be there ---------- */
-const linkNear=p=>AREAS[area].links.findIndex(l=>l.via!=='lift'&&Math.hypot(p.x-l.x,p.z-l.z)<1.9);
+const linkNear=p=>AREAS[area].links.findIndex(l=>l.via!=='lift'&&!(l.via==='gate'&&area===1)&&Math.hypot(p.x-l.x,p.z-l.z)<1.9);
 function say(pi,t){pi===me?msg(t,3000):send({t:'say',m:t})}
 function rideLink(pi){const p=P[pi],l=AREAS[area].links[linkNear(p)];if(!l||trip>0||p.down||p.dead)return;
   if(l.via==='tunnel'&&!tunnelOpen){if(area===0)return say(pi,'It will not move. It is bolted from the other side');if(p.points<1000)return say(pi,'You need 1000 points to clear the tunnel');p.points-=1000;tunnelOpen=true;S.crash(l.x,l.z);say(1-pi,'The tunnel home is open')}
   if(P.some(q=>q.on&&!q.dead&&(q.down||Math.hypot(q.x-l.x,q.z-l.z)>6)))return say(pi,'Everyone has to be here first');
   startTrip(l.to<0?lastWar:l.to,l.via)}
-const VIA={truck:['The truck pulls away into the dark','Hours later'],tunnel:['You crawl through the dark, following the draft','Cold air. A way out'],teleport:['Everything turns white, then loud','You land hard'],walk:['You push on','']};
-const TITLES=['Home','The front','The war woods'];
+const VIA={truck:['The truck pulls away into the dark','Hours later'],tunnel:['You crawl through the dark, following the draft','Cold air. A way out'],teleport:['Everything turns white, then loud','You land hard'],walk:['You push on',''],gate:['The light folds shut behind you','Somewhere, an organ is playing']};
+const TITLES=['Home','The front','The war woods','Hollow Pines Funland'];
 function storyTick(dt){
   partM.forEach(m=>m.visible=false);rigBits.forEach(m=>m.visible=false);
   parts.forEach(q=>{const m=partM[q.i],s=PARTS[q.i].spots[q.s];m.visible=draft===2;m.position.set(s[0],0,s[1]);m.rotation.y=s[2];m.getObjectByName('good').visible=!q.got;m.getObjectByName('bad').visible=!!q.got;const w=m.getObjectByName('swing');if(w)w.rotation.z=Math.sin(worldT*3.1)*.16;rigBits[q.i].visible=!!q.got&&rigDone||!!q.got&&my().z>10&&Math.hypot(my().x-RIG.x,my().z-RIG.z)<14});

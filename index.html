@@ -3964,7 +3964,7 @@ ammoCrate(4.6,29);crate(6,28.9,.9,M.army);crate(5.4,28.9,.7,M.wood,.9);crate(-14
 for(let i=0;i<7;i++){const a=-9+i*.28;rod(a,0,28.5,a+.02,1.15,28.35,.022,M.dark);rod(a,.7,28.42,a+.02,1.4,28.3,.012,M.metal)}
 const cot=(x,z,ry)=>{const g=group(x,z,ry);box(2,.05,.65,M.canvas,0,.3,0,g);for(const s of[-1,1])rod(-1.2,.3,s*.33,1.2,.3,s*.33,.025,M.wood,g);soft(1.5,.22,.45,M.linen,.1,.42,0,g,.1);orb(.1,M.linen,-.8,.45,0,g)};cot(-5.6,38.6,0);cot(-5.6,37.3,0);
 tunnelMouth(3.4,39.75,Math.PI);{const g=group(-.4,39.8,Math.PI);for(const s of[-1,1])box(.18,2.6,.18,M.wood,s*1.1,1.3,0,g);box(2.2,2.2,.05,M.void,0,1.1,-.02,g);sign(['BACK TO','THE WOODS'],1.3,.5,'#5a4630','#d8cfae',0,2.5,.1,0,g)}wallGun('rifle',-1.6,28.16,0,1500);wallGun('lmg',38,23.8,Math.PI,3000);
-building.links=[{x:3.4,z:38.6,to:0,via:'tunnel',arr:[3.4,37.2,0]},{x:-.4,z:38.6,to:2,via:'walk',arr:[-.4,36.6,0],name:'go back to the war woods'}];
+building.links=[{x:0,z:-47.2,to:3,via:'gate',arr:[0,-42.6,Math.PI]},{x:3.4,z:38.6,to:0,via:'tunnel',arr:[3.4,37.2,0]},{x:-.4,z:38.6,to:2,via:'walk',arr:[-.4,36.6,0],name:'go back to the war woods'}];
 for(const[x,z]of[[-15.6,33],[15.4,33],[0,28.3]])lantern(x,2,z,.8,10);
 
 /* ---- trenches ---- */
@@ -4286,6 +4286,70 @@ door({name:'fallen trees',x:wx(6),z:wz(13),w:4,d:.9,cost:1000,look:'debris'});do
 building.links=[{x:34.4,z:-28.4,to:0,via:'tunnel',arr:[34.4,-24.6,Math.PI]},{x:0,z:-59.4,to:1,via:'walk',arr:[0,-55,Math.PI],name:'push on to the front'}];
 for(const[x,z,s,o]of[[0,34,22,.12],[-40,8,24,.12],[42,8,24,.12],[0,-10,30,.2],[-32,-24,24,.12],[34,-24,26,.16],[0,-50,26,.14],[-14,18,22,.12],[16,16,22,.12]])mist(x,z,s,0x9fb4ae,o);
 endArea();
+/* ==================== AREA 4: Hollow Pines Funland. The gate at the front opens into a fairground that never closed ==================== */
+const funSky=canvasTex(1024,(g,s)=>{const k=g.createLinearGradient(0,0,0,s/2);k.addColorStop(0,'#07060f');k.addColorStop(.6,'#1d1430');k.addColorStop(.9,'#4a2348');k.addColorStop(1,'#7a3a4c');g.fillStyle=k;g.fillRect(0,0,s,s);for(let i=0;i<420;i++){g.fillStyle='rgba(230,225,255,'+(.2+sr()*.7)+')';g.fillRect(sr()*s,sr()*s*.4,1+sr()*1.3,1+sr()*1.3)}for(let i=0;i<120;i++){const y=250+sr()*230,w=30+sr()*80;softCloud(g,sr()*s,y,w,w*.2,sr()<.6?'#0d0918':'#6a3658',.16+sr()*.2)}
+  const m=g.createRadialGradient(300,170,10,300,170,90);m.addColorStop(0,'rgba(255,214,170,.7)');m.addColorStop(1,'rgba(200,90,90,0)');g.fillStyle=m;g.fillRect(180,60,240,240);g.fillStyle='#f0cfa0';g.beginPath();g.ellipse(300,170,17,34,0,0,TAU);g.fill();HILLS(g,s,.508,'#0a0810')});
+beginArea({name:'park',bare:'mud',title:'Hollow Pines Funland',pois:[['Main gate',0,40],['Carousel',0,10],['Ferris wheel',38,-34],['The Screamer',-38,-30],['Haunted house',42,16],['Big top',-42,22],['Midway',0,-14],['Prize booth',0,-34]],bounds:[-70,70,-60,60],spawn:[0,49,0],fog:0x1a1226,density:.0125,hemi:[0xa08ac0,0x2c2028,.72],sun:[0xc8b0e8,.85,-22,34,20],sky:funSky,
+ spawns:[[-10,34],[10,34],[-16,10],[16,10],[0,24],[0,-4],[-14,-20],[14,-20],[-28,0],[28,0],[-28,-18],[26,-20],[-52,2],[54,0],[-54,-44],[54,-46],[0,-46],[-26,40],[26,40],[-56,40],[56,36],[-20,-48],[20,-48]]});
+/* ground: old asphalt walks over trampled grass */
+floor(150,130,M.leaf,0,0,0,9);{const w=tint(M.asphalt,0xb0a4a8);floor(9,74,w,0,14,.012,4);floor(110,8,w,0,-2,.013,4);floor(60,8,w,0,-34,.014,4);floor(8,40,w,-30,-18,.015,4);floor(8,40,w,30,-18,.015,4);floor(8,24,w,-30,12,.016,4);floor(8,24,w,30,12,.016,4);const c=cyl(11,11,.02,w,0,.012,10,null,48);c.castShadow=false}
+/* what keeps you in: a painted board fence, with the pines leaning over it */
+{const col=[0x8a2a2a,0xb8a888];const run=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0),ax=Math.abs(x1-x0)>1,n=Math.round(l/.6);for(let i=0;i<n;i++){const t=(i+.5)/n,h=2.6+sr()*.25,b=box(ax?l/n-.03:.07,h,ax?.07:l/n-.03,tint(M.white,col[(i>>2)%2]),x0+(x1-x0)*t,h/2,z0+(z1-z0)*t);b.rotation[ax?'z':'x']=(sr()-.5)*.03}ax?barrier(l,.4,(x0+x1)/2,z0,2.4):barrier(.4,l,x0,(z0+z1)/2,2.4)};run(-66,-56,66,-56);run(-66,56,66,56);run(-66,-56,-66,56);run(66,-56,66,56);for(let i=0;i<120;i++){const a=sr()*TAU,r=74+sr()*30;pine(Math.cos(a)*r*1.02,Math.sin(a)*r*.92,1.1+sr()*.7)}}
+/* strings of bulbs between poles */
+const bulbs=[0xffd27a,0xff6a5a,0x7ad0ff,0x9aff9a].map(c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}));
+function festoon(x0,z0,x1,z1,h){const n=Math.round(Math.hypot(x1-x0,z1-z0)/1.1);let pv=null;for(let i=0;i<=n;i++){const t=i/n,y=h-Math.sin(t*Math.PI)*.9,q=[x0+(x1-x0)*t,y,z0+(z1-z0)*t];if(pv)rod(...pv,...q,.012,M.black);if(i&&i<n)orb(.07,bulbs[i%4],q[0],y-.1,q[2]).castShadow=false;pv=q}glowAt((x0+x1)/2,h-1.2,(z0+z1)/2,0xffc890,.9,13,.04)}
+const pole=(x,z,h)=>{cyl(.07,.1,h||4.6,M.black,x,(h||4.6)/2,z);orb(.12,M.lamp,x,h||4.6,z);collider(.25,0,9,.25,x,z,TALL)};
+for(const z of[36,28,20]){pole(-5.4,z);pole(5.4,z);festoon(-5.4,z,5.4,z,4.5)}for(const x of[-44,-34,-24,-14,14,24,34,44]){pole(x,2.6);if(x<44&&x!==-14)festoon(x,2.6,x+10,2.6,4.5)}for(const x of[-20,-10,10,20]){pole(x,-29.6);festoon(x-5,-29.6,x+5,-29.6,4.5)}
+/* main gate, and the other side of the stone ring */
+for(const s of[-1,1]){const g=group(s*5.4,42,0);for(let i=0;i<6;i++)box(1.5,1,1.5,tint(M.white,i%2?0xb83228:0xd8cfae),0,.5+i,0,g);put(new THREE.ConeGeometry(1.2,2.2,6),tint(M.shingle,0x8a2a2a),0,7.1,0,g);collider(1.6,0,9,1.6,s*5.4,42,TALL);fence_(s*6.2,s*66,42)}
+function fence_(a,b,z){const x0=Math.min(a,b),x1=Math.max(a,b);for(let x=x0;x<x1;x+=.24)box(.03,2.5,.03,M.black,x,1.25,z);for(const y of[.3,1.3,2.3])box(x1-x0,.05,.05,M.black,(x0+x1)/2,y,z);barrier(x1-x0,.3,(x0+x1)/2,z,.1)}
+box(9.4,1.9,.3,tint(M.white,0x3a1a4a),0,6.6,42);sign(['FUNLAND'],8,1.6,'#3a1a4a','#ffcf5a',0,6.6,42.2,0);sign(['FUNLAND'],8,1.6,'#3a1a4a','#ffcf5a',0,6.6,41.8,Math.PI);for(let i=0;i<24;i++){orb(.09,bulbs[i%4],-4.5+i*.392,7.7,42).castShadow=false;orb(.09,bulbs[(i+2)%4],-4.5+i*.392,5.5,42).castShadow=false}glowAt(0,5,40,0xffb060,1.6,16,.08);
+{const x=0,z=53;for(let i=0;i<13;i++){const a=Math.PI*i/12,b=box(1,1.15,1.1,M.stone,x+Math.cos(a)*3.3,.9+Math.sin(a)*3.7,z);b.rotation.z=a;const u=box(.12,.42,.04,M.rune,x+Math.cos(a)*3.3,.9+Math.sin(a)*3.7,z-.57);u.rotation.z=a}const q=put(new THREE.CircleGeometry(2.9,36),new THREE.MeshBasicMaterial({map:mistTex,color:0x5fbfff,transparent:true,side:THREE.DoubleSide,toneMapped:false}),x,2.1,z);q.userData.live=true;building.ticks.push(t=>q.rotation.z=t*.4);collider(7.6,0,9,.8,x,z,TALL);glowAt(x,2.4,z-2,0x5fc8ff,1.8,15,.2)}
+/* ---- carousel, always turning ---- */
+const CAR=[0,10],carG=new THREE.Group();carG.userData.live=true;carG.position.set(CAR[0],0,CAR[1]);building.group.add(carG);
+const horse=(g,m)=>{soft(.3,.42,1.05,m,0,1.05,0,g,.14);const n=soft(.2,.62,.28,m,0,1.42,-.5,g,.09);n.rotation.x=.5;const h=soft(.17,.22,.46,m,0,1.72,-.78,g,.07);h.rotation.x=.35;for(const s of[-1,1]){rod(s*.1,.9,-.36,s*.1,.42,-.7,.045,m,g);rod(s*.1,.42,-.7,s*.1,.3,-.42,.04,m,g);rod(s*.1,.9,.38,s*.1,.45,.56,.05,m,g);rod(s*.1,.45,.56,s*.1,.2,.4,.04,m,g);put(new THREE.ConeGeometry(.035,.12,6),m,s*.06,1.88,-.68,g)}soft(.34,.08,.46,M.red,0,1.29,.02,g,.03);soft(.05,.4,.1,M.yellow,0,1.5,-.32,g,.02);rod(0,1.1,.5,0,.55,.78,.05,M.yellow,g);cyl(.03,.03,3.2,brass_,0,1.8,.05,g,10)};
+{cyl(6.6,6.6,.34,tint(M.wood,0xb07a5a),0,.2,0,carG,44);cyl(6.75,6.75,.12,M.red,0,.3,0,carG,44);cyl(1.3,1.3,3.4,tint(M.white,0xc8b070),0,1.9,0,carG,16);for(let i=0;i<8;i++){const a=i/8*TAU;box(.9,1.7,.04,M.chrome,Math.cos(a)*1.32,1.9,Math.sin(a)*1.32,carG).rotation.y=-a+Math.PI/2}
+ const top=put(new THREE.ConeGeometry(7.2,2.3,24),new THREE.MeshStandardMaterial({map:canvasTex(256,(g,s)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#b02a24':'#e2d6b4';g.fillRect(i*s/16,0,s/16,s)}}),roughness:.8}),0,4.8,0,carG);for(let i=0;i<30;i++){const a=i/30*TAU;orb(.09,bulbs[i%4],Math.cos(a)*7.05,3.72,Math.sin(a)*7.05,carG).castShadow=false}cyl(7.1,7.1,.42,tint(M.white,0xb03028),0,3.6,0,carG,44);
+ building.horses=[];for(let i=0;i<14;i++){const r=i%2?5.4:3.7,a=i/14*TAU,g=new THREE.Group();g.position.set(Math.cos(a)*r,.3,Math.sin(a)*r);g.rotation.y=-a;g.userData.p=i;carG.add(g);horse(g,tint(std0,[0xd8d0c0,0x3a2a22,0xa07850,0xc8c8c8,0x6a3a2a][i%5]));building.horses.push(g)}
+ const hs=building.horses;building.ticks.push(t=>{carG.rotation.y=t*.32;hs.forEach(h=>h.position.y=.3+Math.sin(t*1.6+h.userData.p*1.3)*.28)});collider(9.4,0,3.6,9.4,CAR[0],CAR[1],TALL);collider(12.6,0,3.6,5,CAR[0],CAR[1],TALL);collider(5,0,3.6,12.6,CAR[0],CAR[1],TALL);glowAt(0,3,16.6,0xffb870,1.5,13,.05);glowAt(0,3,3.6,0xffb870,1.4,13,.05)}
+/* ---- ferris wheel ---- */
+const FER=[38,-37],FR=11.5,ferG=new THREE.Group(),ferC=[];ferG.userData.live=true;ferG.position.set(FER[0],FR+1.9,FER[1]);building.group.add(ferG);
+{for(const s of[-1.1,1.1]){for(const r of[FR,FR*.82]){const t=put(new THREE.TorusGeometry(r,.09,7,60),tint(std0,0xb03a30),0,0,s,ferG)}for(let i=0;i<12;i++){const a=i/12*TAU;rod(0,0,s,Math.cos(a)*FR,Math.sin(a)*FR,s,.05,M.metal,ferG);orb(.12,bulbs[i%4],Math.cos(a)*FR*.82,Math.sin(a)*FR*.82,s*1.1,ferG).castShadow=false;orb(.12,bulbs[(i+1)%4],Math.cos(a+.26)*FR,Math.sin(a+.26)*FR,s*1.1,ferG).castShadow=false}}const hub=cyl(.5,.5,3,M.black,0,0,0,ferG,18);hub.rotation.x=Math.PI/2;
+ for(let i=0;i<12;i++){const c=new THREE.Group();c.userData.live=true;building.group.add(c);const m=tint(std0,[0x2a6a8a,0xb8862a,0x7a2a5a,0x3a7a4a][i%4]);soft(1.5,.6,1.3,m,0,-1.2,0,c,.12);soft(1.5,.1,1.3,tint(std0,0xd8cfae),0,.55,0,c,.04);for(const q of[-.65,.65])for(const r of[-.55,.55])cyl(.03,.03,1.6,M.metal,q,-.25,r,c,8);soft(1.2,.1,.4,M.wood,0,-.9,.35,c,.03);ferC.push(c)}
+ for(const s of[-1,1])for(const d of[-1,1])rod(FER[0],FR+1.9,FER[1]+d*1.8,FER[0]+s*6,0,FER[1]+d*2.6,.2,M.metal);for(const s of[-1,1])collider(.7,0,3,6,FER[0]+s*6,FER[1],TALL);box(5,.4,3,M.wood,FER[0],.2,FER[1]+3.2);collider(9,0,9,3,FER[0],FER[1]-.4,{noClimb:true,shot:1});glowAt(FER[0],3,FER[1]+5,0xff9a80,1.4,14,.05)}
+/* wheel angle is worked out from the shared ride clock, so everybody sees the same car at the bottom */
+let ferA=0;const carAt=i=>{const a=ferA+i/12*TAU;return[FER[0]+Math.cos(a)*FR,FR+1.9+Math.sin(a)*FR]};building.ticks.push((t,dt)=>{ferA=(rideOn&&rideOn.k===1?rideOn.a:ferA+dt*.05);ferG.rotation.z=ferA;ferC.forEach((c,i)=>{const q=carAt(i);c.position.set(q[0],q[1],FER[1])})});let rideOn=null;
+/* ---- the Screamer: wooden coaster ---- */
+const coast=new THREE.CatmullRomCurve3([[-22,1.2,-46],[-30,1.6,-50],[-42,7,-51],[-54,12,-50],[-61,12.6,-42],[-60,6,-30],[-54,2.4,-20],[-46,5,-14],[-37,8.5,-18],[-36,6,-28],[-43,2.6,-34],[-50,4.6,-40],[-46,7.5,-46],[-36,5,-42],[-24,3.2,-36],[-20,1.4,-40]].map(q=>new THREE.Vector3(...q)),true,'catmullrom',.5);
+{const N=170,U=new THREE.Vector3(0,1,0);let a0=null;for(let i=0;i<=N;i++){const q=coast.getPointAt(i/N%1),t=coast.getTangentAt(i/N%1),s=new THREE.Vector3().crossVectors(t,U).normalize().multiplyScalar(.55),a=[q.clone().add(s),q.clone().sub(s)];if(a0)for(const k of[0,1])rod(a0[k].x,a0[k].y,a0[k].z,a[k].x,a[k].y,a[k].z,.05,M.chrome);const b=box(1.7,.1,.2,tint(M.white,0xc0b49a),q.x,q.y-.1,q.z);b.lookAt(q.x+t.x,q.y-.1+t.y,q.z+t.z);if(i%4===0&&q.y>1.8){for(const k of[-1,1])rod(q.x+s.x*k*1.5,q.y-.15,q.z+s.z*k*1.5,q.x+s.x*k*2.2,0,q.z+s.z*k*2.2,.08,tint(M.white,0xb0a48a));if(q.y>4)rod(q.x+s.x*1.8,q.y*.5,q.z+s.z*1.8,q.x-s.x*1.8,q.y*.5,q.z-s.z*1.8,.05,tint(M.white,0xb0a48a))}a0=a}}
+box(7,.5,3.4,M.wood,-22,.25,-43);collider(7,0,.5,3.4,-22,-43);sign(['THE SCREAMER'],4,.9,'#1a1a2a','#ff5a4a',-22,4.2,-41.4,0);for(const s of[-1,1])cyl(.09,.09,4.4,M.black,-22+s*2.2,2.2,-41.4);glowAt(-22,3.4,-39.6,0xff7a60,1.3,12,.08);
+const cartG=new THREE.Group();cartG.userData.live=true;building.group.add(cartG);{const m=tint(std0,0xa8201a);profile([[-1.1,.2],[-1.2,.9],[-.7,.95],[-.5,.5],[.7,.5],[1.2,.75],[1.25,.3],[1,.15]],1.2,m,cartG,.06).rotation.y=Math.PI/2;soft(1,.5,.16,M.black,0,.85,.55,cartG,.06);for(const s of[-1,1]){soft(.1,.2,.12,M.lamp,s*.4,.55,-1.2,cartG,.03);for(const d of[-.7,.7])cyl(.16,.16,.1,M.black,s*.55,.14,d,cartG,14).rotation.z=Math.PI/2}}
+/* ---- haunted house ---- */
+shack(42,18,16,13,{doors:[['w',-3,1.4,1500,'haunted house door']],wins:[['n',-5],['s',4]],m:tint(M.dark,0x6a5a78),inn:tint(M.wood,0x5a4a5a),dm:M.black,rise:4.4,fl:M.dark});
+{const x=42,z=18;sign(['HOUSE OF','SORROWS'],4.4,1.6,'#12081a','#9aff9a',33.6,4.2,z,-Math.PI/2);for(const[a,b,w,d]of[[-3.5,-2.4,.2,8],[1,2.2,.2,8.4],[5,-2.2,5.6,.2]]){box(w,3.1,d,tint(M.wood,0x4a3a4a),x+a,1.55,z+b);collider(w+.1,0,3.1,d+.1,x+a,z+b,TALL)}
+ for(const[a,b,r]of[[-5.8,4.6,.3],[3.2,-4.6,1.6],[6.4,3.4,0]]){const g=group(x+a,z+b,r);profile([[-.95,0],[-.75,.5],[1.1,.5],[1.1,0]],.7,M.dark,g,.02);soft(1.8,.05,.66,M.linen,.1,.53,0,g,.02);collider(2,0,.6,1.2,x+a,z+b)}
+ for(const[a,b,c]of[[-6.4,-4.6,0x6aff8a],[-1.4,-4.8,0x9a5aff],[4,4.4,0x6aff8a],[6.8,-4.8,0xff5a4a]]){orb(.13,new THREE.MeshBasicMaterial({color:c,toneMapped:false}),x+a,2.3,z+b).castShadow=false;rod(x+a,2.4,z+b,x+a,3.1,z+b,.01,M.black);glowAt(x+a,2,z+b,c,1.2,9,.35)}
+ for(let i=0;i<9;i++){const g=group(x-7+sr()*14,z-5+sr()*10,sr()*6,2.1+sr()*.5);rod(0,0,0,0,1,0,.004,M.linen,g);orb(.12,M.linen,0,-.02,0,g,1.2);soft(.3,.7,.12,M.linen,0,-.5,0,g,.05)}}
+/* ---- big top ---- */
+{const x=-44,z=24,st=new THREE.MeshStandardMaterial({map:canvasTex(256,(g,s)=>{for(let i=0;i<12;i++){g.fillStyle=i%2?'#a8241e':'#d8ccaa';g.fillRect(i*s/12,0,s/12,s)}grime(g,s,40,'#2a1a10')}),roughness:.9,side:THREE.DoubleSide});
+ const r=put(new THREE.ConeGeometry(14.5,5.6,28,1,true),st,x,6.6,z);for(let i=0;i<24;i++){const a=i/24*TAU;if(a<.35||a>TAU-.35||Math.abs(a-Math.PI/2)<.3)continue;const w=box(3.7,3.9,.08,st,x+Math.cos(a)*13.6,1.95,z+Math.sin(a)*13.6);w.rotation.y=-a+Math.PI/2;collider(Math.abs(Math.sin(a))*3.5+.3,0,9,Math.abs(Math.cos(a))*3.5+.3,x+Math.cos(a)*13.6,z+Math.sin(a)*13.6,TALL)}
+ for(const s of[-1,1]){cyl(.16,.2,9.4,M.wood,x+s*5,4.7,z);collider(.5,0,9,.5,x+s*5,z,TALL)}const ring=put(new THREE.TorusGeometry(5.6,.24,8,48),tint(M.white,0xc83a30),x,.24,z);ring.rotation.x=Math.PI/2;const saw=cyl(5.5,5.5,.02,M.hay,x,.03,z,null,40);saw.castShadow=false;for(let k=0;k<3;k++)for(let i=0;i<9;i++){const a=Math.PI*(.75+i/9*.6)+.25,q=9+k*1.3;const b=box(2,.4+k*.4,.7,M.wood,x+Math.cos(a)*q,.2+k*.2,z+Math.sin(a)*q);b.rotation.y=-a+Math.PI/2}
+ glowAt(x,6,z,0xffc080,2,18,.05);glowAt(x+10,3,z-4,0xffa070,1.2,12);sign(['THE BIG TOP','NEXT SHOW: SOON'],4,1.4,'#3a1a4a','#ffcf5a',x+14.6,3.4,z+6,Math.PI/2);for(const[a,b]of[[-3,-3],[2.6,3.4]]){cyl(.7,.8,.7,tint(std0,0x2a5a9a),x+a,.35,z+b,null,20);collider(1.4,0,.7,1.4,x+a,z+b)}}
+/* ---- booths along the midway ---- */
+const booth=(x,z,ry,name,c,fill)=>{const g=group(x,z,ry),m=tint(M.white,c);box(4,1,.12,m,0,.5,1.2,g);box(4.1,.08,.6,M.wood,0,1.02,1.2,g);box(4,2.8,.12,m,0,1.4,-1.3,g);for(const s of[-1,1]){box(.12,2.8,2.6,m,s*2,1.4,0,g);cyl(.05,.05,2.9,M.white,s*1.95,1.45,1.45,g)}for(let i=0;i<8;i++){const q=box(.53,.05,3.5,tint(M.white,i%2?0xb02a24:0xd8ccaa),-1.86+i*.53,2.95,.1,g);q.rotation.x=.14}sign([name],3.4,.6,'#1a1226','#ffcf5a',0,3.45,1.5,0,g);for(let i=0;i<9;i++)orb(.06,bulbs[i%4],-1.8+i*.45,2.68,1.8,g).castShadow=false;const a=Math.abs(Math.cos(ry))>.7;collider(a?4.1:2.8,0,3,a?2.8:4.1,x,z,TALL);glowAt(x+Math.sin(ry)*2,2.3,z+Math.cos(ry)*2,0xffc070,1.1,10,.04);fill(g)};
+booth(-18,-9,0,'DUCK SHOOT',0x2a6a8a,g=>{for(let r=0;r<2;r++)for(let i=0;i<5;i++){soft(.26,.17,.1,M.yellow,-1.4+i*.7,1.5+r*.55,-1.05,g,.05);orb(.075,M.yellow,-1.28+i*.7,1.64+r*.55,-1.05,g)}for(const y of[1.36,1.9])box(3.8,.05,.2,M.wood,0,y,-1.1,g)});
+booth(-8,-9,0,'POPCORN',0xb03a30,g=>{box(1.2,1,.7,M.glass,-.8,1.6,.2,g);for(let i=0;i<50;i++)orb(.05,M.cheese,-1.3+sr()*1,1.12+sr()*.35,sr()*.6-.1,g);for(let i=0;i<5;i++)soft(.16,.26,.14,i%2?M.red:M.linen,.5+i*.28,1.2,1.15,g,.02)});
+booth(8,-9,0,'RING TOSS',0x7a2a5a,g=>{for(let r=0;r<3;r++)for(let i=0;i<8;i++){const x=-1.4+i*.4,z=-.9+r*.45;cyl(.04,.05,.26,[M.green,M.glass,M.teal][i%3],x,.7,z,g,8);cyl(.015,.03,.12,M.green,x,.88,z,g,8)}box(3.6,.55,1.6,M.wood,0,.28,-.4,g)});
+booth(18,-9,0,'LUCKY WHEEL',0x3a7a4a,g=>{const w=new THREE.Group();w.position.set(0,1.75,-1.1);g.add(w);for(let i=0;i<12;i++){const s=put(new THREE.CircleGeometry(.9,6,i/12*TAU,TAU/12),new THREE.MeshStandardMaterial({color:[0xb02a24,0xd8b04a,0x2a6a8a,0xe0d8c0][i%4]}),0,0,.02,w)}orb(.1,brass_,0,0,.05,w)});
+/* the prize booth */booth(0,-39.4,0,'PRIZES',0x3a1a4a,g=>{for(let r=0;r<3;r++)for(let i=0;i<7;i++){const x=-1.6+i*.53,y=1.2+r*.55,m=[M.bread,M.red,M.blue,M.linen,M.teal][(i+r*2)%5];orb(.13,m,x,y,-1.05,g,1.15);orb(.1,m,x,y+.2,-1.05,g);for(const s of[-1,1])orb(.035,m,x+s*.075,y+.28,-1.05,g)}for(const y of[1.05,1.6,2.15])box(3.8,.04,.4,M.wood,0,y,-1.1,g)});
+for(const[x,z,ry]of[[-24,-32,0],[24,-32,0],[-11,-33,0],[11,-33,0],[-12,30,1.57],[12,24,1.57]]){const g=group(x,z,ry);for(let i=0;i<4;i++)box(1.7,.05,.11,tint(M.white,0x7a9a8a),0,.45,-.2+i*.13,g);for(let i=0;i<3;i++)box(1.7,.1,.04,tint(M.white,0x7a9a8a),0,.6+i*.14,-.28,g);for(const s of[-1,1])box(.06,.9,.5,M.black,s*.75,.45,-.05,g);const a=Math.abs(Math.cos(ry))>.7;collider(a?1.7:.6,0,.5,a?.6:1.7,x,z)}
+for(let i=0;i<70;i++){const x=-62+sr()*124,z=-52+sr()*90;i%3?flat(.16,.22,[M.paper,M.red,M.linen][i%3],x,z,.03,sr()*3):orb(.1,bulbs[i%4],x,.1,z,null,1.1)}tufts(900,()=>[-64+sr()*128,-54+sr()*94],M.deadTuft,.24);
+for(const[x,z,s]of[[-56,8,1.4],[22,32,1.2],[-20,34,1.3],[58,-12,1.3],[14,-50,1.2],[-10,-50,1.1]]){deadTree(x,z,s,M.bark);collider(.6,0,9,.6,x,z,TALL);perch(x,z)}for(const[x,z]of[[-24,-6],[26,-12],[-36,6],[14,38],[-14,-38]])barrel(x,z,M.rust,sr()<.5);fire(24,.05,40,1,1.5);
+mysteryBox(20,16);ammoCrate(-9,38);wallGun('sweeper',26,-9.2+.0,0,0);building.guns.pop();
+for(const[x,z,ry]of[[-14,44,0],[14,44,0],[-34,-4,0],[36,4,0],[-12,-26,0],[16,-26,0],[-60,-8,1.57],[60,-24,-1.57],[-32,40,3.14],[34,38,3.14],[2,-52,0],[-48,-28,0],[24,-46,0],[-42,30,0]])if(z<41)entry({x,z,ry,w:1.8,y0:0,y1:.6,look:'rubble',out:0});
+building.links=[{x:0,z:50.6,to:1,via:'gate',arr:[0,46.5,0],name:'go back through the gate'}];
+endArea();
+
 
 
 /* ---------- pathfinding: distances from the players, spread across a grid ---------- */
@@ -4490,11 +4554,11 @@ function buildBody(kind){if(gearSet[kind])return gearSet[kind];const sc=soldier.
   const add=(geo,m,bi)=>{const b=sk.bones[bi],M4=src.bindMatrix.clone().invert().multiply(sk.boneInverses[bi].clone().invert()).multiply(b.matrixWorld.clone().invert()).multiply(m),n3=new THREE.Matrix3().getNormalMatrix(M4),q=geo.attributes,base=pos.length/3;for(let i=0;i<q.position.count;i++){v.fromBufferAttribute(q.position,i).applyMatrix4(M4);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(q.normal,i).applyMatrix3(n3).normalize();nor.push(v.x,v.y,v.z);uv.push(q.uv?q.uv.getX(i):0,q.uv?q.uv.getY(i):0);si.push(bi,0,0,0);sw.push(1,0,0,0)}if(geo.index)for(const i of geo.index.array)idx.push(i+base);else for(let i=0;i<q.position.count;i++)idx.push(i+base)};
   const hb=sk.bones[hi].getWorldPosition(new THREE.Vector3()),cb=sk.bones[pi].getWorldPosition(new THREE.Vector3()),mid=hb.clone().add(new THREE.Vector3(0,.088,-.018)),at=(o,x,y,z,sx,sy,sz,rx,ry,rz)=>new THREE.Matrix4().compose(new THREE.Vector3(o.x+x,o.y+y,o.z+z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx,sy===undefined?sx:sy,sz===undefined?sx:sz)),mark=f=>{const s=idx.length;f();groups.push([s,idx.length-s])};
   mark(()=>add(headGeo,at(mid,0,0,0,1),hi));const U=new THREE.SphereGeometry(1,20,14),D=new THREE.SphereGeometry(1,26,12,0,TAU,0,1.66),T=new THREE.TorusGeometry(1,.1,8,30),X=new THREE.RoundedBoxGeometry(1,1,1,3,.2);
-  if(kind==='zed'||kind==='zedh'){
+  if(kind==='zed'||kind==='zedh'||kind==='clown'){
     mark(()=>{for(const s of[-1,1])add(U,at(mid,s*.0445,-.006,-.1005,.0135,.0095,.008),hi)});
     mark(()=>{/* torn open: mouth, throat, chest */add(U,at(mid,0,-.082,-.1,.031,.016,.016),hi);add(U,at(hb,.02,-.02,-.055,.03,.045,.025),hi);for(const[x,y,q]of[[.07,.02,.05],[-.05,-.1,.04],[.02,-.17,.045]])add(U,at(cb,x,y,-.128,q,q*1.25,.014),pi)});
     mark(()=>{for(let i=0;i<4;i++)add(X,at(cb,.07,.055-i*.032,-.155,.075,.011,.012,0,0,.25),pi);for(let i=0;i<6;i++)add(X,at(mid,-.02+i*.008,-.078,-.115,.0055,.011,.006),hi)});
-    mark(()=>{if(kind==='zedh'){add(D,at(mid,0,.03,.006,.118,.118,.142),hi);add(T,at(mid,0,.022,.004,.124,.15,.09,Math.PI/2),hi)}else add(X,at(cb,0,-9,0,.001),pi)})}
+    mark(()=>{if(kind==='zedh'){add(D,at(mid,0,.03,.006,.118,.118,.142),hi);add(T,at(mid,0,.022,.004,.124,.15,.09,Math.PI/2),hi)}else if(kind==='clown'){for(const s of[-1,1])for(let i=0;i<5;i++)add(U,at(mid,s*(.1+(i%2)*.022),.035+(i-2)*.03,.02+(i%3)*.026,.048),hi);for(let i=0;i<12;i++){const a=i/12*TAU;add(U,at(hb,Math.cos(a)*.105,-.055,Math.sin(a)*.1-.01,.045,.018,.045),pi)}}else add(X,at(cb,0,-9,0,.001),pi)});if(kind==='clown')mark(()=>{add(U,at(mid,0,-.034,-.14,.024),hi);add(U,at(mid,0,-.078,-.112,.045,.013,.012),hi)})}
   else{
     mark(()=>{/* combat helmet, chin strap, headset */add(D,at(mid,0,.036,.008,.12,.122,.146),hi);add(T,at(mid,0,.026,.006,.121,.147,.06,Math.PI/2),hi);add(X,at(mid,0,.085,-.13,.05,.035,.02,-.35),hi);for(const s of[-1,1]){add(X,at(mid,s*.119,.03,.005,.012,.03,.09),hi);add(X,at(mid,s*.095,-.055,-.03,.006,.12,.014,.35,0,s*-.12),hi)}add(X,at(mid,0,-.118,-.075,.055,.012,.022),hi);
       add(X,at(cb,0,.0,.17,.3,.4,.15),pi);add(X,at(cb,0,-.19,.18,.26,.13,.13),pi);for(const s of[-1,1])add(X,at(cb,s*.165,-.05,.17,.07,.2,.11),pi)});
@@ -4515,10 +4579,10 @@ function face(name,rot){if(faceSet[name])return faceSet[name];const c=document.c
   else{g.globalCompositeOperation='multiply';g.fillStyle=name==='p1'?'#d9b498':'#efd9c8';g.fillRect(0,0,1024,1024)}
   g.globalCompositeOperation='source-over';const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return faceSet[name]=std({map:t,bumpMap:t,bumpScale:rot?.004:.0015,roughness:rot?.6:.55})}
 const helmM=std({map:M.army.map,color:0x9a9680,roughness:.8}),kitM=std({color:0x101214,roughness:.35,metalness:.3}),toothM=std({color:0x6f6446,roughness:.6}),openM=std({color:0x120202,roughness:.55}),glowEye=new THREE.MeshBasicMaterial({color:0xffb12e,toneMapped:false});
-const WAR=[['w0','#8a8468',26,26],['w1','#7a7a72',30,34],['w2','#9a8a62',34,20],['w3','#6c7560',26,40]],TOWN=[['h0','#6a7ca0',22,24],['h1','#a06a58',22,30],['h2','#8a8a8a',30,34],['h3','#7f925f',24,22],['h4','#a89a78',26,30]],ROT=['#a9b08a','#b0a690','#8f9f94','#b8a89a'];
+const WAR=[['w0','#8a8468',26,26],['w1','#7a7a72',30,34],['w2','#9a8a62',34,20],['w3','#6c7560',26,40]],TOWN=[['h0','#6a7ca0',22,24],['h1','#a06a58',22,30],['h2','#8a8a8a',30,34],['h3','#7f925f',24,22],['h4','#a89a78',26,30]],CIRCUS=[['c0','#d86a5a',14,22],['c1','#e0b84a',14,24],['c2','#6a8ad8',14,22],['c3','#b06ad0',16,26]],CLOWNHAIR=[0x8a1c14,0x14603a,0x9a5a0c].map(c=>std({color:c,roughness:1})),noseM=std({color:0x8a0c08,roughness:.3}),ROT=['#a9b08a','#b0a690','#8f9f94','#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */
 function wear(c,id){let o=null;c.body.traverse(q=>{if(q.isSkinnedMesh){q.visible=false;if(!o||q.geometry.attributes.position.count>o.geometry.attributes.position.count)o=q}});
-  let geo,mats;if(c.zombie){const h=area===1&&Math.random()<.4,set=area?WAR:TOWN,q=set[Math.random()*set.length|0],f=Math.random()*ROT.length|0;geo=buildBody(h?'zedh':'zed');mats=[cloth(...q),face('z'+f,ROT[f]),glowEye,openM,toothM,helmM]}
+  let geo,mats;if(c.zombie){const cl=area===3&&Math.random()<.6,h=area===1&&Math.random()<.4,set=cl?CIRCUS:area&&area!==3?WAR:TOWN,q=set[Math.random()*set.length|0],f=Math.random()*ROT.length|0;geo=buildBody(cl?'clown':h?'zedh':'zed');mats=[cloth(...q),cl?face('c'+f,'#dcd8d0'):face('z'+f,ROT[f]),glowEye,openM,toothM,cl?CLOWNHAIR[Math.random()*3|0]:helmM,noseM]}
   else{geo=buildBody('man');mats=[cloth('p'+id,id?'#8f7a58':'#6f7a5c',8,0),face('p'+id),helmM,kitM]}
   const m=new THREE.SkinnedMesh(geo,mats);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;o.parent.add(m);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.bind(o.skeleton,o.bindMatrix);c.skin=m}
 
@@ -5321,14 +5385,14 @@ const partsLeft=()=>parts.filter(q=>!q.got).length;
 function takePart(pi){const q=partNear(P[pi]);if(!q||P[pi].down)return;q.got=1;gain(P[pi],250);const at_p=PARTS[q.i].spots[q.s];S.scrap(at_p[0],at_p[1]);const t='You got the '+PARTS[q.i].name+'. '+(partsLeft()?partsLeft()+' left':'Take it all to the frame in the backyard');msg(t,4000);send({t:'say',m:t});send({t:'scrap',i:q.i})}
 function useRig(pi){const p=P[pi];if(!rigNear(p)||p.down||p.dead||partsLeft())return;if(!rigDone){rigDone=true;S.crash(RIG.x,RIG.z);send({t:'say',m:'The machine hums to life'});msg('The machine hums to life. Step in when you are ready',5000);return}startTrip(2,'teleport')}
 /* ---------- ways between the maps. Everyone still standing has to be there ---------- */
-const linkNear=p=>AREAS[area].links.findIndex(l=>l.via!=='lift'&&Math.hypot(p.x-l.x,p.z-l.z)<1.9);
+const linkNear=p=>AREAS[area].links.findIndex(l=>l.via!=='lift'&&!(l.via==='gate'&&area===1)&&Math.hypot(p.x-l.x,p.z-l.z)<1.9);
 function say(pi,t){pi===me?msg(t,3000):send({t:'say',m:t})}
 function rideLink(pi){const p=P[pi],l=AREAS[area].links[linkNear(p)];if(!l||trip>0||p.down||p.dead)return;
   if(l.via==='tunnel'&&!tunnelOpen){if(area===0)return say(pi,'It will not move. It is bolted from the other side');if(p.points<1000)return say(pi,'You need 1000 points to clear the tunnel');p.points-=1000;tunnelOpen=true;S.crash(l.x,l.z);say(1-pi,'The tunnel home is open')}
   if(P.some(q=>q.on&&!q.dead&&(q.down||Math.hypot(q.x-l.x,q.z-l.z)>6)))return say(pi,'Everyone has to be here first');
   startTrip(l.to<0?lastWar:l.to,l.via)}
-const VIA={truck:['The truck pulls away into the dark','Hours later'],tunnel:['You crawl through the dark, following the draft','Cold air. A way out'],teleport:['Everything turns white, then loud','You land hard'],walk:['You push on','']};
-const TITLES=['Home','The front','The war woods'];
+const VIA={truck:['The truck pulls away into the dark','Hours later'],tunnel:['You crawl through the dark, following the draft','Cold air. A way out'],teleport:['Everything turns white, then loud','You land hard'],walk:['You push on',''],gate:['The light folds shut behind you','Somewhere, an organ is playing']};
+const TITLES=['Home','The front','The war woods','Hollow Pines Funland'];
 function storyTick(dt){
   partM.forEach(m=>m.visible=false);rigBits.forEach(m=>m.visible=false);
   parts.forEach(q=>{const m=partM[q.i],s=PARTS[q.i].spots[q.s];m.visible=draft===2;m.position.set(s[0],0,s[1]);m.rotation.y=s[2];m.getObjectByName('good').visible=!q.got;m.getObjectByName('bad').visible=!!q.got;const w=m.getObjectByName('swing');if(w)w.rotation.z=Math.sin(worldT*3.1)*.16;rigBits[q.i].visible=!!q.got&&rigDone||!!q.got&&my().z>10&&Math.hypot(my().x-RIG.x,my().z-RIG.z)<14});
@@ -5386,7 +5450,7 @@ function questPrompt(p){const u='Press '+keyName(cfg.key.use)+' (or '+padName(cf
   if(ropeNear(p))return u+'ring the chapel bell';
   if(genNear(p))return quest.lit&&quest.bell?u+(quest.power?'call him out again':'light up the lumber yard'):'The generator is dead cold. '+(quest.lit?'Something in the chapel has to wake first':'Four lanterns and a bell have to wake first');
   if((i=stoneNear(p))>=0)return u+'take the '+KEYSTONES[i];if(hearthNear(p))return u+'search behind the fireplace';
-  if(gateNear(p))return quest.open?'The way is open, but the far side is still dark. Not yet':quest.wake>0?'':quest.placed?u+'wake the gate again':stonesHeld()===3?u+'set the three stones':'Three hollows in the arch. You hold '+stonesHeld()+' of 3 stones';return''}
+  if(gateNear(p))return quest.open?u+'step through the gate':quest.wake>0?'':quest.placed?u+'wake the gate again':stonesHeld()===3?u+'set the three stones':'Three hollows in the arch. You hold '+stonesHeld()+' of 3 stones';return''}
 function useQuest(pi){const p=P[pi];if(p.down||p.dead)return;let i;const wq=wNear(p);
   if(wq){wq.got=1;gain(p,250);both('scrap',p.x,p.z);tellAll('You got the '+WPARTS[wq.i].name+'. '+(wLeft()?wLeft()+' more for the bench in the lumber yard office':'Take it all to the bench in the lumber yard office'));return}
   if(benchNear(p)){if(!quest.built){if(wLeft())return;quest.built=1;both('scrap',p.x,p.z);tellAll('The Lamplighter is finished. Everyone can take one from the bench');return}pi===me?takeGun('lamp'):send({t:'gift',gun:'lamp'});return}
@@ -5395,6 +5459,7 @@ function useQuest(pi){const p=P[pi];if(p.down||p.dead)return;let i;const wq=wNea
   if(genNear(p)){if(!quest.lit||!quest.bell)return;const first=!quest.power;quest.power=1;quest.boss=1;both('zap');tellAll(first?'Light floods the lumber yard. Across the woods, a grave splits open':'The lights flare. He is coming back up');setTimeout(()=>{if(quest.boss===1&&area===2)callKeeper()},5000);return}
   i=stoneNear(p);if(i>=0){quest.st[i]=2;both('stone',p.x,p.z);tellAll('You have the '+KEYSTONES[i]+'. '+stonesHeld()+' of 3');return}
   if(hearthNear(p)){quest.st[2]=1;S.rocks(-8,10);tellAll('Something behind the fire comes loose');return}
+  if(gateNear(p)&&quest.open){if(trip>0)return;if(P.some(q=>q.on&&!q.dead&&(q.down||!gateNear(q))))return say(pi,'Everyone has to be here first');startTrip(3,'gate');return}
   if(gateNear(p)&&!quest.open&&quest.wake<=0){if(!quest.placed){if(stonesHeld()<3)return;quest.placed=1}quest.wake=.01;toSpawn+=26;both('stone',0,-50);tellAll('The gate is waking. Hold the dig until it opens')}}
 function callKeeper(){const z=addZombie(nextId++,KEEPER);z.x=z.tx=GRAVE[0];z.z=z.tz=GRAVE[1];z.rise=2.4;z.max=z.hp=(7000+round*800)*DIFF[diff].hp*(P.filter(p=>p.on).length>1?1.5:1);z.speed=1.9*DIFF[diff].speed;spray(new THREE.Vector3(z.x,.2,z.z),dirt,40,4);S.roar(z.x,z.z,3);send({t:'roar',x:z.x,z:z.z,k:3})}
 function keeperDead(z){quest.boss=2;quest.hp=0;quest.st[0]=1;tellAll('The Gatekeeper falls, and the black roots at the front wither. Take the stone he guarded');both('stone',GRAVE[0],GRAVE[1]);openDoor(DOORS.findIndex(d=>d.quest));for(const p of P)if(p.on){gain(p,3000);const free=PERKS.map((_,i)=>i).filter(i=>!(p.perks&1<<i));if(free.length){const k=free[Math.random()*free.length|0];p.perks|=1<<k;p.order.push(k)}}dropLeft++;flow(P.filter(p=>p.on));addDrop(35.6,-20.4,'ammo')}
@@ -5402,7 +5467,7 @@ function keeperDead(z){quest.boss=2;quest.hp=0;quest.st[0]=1;tellAll('The Gateke
 function questTick(dt){if(!quest.w.length)rollW();
   if(!quest.lit)for(let i=0;i<4;i++)if(quest.lan[i]>0){quest.lan[i]-=dt;if(quest.lan[i]<=0){quest.lan[i]=0;tellAll('A lantern has gone out')}}
   if(quest.boss===1){const k=[...Z.values()].find(z=>z.kind===KEEPER);if(k){quest.hp=Math.max(0,k.hp/k.max);questTick.seen=true}else if(questTick.seen){questTick.seen=false;keeperDead()}}else questTick.seen=false;
-  if(quest.wake>0&&!quest.open){const near_=P.some(p=>p.on&&!p.down&&!p.dead&&near(p,GATE,24));if(near_)quest.wake+=dt;if(toSpawn<4)toSpawn+=6;if(quest.wake>=WAKETIME){quest.open=1;quest.wake=0;toSpawn=Math.min(toSpawn,6);both('zap');tellAll('The gate stands open. Whatever is on the other side is waiting');for(const p of P)if(p.on)gain(p,5000);flow(P.filter(p=>p.on));dropLeft++;addDrop(0,-43,'ammo')}}
+  if(quest.wake>0&&!quest.open){const near_=P.some(p=>p.on&&!p.down&&!p.dead&&near(p,GATE,24));if(near_)quest.wake+=dt;if(toSpawn<4)toSpawn+=6;if(quest.wake>=WAKETIME){quest.open=1;quest.wake=0;toSpawn=Math.min(toSpawn,6);both('zap');tellAll('The gate stands open. You can hear an organ playing on the other side');for(const p of P)if(p.on)gain(p,5000);flow(P.filter(p=>p.on));dropLeft++;addDrop(0,-43,'ammo')}}
   /* fog banks */haze.next-=dt;haze.on-=dt;if(haze.next<=0){haze.next=rnd(100,210);haze.on=rnd(35,60)}}
 /* leaving or wiping in the middle sends things back a step, never further */
 function questReset(){if(quest.boss===1){quest.boss=0;quest.hp=0;questTick.seen=false}if(!quest.open)quest.wake=0}
@@ -5420,7 +5485,7 @@ function goalText(p){if(!draft)return'';
   if(area===2){if(quest.boss===1)return'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';if(quest.st[0]===1)return'Take the stone in the graveyard';if(quest.boss===2)return'The roots are gone. Go north to the front';
     const a=[];if(!quest.built)a.push(wLeft()?'Find what the gunsmith\'s bench needs: '+(3-wLeft())+' of 3':'Build the Lamplighter in the lumber yard office');if(!quest.lit)a.push('light four lanterns: '+quest.lan.filter(t=>t>0).length+' of 4');if(!quest.bell)a.push('ring the chapel bell');
     const t=a.length?a[0]:'Start the generator in the lumber yard';return t[0].toUpperCase()+t.slice(1)}
-  if(quest.open)return'The gate is open. Hold the front';if(quest.wake>0)return'Stay near the gate until it opens';if(!quest.st[1])return'Blow open the fallen bell in the chapel with a grenade';if(quest.st[1]===1)return'Pick up the stone by the chapel bell';if(quest.st[0]<2)return'Go back to the woods graveyard for the Stone of Ash';if(quest.st[2]<2)return'Take the tunnel in camp home and search the fireplace';
+  if(area===3)return funGoal();if(quest.open)return'Step through the gate at the dig';if(quest.wake>0)return'Stay near the gate until it opens';if(!quest.st[1])return'Blow open the fallen bell in the chapel with a grenade';if(quest.st[1]===1)return'Pick up the stone by the chapel bell';if(quest.st[0]<2)return'Go back to the woods graveyard for the Stone of Ash';if(quest.st[2]<2)return'Take the tunnel in camp home and search the fireplace';
   return'Set the three stones in the gate at the dig'}
 /* ---------- the guide in the menu ---------- */
 function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area===1||lastWar===1;return[
@@ -5439,7 +5504,10 @@ function guideSteps(){const got=parts.filter(q=>q.got).length,d=draft,front=area
  ['Side job: Station Nine','Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',!!deep.p,deep.p?'':fusesGot()+' of 3'],
  ['Go home for the last stone','Clear the tunnel for 1000 points, in the camp at the front or under the graveyard crypt. Search the fireplace in your living room, then pick up the Stone of Hearth. The storm cellar beside the house takes you back.',quest.st[2]===2],
  ['Wake the gate','Fight through no man\'s land to the dig, north of it. Set the stones, then hold out near the gate for '+WAKETIME+' seconds. It only moves while somebody stands close.',!!quest.open],
- ['TO BE CONTINUED','The gate leads to the next part of the map, which is not built yet.',0]]}
+ ['HOLLOW PINES FUNLAND','',0],
+ ['Collect the seven tickets','Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',fun.t.every(Boolean),fun.t.filter(Boolean).length+' of 7'],
+ ['Trade them in','The prize booth at the north end gives the whole team a random perk for every two tickets.',fun.n>=3],
+ ['TO BE CONTINUED','The big top is getting ready for its show. This part is still being built.',0]]}
 function showGuide(on){$('guide').hidden=!on;$('main').hidden=on;if(!on)return;const l=$('guidelist');l.textContent='';let next=true,n=0;guideSteps().forEach(([t,d,ok,c])=>{if(ok===0){const h=document.createElement('p');h.style.cssText='color:#d9482b;font-weight:700;margin:14px 0 2px';h.textContent=t;l.appendChild(h);if(d){const p=document.createElement('p');p.textContent=d;l.appendChild(p)}return}
   n++;const b=document.createElement('details'),s=document.createElement('summary'),now=running&&!ok&&next;if(now){next=false;b.open=true}s.textContent=(running&&ok?'\u2713 ':'')+n+'. '+t+(c?' ('+c+')':'')+(now?'  \u2190 you are here':'');if(running&&ok)s.style.color='#7fae6a';b.appendChild(s);const p=document.createElement('p');p.textContent=d;b.appendChild(p);l.appendChild(b)})}
 $('guidebtn').onclick=()=>showGuide(true);$('guidedone').onclick=()=>showGuide(false);$('guidebtn2').onclick=()=>{showSettings(false);showGuide(true)};
@@ -5554,6 +5622,39 @@ let under_=false;function deepDraw(dt){fuseM.forEach((m,i)=>{const q=FUSES[i][de
   const u=area===1&&my().z>DEEP;if(u===under_&&!deepDraw.f&&deepDraw.p===deep.p)return;under_=u;deepDraw.p=deep.p;deepDraw.f=false;if(area!==1)return;const a=AREAS[1];sky.visible=!u;ash.visible=!u;scene.background.set(u?0x050607:a.fog);scene.fog.color.set(u?0x0b0f12:a.fog);baseFog=u?.02:a.density*(GFX.view<100?1.25:1);hemi.intensity=u?(deep.p?1.15:.78):a.hemi[2];hemi.color.set(u?0x8a9ab0:a.hemi[0]);moon.intensity=u?0:a.sun[1]}
 areaHooks.push(()=>{under_=false;deepDraw.f=true;sky.visible=true});
 
+/* ---------- the fairground: rides you can sit on, tickets, prizes ---------- */
+/* t: tickets found by the team. n: trades made. d: ducks still up */
+let fun={t:[0,0,0,0,0,0,0],n:0,d:Array(10).fill(1)};const RIDES=[{n:'carousel',at:[7.6,10],r:2.2},{n:'ferris wheel',at:[38,-31.6],r:2.6},{n:'Screamer',at:[-22,-40.6],r:2.8}],SPOTS=[null,null,null,[45.6,13.4],[-51,24],[20.9,-11.3],null],PRIZE=[0,-37];
+const tickM=std({color:0xe0b040,emissive:0x6a4a10,roughness:.5}),tickets=[0,1,2,3,4,5].map(i=>{const g=new THREE.Group();soft(.34,.16,.012,tickM,0,0,0,g,.004);soft(.2,.05,.014,M.red,0,0,0,g,.004);const h=new THREE.Sprite(haloMat(0xffd070));h.scale.set(1.2,1.2,1);g.add(h);g.visible=false;AREAS[3].group.add(g);return g});
+let ride=null;const near3=(p,s,r)=>area===3&&s&&Math.hypot(p.x-s[0],p.z-s[1])<r;
+const rideNear=p=>RIDES.findIndex(q=>near3(p,q.at,q.r)),tickNear=p=>SPOTS.findIndex((s,i)=>s&&!fun.t[i]&&near3(p,s,1.7)),prizeNear=p=>near3(p,PRIZE,2.4);
+const funNear=p=>area===3&&!ride&&(rideNear(p)>=0||tickNear(p)>=0||prizeNear(p)),tix=()=>fun.t.filter(Boolean).length-fun.n*2;
+function funPrompt(p){const u='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to ';if(tickNear(p)>=0)return u+'take the ticket';const r=rideNear(p);if(r>=0)return u+'ride the '+RIDES[r].n;return tix()>=2?u+'trade two tickets for a perk for everyone. You have '+tix():'Two tickets buy the whole team a perk. You have '+tix()}
+const funGoal=()=>{const n=fun.t.filter(Boolean).length;return tix()>=2?'Trade your tickets at the prize booth':n<7?'Find the tickets hidden on and around the rides: '+n+' of 7':'The big top is almost ready for its show'};
+function takeTicket(i,pi){if(!(i>=0&&i<7)||fun.t[i])return;fun.t[i]=1;gain(P[pi],500);both('bell',P[pi].x,P[pi].z);tellAll('Ticket found. '+fun.t.filter(Boolean).length+' of 7')}
+function useFun(pi){const p=P[pi];if(p.down||p.dead)return;const i=tickNear(p),r=rideNear(p);if(i>=0)return takeTicket(i,pi);if(r>=0){pi===me?startRide(r):send({t:'ride',k:r});return}
+  if(prizeNear(p)&&tix()>=2){fun.n++;both('zap');for(const q of P)if(q.on){const free=PERKS.map((_,k)=>k).filter(k=>!(q.perks&1<<k));if(free.length){const k=free[Math.random()*free.length|0];q.perks|=1<<k;q.order.push(k);if(k===0)q.hp=maxHp(q)}}tellAll('Everybody wins a prize')}}
+/* a ride carries you along and sets you down where you got on */
+function startRide(k){const p=my();ride={k,t:0,got:false,a:-Math.PI/2,car:0,yaw:p.yaw};if(k===1){let b=0,bd=9;for(let i=0;i<12;i++){const a=((ferA+i/12*TAU)%TAU+TAU)%TAU,d=Math.abs(a-1.5*Math.PI);if(d<bd){bd=d;b=i}}ride.car=b;ride.a0=ferA;ride.a=ferA;rideOn=ride}p.sh=false;S.lift();msg(['Hold on','Keep your hands inside the car','Here we go'][k],2500)}
+function rideTick(p,dt){const r=ride;r.t+=dt;mv.vx=mv.vz=0;jumpV=0;mv.air=false;p.y=p.y;let done=false,stop=false,hot=null;fx.cool-=dt;fx.recoil=Math.max(0,fx.recoil-dt*8);fx.since+=dt;if(area!==3||p.down||p.dead){ride=null;rideOn=null;return false}
+  if(r.k===0){const T=24;stop=r.t>11&&r.t<17;const a=-carG.rotation.y+1.2;p.x=CAR[0]+Math.cos(a)*5.1;p.z=CAR[1]+Math.sin(a)*5.1;p.y=.9+Math.sin(r.t*1.7)*.24;done=r.t>T}
+  else if(r.k===1){const T=[13,7,13],u=r.t;const k=u<T[0]?ease(u/T[0])*.5:u<T[0]+T[1]?.5:.5+ease((u-T[0]-T[1])/T[2])*.5;stop=u>T[0]&&u<T[0]+T[1];r.a=r.a0+k*TAU;const a=r.a+r.car/12*TAU;p.x=FER[0]+Math.cos(a)*FR;p.y=FR+1.9+Math.sin(a)*FR-1.15;p.z=FER[1];done=u>T[0]+T[1]+T[2]}
+  else{r.u=r.u||0;const y=coast.getPointAt(r.u%1).y;if(r.v===undefined)r.v=3;stop=r.u>.49&&r.wait!==0;if(stop){r.wait=(r.wait===undefined?6:r.wait)-dt;if(r.wait<=0)r.wait=0}else{const lift=r.u<.24;r.v+=((lift?4.2:clamp(5+Math.sqrt(Math.max(0,13.4-y)*17),6,17))-r.v)*Math.min(1,dt*1.6);r.u+=r.v*dt/coast.getLength()}const q=coast.getPointAt(Math.min(.9999,r.u)),t=coast.getTangentAt(Math.min(.9999,r.u));p.x=q.x;p.y=q.y+.35;p.z=q.z;cartG.position.copy(q);cartG.lookAt(q.x-t.x,q.y-t.y,q.z-t.z);const yw=Math.atan2(-t.x,-t.z);if(r.yw!==undefined){p.yaw+=Math.atan2(Math.sin(yw-r.yw),Math.cos(yw-r.yw))}else p.yaw=yw;r.yw=yw;if(!stop&&(r.c=(r.c||0)-dt)<=0){r.c=.13;clack(0,.1,.5+Math.min(.8,r.v*.04))}done=r.u>=.998}
+  if(stop&&!fun.t[r.k]){if(!r.told){r.told=true;msg('A ticket. Press '+keyName(cfg.key.use)+' to grab it',5000)}if(keys.use||padHold.use){if(!r.got){r.got=true;isHost?takeTicket(r.k,me):send({t:'ticket',i:r.k})}}}
+  r.stop=stop;const trig=!!keys.fire;if(!trig)mv.shotHeld=false;if(trig&&!paused&&fx.cool<=0&&!fx.reload&&!mv.swapT&&(W().auto||!mv.shotHeld)){mv.shotHeld=true;shoot()}mv.swapT=Math.max(0,mv.swapT-dt);if(fx.reload){fx.reload-=dt;reloadCues();if(fx.reload<=0){const n=Math.min(W().mag-gunS.mag,gunS.res);gunS.mag+=n;gunS.res-=n;fx.reload=0}}mv.ads+=((keys.aim&&!fx.reload?1:0)-mv.ads)*Math.min(1,dt*W().ads);
+  if(done){const s=RIDES[r.k].at;p.x=s[0];p.z=s[1];p.y=0;ride=null;rideOn=null;p.safe=2}return true}
+/* ducks fall over when you hit them */
+const duckAt=i=>[-18-1.4+(i%5)*.7,1.52+(i>4?.55:0),-10.05];
+const duckM=[...Array(10)].map((_,i)=>{const g=new THREE.Group();const[x,y,z]=duckAt(i);g.position.set(x,y,z);const c=new THREE.Mesh(new THREE.TorusGeometry(.16,.02,6,20),new THREE.MeshBasicMaterial({color:0xff5a4a,toneMapped:false}));g.add(c);AREAS[3].group.add(g);return g});
+function duckShot(o,d){if(area!==3||fun.t[6])return;for(let i=0;i<10;i++)if(fun.d[i]){const q=duckAt(i),v=new THREE.Vector3(q[0],q[1],q[2]).sub(o),t=v.dot(d);if(t>0&&t<16&&v.addScaledVector(d,-t).length()<.22){isHost?hitDuck(i,me):send({t:'duck',i});return}}}
+function hitDuck(i,pi){if(!fun.d[i]||fun.t[6])return;fun.d[i]=0;both('clang',-18,-9);if(!fun.d.some(Boolean))takeTicket(6,pi)}
+function funDraw(dt){if(area!==3){if(ride){ride=null;rideOn=null}return}if(!ride||ride.k!==2){const q=coast.getPointAt(.985),t=coast.getTangentAt(.985);cartG.position.copy(q);cartG.lookAt(q.x-t.x,q.y-t.y,q.z-t.z)}
+  tickets.forEach((m,i)=>{const s=SPOTS[i];let on=!fun.t[i];if(s)m.position.set(s[0],1.15+Math.sin(worldT*2+i)*.06,s[1]);else{on=on&&ride&&ride.k===i&&ride.stop;if(on){const p=my();m.position.set(p.x-Math.sin(p.yaw)*1.3,p.y+1.55+Math.sin(worldT*3)*.05,p.z-Math.cos(p.yaw)*1.3)}}m.visible=!!on;m.rotation.y=worldT*1.6});duckM.forEach((m,i)=>m.visible=!!fun.d[i]&&!fun.t[6]);
+  funDraw.o=(funDraw.o||0)-dt;if(funDraw.o<=0&&!paused&&running){funDraw.o=.36;organ()}}
+/* a tired steam organ somewhere behind the carousel. The tune is our own */
+const TUNE=[0,4,7,0,4,7,-1,5,7,-1,5,7,0,3,9,0,3,9,-3,5,8,-1,5,7,0,7,12,0,7,11,-1,5,10,-1,5,9,0,3,8,0,2,7,-3,5,4,0,4,0];let tuneN=0;
+function organ(){if(!ac)return;const p=my(),d=Math.hypot(p.x-CAR[0],p.z-CAR[1]),v=clamp(1-d/48,0,1)*.05;const n=TUNE[tuneN++%TUNE.length];if(v<=.002)return;const f=196*Math.pow(2,(n+(tuneN%3===1?-12:0))/12)*(1+Math.sin(worldT*2.7)*.006);for(const[q,a]of[[1,1],[2.003,.5],[3.01,.22]]){const o=ac.createOscillator(),e=ac.createGain();o.type='triangle';o.frequency.value=f*q;const t=ac.currentTime;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*a,t+.03);e.gain.setValueAtTime(v*a,t+.22);e.gain.linearRampToValueAtTime(0,t+.34);o.connect(e);e.connect(from(CAR[0],CAR[1],30));o.start(t);o.stop(t+.36)}}
+
 /* ---------- the map: a real picture of the area from straight above, taken once ---------- */
 const maps=[];let mapOpen=false;
 function takeMap(n){const a=AREAS[n],b=a.bounds,s=n===1?4.6:n===2?7:9,w=Math.round((b[1]-b[0])*s),h=Math.round((b[3]-b[2])*s),rt=new THREE.WebGLRenderTarget(w,h);rt.texture.encoding=THREE.sRGBEncoding;
@@ -5619,7 +5720,7 @@ function glide(b){const t=performance.now()-LAG,n=b.length;if(!n)return null;let
 const send=o=>{if(conn&&conn.open)conn.send(o)};
 const r2=v=>Math.round(v*100)/100;
 function snapshot(){
-  return{t:'s',n:r2(performance.now()),round,over,v:VERSION,area,trip:r2(trip),via:tripVia,draft,parts:parts.map(q=>[q.i,q.s,q.got]),rig:rigDone?1:0,sr:stashRoll,q:Object.assign({},quest,{lan:quest.lan.map(r2),hp:r2(quest.hp),wake:r2(quest.wake)}),hz:haze.on>0?1:0,aw:goalText.away?1:0,tn:tunnelOpen?1:0,lw:lastWar,df:diff,sk:skipped,bl:builds,dp:Object.assign({},deep,{t:r2(deep.t),c:r2(deep.c)}),run:runId,
+  return{t:'s',n:r2(performance.now()),round,over,v:VERSION,area,trip:r2(trip),via:tripVia,draft,parts:parts.map(q=>[q.i,q.s,q.got]),rig:rigDone?1:0,sr:stashRoll,q:Object.assign({},quest,{lan:quest.lan.map(r2),hp:r2(quest.hp),wake:r2(quest.wake)}),hz:haze.on>0?1:0,aw:goalText.away?1:0,tn:tunnelOpen?1:0,lw:lastWar,df:diff,sk:skipped,bl:builds,fn:fun,dp:Object.assign({},deep,{t:r2(deep.t),c:r2(deep.c)}),run:runId,
     p:P.map(p=>({x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),hp:p.hp|0,down:p.down,dead:p.dead,points:p.points,revive:r2(p.revive),bleed:p.bleed|0,on:p.on,pose:p.pose,perks:p.perks,selfUp:r2(p.selfUp),kills:p.kills|0,heads:p.heads|0,downs:p.downs|0,revs:p.revs|0,name:p.name,shield:Math.ceil(p.shield||0),sh:p.sh?1:0})),
     z:[...Z.values()].map(z=>[z.id,r2(z.x),r2(z.z),r2(z.yaw),r2(z.y+(z.lift||0)),(z.down?1:0)|z.act<<1|(z.web>0?8:0)|(z.burn>0?16:0),r2(z.rise),z.kind]),b:AREAS[area].entries.map(e=>e.boards).join(''),dr:drops.map(d=>[d.id,d.t,r2(d.x),r2(d.z),r2(d.left)]),pw:[r2(pw.double),r2(pw.insta),r2(pw.sale)],doors:DOORS.map(d=>d.open?1:0)};
 }
@@ -5642,6 +5743,9 @@ function hostMessage(d){
   else if(d.t==='slam')slamBlast(1);
   else if(d.t==='build')useBuild(1);
   else if(d.t==='deep')useDeep(1);
+  else if(d.t==='fun')useFun(1);
+  else if(d.t==='ticket')takeTicket(d.i|0,1);
+  else if(d.t==='duck')hitDuck(d.i|0,1);
   else if(d.t==='up')workshopPay(1,!!d.re);
   else if(d.t==='shock')shock(1,clamp(+d.k||0,0,1));
   else if(d.t==='name')P[1].name=cleanName(d.n);
@@ -5655,13 +5759,14 @@ function guestMessage(d){
   if(d.t==='ammo')return gotAmmo();
   if(d.t==='roll')return shown[d.gun]&&startRoll(d.gun,d.by|0);
   if(d.t==='up')return workshopGo(!!d.re);
+  if(d.t==='ride')return startRide(d.k|0);
   if(d.t==='warp')return Array.isArray(d.g)&&d.g.every(Number.isFinite)&&warp(d.g);
   if(d.t==='gib'){const z=Z.get(d.id);if(z)z.gib=String(d.k);return}
   if(d.t==='bolt')return heardBolt(d);
   if(d.t==='nades'){bag.nade=Math.min(4,bag.nade+2);return}
   if(d.t==='gift')return GUNS[d.gun]?takeGun(d.gun):d.gun==='monkey'?void(bag.monkey=3):0;
   if(d.t==='throw')return launch(d);
-  if(d.t==='sfx')return['lighter','stone','bell','zap','scrap','clang','equip'].includes(d.k)&&S[d.k](my().x+1,my().z+1);
+  if(d.t==='sfx')return['lighter','stone','bell','zap','scrap','clang','equip','zap','bell'].includes(d.k)&&S[d.k](my().x+1,my().z+1);
   if(d.t==='boom'){fireball(new THREE.Vector3(+d.x||0,+d.y||0,+d.z||0),4);S.blast(+d.x||0,+d.z||0);return}
   if(d.t==='spark')return sparkRing(+d.x||0,+d.y||0,+d.z||0,clamp(+d.r||3,1,6));
   if(d.t==='scav')return scav();
@@ -5674,7 +5779,7 @@ function guestMessage(d){
   if(d.t==='power')return POWERS[d.k]&&gotPower(d.k);
   if(d.t!=='s')return;
   if(d.v!==VERSION&&!guestMessage.old){guestMessage.old=true;msg('You and your friend have different versions. Both press Ctrl+Shift+R',9000)}
-  if(VIA[d.via])tripVia=d.via;draft=d.draft|0;if(Array.isArray(d.parts))setParts(d.parts.filter(q=>PARTS[q[0]]&&PARTS[q[0]].spots[q[1]]).map(q=>({i:q[0],s:q[1],got:q[2]})));if(Array.isArray(d.sr))stashRoll=d.sr.map(n=>n|0);if(d.q&&Array.isArray(d.q.lan)&&Array.isArray(d.q.st)&&Array.isArray(d.q.w)){const w=d.q.w.filter(q=>WPARTS[q.i]&&WPARTS[q.i].spots[q.s]);quest=d.q;setW(w)}haze.on=d.hz?1:0;goalText.away=!!d.aw;rigDone=!!d.rig;tunnelOpen=!!d.tn;lastWar=d.lw|0;if(DIFF[d.df])diff=d.df;skipped=d.sk|0;if(d.dp&&Array.isArray(d.dp.f)&&Array.isArray(d.dp.s))deep=d.dp;if(Array.isArray(d.bl)&&d.bl.length===BUILDS.length)builds=d.bl;if(typeof d.run==='string')runId=d.run.slice(0,20);
+  if(VIA[d.via])tripVia=d.via;draft=d.draft|0;if(Array.isArray(d.parts))setParts(d.parts.filter(q=>PARTS[q[0]]&&PARTS[q[0]].spots[q[1]]).map(q=>({i:q[0],s:q[1],got:q[2]})));if(Array.isArray(d.sr))stashRoll=d.sr.map(n=>n|0);if(d.q&&Array.isArray(d.q.lan)&&Array.isArray(d.q.st)&&Array.isArray(d.q.w)){const w=d.q.w.filter(q=>WPARTS[q.i]&&WPARTS[q.i].spots[q.s]);quest=d.q;setW(w)}haze.on=d.hz?1:0;goalText.away=!!d.aw;rigDone=!!d.rig;tunnelOpen=!!d.tn;lastWar=d.lw|0;if(DIFF[d.df])diff=d.df;skipped=d.sk|0;if(d.fn&&Array.isArray(d.fn.t))fun=d.fn;if(d.dp&&Array.isArray(d.dp.f)&&Array.isArray(d.dp.s))deep=d.dp;if(Array.isArray(d.bl)&&d.bl.length===BUILDS.length)builds=d.bl;if(typeof d.run==='string')runId=d.run.slice(0,20);
   if(Number.isInteger(d.area)&&AREAS[d.area]&&d.area!==area){for(const id of[...Z.keys()])dropZombie(id);enterArea(d.area)}
   if(d.trip>0&&!(trip>0))tripSound();trip=+d.trip||0;
   if(d.round!==round){round=d.round;if(round)msg('Round '+round)}
@@ -5885,6 +5990,7 @@ function useOnce(){const p=my();if(p.down||p.dead||!draft)return;
   const pk=perkNear(p);if(pk){const q=PERKS[pk.i];if(p.perks&1<<pk.i)return msg('You already had one');if(p.points<q.cost){S.deny();return msg('You need '+q.cost+' points')}S.vend(pk.x,pk.z);if(isHost)buyPerk(me);else send({t:'perk'});return}
   if(partNear(p))return isHost?takePart(me):send({t:'part'});
   const sg=stashNear(p);if(sg>=0){if(!stashOpen.has(sg)){stashOpen.add(sg);S.crate(p.x,p.z);return}stashTaken.add(sg);return takeGun(stashGun(sg))}
+  if(funNear(p))return isHost?useFun(me):send({t:'fun'});
   if(deepNear(p))return isHost?useDeep(me):send({t:'deep'});
   if(buildNear(p))return isHost?useBuild(me):send({t:'build'});
   if(upNear(p))return useWorkshop();
@@ -5910,7 +6016,7 @@ function pad(dt){
   out.fire=b(B.fire);out.aim=b(B.aim);out.sprint=b(B.sprint);out.use=b(B.use);out.jump=b(B.jump);
   if(once(B.crouch))crouch();if(once(B.dive))diveDown();if(!b(B.dive)&&padPrev[B.dive])diveUp();if(once(B.swap))swapGun();
   if(once(B.jump))mv.wantJump=true;padHold.use=b(B.use);padHold.score=b(B.score);padHold.melee=b(B.melee);if(once(B.map))toggleMap();if(once(B.shield))raiseShield();if(once(B.nade))throwIt('nade');if(once(B.monkey))throwIt('monkey');if(once(B.melee))melee();if(once(B.view))third=!third;
-  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||buildNear(my())||deepNear(my())||upNear(my())||truckNear(my())||perkNear(my())||partNear(my())||questNear(my())||stashNear(my())>=0||rigNear(my())||linkNear(my())>=0||wallNear(my())>=0||entryNear(my())||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
+  if(B.use===B.reload){if(once(B.use)){if(nearCrate()||nearBox()||buildNear(my())||deepNear(my())||funNear(my())||upNear(my())||truckNear(my())||perkNear(my())||partNear(my())||questNear(my())||stashNear(my())>=0||rigNear(my())||linkNear(my())>=0||wallNear(my())>=0||entryNear(my())||doorNear(my())>=0)useOnce();else reload()}}else{if(once(B.use))useOnce();if(once(B.reload))reload()}
   padPrev=gp.buttons.map(x=>x.pressed);return out;
 }
 
@@ -5928,7 +6034,7 @@ function shoot(){
   gunS.mag--;fx.recoil=1;fx.since=0;fx.roll=rnd(0,6);shellOut();S.shot(gunS.id);if(gunS.up)S.charged();send({t:'shot',gun:gunS.id});if(g_.launcher)return lob();
   const p=my(),moving=Math.min(Math.hypot(mv.vx,mv.vz)/6,1),steady=(p.pose===3||p.pose===4)?0.6:1;
   const spread=(has(CIGAR)?.55:1)*g_.spread*(1-mv.ads*0.93)*(1+moving*0.8+(mv.air?1:0))*steady+(g_.pellets?g_.spread*0.6*mv.ads:0);
-  cam.getWorldPosition(ray.origin);cam.getWorldDirection(tmpDir);
+  cam.getWorldPosition(ray.origin);cam.getWorldDirection(tmpDir);duckShot(ray.origin,tmpDir);
   const total=new Map();let impact=null;
   const muzzle=new THREE.Vector3(0.16,-0.13,-0.8).applyQuaternion(cam.quaternion).add(cam.position);
   for(let n=0;n<(g_.pellets||1);n++){
@@ -5966,8 +6072,9 @@ function boom(at){if(gunS.id==='widow'){fireball(at,2);S.blast(at.x,at.z);return
   m.position.copy(at);scene.add(m);blasts.push({m,t:0});blue?S.wisp(at.x,at.z):S.alien(at.x,at.z)}
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
-const VERSION='0.11';
+const VERSION='0.12';
 const NOTES=[
+ ['0.12','Funland, part one','December 30, 2026',['The gate at the dig now takes you somewhere: Hollow Pines Funland, the fourth map','Three rides you can sit on: the carousel, the ferris wheel and the Screamer, a wooden roller coaster. You can shoot from all of them','Seven tickets hidden around the park. Two tickets at the prize booth give the whole team a random perk','A haunted house, a big top, a duck shoot you can really shoot, and a midway full of booths','Clown zombies','Funland is still being built. The show in the big top is next']],
  ['0.11','Under the front','December 30, 2026',['The front is about five times as big. The western line has a gun battery, open fields and two bunkers. The east has a ruined village, a crashed airship, an aid station and a hospital bunker','A lift in each big bunker goes 40 meters down to Station Nine: barracks, a great hall, an armory, an engine room, workshops, a laboratory and a cavern','Find three fuses down there and start the engine. It brings up the lights, opens the vault with a Storm coil for everyone and powers the electric trap in the great hall','New wall guns: rocket tube in the west bunker, burst rifle in the hospital bunker, rivet gun in the armory']],
  ['0.10','Flesh and steel','December 30, 2026',['Players are real looking soldiers now, with faces, helmets, goggles and packs','Zombies have real bodies and faces, torn uniforms and wounds','Zombies move with weight: they limp, sway, carry their arms in different ways and wind up before they swing','Smoother running, strafing, backing up and crouching for players, and a smoother run in first person','Guns are rounder and far more detailed, with worn steel, pins, ports and better gloves','Every surface has better textures that catch the light','New HUD: blood tally rounds, score plates and big ammo','Barricade shield: find a car door, a hand truck and window bars around the street, then build it on the bench in your living room. X raises it, shoot to bash. On your back it guards your back','Monkey bombs: find a wind-up monkey, brass cymbals and dynamite in the war woods and build them on the bench by the cabins']],
  ['0.9','Blood and iron','December 30, 2026',['The Storm coil now fires one huge lightning bolt that goes through up to ten zombies in a line and hits big ones very hard','Field workshop at the dig on the front: upgrade any gun for 5,000 points','New weapon types: burst rifle, rivet gun, explosive crossbow, rocket tube and flamethrower','Every gun has its own firing sound','The ray pistol\'s explosion is a short energy burst instead of bubbles','The ray pistol\'s explosion is a short energy burst instead of bubbles','Leaderboard in the menu and when the team dies. Rounds skipped with the mod menu do not count','Slower start: zombies spawn and walk slower in the first rounds, some run from round 5 and some sprint from round 10. Every round has a mix','Brutes are shorter, much fatter and uglier','More blood: heads burst, arms come off, blood stays on the ground','Once the teleporter is built you can no longer take the draft truck','You can no longer climb onto roofs or out of the map','Fixed the pews in the chapel at the front, floating lanterns, extra wide doors, and the window frames on the holes in the trenches','The floor radio now stands in a bedroom']],
@@ -6057,7 +6164,7 @@ function climb(p,dt,up,mz,len){
   else{const floor=groundAt(p,0.32);if(p.y<=floor){p.y=floor;land(p)}}
 }
 function update(dt){
-  const p=my();
+  const p=my();if(ride&&rideTick(p,dt))return;
   if(p.respawn){p.respawn=false;respawn()}
   if(isHost&&P[1].respawn){P[1].respawn=false;send({t:'respawn'})}
   const g_=pad(dt);
@@ -6134,12 +6241,12 @@ function render(dt){
   gun.visible=gun.visible&&!use_&&!(upT>0)&&!p.sh;shieldView(dt);{const sc=W().scope&&mv.ads>.86&&!third;$('scope').hidden=!sc;if(sc)gun.visible=false}const fl=gun.userData.flash;fl.visible=fx.since<.045;fl.material.rotation=fx.roll||0;const fs=(W().pellets||W().launcher?.55:.34)*(1-mv.ads*.35);fl.scale.set(fs,fs,1);gunLight.intensity=fx.since<.06&&gunS.id!=='ray'?2.4:.1;gunLight.distance=fx.since<.06?9:2;$('cross').style.opacity=use_?0:1-mv.ads;
   mv.throwT=Math.max(0,(mv.throwT||0)-dt);if(mv.throwT>0){const q=Math.sin(clamp(mv.throwT/.55,0,1)*Math.PI);gun.position.y-=q*.16;gun.rotation.z-=q*.35;gun.userData.lh.position.y-=q*.5}
   if(mv.shake>0){cam.rotation.x+=rnd(-.02,.02)*mv.shake;cam.rotation.z+=rnd(-.025,.025)*mv.shake;cam.position.y+=rnd(-.03,.03)*mv.shake}
-  thrownTick(dt);bitsTick(dt);storyTick(dt);questDraw();boardTick();hudTick(dt);workshopTick(dt);boardWatch();deepDraw(dt);useTick(dt);casingTick(dt);boardTick(dt);doorTick(dt);dropTick(dt);flashT=Math.max(0,flashT-dt);$('flash').style.opacity=Math.min(1,flashT*1.6);
+  thrownTick(dt);bitsTick(dt);storyTick(dt);questDraw();boardTick();hudTick(dt);workshopTick(dt);boardWatch();deepDraw(dt);funDraw(dt);useTick(dt);casingTick(dt);boardTick(dt);doorTick(dt);dropTick(dt);flashT=Math.max(0,flashT-dt);$('flash').style.opacity=Math.min(1,flashT*1.6);
   {const l=AREAS[area].lid,b=AREAS[area].beam;if(l)l.rotation.x+=((roll.gun?-1.85:0)-l.rotation.x)*Math.min(1,dt*(roll.gun?6:9));if(b)b.material.opacity+=((pw.sale>0?.2:roll.gun?.13:.06)-b.material.opacity)*Math.min(1,dt*4)}
   /* footsteps, heartbeat and the far guns */
   mv.foot=(mv.foot||0)+(walking?speed*dt:0);if(mv.foot>(mv.sprint?2.3:1.75)){mv.foot=0;if(p.pose!==4)S.step(mv.sprint)}
   if(p.hp<(hud.hp||0)-8){S.ouch();/* a hit knocks you away from whoever landed it */let n=null,b=2.4;for(const z of Z.values()){const d=Math.hypot(z.x-p.x,z.z-p.z);if(d<b&&d>.01){b=d;n=z}}if(n){const k=(n.kind>=BRUTE?9:3.4)/b;mv.kx=clamp((p.x-n.x)*k,-7,7);mv.kz=clamp((p.z-n.z)*k,-7,7);mv.shake=Math.max(mv.shake||0,n.kind>=BRUTE?.7:.28)}}hud.hp=p.hp;mv.beat=(mv.beat||0)-dt;if(p.hp<45&&!p.dead&&mv.beat<=0){mv.beat=.85;S.heart()}
-  mv.war=(mv.war||4)-dt;if(mv.war<=0){mv.war=area?rnd(3,9):rnd(16,34);S.guns()}
+  mv.war=(mv.war||4)-dt;if(mv.war<=0){mv.war=area===3?99:area?rnd(3,9):rnd(16,34);S.guns()}
   for(let i=blasts.length-1;i>=0;i--){const q=blasts[i];q.t+=dt;q.m.scale.setScalar(0.3+q.t*9);q.m.material.opacity=0.7-q.t*2.4;if(q.t>0.28){scene.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();blasts.splice(i,1)}}
   ambience(dt,cam.position);
   v2.set(0,0,-1).applyEuler(cam.rotation);torch.position.set(p.x,eye,p.z);torch.target.position.copy(torch.position).add(v2);torch.position.addScaledVector(v2,-.7);
@@ -6191,12 +6298,14 @@ function hud(){
   else if(doorNear(p)>=0){const d=DOORS[doorNear(p)];t=d.quest?'Black roots, thick as a leg. They answer to something in the graveyard':'Press '+keyName(cfg.key.use)+' to open the '+d.name+': '+d.cost+' points'}
   else if(partNear(p))t='Press '+keyName(cfg.key.use)+' to '+PARTS[partNear(p).i].verb;
   else if(stashNear(p)>=0)t=stashOpen.has(stashNear(p))?'Press '+keyName(cfg.key.use)+' to take the '+GUNS[stashGun(stashNear(p))].name+(slots.length>=gunCap()?' (replaces your '+W().name+')':''):'Press '+keyName(cfg.key.use)+' to open the gun case';
+  else if(ride)t='';
+  else if(funNear(p))t=funPrompt(p);
   else if(deepNear(p))t=deepPrompt(p);
   else if(buildNear(p))t=buildPrompt(p);
   else if(upNear(p))t=upPrompt();
   else if(questNear(p))t=questPrompt(p);
   else if(rigNear(p))t=partsLeft()?'A half built machine. '+partsLeft()+' parts missing':rigDone?'Press '+keyName(cfg.key.use)+' to step in':'Press '+keyName(cfg.key.use)+' to put it together';
-  else if(linkNear(p)>=0){const l=AREAS[area].links[linkNear(p)];t=l.via==='walk'?'Press '+keyName(cfg.key.use)+' to '+l.name:!tunnelOpen?(area?'Press '+keyName(cfg.key.use)+' to clear the tunnel home: 1000 points':'A storm cellar, bolted from the other side'):'Press '+keyName(cfg.key.use)+' to take the tunnel '+(area?'home':'back to '+(lastWar===1?'the front':'the war woods'))}
+  else if(linkNear(p)>=0){const l=AREAS[area].links[linkNear(p)];t=l.via==='walk'||l.via==='gate'?'Press '+keyName(cfg.key.use)+' to '+l.name:!tunnelOpen?(area?'Press '+keyName(cfg.key.use)+' to clear the tunnel home: 1000 points':'A storm cellar, bolted from the other side'):'Press '+keyName(cfg.key.use)+' to take the tunnel '+(area?'home':'back to '+(lastWar===1?'the front':'the war woods'))}
   else if(wallNear(p)>=0){const w=AREAS[area].guns[wallNear(p)],h=slots.some(s=>s.id===w.id);t='Press '+keyName(cfg.key.use)+(h?' for '+GUNS[w.id].name+' ammo: ':' to buy the '+GUNS[w.id].name+': ')+wallCost(w)+' points'}
   else if(truckNear(p)&&rigDone)t='The army gave up on you. Take the machine in the backyard';
   else if(truckNear(p))t='Press '+keyName(cfg.key.use)+' (or '+padName(cfg.pad.use)+') to turn yourself in and take the truck: '+TRUCK.cost+' points';

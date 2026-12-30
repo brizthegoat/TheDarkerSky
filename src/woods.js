@@ -77,3 +77,4 @@ door({name:'fallen trees',x:wx(6),z:wz(13),w:4,d:.9,cost:1000,look:'debris'});do
 building.links=[{x:34.4,z:-28.4,to:0,via:'tunnel',arr:[34.4,-24.6,Math.PI]},{x:0,z:-59.4,to:1,via:'walk',arr:[0,-55,Math.PI],name:'push on to the front'}];
 for(const[x,z,s,o]of[[0,34,22,.12],[-40,8,24,.12],[42,8,24,.12],[0,-10,30,.2],[-32,-24,24,.12],[34,-24,26,.16],[0,-50,26,.14],[-14,18,22,.12],[16,16,22,.12]])mist(x,z,s,0x9fb4ae,o);
 endArea();
+//@include park.js

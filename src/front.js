@@ -45,7 +45,7 @@ ammoCrate(4.6,29);crate(6,28.9,.9,M.army);crate(5.4,28.9,.7,M.wood,.9);crate(-14
 for(let i=0;i<7;i++){const a=-9+i*.28;rod(a,0,28.5,a+.02,1.15,28.35,.022,M.dark);rod(a,.7,28.42,a+.02,1.4,28.3,.012,M.metal)}
 const cot=(x,z,ry)=>{const g=group(x,z,ry);box(2,.05,.65,M.canvas,0,.3,0,g);for(const s of[-1,1])rod(-1.2,.3,s*.33,1.2,.3,s*.33,.025,M.wood,g);soft(1.5,.22,.45,M.linen,.1,.42,0,g,.1);orb(.1,M.linen,-.8,.45,0,g)};cot(-5.6,38.6,0);cot(-5.6,37.3,0);
 tunnelMouth(3.4,39.75,Math.PI);{const g=group(-.4,39.8,Math.PI);for(const s of[-1,1])box(.18,2.6,.18,M.wood,s*1.1,1.3,0,g);box(2.2,2.2,.05,M.void,0,1.1,-.02,g);sign(['BACK TO','THE WOODS'],1.3,.5,'#5a4630','#d8cfae',0,2.5,.1,0,g)}wallGun('rifle',-1.6,28.16,0,1500);wallGun('lmg',38,23.8,Math.PI,3000);
-building.links=[{x:3.4,z:38.6,to:0,via:'tunnel',arr:[3.4,37.2,0]},{x:-.4,z:38.6,to:2,via:'walk',arr:[-.4,36.6,0],name:'go back to the war woods'}];
+building.links=[{x:0,z:-47.2,to:3,via:'gate',arr:[0,-42.6,Math.PI]},{x:3.4,z:38.6,to:0,via:'tunnel',arr:[3.4,37.2,0]},{x:-.4,z:38.6,to:2,via:'walk',arr:[-.4,36.6,0],name:'go back to the war woods'}];
 for(const[x,z]of[[-15.6,33],[15.4,33],[0,28.3]])lantern(x,2,z,.8,10);
 
 /* ---- trenches ---- */
