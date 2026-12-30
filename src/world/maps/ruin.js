@@ -47,7 +47,7 @@ function smoke(x, y, z, wide, high) {
   });
 }
 /* how high the roof is at a spot */
-function roofAt(x, z) {
+export function roofAt(x, z) {
   const rc = new THREE.Raycaster(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0), 0, 30),
     solid = [];
   building.group.traverse(o => {

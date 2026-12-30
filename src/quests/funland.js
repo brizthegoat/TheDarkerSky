@@ -1,4 +1,6 @@
 /* Rides, tickets, ducks and prizes */
+import { JARS } from '../data/extras.js';
+import { jarDone } from './souls.js';
 import { organ } from '../audio/organ.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
@@ -46,9 +48,11 @@ export function funPrompt(p) {
       ? slots.some(s => s.id === 'jester')
         ? 'You already carry the Jester cannon'
         : u + 'take the Jester cannon'
-      : fun.t.every(Boolean)
-        ? u + 'start the show. There is no way to stop it'
-        : 'The show starts when all seven tickets are found';
+      : fun.t.every(Boolean) && !jarDone(3)
+        ? 'The drum does not answer. Its heart is missing: ' + JARS[3].where
+        : fun.t.every(Boolean)
+          ? u + 'start the show. There is no way to stop it'
+          : 'The show starts when all seven tickets are found';
   const r = rideNear(p);
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
   return tix() >= 2
@@ -67,7 +71,9 @@ export const funGoal = () => {
           ? 'The show is over. Take a Jester cannon from the drum'
           : fun.s === 1
             ? 'Survive the show'
-            : 'Start the show at the drum in the big top';
+            : !jarDone(3)
+              ? 'Wake the heart of the organ on ' + JARS[3].where
+              : 'Start the show at the drum in the big top';
 };
 export function takeTicket(i, pi) {
   if (!(i >= 0 && i < 7) || fun.t[i]) return;
@@ -88,7 +94,7 @@ export function useFun(pi) {
   }
   if (drumNear(p)) {
     if (fun.s === 2) return pi === me ? takeGun('jester') : send({ t: 'gift', gun: 'jester' });
-    if (fun.s || !fun.t.every(Boolean)) return;
+    if (fun.s || !fun.t.every(Boolean) || !jarDone(3)) return;
     fun.s = 1;
     fun.w = 0;
     showNow.t = 3;

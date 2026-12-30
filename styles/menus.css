@@ -390,3 +390,46 @@ input[type='checkbox'] {
   opacity: 0.38;
   cursor: default;
 }
+
+/* lobby modifiers */
+#modrow {
+  margin: 12px 0 0;
+}
+#modrow summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fog);
+}
+#modcount {
+  margin-left: 10px;
+  color: var(--ember);
+}
+#modpick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+#modpick button {
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  text-align: left;
+  font: 500 14px/1.25 var(--ui);
+  color: var(--fog);
+  background: rgba(26, 35, 39, 0.7);
+  border: 1px solid var(--line);
+}
+#modpick button b {
+  display: block;
+  font-size: 16px;
+  color: var(--bone);
+}
+#modpick button[aria-pressed='true'] {
+  border-color: var(--ember);
+  background: rgba(232, 130, 63, 0.16);
+}
+#modpick button[aria-pressed='true'] b {
+  color: var(--ember);
+}

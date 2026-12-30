@@ -26,8 +26,8 @@ export function bootWallguns() {
       const m = cloneGun(MODELS[g.id]);
       for (let i = m.children.length; i--;) if (m.children[i].name === 'arm') m.remove(m.children[i]);
       m.visible = true;
-      m.scale.setScalar(1.35);
-      m.position.set(g.wx, 1.5, g.wz);
+      m.scale.setScalar(0.92);
+      m.position.set(g.wx, 1.52, g.wz);
       m.rotation.y = g.ry + Math.PI / 2;
       m.traverse(o => {
         if (o.isSprite) o.visible = false;

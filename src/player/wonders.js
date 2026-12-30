@@ -153,7 +153,7 @@ export function wonderEnd(t) {
 }
 const patches = [];
 /* sick for a moment, then they burst and pass it on. gen: how many bodies it has come through */
-function infect(z, by, up, gen) {
+export function infect(z, by, up, gen) {
   if (z.sick) return;
   z.sick = { t: rnd(1.1, 1.9), by, up, gen };
 }

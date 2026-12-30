@@ -3,6 +3,7 @@ import { THREE } from '../core/lib.js';
 import { bootSurface } from './surface.js';
 
 /* filled in by bootRenderer */
+export let shadeM;
 export let renderer;
 export let scene;
 export let cam;
@@ -22,6 +23,15 @@ export function bootRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* pieces that exist for the shadows alone are switched on while the shadows are drawn, and off for the picture */
+  shadeM = new THREE.MeshBasicMaterial();
+  shadeM.visible = false;
+  const shadows = renderer.shadowMap.render;
+  renderer.shadowMap.render = (...a) => {
+    shadeM.visible = true;
+    shadows(...a);
+    shadeM.visible = false;
+  };
   bootSurface();
   scene = new THREE.Scene();
   scene.matrixAutoUpdate = false;

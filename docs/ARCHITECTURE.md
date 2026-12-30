@@ -63,21 +63,25 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 36. `bootOak` (`quests/oldoak.js`)
 37. `bootBuilds` (`quests/builds.js`)
 38. `bootShield` (`player/shield.js`)
-39. `bootStation9` (`quests/station9.js`)
-40. `bootFunland` (`quests/funland.js`)
-41. `bootFair` (`quests/fair.js`)
-42. `bootShow` (`quests/show.js`)
-43. `bootRinger` (`quests/ringer.js`)
-44. `bootHud` (`ui/hud.js`)
-45. `bootSettings` (`ui/settings.js`)
-46. `bootModmenu` (`ui/modmenu.js`)
-47. `bootConfig` (`core/config.js`)
-48. `bootInput` (`core/input.js`)
-49. `bootPerkitems` (`player/perkitems.js`)
-50. `bootContact` (`render/contact.js`)
-51. `bootPost` (`render/post.js`)
-52. `bootQuality` (`render/quality.js`)
-53. `bootLoop` (`core/loop.js`)
+39. `bootSouls` (`quests/souls.js`)
+40. `bootTraps` (`quests/traps.js`)
+41. `bootBank` (`economy/bank.js`)
+42. `bootStation9` (`quests/station9.js`)
+43. `bootFunland` (`quests/funland.js`)
+44. `bootFair` (`quests/fair.js`)
+45. `bootShow` (`quests/show.js`)
+46. `bootRinger` (`quests/ringer.js`)
+47. `bootHud` (`ui/hud.js`)
+48. `bootMarkers` (`ui/markers.js`)
+49. `bootSettings` (`ui/settings.js`)
+50. `bootModmenu` (`ui/modmenu.js`)
+51. `bootConfig` (`core/config.js`)
+52. `bootInput` (`core/input.js`)
+53. `bootPerkitems` (`player/perkitems.js`)
+54. `bootContact` (`render/contact.js`)
+55. `bootPost` (`render/post.js`)
+56. `bootQuality` (`render/quality.js`)
+57. `bootLoop` (`core/loop.js`)
 
 ## Dice
 
@@ -143,6 +147,7 @@ In `src/core/state.js`:
 | `quest` | `setQuest` | `net/messages.js` |
 | `diff` | `setDiff` | `net/messages.js`, `ui/settings.js` |
 | `skipped` | `setSkipped` | `net/messages.js`, `ui/modmenu.js` |
+| `extra` | `setExtra` | `net/messages.js` |
 | `fun` | `setFun` | `net/messages.js` |
 | `deep` | `setDeep` | `net/messages.js` |
 | `runId` | `setRunId` | `net/messages.js`, `ui/leaderboard.js` |
@@ -177,7 +182,7 @@ Kept by their own module, changed from outside through a setter:
 | `bodyImg` | `setBodyImg` | `render/people/person.js` |
 | `bodyNor` | `setBodyNor` | `render/people/person.js` |
 | `shN` | `setShN` | `core/loop.js` |
-| `root` | `setRoot` | `world/doors.js` |
+| `root` | `setRoot` | `world/doors.js`, `world/maps/overgrown.js` |
 
 `nextId` changes only through `newId()`.
 
@@ -237,9 +242,9 @@ In `src/core/events.js`. An unknown name is an error.
 
 Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 47 types and the snapshot:
 
-- **Both ways:** `shot` (gun) · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
-- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power`
+- **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
+- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked`
 
 ## Tests
 
@@ -286,6 +291,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/data/`**
 
 - `difficulty.js` Easy, normal, hard
+- `extras.js` Lobby modifiers, special ammo, soul jars and traps: names and numbers
 - `gunfire.js` What each gun sounds like
 - `guns.js` Every gun's numbers
 - `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
@@ -299,6 +305,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/economy/`**
 
+- `bank.js` Savings and gun locker, kept in the browser
 - `box.js` The mystery box
 - `perks.js` Perk machines, and buying and losing perks
 - `points.js` Earning points
@@ -326,6 +333,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `inventory.js` Guns you carry, ammo and reloading
 - `melee.js` The butt of the gun, and the knife
 - `movement.js` Stances, slides, dives, climbing and being shoved
+- `ping.js` Pings: point at something and everybody sees it
 - `perkitems.js` Drinking and smoking: the perk item in your hand
 - `players.js` What a player is, and getting hurt, going down and coming back
 - `powers.js` Perk powers that hurt zombies: slam blast and shock reload
@@ -352,6 +360,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin: what is left of the clown who owned the place
 - `show.js` The show in the big top and Mister Grin
+- `souls.js` Pedestals that drink souls: some parts have to be filled there
+- `traps.js` Levers on every map that turn a way through into a killing ground
 - `station9.js` Lifts, fuses, vault and trap under the front
 - `thrills.js` The rides in the back lot
 
@@ -388,6 +398,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `leaderboard.js` Best runs, saved in this browser
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens
+- `markers.js` Friend and ping markers over the game
 - `modmenu.js` The host's mod menu
 - `overlay.js` What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter
 - `scoreboard.js` The score screen you hold open
@@ -416,6 +427,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
+- `lived-in.js` Furniture, clothes, stains and half packed bags, inside and out
+- `traces.js` Traces of the people who were here: marks, posters, letters, tools
+- `overgrown.js` Funland after nobody came back: grass, ivy, trees
+- `cut.js` Takes pieces out of a map that is already standing
 - `passages.js` The two passages you walk through between maps, built the same on both sides
 - `funland.js` Map 3: Hollow Pines Funland
 - `home.js` Map 0: your house, the street and the woods behind it
@@ -428,6 +443,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `attack.js` Hitting a player, and crowding
 - `damage.js` Everything that hurts a zombie ends up here
+- `elements.js` Special ammo from the field workshop
 - `entry.js` Windows, holes, trees and cars: getting in
 - `host.js` The host's step: rounds, chasing, hitting, reviving
 - `spawner.js` Rounds: how many, what kind, where from

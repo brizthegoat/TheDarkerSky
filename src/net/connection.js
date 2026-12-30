@@ -1,7 +1,8 @@
 /* Room codes and the connection itself */
+import { chosen } from '../ui/settings.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
-import { P, conn, draft, running, setConn, setIsHost, setRunning } from '../core/state.js';
+import { P, conn, draft, running, setConn, setIsHost, setRunning, extra, hasMod } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { guestMessage, hostMessage } from './messages.js';
 import { send } from './send.js';
@@ -18,6 +19,8 @@ export function host() {
   $('host').disabled = $('join').disabled = true;
   peer = new Peer(PREFIX + code, PEER_OPTS());
   peer.on('open', () => {
+    extra.m = chosen();
+    if (hasMod('rich')) P[0].points = 5000;
     begin(0);
     $('code').textContent = 'Room code: ' + code;
     status('Send your friend the code, then click Resume to play. They can join any time.');

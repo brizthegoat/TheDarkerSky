@@ -11,7 +11,7 @@ import { CRATE } from '../world/areas.js';
 
 export const ammo = (id, up) => {
   const q = (up ? UPG : GUNS)[id];
-  return { id, up: !!up, mag: q.mag, res: q.res };
+  return { id, up: !!up, el: 0, mag: q.mag, res: q.res };
 };
 export const W = () => (gunS.up ? UPG : GUNS)[gunS.id];
 /* what others see in your hands */
@@ -43,7 +43,7 @@ export function takeGun(id) {
   }
   const have = slots.findIndex(g => g.id === id);
   if (have >= 0) {
-    slots[have] = ammo(id, slots[have].up);
+    slots[have] = Object.assign(ammo(id, slots[have].up), { el: slots[have].el });
     return equip(have);
   }
   if (slots.length < gunCap()) {

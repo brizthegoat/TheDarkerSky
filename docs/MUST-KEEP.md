@@ -158,7 +158,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-bank`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by
@@ -184,3 +184,20 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - With two players the grate in the middle opens when both are round the corner. Zombies in the passage come along, the rest respawn
 - Every map says once per game why you are there (`STORY` in `data/places.js`)
 - Live build and Test build buttons in the menu. Gray when there is no test build
+
+## Added in Phase 6 (0.24)
+- Soul pedestals (`quests/souls.js`): jar of sap (any kill), pressure valve (headshots), Stone of Iron (any kill), heart of the organ (leaks when nobody is near). Builds, the gate and the show wait for them
+- Pings (middle mouse), friend marker with edge arrow, special ammo from the workshop, bank and gun locker saved per browser, one lever trap per map, eight lobby modifiers
+
+## Added in Phase 6 (0.25)
+- Furnished rooms (`world/maps/lived-in.js`): furniture finds its own place along the walls, never in front of a door, a window or anything you can use. The solo test checks every window can be reached
+- Two alleys from the street into the woods, 750 points each. No branches through roofs (`world/maps/cut.js`)
+
+## Added in Phase 6 (0.26)
+- Shadows of everything that stands still come from joined shadow-only pieces (`shades()` in `world/kit.js`, switched on in `render/renderer.js`)
+- Traces of people on every map (`world/maps/traces.js`): search marks, posters, letters, gas masks, chalk, memorial, camp. No living animals: the owner does not want them
+
+## Added in Phase 6 (0.27)
+- Funland is overgrown (`world/maps/overgrown.js`): grass, weeds, ivy, trees. Paths, rides and everything you can use stay clear
+- Wall guns hang on wooden racks with a small price tag, no chalk rings. Guns in the box, on walls and on other players are life size
+- No big writing on fences: the owner found it out of place

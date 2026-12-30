@@ -1,4 +1,6 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { soulDraw } from '../quests/souls.js';
+import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
 import { feel, feelTick, push } from '../player/feel.js';
 import { boardsTick } from '../world/entries.js';
@@ -172,6 +174,11 @@ export function render(dt) {
       wind * 0.03,
     -0.42 + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
   );
+  /* smaller and further off at the hip, full size on the sights so they stay lined up */
+  gun.scale.setScalar(1 - 0.2 * hip);
+  gun.position.x += 0.02 * hip;
+  gun.position.y -= 0.015 * hip;
+  gun.position.z -= 0.05 * hip;
   gun.rotation.set(
     feel.pitch + near * 0.5 + hit * 1.05 - wind * 0.25 + a_.rx - mv.run * 0.3 - swap * 0.9 + Math.sin(mv.bob * 2) * 0.012 * walking,
     mv.swayX * 1.5 * hip + mv.run * 0.62 + a_.ry + feel.yaw + hit * 0.5 - wind * 0.3,
@@ -226,6 +233,8 @@ export function render(dt) {
   workshopTick(dt);
   boardWatch();
   deepDraw(dt);
+  soulDraw(dt);
+  snareDraw(dt);
   funDraw(dt);
   useTick(dt);
   casingTick(dt);

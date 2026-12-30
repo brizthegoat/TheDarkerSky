@@ -1,6 +1,6 @@
 /* Lamps near you, sky, falling ash, fog and moonlight */
 import { THREE } from '../core/lib.js';
-import { AREAS, area, baseFog, haze, setWorldT, worldT } from '../core/state.js';
+import { AREAS, area, baseFog, haze, setWorldT, worldT, hasMod } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { canvasTex } from './textures.js';
 import { hemi, moon, scene } from './renderer.js';
@@ -60,7 +60,7 @@ export function ambience(dt, at) {
   moon.position.set(sx, 0, sz).add(sunDir);
   moon.target.position.set(sx, 0, sz);
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
-  scene.fog.density = baseFog * haze.k;
+  scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
   underRoof(a, passDepth(at));
   poolT -= dt;
   if (poolT <= 0) {

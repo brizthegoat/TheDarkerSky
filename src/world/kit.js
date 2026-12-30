@@ -2,7 +2,7 @@
 import { THREE } from '../core/lib.js';
 import { AREAS, area, setWalls, walls } from '../core/state.js';
 import { M } from '../render/materials.js';
-import { scene } from '../render/renderer.js';
+import { scene, shadeM } from '../render/renderer.js';
 import { still } from '../render/surface.js';
 import { boardMesh } from './boards.js';
 
@@ -160,6 +160,64 @@ function measure(c) {
 }
 /* below this line, on the map that has one, everything is under the ground */
 const UNDER = 76;
+/* a shadow only needs a shape. Everything solid that never moves is joined once more, by place alone, into pieces that
+   are drawn for the shadows and for nothing else. The normal pieces then cast none: a few draws in place of hundreds */
+const SHADE = 24;
+function shades(g, found) {
+  const cells = new Map(),
+    v = new THREE.Vector3(),
+    size = new THREE.Vector3();
+  for (const o of found) {
+    const m = o.material;
+    if (!o.castShadow || m.side !== THREE.FrontSide || m.transparent || m.alphaTest > 0 || m.alphaMap || m.visible === false) continue;
+    o.castShadow = false;
+    /* nobody misses the shadow of a coin */
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    size.setFromMatrixScale(o.matrixWorld);
+    if (o.geometry.boundingSphere.radius * Math.max(size.x, size.y, size.z) < 0.07) continue;
+    v.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);
+    const k = Math.floor(v.x / SHADE) + ',' + Math.floor(v.z / SHADE) + (v.z > UNDER);
+    cells.has(k) ? cells.get(k).push(o) : cells.set(k, [o]);
+  }
+  for (const l of cells.values()) {
+    let nv = 0,
+      ni = 0;
+    for (const o of l) {
+      const n = o.geometry.attributes.position.count;
+      nv += n;
+      ni += o.geometry.index ? o.geometry.index.count : n;
+    }
+    const pos = new Float32Array(nv * 3),
+      idx = new Uint32Array(ni);
+    let pv = 0,
+      pi = 0;
+    for (const o of l) {
+      const p = o.geometry.attributes.position,
+        x = o.geometry.index,
+        /* mirrored pieces face the other way round */
+        flip = o.matrixWorld.determinant() < 0;
+      for (let i = 0; i < p.count; i++)
+        v.fromBufferAttribute(p, i)
+          .applyMatrix4(o.matrixWorld)
+          .toArray(pos, (pv + i) * 3);
+      const n = x ? x.count : p.count;
+      for (let i = 0; i < n; i++) {
+        const j = flip ? i - (i % 3) + (2 - (i % 3)) : i;
+        idx[pi++] = pv + (x ? x.getX(j) : j);
+      }
+      pv += p.count;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const b = new THREE.Mesh(geo, shadeM);
+    b.castShadow = true;
+    b.matrixAutoUpdate = false;
+    measure(b);
+    (building.chunks = building.chunks || []).push(b);
+    g.add(b);
+  }
+}
 export function endArea() {
   const g = building.group,
     bins = new Map(),
@@ -187,6 +245,7 @@ export function endArea() {
   const amount = new Map(),
     kindOf = o => finish(o.material) + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0),
     size = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+  shades(g, found);
   for (const o of found) amount.set(kindOf(o), (amount.get(kindOf(o)) || 0) + size(o));
   for (const o of found) {
     const sf = o.material.userData.surf;

@@ -1,6 +1,6 @@
 /* Best runs, saved in this browser */
 import { $ } from '../core/dom.js';
-import { P, diff, over, round, runId, running, setRunId, skipped } from '../core/state.js';
+import { P, diff, over, round, runId, running, setRunId, skipped, extra } from '../core/state.js';
 
 export let runs = [];
 let wasOver = false;
@@ -19,6 +19,7 @@ export function saveRun() {
       k: on.reduce((n, p) => n + (p.kills | 0), 0),
       h: on.reduce((n, p) => n + (p.heads | 0), 0),
       d: diff,
+      m: extra.m.length,
       t: Date.now(),
     },
     old = runs.findIndex(x => x.id === runId);
@@ -57,7 +58,11 @@ function drawRuns(el, n) {
   const mine = runs.findIndex(q => q.id === runId);
   if (mine >= n) list.push([runs[mine], mine]);
   list.forEach(([q, i]) =>
-    row([i + 1, q.n, q.r, q.k | 0, q.h | 0, { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[q.d] || ''], 'td', q.id === runId),
+    row(
+      [i + 1, q.n, q.r, q.k | 0, q.h | 0, ({ easy: 'Easy', normal: 'Normal', hard: 'Hard' }[q.d] || '') + (q.m ? ' +' + q.m : '')],
+      'td',
+      q.id === runId,
+    ),
   );
   el.appendChild(t);
 }

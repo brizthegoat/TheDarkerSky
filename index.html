@@ -7,23 +7,23 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.23';
+window.GAME_VERSION = '0.27';
 (() => {
 const FILES = {
   '.': 'main',
   'audio': 'effects engine gunfire organ sounds start voices',
   'core': 'config dom events input lib loop math rng state version',
-  'data': 'difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies',
-  'economy': 'box perks points powerups wallguns workshop',
+  'data': 'difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'economy': 'box perks points powerups wallguns workshop bank',
   'net': 'connection messages send smoothing snapshot tell',
-  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel',
-  'quests': 'clown fair thrills oldoak builds draft funland guide mainquest pies rides ringer show station9',
+  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
+  'quests': 'clown fair thrills oldoak builds draft funland guide mainquest pies rides ringer show station9 souls traps',
   'render': 'contact effects explosions gore lighting lightning materials models pool post power quality renderer surface textures view',
   'render/people': 'animate body motion person',
-  'ui': 'gunart hud leaderboard map menus modmenu overlay scoreboard session settings',
+  'ui': 'gunart hud leaderboard map menus modmenu overlay scoreboard session settings markers',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips',
-  'world/maps': 'front front-halls front-kit front-outer funland funland-lot passages home woods woods-kit ruin woods-places',
-  'zombies': 'attack damage entry host spawner zombies'
+  'world/maps': 'front front-halls front-kit front-outer funland funland-lot passages cut lived-in traces overgrown home woods woods-kit ruin woods-places',
+  'zombies': 'attack damage entry host spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
 const w = t => document.write(t.replace(/~/g, '<'));
@@ -37,16 +37,17 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 </head>
 <body>
 <div id="hud" hidden>
-<div class="a" id="left"><div id="perks"></div><canvas id="tally" width="420" height="150"></canvas></div>
-<div class="a" id="corner">
-<div id="mates" class="plate" hidden><div class="row"><span id="matename"></span><span id="matestate"></span></div><div class="bar thin"><div id="matehp"></div></div></div>
+<div class="a" id="left"><div id="perks"></div>
 <div class="plate mine"><div id="pops"></div><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><span id="hpnum" hidden></span></div>
+<div id="mates" class="plate" hidden><div class="row"><span id="matename"></span><span id="matestate"></span></div><div class="bar thin"><div id="matehp"></div></div></div>
+</div>
+<div class="a" id="corner">
 <div id="weapon"><img id="gunpic" alt=""><div id="ammonums"><span id="mag"></span><span id="res"></span></div><div id="gunline"><span id="gunname"></span><span id="gunslots"></span></div><div id="bag"></div></div>
 </div>
-<div class="a" id="minibox"><canvas id="mini" width="190" height="190"></canvas></div>
-<div class="a" id="nametag" hidden></div>
+<div class="a" id="minibox"><canvas id="mini" width="190" height="190"></canvas><canvas id="tally" width="420" height="150"></canvas></div>
+<div class="a" id="marks"></div>
 <div id="fallen" hidden><div id="fallenhead"></div><div id="fallensub"></div><div id="fallenruns" class="runs"></div></div>
-<div id="mapbox" hidden><div id="maptitle"></div><canvas id="bigmap"></canvas><div id="mapkey">? mystery box &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>
+<div id="mapbox" hidden><div id="maptitle"></div><canvas id="bigmap"></canvas><div id="mapkey">? mystery box &nbsp; S soul pedestal &nbsp; ! trap &nbsp; $ bank and locker &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>
 <div class="a" id="cross"><i></i><i></i><i></i><i></i></div>
 <div class="a" id="hit"><i></i><i></i><i></i><i></i></div>
 <div class="a" id="stambox"><div id="stam"></div></div>
@@ -69,6 +70,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><p id="modnote" aria-live="polite"></p><div id="modlist"></div></div>
 <div id="menu"><div id="card"><div id="main"><div id="builds"><button id="blive">Live build</button><button id="btest" disabled>Test build</button></div><h1>Draft Night</h1>
 <div id="lobby"><div class="fields"><label for="pname">Your name</label><input id="pname" maxlength="16" placeholder="Name" autocomplete="off"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
+<details id="modrow"><summary>Modifiers<span id="modcount"></span></summary><div id="modpick"></div></details>
 <button id="host" class="big">Host a game</button><div class="joinrow"><input id="joincode" maxlength="5" placeholder="Room code" aria-label="Room code"><button id="join">Join</button></div></div>
 <div id="code"></div><p id="status"></p>
 <div class="nav"><button id="resume" class="big" hidden>Resume</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button></div>

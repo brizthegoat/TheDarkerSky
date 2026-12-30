@@ -20,6 +20,7 @@ export const ACTIONS = [
   ['monkey', 'Monkey bomb', 'KeyT', 14],
   ['score', 'Score and objective (hold)', 'Tab', 12],
   ['shield', 'Raise or lower the shield', 'KeyX', 15],
+  ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
   ['mods', 'Host mod menu', 'KeyN', -1],

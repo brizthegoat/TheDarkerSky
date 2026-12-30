@@ -183,12 +183,75 @@ body::after {
 #mini {
   filter: drop-shadow(0 2px 6px #000);
 }
-#nametag {
+/* friend and ping markers. The box has no size, so the point it is moved to is the point it marks */
+#marks {
+  inset: 0;
+}
+.mark {
+  position: absolute;
   left: 0;
   top: 0;
+  width: 0;
+  height: 0;
   font-size: 17px;
   font-weight: 700;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px rgba(0, 0, 0, 0.7);
+}
+.mark span {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  transform: translateX(-50%);
   white-space: pre;
+}
+.mark::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+}
+.mark i {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+}
+.mark i::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: -6px;
+  border: 8px solid transparent;
+  border-top-width: 0;
+  border-bottom: 12px solid currentColor;
+}
+.mark:has(i:not([hidden]))::after {
+  display: none;
+}
+.mark:has(i:not([hidden])) span {
+  bottom: -11px;
+}
+.mark.ping::after {
+  left: -8px;
+  top: -8px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.mark.down span,
+.mark.hot span {
+  animation: call 0.7s infinite alternate;
+}
+@keyframes call {
+  to {
+    opacity: 0.45;
+  }
 }
 /* the middle: aim, hits, prompts */
 #cross {
@@ -538,13 +601,125 @@ body::after {
   width: 76vh;
   height: 1px;
 }
-@media (max-height: 640px) {
-  #weapon,
-  #corner {
-    width: 280px;
+/* compact, like the shooters it comes from: small gun, magazine big enough to read at a glance, no boxes */
+#corner {
+  width: 230px;
+}
+.plate,
+.plate.mine {
+  width: 190px;
+  padding: 1px 8px 4px;
+  border-right-width: 2px;
+  background: linear-gradient(270deg, rgba(11, 16, 19, 0.5), rgba(11, 16, 19, 0));
+}
+.plate .row {
+  font-size: 14px;
+}
+#points {
+  font-size: 25px;
+}
+#matestate {
+  font-size: 16px;
+}
+.bar.thin {
+  height: 3px;
+}
+.pop {
+  font-size: 17px;
+}
+#weapon {
+  width: 230px;
+  margin: 2px 0 0;
+  padding: 2px 8px 0 0;
+  column-gap: 9px;
+  background: none;
+}
+#gunpic {
+  width: 104px;
+  height: 38px;
+}
+#mag {
+  font-size: 37px;
+}
+#res {
+  font-size: 18px;
+  margin-left: 4px;
+}
+#gunline {
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top-width: 1px;
+  font-size: 14px;
+}
+#gunslots span {
+  margin-left: 6px;
+}
+#bag {
+  gap: 8px;
+  font-size: 14px;
+  min-height: 20px;
+}
+#bag svg {
+  width: 18px;
+  height: 18px;
+}
+#perks {
+  gap: 4px;
+}
+#perks img {
+  width: 32px;
+  height: 32px;
+}
+#tally {
+  width: 220px;
+  height: 78px;
+}
+#mini {
+  width: 150px;
+  height: 150px;
+}
+#gunline {
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* bottom left: perks, then you, then your friend. Top left: the map, and the round under it */
+#left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  left: 22px;
+  bottom: 20px;
+}
+#perks {
+  margin: 0 0 3px;
+}
+.plate,
+.plate.mine {
+  border-right: 0;
+  border-left: 2px solid #8fb3c0;
+  background: linear-gradient(90deg, rgba(11, 16, 19, 0.5), rgba(11, 16, 19, 0));
+}
+.plate.mine {
+  border-left-color: var(--ember);
+}
+#pops {
+  left: 198px;
+}
+@keyframes pop {
+  to {
+    transform: translate(22px, -40px);
+    opacity: 0;
   }
-  #gunpic {
-    width: 160px;
-    height: 58px;
-  }
+}
+#minibox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+#tally {
+  width: 180px;
+  height: 64px;
+  margin-left: 8px;
 }

@@ -24,6 +24,8 @@ import {
   setSkipped,
   setToSpawn,
   skipped,
+  extra,
+  gunS,
 } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { GUNS } from '../data/guns.js';
@@ -177,6 +179,8 @@ export function bootModmenu() {
     },
     true,
   );
+  mod('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))), true);
+  mod('Special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false);
   mod('Find all parts', () => parts.forEach(q => (q.got = 1)), true);
   mod('Find all woods parts', () => (quest.w.forEach(q => (q.got = 1)), builds && (builds[1].g.fill(1), builds[3].g.fill(1))), true);
   mod('Find all Gale Horn parts', () => builds && builds[2].g.fill(1), true);
@@ -185,6 +189,7 @@ export function bootModmenu() {
     'Get all three stones',
     () => {
       quest.st = [2, 2, 2];
+      extra.j[2].p = 3;
     },
     true,
   );

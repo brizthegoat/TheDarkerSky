@@ -1,7 +1,8 @@
 /* The score screen you hold open */
+import { MODIFIERS } from '../data/extras.js';
 import { $, el } from '../core/dom.js';
 import { TAU } from '../core/math.js';
-import { P, area, diff, draft, keys, me, my, padHold, parts, paused, quest, rigDone, round, running } from '../core/state.js';
+import { P, area, diff, draft, keys, me, my, padHold, parts, paused, quest, rigDone, round, running, extra } from '../core/state.js';
 import { TITLES } from '../data/places.js';
 import { PARTS } from '../quests/draft.js';
 import { goalText } from '../quests/guide.js';
@@ -136,7 +137,19 @@ export function boardTick() {
   boardTickS.t = performance.now() + 300;
   drawBoard($('boardtable'));
   $('boardgoal').textContent = goalText(my()) || 'Survive';
-  $('boardinfo').textContent = TITLES[area] + ', round ' + Math.max(1, round) + ', ' + diff + ' difficulty';
+  $('boardinfo').textContent =
+    TITLES[area] +
+    ', round ' +
+    Math.max(1, round) +
+    ', ' +
+    diff +
+    ' difficulty' +
+    (extra.m.length
+      ? '. ' +
+        MODIFIERS.filter(q => extra.m.includes(q[0]))
+          .map(q => q[1])
+          .join(', ')
+      : '');
   const row = $('boardparts');
   row.textContent = '';
   const add = (k, name, ok) => {

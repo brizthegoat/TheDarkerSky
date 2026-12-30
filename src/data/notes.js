@@ -3,6 +3,58 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.27',
+    'Overgrown',
+    'December 30, 2026',
+    [
+      'Funland has been left alone for years: tall grass, weeds in the cracks and along every booth, ivy on the fences and booths, young trees where the crowds stood, and storm-felled ones leaning over the fence',
+      'Guns on the wall hang on wooden racks with a small price tag. No more chalk rings',
+      'Guns in the mystery box, on the wall and in the hands of your friend are life size now',
+      'The big chalk writing on the fences is gone. The search marks by the doors and the hopscotch are smaller and fainter',
+    ],
+  ],
+  [
+    '0.26',
+    'People Were Here',
+    'December 30, 2026',
+    [
+      'Runs lighter: shadows are drawn from a few joined pieces now, about a third less work per frame at home, and they look the same',
+      'Signs of the people who lived here: search marks beside every front door, missing posters and warnings on the fences, a hopscotch on the sidewalk, a small memorial by the road, boots by the door',
+      'Letters home and gas masks on nails at the front, wheelchairs and crutches in the hospital bunker, tools left at the dig',
+      'A camp in the woods with chairs around the fire, wood somebody was splitting, notes on the cabin walls',
+      'Ticket stubs, popcorn boxes and lost child posters in Funland',
+      '21 more real models, from fire hydrants to garden gnomes',
+    ],
+  ],
+  [
+    '0.25',
+    'Nobody Home',
+    'December 30, 2026',
+    [
+      'Every house on the street is lived in: stoves, cupboards, bookshelves, clocks, dressers, half packed suitcases, clothes, paper and stains on the walls. They left in a hurry',
+      'The cabins, the farm, the barn, the ranger station, the bunkers and the halls under the front got the same treatment',
+      'Two alleys beside your house now lead from the street straight into the woods, so you can run in circles instead of into a corner. 750 points each',
+      'Bins, bags and families that did not get far, along the street',
+      'Fixed: branches poking through the walls of the farmhouse and the chapel',
+    ],
+  ],
+  [
+    '0.24',
+    'Feed the Bowl',
+    'December 30, 2026',
+    [
+      'Soul pedestals: some parts are dead when you find them. Set them down, kill inside the ring and watch the souls fly in until the bowl is full. The jar of sap, the pressure valve, the Stone of Iron and the heart of the organ in Funland all work this way, each with its own rule',
+      'Ping with the middle mouse button: zombies, the box, perks, doors, parts or just a spot. Your friend sees what it is and how far',
+      'You always see where your friend is. Off screen, an arrow at the edge points the way, and it turns red when he is down',
+      'Special ammo: every gun you upgrade gets fire, frost, lightning or sickness. Pay again at the workshop for another kind',
+      'Army savings bank and gun locker on every map. Points and one gun stay in your browser from game to game',
+      'Traps with levers: garden gate at home, saw line in the woods, gas pipe at the front, arch lights in Funland',
+      'Smaller, cleaner HUD: the gun, ammo, points, map and round take about half the room they did, and the gun in your hands is smaller until you aim. Names, points and health sit under the perks at the bottom left, the round is under the map',
+      'Fixed: a faint dark band across the bottom of the screen at some window sizes',
+      'Eight lobby modifiers, from Runners to Moon boots. Mix them as you like',
+    ],
+  ],
+  [
     '0.23',
     'On Foot',
     'December 30, 2026',

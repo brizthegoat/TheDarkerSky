@@ -12,6 +12,7 @@ const holdB = new THREE.Vector3();
 const holdM = new THREE.Matrix4();
 const holdU = new THREE.Vector3(0, 1, 0);
 const holdO = new THREE.Vector3();
+const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'knife']);
 export function holdGun(a, q) {
   const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
     k = id + (q.gunUp ? 1 : 0);
@@ -26,7 +27,8 @@ export function holdGun(a, q) {
         else if (!q.gunUp && o.material === upM) o.material = metal;
       }
     });
-    g.scale.setScalar(1.08);
+    /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
+    g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
     a.root.add(g);
     a.gun = g;
     a.gunK = k;
@@ -37,7 +39,7 @@ export function holdGun(a, q) {
   a.root.updateWorldMatrix(true, true);
   a.root.worldToLocal(a.b.rh.getWorldPosition(holdA));
   a.root.worldToLocal(a.b.lh.getWorldPosition(holdB));
-  const short = id === 'pistol' || id === 'revolver' || id === 'ray' || id === 'knife';
+  const short = SHORT.has(id);
   holdO.copy(holdB).sub(holdA);
   if (short || holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
   holdO.normalize();
@@ -45,7 +47,7 @@ export function holdGun(a, q) {
   holdU.set(0, 1, 0);
   holdM.lookAt(holdB.set(0, 0, 0), holdO, holdU);
   g.quaternion.setFromRotationMatrix(holdM);
-  holdB.set(0, 0.085, -0.1).applyQuaternion(g.quaternion);
+  holdB.set(0, 0.085, -0.1).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
 }
 
