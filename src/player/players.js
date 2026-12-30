@@ -1,0 +1,104 @@
+/* What a player is, and getting hurt, going down and coming back */
+import {
+  AREAS,
+  P,
+  area,
+  bag,
+  cameFrom,
+  fx,
+  gunS,
+  jumpV,
+  mv,
+  my,
+  perkRule,
+  roll,
+  setCameFrom,
+  setGunS,
+  setJumpV,
+  setSlot,
+  setSlots,
+  setUse_,
+  slot,
+  slots,
+  use_,
+} from '../core/state.js';
+import { BEER, WHISKEY } from '../data/perks.js';
+import { dropPerk } from '../economy/perks.js';
+import { ammo } from './inventory.js';
+import { place } from '../world/arrive.js';
+
+/* ---------- state ---------- */
+export const newPlayer = x => ({
+  x: AREAS[area].spawn[0] + x * 0.8,
+  y: 0,
+  z: AREAS[area].spawn[1],
+  yaw: AREAS[area].spawn[2],
+  pitch: 0,
+  hp: 100,
+  down: false,
+  dead: false,
+  points: 500,
+  revive: 0,
+  bleed: 0,
+  hurtT: 0,
+  on: false,
+  safe: 0,
+  enlisted: false,
+  pose: 0,
+  kills: 0,
+  heads: 0,
+  downs: 0,
+  revs: 0,
+  name: '',
+  perks: 0,
+  order: [],
+  hitT: 0,
+  selfUp: 0,
+});
+export const maxHp = p => (p.perks & WHISKEY ? 200 : 100);
+export function hurt(pi, d) {
+  const p = P[pi];
+  if (!p.on || p.down || p.dead || p.god) return;
+  p.hp -= d;
+  p.hurtT = 4;
+  if (p.hp <= 0) goDown(p);
+}
+/* the host picks what happens to perks: lose all, lose the newest, or keep them */
+export function goDown(p) {
+  p.downs = (p.downs | 0) + 1;
+  p.hp = 0;
+  p.down = true;
+  p.bleed = 30;
+  p.revive = 0;
+  if (p.perks & BEER && P.filter(q => q.on).length === 1) {
+    p.selfUp = 6;
+    dropPerk(p, 3);
+  }
+  if (perkRule === 'all') {
+    p.perks = 0;
+    p.order = [];
+  } else if (perkRule === 'last' && p.order.length) dropPerk(p, p.order[p.order.length - 1]);
+}
+export function respawn() {
+  setCameFrom(-9);
+  const p = my();
+  if (!bag.nade) bag.nade = 2;
+  mv.air = false;
+  mv.mantle = null;
+  setJumpV(0);
+  mv.stance = 0;
+  mv.stam = 100;
+  mv.tired = false;
+  setUse_(null);
+  place();
+  setSlots([ammo('pistol')]);
+  setSlot(0);
+  setGunS(slots[0]);
+  fx.reload = 0;
+  roll.gun = null;
+}
+
+export function bootPlayers() {
+  P.push(newPlayer(-1), newPlayer(1));
+  P[0].on = true;
+}

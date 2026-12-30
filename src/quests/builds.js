@@ -1,0 +1,308 @@
+/* Shield and monkey bomb parts and benches */
+import { cfg, keyName, padName } from '../core/config.js';
+import { THREE } from '../core/lib.js';
+import { TAU } from '../core/math.js';
+import { AREAS, P, area, builds, freeMonkey, me, setBuilds } from '../core/state.js';
+import { gain } from '../economy/points.js';
+import { send } from '../net/send.js';
+import { both, say, tellAll } from '../net/tell.js';
+import { brass } from '../player/gunmodels.js';
+import { takeGun } from '../player/inventory.js';
+import { shieldModel } from '../player/shieldmodel.js';
+import { nadeModel } from '../player/throwables.js';
+import { M, tint } from '../render/materials.js';
+import { canvasTex, std } from '../render/textures.js';
+import { bake, box, cyl, orb, rod, soft } from '../world/kit.js';
+import { buildGrid } from '../world/pathfinding.js';
+import { crate, haloMat } from '../world/props.js';
+
+/* ---------- things you build: the shield in your living room, the monkey bombs in the woods ---------- */
+export const BUILDS = [
+  {
+    area: 0,
+    name: 'Barricade shield',
+    bench: [0.6, 11.9, -Math.PI / 2],
+    cost: 0,
+    parts: [
+      {
+        n: 'car door',
+        s: [
+          [-14, -15.4],
+          [33, -21.4],
+        ],
+      },
+      {
+        n: 'hand truck',
+        s: [
+          [13, -4.4],
+          [-33, -35.6],
+        ],
+      },
+      {
+        n: 'window bars',
+        s: [
+          [-12.4, 5],
+          [9.5, -36.4],
+        ],
+      },
+    ],
+  },
+  {
+    area: 2,
+    name: 'Monkey bombs',
+    bench: [-37.4, 16.4, Math.PI],
+    cost: 1500,
+    parts: [
+      {
+        n: 'wind-up monkey',
+        s: [
+          [-32, 2],
+          [24, 6],
+        ],
+      },
+      {
+        n: 'brass cymbals',
+        s: [
+          [-86, 8],
+          [82, -17],
+        ],
+      },
+      {
+        n: 'dynamite',
+        s: [
+          [74, -31.6],
+          [-24, -28],
+        ],
+      },
+    ],
+  },
+];
+export const rollBuilds = () => {
+  setBuilds(BUILDS.map(b => ({ s: b.parts.map(q => (Math.random() * q.s.length) | 0), g: [0, 0, 0], d: 0 })));
+};
+function flatPaper(g) {
+  const q = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.3),
+    std({
+      map: canvasTex(256, (c, s) => {
+        c.fillStyle = '#22405e';
+        c.fillRect(0, 0, s, s);
+        c.strokeStyle = '#cfe0ee';
+        c.lineWidth = 2;
+        for (let i = 0; i < 9; i++) {
+          c.globalAlpha = 0.25;
+          c.strokeRect(0, i * 30, s, 30);
+          c.strokeRect(i * 30, 0, 30, s);
+        }
+        c.globalAlpha = 1;
+        c.lineWidth = 4;
+        c.strokeRect(80, 50, 96, 150);
+        c.beginPath();
+        c.arc(100, 214, 14, 0, TAU);
+        c.arc(156, 214, 14, 0, TAU);
+        c.moveTo(80, 120);
+        c.lineTo(176, 120);
+        c.stroke();
+      }),
+    }),
+  );
+  q.rotation.x = -Math.PI / 2;
+  q.position.set(0.05, 0.9, 0.02);
+  g.add(q);
+}
+export const buildNear = p => {
+  if (!builds) return null;
+  for (let i = 0; i < BUILDS.length; i++) {
+    const b = BUILDS[i],
+      s = builds[i];
+    if (b.area !== area) continue;
+    for (let k = 0; k < 3; k++)
+      if (!s.g[k]) {
+        const q = b.parts[k].s[s.s[k]];
+        if (Math.hypot(p.x - q[0], p.z - q[1]) < 1.7) return { i, k };
+      }
+    if (Math.hypot(p.x - b.bench[0], p.z - b.bench[1]) < 1.75) return { i, k: -1 };
+  }
+  return null;
+};
+const missB = i => BUILDS[i].parts.filter((q, k) => !builds[i].g[k]).map(q => q.n);
+export function buildPrompt(p) {
+  const { i, k } = buildNear(p),
+    b = BUILDS[i],
+    s = builds[i],
+    u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+  if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
+  if (!s.d) return missB(i).length ? b.name + '. Still missing: ' + missB(i).join(', ') : u + 'build the ' + b.name.toLowerCase();
+  if (i === 0) return p.shield >= 100 ? 'Your shield is in one piece. ' + keyName(cfg.key.shield) + ' raises it' : u + 'take a shield';
+  return u + 'take three monkey bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+}
+export function useBuild(pi) {
+  const p = P[pi],
+    n = buildNear(p);
+  if (!n || p.down || p.dead) return;
+  const b = BUILDS[n.i],
+    s = builds[n.i];
+  if (n.k >= 0) {
+    s.g[n.k] = 1;
+    gain(p, 150);
+    both('scrap', p.x, p.z);
+    const l = missB(n.i).length;
+    tellAll(
+      'You found the ' +
+        b.parts[n.k].n +
+        '. ' +
+        (l
+          ? l + ' more for the ' + b.name.toLowerCase()
+          : n.i
+            ? 'Take it to the bench by the cabins'
+            : 'Take it to the bench in your living room'),
+    );
+    return;
+  }
+  if (!s.d) {
+    if (missB(n.i).length) return;
+    s.d = 1;
+    both('scrap', p.x, p.z);
+    tellAll(
+      n.i ? 'The monkeys are wired to blow. Everyone can take some' : 'The shield is built. Everyone can take one. ' + 'Raise it with X',
+    );
+    return;
+  }
+  if (n.i === 0) {
+    if (p.shield >= 100) return;
+    p.shield = 100;
+    both('equip');
+  } else {
+    if (freeMonkey.has(pi)) {
+      if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
+      p.points -= b.cost;
+    }
+    freeMonkey.add(pi);
+    pi === me ? takeGun('monkey') : send({ t: 'gift', gun: 'monkey' });
+  }
+}
+export function buildDraw() {
+  if (!builds) return;
+  BUILDS.forEach((b, i) => {
+    const s = builds[i];
+    b.parts.forEach((q, k) => {
+      const m = partB[i][k],
+        [x, z] = q.s[s.s[k]];
+      m.visible = !s.g[k];
+      m.position.set(x, 0.02, z);
+      m.rotation.y = k * 1.9 + 0.6;
+    });
+    benchB[i].visible = !!s.d;
+  });
+}
+
+/* filled in by bootBuilds */
+let partB;
+let benchB;
+
+export function bootBuilds() {
+  partB = BUILDS.map((b, i) =>
+    b.parts.map((q, k) => {
+      const g = new THREE.Group();
+      if (i === 0) {
+        if (k === 0) {
+          const r = tint(M.rust, 0x9a8a80),
+            d = new THREE.Group();
+          d.rotation.x = -0.32;
+          g.add(d);
+          soft(0.95, 0.6, 0.09, r, 0, 0.34, 0, d, 0.04);
+          for (const s of [-1, 1]) box(0.06, 0.45, 0.08, r, s * 0.44, 0.84, 0, d);
+          soft(0.95, 0.08, 0.09, r, 0, 1.08, 0, d, 0.03);
+          box(0.14, 0.03, 0.05, M.chrome, 0.3, 0.52, -0.06, d);
+        }
+        if (k === 1) {
+          for (const s of [-1, 1]) {
+            rod(s * 0.18, 0.12, 0, s * 0.18, 1.25, 0.32, 0.018, M.red, g);
+            cyl(0.13, 0.13, 0.06, M.rubber, s * 0.24, 0.13, 0.04, g, 18).rotation.z = Math.PI / 2;
+          }
+          for (const y of [0.4, 0.75, 1.1]) rod(-0.18, y, y * 0.25, 0.18, y, y * 0.25, 0.014, M.red, g);
+          box(0.44, 0.02, 0.26, M.metal, 0, 0.05, -0.14, g);
+        }
+        if (k === 2) {
+          const d = new THREE.Group();
+          d.rotation.x = -0.25;
+          g.add(d);
+          for (let n = 0; n < 6; n++) rod(-0.35 + n * 0.14, 0.03, 0, -0.35 + n * 0.14, 0.95, 0, 0.014, M.metal, d);
+          for (const y of [0.03, 0.5, 0.95]) box(0.76, 0.04, 0.03, M.metal, 0, y, 0, d);
+        }
+      } else {
+        if (k === 0) {
+          const m = nadeModel('monkey');
+          m.scale.setScalar(1.9);
+          g.add(m);
+          crate(0, 0, 0.001);
+        }
+        if (k === 1) {
+          for (const s of [-1, 1]) {
+            const c = cyl(0.2, 0.2, 0.012, brass, s * 0.16, 0.14 + (s > 0 ? 0.05 : 0), 0, g, 26);
+            c.rotation.z = s * 0.4;
+            orb(0.03, M.red, s * 0.16, 0.18 + (s > 0 ? 0.05 : 0), 0, g);
+          }
+        }
+        if (k === 2) {
+          for (let n = 0; n < 7; n++)
+            cyl(0.032, 0.032, 0.34, M.red, Math.cos(n) * 0.06 * (n ? 1 : 0), 0.17, Math.sin(n) * 0.06 * (n ? 1 : 0), g, 12);
+          for (const y of [0.1, 0.24]) cyl(0.1, 0.1, 0.03, M.linen, 0, y, 0, g, 16);
+          rod(0, 0.34, 0, 0.08, 0.46, 0.03, 0.005, M.linen, g);
+        }
+      }
+      const h = new THREE.Sprite(haloMat(0xffd08a));
+      h.scale.set(1.1, 1.1, 1);
+      h.position.y = 0.45;
+      h.material.opacity = 0.28;
+      g.add(h);
+      g.traverse(o => {
+        if (o.isMesh) o.castShadow = true;
+      });
+      g.visible = false;
+      bake(g);
+      AREAS[b.area].group.add(g);
+      return g;
+    }),
+  );
+  benchB = BUILDS.map((b, i) => {
+    const g = new THREE.Group(),
+      [x, z, ry] = b.bench;
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    soft(1.5, 0.07, 0.6, M.wood, 0, 0.86, 0, g, 0.02);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.07, 0.84, 0.07, M.dark, s * 0.66, 0.42, t * 0.22, g);
+    box(1.4, 0.05, 0.5, M.wood, 0, 0.25, 0, g);
+    soft(0.16, 0.16, 0.2, M.metal, -0.55, 0.98, 0.08, g, 0.03);
+    rod(-0.55, 0.98, 0.2, -0.55, 0.98, 0.36, 0.012, M.chrome, g);
+    rod(0.35, 0.91, -0.1, 0.6, 0.91, 0.1, 0.014, M.metal, g);
+    soft(0.1, 0.05, 0.05, M.black, 0.33, 0.92, -0.12, g, 0.01);
+    flatPaper(g);
+    const done = i ? nadeModel('monkey') : shieldModel();
+    if (i) {
+      done.scale.setScalar(1.6);
+      done.position.set(0.05, 0.9, 0);
+    } else {
+      done.scale.setScalar(0.62);
+      done.position.set(0, 0.9, 0.02);
+    }
+    done.visible = false;
+    g.add(done);
+    g.traverse(o => {
+      if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    });
+    AREAS[b.area].group.add(g);
+    const a = Math.abs(Math.cos(ry)) > 0.7;
+    AREAS[b.area].walls.push({
+      x0: x - (a ? 0.76 : 0.32),
+      x1: x + (a ? 0.76 : 0.32),
+      z0: z - (a ? 0.32 : 0.76),
+      z1: z + (a ? 0.32 : 0.76),
+      y0: 0,
+      h: 0.9,
+      noClimb: true,
+    });
+    return done;
+  });
+  buildGrid();
+}

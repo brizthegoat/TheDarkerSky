@@ -1,0 +1,90 @@
+{
+ "dice": 1598074400,
+ "listeners": "resize keydown:capture pagehide keydown:capture mousedown:capture keydown keyup blur mousedown mouseup contextmenu wheel mousemove pointerlockchange __playwright_global_listeners_check__ mousemove:capture pointerdown:capture pointerup:capture touchstart:capture touchend:capture touchcancel:capture mousedown:capture mouseup:capture click:capture auxclick:capture dblclick:capture contextmenu:capture",
+ "areas": {
+  "home": {
+   "walls": 902,
+   "wallsHash": "272c6ffd",
+   "floorsHash": "dcce374e",
+   "placesHash": "1d417a",
+   "sky": "1024x1024:cec152191,1,1000,3001",
+   "meshes": 1146,
+   "triangles": 523856,
+   "shape": "d5e6c6e",
+   "place": "e3a966b9",
+   "look": "171e6f77"
+  },
+  "front": {
+   "walls": 698,
+   "wallsHash": "48b19a6b",
+   "floorsHash": "3e5ce715",
+   "placesHash": "242bc7cf",
+   "sky": "1024x1024:7e2047731,1,1000,3001",
+   "meshes": 1240,
+   "triangles": 1030892,
+   "shape": "fea8527",
+   "place": "c154ee6a",
+   "look": "85753b53"
+  },
+  "woods": {
+   "walls": 515,
+   "wallsHash": "58a58aa3",
+   "floorsHash": "dd717963",
+   "placesHash": "b6ed11ed",
+   "sky": "1024x1024:db63755a1,1,1000,3001",
+   "meshes": 961,
+   "triangles": 667330,
+   "shape": "8f7af066",
+   "place": "e1d89f62",
+   "look": "3c284d5c"
+  },
+  "park": {
+   "walls": 100,
+   "wallsHash": "e74e10d1",
+   "floorsHash": "be151284",
+   "placesHash": "68e46f03",
+   "sky": "1024x1024:6f1772831,1,1000,3001",
+   "meshes": 548,
+   "triangles": 229926,
+   "shape": "ec767b82",
+   "place": "8e2ea9c6",
+   "look": "8cf2abb3"
+  }
+ },
+ "doors": "21af0b2",
+ "ladders": "741638a5",
+ "scene": "PerspectiveCamera43 HemisphereLight DirectionalLight Object3D SpotLight Object3D Group1174 Group1932 Group1198 Group443 PointLight PointLight PointLight PointLight PointLight PointLight PointLight PointLight Mesh Points Mesh Mesh Mesh PointLight Group21 Group10 Group13 Group13 Group14 Group13 Group13 Group13 Group11 Group13 Group13 Group13 Group13 Group15 Group12 Group14 Group12 Group12 Group13 Group14 Group15 Group15 Group14 Group13 Group15 Group16 Group15 Group14 Group1 Group1 Group13",
+ "camera": "Group12 Group15 Group15 Group16 Group15 Group15 Group15 Group13 Group15 Group15 Group15 Group15 Group17 Group14 Group16 Group14 Group14 Group15 Group16 Group17 Group17 Group16 Group15 Group17 Group18 Group17 Group16 PointLight0 Group4 Group5 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2 Group2",
+ "gunModels": "1a97b2cb",
+ "tables": {
+  "GUNS": "6a7150d9",
+  "UPG": "3dd7f24a",
+  "SPECS": "a9ea3f7",
+  "PERKS": "39c169ee",
+  "POWERS": "23d73dfa",
+  "TIMED": "ed2303e9",
+  "DIFF": "c62dc357",
+  "WAYS": "bab04c23",
+  "LEVELS": "eb4f2fe8",
+  "ACTIONS": "6ce0a6cc",
+  "PARTS": "c1c1a27a",
+  "STASH": "773e2994",
+  "LOOT": "41e07e8f",
+  "WPARTS": "f691711a",
+  "LANTERNS": "403c88d",
+  "STONE_AT": "3252338b",
+  "BUILDS": "beb7eb90",
+  "FUSES": "45fdd5e5",
+  "RIDES": "7a621836",
+  "SPOTS": "79726c7c",
+  "GUNFIRE": "8fcfbfa0",
+  "VIA": "9e2e17af",
+  "TITLES": "15dde7a5"
+ },
+ "counts": {
+  "guns": 27,
+  "perks": 13,
+  "sounds": 65
+ },
+ "page": "a474009"
+}

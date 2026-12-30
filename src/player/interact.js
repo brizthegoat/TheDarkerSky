@@ -1,0 +1,122 @@
+/* The use key: works out what is in front of you */
+import { S } from '../audio/sounds.js';
+import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken } from '../core/state.js';
+import { msg } from '../core/toast.js';
+import { PERKS } from '../data/perks.js';
+import { boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
+import { buyPerk, perkNear } from '../economy/perks.js';
+import { buyWall, wallCost, wallNear } from '../economy/wallguns.js';
+import { upNear, useWorkshop } from '../economy/workshop.js';
+import { send } from '../net/send.js';
+import { buyAmmo, gotAmmo, takeGun } from './inventory.js';
+import { nearCrate } from './reload.js';
+import { buildNear, useBuild } from '../quests/builds.js';
+import { partNear, partsLeft, rigNear, stashGun, stashNear, takePart, useRig } from '../quests/draft.js';
+import { funNear, useFun } from '../quests/funland.js';
+import { questNear, useQuest } from '../quests/mainquest.js';
+import { deepNear, useDeep } from '../quests/station9.js';
+import { DOORS, buyDoor, doorNear } from '../world/doors.js';
+import { TRUCK } from '../world/maps/home.js';
+import { linkNear, rideLink, rideTruck, truckNear } from '../world/travel.js';
+
+export function useOnce() {
+  const p = my();
+  if (p.down || p.dead || !draft) return;
+  const di = doorNear(p);
+  if (di >= 0 && !DOORS[di].quest) {
+    if (p.points < DOORS[di].cost) {
+      S.deny();
+      return msg('You need ' + DOORS[di].cost + ' points');
+    }
+    S.pay();
+    if (isHost) buyDoor(me);
+    else send({ t: 'door' });
+    return;
+  }
+  const pk = perkNear(p);
+  if (pk) {
+    const q = PERKS[pk.i];
+    if (p.perks & (1 << pk.i)) return msg('You already had one');
+    if (p.points < q.cost) {
+      S.deny();
+      return msg('You need ' + q.cost + ' points');
+    }
+    S.vend(pk.x, pk.z);
+    if (isHost) buyPerk(me);
+    else send({ t: 'perk' });
+    return;
+  }
+  if (partNear(p)) return isHost ? takePart(me) : send({ t: 'part' });
+  const sg = stashNear(p);
+  if (sg >= 0) {
+    if (!stashOpen.has(sg)) {
+      stashOpen.add(sg);
+      S.crate(p.x, p.z);
+      return;
+    }
+    stashTaken.add(sg);
+    return takeGun(stashGun(sg));
+  }
+  if (funNear(p)) return isHost ? useFun(me) : send({ t: 'fun' });
+  if (deepNear(p)) return isHost ? useDeep(me) : send({ t: 'deep' });
+  if (buildNear(p)) return isHost ? useBuild(me) : send({ t: 'build' });
+  if (upNear(p)) return useWorkshop();
+  if (questNear(p)) return isHost ? useQuest(me) : send({ t: 'quest' });
+  if (rigNear(p)) {
+    if (partsLeft()) return msg(partsLeft() + ' parts still missing');
+    return isHost ? useRig(me) : send({ t: 'rig' });
+  }
+  if (linkNear(p) >= 0) return isHost ? rideLink(me) : send({ t: 'link' });
+  const wg = AREAS[area].guns[wallNear(p)];
+  if (wg) {
+    const half = slots.some(s => s.id === wg.id),
+      c = wallCost(wg);
+    if (p.points < c) {
+      S.deny();
+      return msg('You need ' + c + ' points');
+    }
+    S.pay();
+    if (isHost) buyWall(me, half);
+    else send({ t: 'wall', half });
+    return;
+  }
+  if (truckNear(p)) {
+    if (rigDone) return msg('You are on the deserter list now. The machine is your only way');
+    if (p.points < TRUCK.cost) return msg('You need ' + TRUCK.cost + ' points for the truck');
+    if (isHost) rideTruck(me);
+    else send({ t: 'truck' });
+    return;
+  }
+  if (nearBox()) {
+    if (roll.gun) {
+      if (roll.by === me && roll.t <= 8) {
+        takeGun(roll.gun);
+        roll.gun = null;
+        send({ t: 'took' });
+      }
+      return;
+    }
+    if (roll.wait) return;
+    if (p.points < boxCost()) {
+      S.deny();
+      return msg('You need 950 points');
+    }
+    const held = slots.map(g_ => g_.id);
+    if (isHost) {
+      const id = buyBox(me, held);
+      if (id) {
+        startRoll(id, me);
+        send({ t: 'roll', gun: id, by: me });
+      }
+    } else {
+      roll.wait = 2;
+      send({ t: 'box', held });
+    }
+    return;
+  }
+  if (!nearCrate()) return;
+  if (p.points < 250) return msg('You need 250 points');
+  if (isHost) {
+    if (buyAmmo(me)) gotAmmo();
+  } else send({ t: 'buy' });
+}

@@ -1,0 +1,291 @@
+/* Every message in both directions */
+import { from } from '../audio/engine.js';
+import { S } from '../audio/sounds.js';
+import { THREE } from '../core/lib.js';
+import { clamp } from '../core/math.js';
+import {
+  AREAS,
+  P,
+  Z,
+  area,
+  bag,
+  builds,
+  deep,
+  diff,
+  draft,
+  drops,
+  fun,
+  haze,
+  lastWar,
+  me,
+  my,
+  over,
+  parts,
+  pw,
+  quest,
+  rigDone,
+  roll,
+  round,
+  runId,
+  setBuilds,
+  setDeep,
+  setDiff,
+  setDraft,
+  setDrops,
+  setFun,
+  setLastWar,
+  setOver,
+  setQuest,
+  setRigDone,
+  setRound,
+  setRunId,
+  setSkipped,
+  setStashRoll,
+  setTrip,
+  setTripVia,
+  setTunnelOpen,
+  skipped,
+  stashRoll,
+  track,
+  trip,
+  tripVia,
+  tunnelOpen,
+} from '../core/state.js';
+import { msg } from '../core/toast.js';
+import { VERSION } from '../core/version.js';
+import { DIFF } from '../data/difficulty.js';
+import { GUNS } from '../data/guns.js';
+import { VIA } from '../data/places.js';
+import { POWERS } from '../data/powerups.js';
+import { buyBox, shown, startRoll } from '../economy/box.js';
+import { buyPerk } from '../economy/perks.js';
+import { gotPower } from '../economy/powerups.js';
+import { buyWall } from '../economy/wallguns.js';
+import { workshopGo, workshopPay } from '../economy/workshop.js';
+import { send } from './send.js';
+import { heard, sentAt } from './smoothing.js';
+import { buyAmmo, gotAmmo, scav, takeGun } from '../player/inventory.js';
+import { hurt, respawn } from '../player/players.js';
+import { shock, slamBlast } from '../player/powers.js';
+import { launch } from '../player/throwables.js';
+import { BUILDS, useBuild } from '../quests/builds.js';
+import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
+import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
+import { goalText } from '../quests/guide.js';
+import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
+import { pied } from '../quests/pies.js';
+import { useDeep, warp } from '../quests/station9.js';
+import { sparkRing } from '../render/effects.js';
+import { fireball } from '../render/explosions.js';
+import { bigBolt, flameAt } from '../render/lightning.js';
+import { enterArea } from '../world/arrive.js';
+import { buyDoor, openDoor } from '../world/doors.js';
+import { rideLink, rideTruck } from '../world/travel.js';
+import { tripSound } from '../world/trips.js';
+import { bump, damage } from '../zombies/damage.js';
+import { addZombie, dropZombie, removeZombie } from '../zombies/zombies.js';
+
+export const cleanName = n =>
+  String(n || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 16);
+export function hostMessage(d) {
+  const p = P[1];
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'i') {
+    if (d.v !== VERSION && !hostMessage.old) {
+      hostMessage.old = true;
+      msg('You and your friend have different versions. Both press Ctrl+Shift+R', 9000);
+    }
+    if (d.area === area && [d.x, d.y, d.z, d.yaw].every(Number.isFinite)) {
+      p.x = d.x;
+      p.y = d.y;
+      p.z = d.z;
+      p.yaw = d.yaw;
+      p.using = !!d.using;
+      p.sh = !!d.sh;
+      p.gun = String(d.g || 'pistol').slice(0, 12);
+      p.gunUp = !!d.u;
+      p.pose = d.pose | 0;
+      heard(track[1], sentAt(d.n), d.x, d.y, d.z, d.yaw);
+    }
+  } else if (d.t === 'hit') {
+    if (Number.isFinite(d.dmg)) damage(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g);
+  } else if (d.t === 'shot') shotFx(1, d.gun);
+  else if (d.t === 'bolt') heardBolt(d);
+  else if (d.t === 'door') buyDoor(1);
+  else if (d.t === 'truck') rideTruck(1);
+  else if (d.t === 'perk') buyPerk(1);
+  else if (d.t === 'throw') {
+    d.by = 1;
+    launch(d);
+  } else if (d.t === 'wall') buyWall(1, !!d.half);
+  else if (d.t === 'link') rideLink(1);
+  else if (d.t === 'part') takePart(1);
+  else if (d.t === 'rig') useRig(1);
+  else if (d.t === 'quest') useQuest(1);
+  else if (d.t === 'slam') slamBlast(1);
+  else if (d.t === 'build') useBuild(1);
+  else if (d.t === 'deep') useDeep(1);
+  else if (d.t === 'fun') useFun(1);
+  else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
+  else if (d.t === 'duck') hitDuck(d.i | 0, 1);
+  else if (d.t === 'pied') hurt(1, 18);
+  else if (d.t === 'up') workshopPay(1, !!d.re);
+  else if (d.t === 'shock') shock(1, clamp(+d.k || 0, 0, 1));
+  else if (d.t === 'name') P[1].name = cleanName(d.n);
+  else if (d.t === 'box') {
+    const id = buyBox(1, Array.isArray(d.held) ? d.held : []);
+    if (id) {
+      startRoll(id, 1);
+      send({ t: 'roll', gun: id, by: 1 });
+    }
+  } else if (d.t === 'took') {
+    if (roll.by === 1) roll.gun = null;
+  } else if (d.t === 'bump') bump(1, d.id, d.kind);
+  else if (d.t === 'fall') {
+    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 100));
+  } else if (d.t === 'buy') {
+    if (buyAmmo(1)) send({ t: 'ammo' });
+  }
+}
+export function guestMessage(d) {
+  if (d.t === 'ammo') return gotAmmo();
+  if (d.t === 'roll') return shown[d.gun] && startRoll(d.gun, d.by | 0);
+  if (d.t === 'up') return workshopGo(!!d.re);
+  if (d.t === 'ride') return startRide(d.k | 0);
+  if (d.t === 'pied') return pied();
+  if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);
+  if (d.t === 'gib') {
+    const z = Z.get(d.id);
+    if (z) z.gib = String(d.k);
+    return;
+  }
+  if (d.t === 'bolt') return heardBolt(d);
+  if (d.t === 'nades') {
+    bag.nade = Math.min(4, bag.nade + 2);
+    return;
+  }
+  if (d.t === 'gift') return GUNS[d.gun] ? takeGun(d.gun) : d.gun === 'monkey' ? void (bag.monkey = 3) : 0;
+  if (d.t === 'throw') return launch(d);
+  if (d.t === 'sfx')
+    return ['lighter', 'stone', 'bell', 'zap', 'scrap', 'clang', 'equip', 'zap', 'bell'].includes(d.k) && S[d.k](my().x + 1, my().z + 1);
+  if (d.t === 'boom') {
+    fireball(new THREE.Vector3(+d.x || 0, +d.y || 0, +d.z || 0), 4);
+    S.blast(+d.x || 0, +d.z || 0);
+    return;
+  }
+  if (d.t === 'spark') return sparkRing(+d.x || 0, +d.y || 0, +d.z || 0, clamp(+d.r || 3, 1, 6));
+  if (d.t === 'scav') return scav();
+  if (d.t === 'scrap') {
+    const q = parts.find(q => q.i === d.i);
+    if (q) {
+      const s = PARTS[q.i].spots[q.s];
+      S.scrap(s[0], s[1]);
+    }
+    return;
+  }
+  if (d.t === 'roar') return S.roar(+d.x || 0, +d.z || 0, d.k | 0);
+  if (d.t === 'say') return msg(String(d.m).slice(0, 120), 4000);
+  if (d.t === 'took') {
+    roll.gun = null;
+    return;
+  }
+  if (d.t === 'shot') return shotFx(0, d.gun);
+  if (d.t === 'respawn') return respawn();
+  if (d.t === 'power') return POWERS[d.k] && gotPower(d.k);
+  if (d.t !== 's') return;
+  if (d.v !== VERSION && !guestMessage.old) {
+    guestMessage.old = true;
+    msg('You and your friend have different versions. Both press Ctrl+Shift+R', 9000);
+  }
+  if (VIA[d.via]) setTripVia(d.via);
+  setDraft(d.draft | 0);
+  if (Array.isArray(d.parts))
+    setParts(d.parts.filter(q => PARTS[q[0]] && PARTS[q[0]].spots[q[1]]).map(q => ({ i: q[0], s: q[1], got: q[2] })));
+  if (Array.isArray(d.sr)) setStashRoll(d.sr.map(n => n | 0));
+  if (d.q && Array.isArray(d.q.lan) && Array.isArray(d.q.st) && Array.isArray(d.q.w)) {
+    const w = d.q.w.filter(q => WPARTS[q.i] && WPARTS[q.i].spots[q.s]);
+    setQuest(d.q);
+    setW(w);
+  }
+  haze.on = d.hz ? 1 : 0;
+  goalText.away = !!d.aw;
+  setRigDone(!!d.rig);
+  setTunnelOpen(!!d.tn);
+  setLastWar(d.lw | 0);
+  if (DIFF[d.df]) setDiff(d.df);
+  setSkipped(d.sk | 0);
+  if (d.fn && Array.isArray(d.fn.t)) setFun(d.fn);
+  if (d.dp && Array.isArray(d.dp.f) && Array.isArray(d.dp.s)) setDeep(d.dp);
+  if (Array.isArray(d.bl) && d.bl.length === BUILDS.length) setBuilds(d.bl);
+  if (typeof d.run === 'string') setRunId(d.run.slice(0, 20));
+  if (Number.isInteger(d.area) && AREAS[d.area] && d.area !== area) {
+    for (const id of [...Z.keys()]) dropZombie(id);
+    enterArea(d.area);
+  }
+  if (d.trip > 0 && !(trip > 0)) tripSound();
+  setTrip(+d.trip || 0);
+  if (d.round !== round) {
+    setRound(d.round);
+    if (round) msg('Round ' + round);
+  }
+  const when = sentAt(d.n);
+  setOver(d.over);
+  if (Array.isArray(d.doors)) d.doors.forEach((o, i) => o && openDoor(i));
+  d.p.forEach((s, i) => {
+    const p = P[i];
+    if (i === me) {
+      const { x, y, z, yaw, pose, sh, gun, gunUp, ...rest } = s;
+      Object.assign(p, rest);
+    } else {
+      Object.assign(p, s);
+      heard(track[i], when, s.x, s.y, s.z, s.yaw);
+    }
+  });
+  if (typeof d.b === 'string' && d.area === area)
+    AREAS[area].entries.forEach((e, i) => {
+      const n = +d.b[i];
+      if (n >= 0) e.boards = n;
+    });
+  if (Array.isArray(d.dr)) setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4] })));
+  if (Array.isArray(d.pw)) [pw.double, pw.insta, pw.sale] = d.pw.map(Number);
+  const seen = new Set();
+  for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {
+    seen.add(id);
+    let zb = Z.get(id);
+    if (!zb) {
+      zb = addZombie(id, kind);
+      zb.x = x;
+      zb.z = z;
+      zb.y = y;
+    }
+    zb.rise = rise;
+    zb.down = !!(dn & 1);
+    zb.act = (dn >> 1) & 3;
+    zb.webbed = !!(dn & 8);
+    zb.lit = !!(dn & 16);
+    zb.ty = y;
+    zb.tx = x;
+    zb.tz = z;
+    zb.tyaw = yaw;
+    heard((zb.buf = zb.buf || []), when, x, y, z, yaw);
+  }
+  for (const id of [...Z.keys()]) if (!seen.has(id)) removeZombie(id);
+}
+function heardBolt(d) {
+  const v = [d.a, d.b].map(q => (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite) ? new THREE.Vector3(...q) : null));
+  if (v[0] && v[1]) bigBolt(...v);
+}
+function shotFx(i, id) {
+  const p = P[i];
+  if (id === 'cinder') {
+    const a = p.yaw;
+    flameAt(
+      new THREE.Vector3(p.x - Math.sin(a) * 0.9, p.y + 1.35, p.z - Math.cos(a) * 0.9),
+      new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)),
+    );
+  }
+  S.shot(GUNS[id] ? id : 'pistol', from(p.x, p.z, 14));
+}

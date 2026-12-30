@@ -1,0 +1,138 @@
+/* What to do now, and the guide in the menu */
+import { area, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { PARTS, partsLeft } from './draft.js';
+import { funGoal } from './funland.js';
+import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
+import { fusesGot } from './station9.js';
+
+/* ---------- what to do now ---------- */
+export function goalText(p) {
+  if (!draft) return '';
+  if (area === 0) {
+    if (quest.st[2] === 1) return 'Pick up the stone by the fireplace';
+    if (hearthNear(p) || (quest.st[1] === 2 && !quest.st[2])) return 'Search behind the fireplace in your living room';
+    if (draft === 2 && !goalText.away) {
+      if (!rigDone)
+        return partsLeft() ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5' : 'Put the machine together in the backyard';
+      return 'Step into the machine in the backyard';
+    }
+    return tunnelOpen ? 'Take the storm cellar beside your house back to the war' : 'Survive';
+  }
+  if (area === 2) {
+    if (quest.boss === 1) return 'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';
+    if (quest.st[0] === 1) return 'Take the stone in the graveyard';
+    if (quest.boss === 2) return 'The roots are gone. Go north to the front';
+    const a = [];
+    if (!quest.built)
+      a.push(
+        wLeft() ? "Find what the gunsmith's bench needs: " + (3 - wLeft()) + ' of 3' : 'Build the Lamplighter in the lumber yard office',
+      );
+    if (!quest.lit) a.push('light four lanterns: ' + quest.lan.filter(t => t > 0).length + ' of 4');
+    if (!quest.bell) a.push('ring the chapel bell');
+    const t = a.length ? a[0] : 'Start the generator in the lumber yard';
+    return t[0].toUpperCase() + t.slice(1);
+  }
+  if (area === 3) return funGoal();
+  if (quest.open) return 'Step through the gate at the dig';
+  if (quest.wake > 0) return 'Stay near the gate until it opens';
+  if (!quest.st[1]) return 'Blow open the fallen bell in the chapel with a grenade';
+  if (quest.st[1] === 1) return 'Pick up the stone by the chapel bell';
+  if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
+  if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
+  return 'Set the three stones in the gate at the dig';
+}
+/* ---------- the guide in the menu ---------- */
+export function guideSteps() {
+  const got = parts.filter(q => q.got).length,
+    d = draft,
+    front = area === 1 || lastWar === 1;
+  return [
+    ['HOME', '', 0],
+    [
+      'Choose: accept or dodge the draft',
+      'A letter opens when the game starts. Accept: you ride straight to the war woods with a free gun and one perk. Dodge: you stay home and build your own way, with three hidden gun cases on the side.',
+      d > 0,
+    ],
+    [
+      'Dodge route: scrap five things for parts',
+      'Hold the score key to see what is missing. Each part is in one of three places, picked at random every game. ' +
+        PARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + '.').join(' '),
+      d === 1 || got === 5 || goalText.away,
+      d === 2 && !goalText.away ? got + ' of 5' : '',
+    ],
+    [
+      'Dodge route: build the machine',
+      'Go to the metal frame in your backyard. Press use once to put it together, then again to step in. Everyone travels together.',
+      d === 1 || rigDone || goalText.away,
+    ],
+    ['THE WAR WOODS', '', 0],
+    [
+      'Build the Lamplighter',
+      'Three things to scrap, each in one of two places. ' +
+        WPARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + '.').join(' ') +
+        ' Then use the bench in the lumber yard office. Every player can take one.',
+      !!quest.built,
+      quest.w.length && !quest.built ? 3 - wLeft() + ' of 3' : '',
+    ],
+    [
+      'Light the four lanterns',
+      'Old lantern posts stand by the cabins, the lumber yard, the graveyard and the plane wreck. All four have to burn at the same time and each lasts ' +
+        LANTIME +
+        ' seconds, so open the fallen tree barricades first and split up.',
+      !!quest.lit,
+    ],
+    [
+      'Ring the chapel bell',
+      'The woods chapel is in the far west. Buy the doors and pull the rope by the entrance. It brings a crowd.',
+      !!quest.bell,
+    ],
+    [
+      'Light up the lumber yard',
+      'With the lanterns lit and the bell rung, the big green generator next to the mill will start. The floodlights wake him up.',
+      !!quest.power,
+    ],
+    [
+      'Kill the Gatekeeper',
+      'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north open and he leaves the Stone of Ash.',
+      quest.boss === 2 && quest.st[0] === 2,
+    ],
+    ['THE FRONT', '', 0],
+    [
+      'Break the bell',
+      'Go through the west trench to the ruined chapel. The bell lies in the corner by the side door. Throw a grenade at it and pick up the Stone of Iron.',
+      quest.st[1] === 2,
+    ],
+    [
+      'Side job: Station Nine',
+      'Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',
+      !!deep.p,
+      deep.p ? '' : fusesGot() + ' of 3',
+    ],
+    [
+      'Go home for the last stone',
+      'Clear the tunnel for 1000 points, in the camp at the front or under the graveyard crypt. Search the fireplace in your living room, then pick up the Stone of Hearth. The storm cellar beside the house takes you back.',
+      quest.st[2] === 2,
+    ],
+    [
+      'Wake the gate',
+      "Fight through no man's land to the dig, north of it. Set the stones, then hold out near the gate for " +
+        WAKETIME +
+        ' seconds. It only moves while somebody stands close.',
+      !!quest.open,
+    ],
+    ['HOLLOW PINES FUNLAND', '', 0],
+    [
+      'Collect the seven tickets',
+      'Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',
+      fun.t.every(Boolean),
+      fun.t.filter(Boolean).length + ' of 7',
+    ],
+    ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
+    [
+      'See the show',
+      'With all seven tickets found, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. He throws exploding pies, so keep moving. Beat him for the Jester cannon.',
+      fun.s === 2,
+    ],
+    ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],
+  ];
+}

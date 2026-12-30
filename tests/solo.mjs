@@ -1,0 +1,92 @@
+/* One player, every mechanic once. node tests/solo.mjs [folder of another build to test] */
+import path from 'node:path';
+import { ROOT, serve, browser, open, run, checks } from './lib/harness.mjs';
+const web = await serve(path.resolve(process.argv[2] || ROOT)), b = await browser(), { p, errors } = await open(b, web.url, { wait: 9000 });
+const R = (f, a) => run(p, f, a), wait = ms => p.waitForTimeout(ms), t = checks('Solo run');
+const until = async (f, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; ) { if (await R(f)) return true; await wait(80); } return false; };
+
+/* every map draws */
+await R(() => { $('pname').value = 'Tester'; begin(0); paused = false; $('menu').hidden = true; audioStart(); P[0].god = true; between = 1e9; });
+t.ok('the game starts and the draft letter is up', await until(() => running && !$('draft').hidden));
+for (let i = 0; i < 4; i++) {
+  const calls = await R(async i => { setArea(i); place(); await new Promise(r => setTimeout(r, 900)); renderer.info.autoReset = false; renderer.info.reset(); render(0.016); const c = renderer.info.render.calls; renderer.info.autoReset = true; return c; }, i);
+  t.ok('map ' + i + ' draws', calls > 60, calls);
+}
+await R(() => { setArea(0); place(); renderer.render = () => {}; });
+
+/* guns */
+const guns = await R(async () => {
+  const out = [], base = 9e4;
+  for (const up of [0, 1]) for (const id of Object.keys(GUNS)) {
+    for (const k of [...Z.keys()]) dropZombie(k);
+    slots = [ammo(id, up)]; equip(0); mv.swapT = 0; fx.reload = 0; my().x = 3; my().z = -12; my().y = 0; my().yaw = 0; my().pitch = 0; P[0].perks = 0;
+    const dist = W().flame ? 3 : 5, hp = 1e6;
+    for (let i = 0; i < 3; i++) { const z = addZombie(base + i); z.x = z.tx = 3; z.z = z.tz = -12 - dist - i * 0.9; z.hp = z.max = hp; z.speed = 0.001; }
+    await new Promise(r => setTimeout(r, 40));
+    my().x = 3; my().z = -12; my().yaw = 0; my().pitch = 0; mv.ads = 1; update(0.001); render(0.001);
+    const before = gunS.mag; shoot();
+    if (W().launcher) await new Promise(r => setTimeout(r, 700));
+    const hurt = [...Z.values()].reduce((n, z) => n + hp - z.hp, 0) + (3 - Z.size) * hp;
+    out.push([id + (up ? ' upgraded' : ''), before - gunS.mag, hurt > 0]);
+  }
+  for (const k of [...Z.keys()]) dropZombie(k);
+  return out;
+});
+t.ok('27 guns, plain and upgraded, all use ammo', guns.length === 54 && guns.every(g => g[1] === 1), guns.filter(g => g[1] !== 1));
+t.ok('all of them hurt zombies', guns.every(g => g[2]), guns.filter(g => !g[2]).map(g => g[0]));
+t.ok('reloading fills the magazine', await R(async () => { slots = [ammo('rifle')]; equip(0); mv.swapT = 0; gunS.mag = 3; reload(); const on = fx.reload > 0; for (let i = 0; i < 80; i++) update(0.05); return on && gunS.mag === W().mag; }));
+t.ok('two guns, three with Pack Mule', await R(() => { P[0].perks = 0; slots = [ammo('pistol')]; takeGun('smg'); takeGun('rifle'); const a = slots.length; P[0].perks = MULE; takeGun('lmg'); const c = slots.length; return a === 2 && c === 3; }));
+
+/* moving */
+const move = await R(() => {
+  const p = my(), o = {}; slots = [ammo('pistol')]; equip(0); P[0].perks = 0; setArea(0); place(); p.x = 3; p.z = -24; p.yaw = Math.PI / 2; paused = false; mv.vx = mv.vz = 0; mv.stam = 100; mv.tired = false;
+  const step = (n, dt = 0.02) => { for (let i = 0; i < n; i++) update(dt); };
+  keys.forward = true; step(40); const x1 = p.x; o.walk = Math.hypot(mv.vx, mv.vz); keys.sprint = true; step(50); o.run = Math.hypot(mv.vx, mv.vz); o.stamina = mv.stam < 100; crouch(); o.slide = mv.slide > 0; step(60);
+  mv.wantJump = true; step(1); o.jump = mv.air; step(6); mv.wantJump = true; step(1); o.double = mv.jumps === 2; step(140); o.landed = !mv.air; mv.cool = 0; mv.stance = 0; step(20); diveDown(); diveUp(); o.dive = mv.dive > 0; step(80); keys.sprint = keys.forward = false; step(30);
+  mv.stance = 0; crouch(); step(2); o.crouch = p.pose === 3; prone(); step(2); o.prone = p.pose === 4; prone(); step(20); o.moved = Math.abs(p.x - x1) > 3; return o;
+});
+t.ok('walk, sprint, stamina, slide, jump, double jump, dive, crouch, prone', move.walk > 4 && move.run > 6.5 && ['stamina', 'slide', 'jump', 'double', 'landed', 'dive', 'crouch', 'prone', 'moved'].every(k => move[k]), move);
+
+/* zombies */
+const kinds = await R(async () => { const o = []; for (let k = 0; k < 6; k++) { const z = addZombie(8e4 + k, k); z.x = z.tx = 3 + k; z.z = z.tz = -30; z.hp = z.max = 1000; z.speed = 1; } await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 5; i++) render(0.02); for (let k = 0; k < 6; k++) { const z = Z.get(8e4 + k); o.push(!!(z && z.c.b)); hitZ(z, 1e9, P[0], 50); for (let i = 0; i < 14 && Z.has(z.id); i++) hitZ(z, 1e9, P[0], 50); o.push(!Z.has(z.id)); } return o; });
+t.ok('all six kinds get a body and can die', kinds.every(Boolean), kinds);
+t.ok('zombies spawn, walk in and hit you', await R(async () => { for (const k of [...Z.keys()]) dropZombie(k); draft = 2; setParts(PARTS.map((q, i) => ({ i, s: 0, got: 0 }))); place(); round = 6; flow([P[0]]); let n = 0; for (let i = 0; i < 20; i++) n += spawnZombie() ? 1 : 0; const ways = new Set([...Z.values()].map(z => z.st)); for (const k of [...Z.keys()]) dropZombie(k); P[0].god = false; P[0].hp = 100; P[0].safe = 0; const z = addZombie(7e5, 0); z.x = my().x + 0.7; z.z = my().z; z.speed = 1; z.hp = 100; for (let i = 0; i < 40; i++) hostStep(0.05); const hp = P[0].hp; P[0].god = true; P[0].hp = 100; for (const k of [...Z.keys()]) dropZombie(k); return n >= 15 && ways.size > 1 && hp < 100; }));
+
+/* rounds, dying, coming back */
+t.ok('a round ends and the next begins', await R(() => { toSpawn = 0; round = 3; between = 0.05; for (let i = 0; i < 4; i++) hostStep(0.05); const ok = round === 4 && toSpawn > 0; toSpawn = 0; between = 1e9; return ok; }));
+t.ok('going down, bleeding out, and the same round again', await R(() => { for (const k of [...Z.keys()]) dropZombie(k); P[0].god = false; P[0].perks = 0; hurt(0, 999); const down = P[0].down; for (let i = 0; i < 700 && !over; i++) hostStep(0.05); const o = over; for (let i = 0; i < 220 && over; i++) hostStep(0.05); const ok = down && o && !over && round === 3 && !P[0].dead; P[0].god = true; between = 1e9; toSpawn = 0; return ok; }));
+t.ok("Medic's Lager gets you up alone", await R(() => { P[0].god = false; P[0].perks = BEER; P[0].order = [3]; P[0].safe = 0; hurt(0, 999); for (let i = 0; i < 140; i++) hostStep(0.05); const ok = !P[0].down && !(P[0].perks & BEER); P[0].god = true; P[0].hp = 100; return ok; }));
+
+/* buying */
+const buy = await R(() => {
+  const o = {}, p = P[0];
+  for (let a = 0; a < 4; a++) { setArea(a); for (const k of AREAS[a].perks || []) { p.perks = 0; p.order = []; p.points = 9999; p.x = k.x; p.z = k.z; buyPerk(0); o['perk ' + k.i] = !!(p.perks & (1 << k.i)); } for (const g of AREAS[a].guns) { p.x = g.x; p.z = g.z; p.points = 9999; slots = [ammo('pistol')]; buyWall(0, false); (o.wall = o.wall || []).push(slots.some(s => s.id === g.id)); } }
+  setArea(0); p.x = BOX.x; p.z = BOX.z; p.points = 2000; const id = buyBox(0, []); o.box = !!id && p.points === 1050; roll.gun = null; p.x = CRATE.x; p.z = CRATE.z; o.ammo = buyAmmo(0) && p.points === 800;
+  const d = DOORS.findIndex(d => d.area === 0); p.x = DOORS[d].x; p.z = DOORS[d].z + 0.6; p.points = 9999; buyDoor(0); o.door = DOORS[d].open; return o;
+});
+t.ok('13 perk machines, every wall gun, box, ammo and doors sell', Object.keys(buy).filter(k => k.startsWith('perk')).length === 13 && Object.values(buy).flat().every(Boolean), buy);
+t.ok('the workshop upgrades a gun', await R(() => { setArea(1); const p = P[0]; p.x = UPBENCH[0]; p.z = UPBENCH[1] + 0.9; p.points = 6000; slots = [ammo('smg')]; equip(0); mv.swapT = 0; useWorkshop(); for (let i = 0; i < 80; i++) workshopTick(0.05); const ok = !!gunS.up && W().name === UPNAMES.smg && p.points === 1000; setArea(0); return ok; }));
+const powers = await R(() => { const o = {}; for (const k in POWERS) { place(); flow([P[0]]); dropLeft = 9; addDrop(my().x, my().z, k); o[k] = drops.length === 1; hostStep(0.05); o[k] = o[k] && drops.length === 0; } return o; });
+t.ok('all six power ups can be picked up', Object.values(powers).length === 6 && Object.values(powers).every(Boolean), powers);
+
+/* the dodge route */
+const dodge = await R(async () => {
+  const o = {}, p = P[0]; draft = 0; $('draft').hidden = false; choose(2); between = 1e9; o.parts = parts.length === 5;
+  for (const q of parts) { p.x = PARTS[q.i].spots[q.s][0]; p.z = PARTS[q.i].spots[q.s][1]; takePart(0); } o.found = partsLeft() === 0; p.x = RIG.x; p.z = RIG.z + 0.5; useRig(0); o.built = rigDone; p.x = TRUCK.x; p.z = TRUCK.z; p.points = 9999; rideTruck(0); o.truckLocked = !(trip > 0);
+  for (const i of [0, 1, 2]) { p.x = STASH[i].x; p.z = STASH[i].z; o['case' + i] = stashNear(p) === i; }
+  p.x = RIG.x; p.z = RIG.z + 0.5; useRig(0); o.leaves = trip > 0; for (let i = 0; i < 80 && trip > 0; i++) hostStep(0.05); o.woods = area === 2; return o;
+});
+t.ok('dodge: five parts, teleporter, truck locked, gun cases, travel', Object.values(dodge).every(Boolean), dodge);
+
+/* throwing, knife, shield */
+t.ok('grenade, monkey bomb, knife and shield bash', await R(async () => { const p = my(); setArea(0); place(); bag.nade = 2; bag.monkey = 3; throwIt('nade'); await new Promise(r => setTimeout(r, 250)); mv.throwT = 0; throwIt('monkey'); await new Promise(r => setTimeout(r, 250)); const n = bag.nade === 1 && bag.monkey === 2 && thrown.length === 2; const z = addZombie(7e4); const at = () => { z.x = p.x - Math.sin(p.yaw) * 1.1; z.z = p.z - Math.cos(p.yaw) * 1.1; z.y = p.y; }; z.hp = z.max = 9999; z.speed = 0.001; at(); mv.melee = 0; mv.throwT = 0; melee(); const a = z.hp; p.shield = 100; p.sh = true; at(); bash(); const ok = n && a < 9999 && z.hp < a; p.sh = false; dropZombie(z.id); return ok || [n, a, z.hp, thrown.length]; }) === true);
+
+/* the mod menu and the screens */
+const mods = await R(() => { openMods(); const l = [...$('modlist').children]; const n = l.length; for (const b of l) if (/^(\+|Max|Open|Build|Fog|Kill|Find|Get all|Drop)/.test(b.textContent)) b.click(); closeMods(); paused = false; modOpen = false; return n; });
+t.ok('mod menu', mods >= 27 + 20, mods);
+t.ok('guide, notes, settings, map and score screens open', await R(async () => { showGuide(true); const a = $('guidelist').children.length > 10; showGuide(false); showNotes(true); const c = $('notelist').children.length > 10; showNotes(false); showSettings(true); const d = $('binds').children.length > 40; showSettings(false); mapOpen = false; toggleMap(); await new Promise(r => setTimeout(r, 700)); const e = mapOpen; toggleMap(); keys.score = true; boardTickS.t = 0; boardTick(); const f = !$('board').hidden; keys.score = false; return a && c && d && e && f; }));
+t.ok('saved settings keep their names', await R(() => { round = 5; saveRun(); saveCfg(); applyGfx(); showNotes(true); showNotes(false); $('diff').onchange({ target: { value: 'normal' } }); $('perkrule').onchange({ target: { value: 'last' } }); return ['dn-name', 'dn-controls', 'dn-gfx', 'dn-diff', 'dn-perkrule', 'dn-runs', 'dn-seen'].every(k => localStorage.getItem(k) !== null); }));
+await wait(800);
+t.ok('clean console', !errors.length, errors);
+t.end();
+await b.close(); web.close();

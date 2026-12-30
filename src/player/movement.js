@@ -1,0 +1,282 @@
+/* Stances, slides, dives, climbing and being shoved */
+import { S } from '../audio/sounds.js';
+import { clamp } from '../core/math.js';
+import { Z, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls } from '../core/state.js';
+import { BLAST } from '../data/perks.js';
+import { BRUTE, CRAWLER } from '../data/zombies.js';
+import { send } from '../net/send.js';
+import { hurt } from './players.js';
+import { slamBlast } from './powers.js';
+import { STEP, TOO_HIGH, collide, groundAt, topAt } from '../world/collision.js';
+import { LADDERS } from '../world/doors.js';
+import { doBump } from '../zombies/damage.js';
+
+/* sliding and sprint diving plow through; running only brushes past */
+export function contact(p, dt) {
+  if (p.down || p.dead || mv.mantle) {
+    mv.kx = mv.kz = 0;
+    return;
+  }
+  let sx = 0,
+    sz = 0;
+  for (const z of Z.values()) {
+    const dx = p.x - z.x,
+      dz = p.z - z.z,
+      d = Math.hypot(dx, dz);
+    if (Math.abs(z.y - p.y) > 1.2) continue;
+    const kind = mv.slide > 0 ? 'slide' : mv.dive > 0 && mv.charge ? 'dive' : null;
+    if (kind) {
+      if (d < 1.15 && !z.down && !mv.bumped.has(z.id)) {
+        mv.bumped.add(z.id);
+        z.flinch = 1;
+        S.ram();
+        doBump(z, kind);
+      }
+    } else if (!z.down && !z.st && d < 0.86 && d > 0.01) {
+      const w = ((z.kind >= BRUTE ? 3 : z.kind === CRAWLER ? 0.35 : 1) * (0.86 - d)) / 0.86;
+      sx += (dx / d) * w;
+      sz += (dz / d) * w;
+    }
+  }
+  /* bodies lean on you: one is a nudge, a crowd walks you backwards */
+  const f = Math.hypot(sx, sz);
+  if (f > 0.01) {
+    const v = (Math.min(2.2, f * 2.7) * dt) / f;
+    p.x += sx * v;
+    p.z += sz * v;
+    collide(p, 0.4);
+  }
+  if (Math.abs(mv.kx || 0) + Math.abs(mv.kz || 0) > 0.05) {
+    p.x += mv.kx * dt;
+    p.z += mv.kz * dt;
+    mv.kx *= Math.exp(-dt * 7);
+    mv.kz *= Math.exp(-dt * 7);
+    collide(p, 0.4);
+  }
+}
+export const spend = n => {
+  mv.stam = Math.max(0, mv.stam - n);
+  mv.rest = 0.8;
+  if (!mv.stam) mv.tired = true;
+};
+/* crouch (C): slides if sprinting. lie down (Z): toggles prone */
+export function crouch() {
+  const p = my();
+  if (paused || p.down || p.dead || mv.slide > 0 || mv.dive > 0) return;
+  if (mv.air) {
+    mv.queued = true;
+    return;
+  } /* slide the moment we land */
+  if (mv.sprint && p.y === 0 && Math.hypot(mv.vx, mv.vz) >= 5) return startMove('slide');
+  mv.stance = mv.stance === 1 ? 0 : 1;
+}
+export function diveDown() {
+  if (paused) return;
+  if (mv.air) {
+    startMove('dive');
+    mv.hold = -1;
+    return;
+  }
+  mv.hold = 0;
+}
+export function diveUp() {
+  if (mv.hold >= 0 && mv.hold < 0.25) {
+    if (mv.stance === 2) mv.stance = 0;
+    else if (Math.hypot(mv.vx, mv.vz) >= 2) startMove('dive');
+    else prone();
+  }
+  mv.hold = -1;
+}
+export function diveTick(dt) {
+  if (paused) {
+    mv.hold = -1;
+    return;
+  }
+  if (mv.hold >= 0) {
+    mv.hold += dt;
+    if (mv.hold >= 0.25) {
+      mv.hold = -1;
+      mv.slide = 0;
+      prone();
+    }
+  }
+}
+export function prone() {
+  const p = my();
+  if (paused || p.down || p.dead || mv.slide > 0 || mv.dive > 0 || mv.air) return;
+  mv.stance = mv.stance === 2 ? 0 : 2;
+}
+function startMove(type, landing) {
+  const p = my();
+  if (type === 'dive' && mv.air && mv.jumps === 2 && mv.dive <= 0 && !paused && !p.down && !p.dead) {
+    /* slam: dive out of a double jump */
+    const v = Math.hypot(mv.vx, mv.vz);
+    mv.dx = v ? mv.vx / v : 0;
+    mv.dz = v ? mv.vz / v : 0;
+    mv.dive = 0.9;
+    mv.slam = true;
+    mv.charge = false;
+    mv.stance = 0;
+    setJumpV(-16);
+    spend(15);
+    S.swing();
+    return;
+  }
+  if (landing) mv.cool = 0;
+  mv.charge = type === 'dive' && mv.sprint;
+  if (paused || p.down || p.dead || mv.cool > 0 || mv.slide > 0 || mv.dive > 0) return;
+  const speed = Math.hypot(mv.vx, mv.vz);
+  if (speed < (type === 'slide' && !landing ? 5 : 2) || mv.air || mv.tired || mv.stance === 2) return;
+  mv.bumped.clear();
+  spend(type === 'slide' ? 15 : 22);
+  mv.stance = type === 'slide' ? 1 : 0;
+  mv.dx = mv.vx / speed;
+  mv.dz = mv.vz / speed;
+  if (type === 'slide') {
+    mv.slide = 0.75;
+    S.slide();
+  } else {
+    mv.dive = 0.9;
+    setJumpV(4.8);
+    S.jump();
+  }
+}
+function startMantle(p, x, y, z) {
+  mv.mantle = { t: 0, dur: 0.28 + Math.max(0, y - p.y) * 0.09, x0: p.x, y0: p.y, z0: p.z, x, y, z };
+  mv.vx = mv.vz = 0;
+  setJumpV(0);
+  mv.dive = mv.slide = 0;
+  mv.slam = false;
+  mv.stance = 0;
+  S.step(true);
+}
+function tryMantle(p) {
+  const fx = -Math.sin(p.yaw),
+    fz = -Math.cos(p.yaw);
+  for (const d of [0.6, 0.9, 1.2]) {
+    const x = p.x + fx * d,
+      z = p.z + fz * d,
+      w = topAt(x, z, p.y + 3.6);
+    if (!w || w.noClimb || w.h > TOO_HIGH || w.h <= p.y + STEP) continue;
+    if (w.h > p.y + 2.3) return false;
+    const spot = { x: x + fx * 0.15, y: w.h, z: z + fz * 0.15 },
+      sx = spot.x,
+      sz = spot.z;
+    collide(spot, 0.35);
+    if (Math.hypot(spot.x - sx, spot.z - sz) > 0.3) continue;
+    startMantle(p, spot.x, w.h, spot.z);
+    return true;
+  }
+  return false;
+}
+function land(p) {
+  const v = -jumpV,
+    boomLand = mv.slam || (mv.dive > 0 && v > 4);
+  if (v > 3) {
+    mv.dip = Math.min(0.25, v * 0.03);
+    S.land(0.5);
+  }
+  if (mv.dive > 0) {
+    mv.dive = 0;
+    mv.stance = 2;
+    mv.cool = 0.6;
+    mv.dip = 0.25;
+    S.land(1);
+  }
+  if (mv.slam) {
+    mv.slam = false;
+    mv.dip = 0.45;
+    S.slam();
+  } else if (v > 9.5 && !has(BLAST)) {
+    const d = Math.round((v - 9.5) * 9);
+    mv.dip = 0.4;
+    S.land(1.6);
+    if (isHost) hurt(me, d);
+    else send({ t: 'fall', d });
+  }
+  if (boomLand && has(BLAST)) {
+    send({ t: 'slam' });
+    if (isHost) slamBlast(me);
+  }
+  setJumpV(0);
+  mv.jumps = 0;
+  mv.air = false;
+  if (mv.queued) {
+    mv.queued = false;
+    startMove('slide', true);
+  }
+}
+/* everything vertical: ladders, mantling, gravity, stairs */
+export function climb(p, dt, up, mz, len) {
+  if (!up) {
+    mv.mantle = null;
+  }
+  const m = mv.mantle;
+  if (m) {
+    m.t += dt;
+    const k = Math.min(1, m.t / m.dur),
+      ky = Math.min(1, k / 0.7),
+      kf = clamp((k - 0.45) / 0.55, 0, 1);
+    p.y = m.y0 + (m.y - m.y0) * ky * (2 - ky);
+    p.x = m.x0 + (m.x - m.x0) * kf;
+    p.z = m.z0 + (m.z - m.z0) * kf;
+    mv.vx = mv.vz = 0;
+    mv.air = true;
+    if (k >= 1) {
+      mv.mantle = null;
+      mv.air = false;
+      mv.jumps = 0;
+      if (mz < -0.3) {
+        mv.vx = -Math.sin(p.yaw) * 6;
+        mv.vz = -Math.cos(p.yaw) * 6;
+      }
+      if (mv.queued) {
+        mv.queued = false;
+        startMove('slide', true);
+      }
+    }
+    return;
+  }
+  const lad = up && !paused && LADDERS.find(l => Math.hypot(p.x - l.x, p.z - l.z) < 0.75 && p.y < l.top);
+  if (lad && jumpV <= 0) {
+    const facing = Math.sin(p.yaw) * lad.nx + Math.cos(p.yaw) * lad.nz > 0.3;
+    if (facing && (mz < -0.3 || (p.y > 0.05 && len < 0.2) || (p.y > 0.05 && mz > 0.3))) {
+      p.y = Math.max(0, p.y + (mz < -0.3 ? 3.2 : mz > 0.3 ? -3.2 : 0) * dt);
+      setJumpV(0);
+      mv.vx = mv.vz = 0;
+      mv.air = p.y > 0.05;
+      mv.jumps = 1;
+      p.x = lad.x;
+      p.z = lad.z;
+      if (p.y >= lad.top - 0.3) {
+        p.y = lad.top - 0.3;
+        startMantle(p, lad.x - lad.nx * 0.9, lad.top, lad.z - lad.nz * 0.9);
+      }
+      return;
+    }
+  }
+  if (mv.air && up && !paused && jumpV < 4 && (mz < -0.3 || keys.jump) && !mv.slam && tryMantle(p)) return;
+  const g = groundAt(p, 0.32);
+  if (!mv.air && jumpV <= 0 && p.y - g <= STEP) {
+    if (g > p.y) mv.step -= g - p.y;
+    p.y = g;
+    setJumpV(0);
+    return;
+  }
+  mv.air = true;
+  setJumpV(jumpV - 16 * dt);
+  p.y += jumpV * dt;
+  if (jumpV > 0) {
+    for (const w of walls)
+      if (w.y0 > 0 && p.y + 1.7 > w.y0 && p.y + 1.7 < w.y0 + 0.6 && p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1) {
+        p.y = w.y0 - 1.7;
+        setJumpV(0);
+      }
+  } else {
+    const floor = groundAt(p, 0.32);
+    if (p.y <= floor) {
+      p.y = floor;
+      land(p);
+    }
+  }
+}

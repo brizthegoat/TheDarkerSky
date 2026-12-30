@@ -1,0 +1,329 @@
+/* The map building kit: boxes, floors, colliders, and merging it all at the end */
+import { THREE } from '../core/lib.js';
+import { AREAS, setWalls, walls } from '../core/state.js';
+import { M } from '../render/materials.js';
+import { scene } from '../render/renderer.js';
+import { boardMesh } from './boards.js';
+
+export let building = null;
+export function beginArea(o) {
+  building = Object.assign({ group: new THREE.Group(), walls: [], lamps: [], fires: [], ticks: [] }, o);
+  AREAS.push(building);
+  root = building.group;
+  setWalls(building.walls);
+}
+/* glue still pieces together by material and by 24 m tile, so a detailed map stays cheap to draw */
+/* nothing floats: a lantern either stands on something, hangs from what is above it, or gets a wall bracket or a pole */
+function hangLanterns(list, all) {
+  const soft_ = new Set([M.needles, M.tuft, M.deadTuft, M.glass].filter(Boolean)),
+    rc = new THREE.Raycaster(),
+    o = new THREE.Vector3(),
+    d = new THREE.Vector3(),
+    c = new THREE.Vector3();
+  const near_ = (x, y, z) =>
+    all.filter(m => {
+      if (soft_.has(m.material) || m.material.transparent) return false;
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
+      return c.distanceTo(o.set(x, y, z)) < m.geometry.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() + 3;
+    });
+  const hit = (ms, x, y, z, a, b, e, far) => {
+    rc.set(o.set(x, y, z), d.set(a, b, e));
+    rc.near = 0;
+    rc.far = far;
+    const h = rc.intersectObjects(ms, false)[0];
+    return h ? h.distance : -1;
+  };
+  for (const [x, y, z] of list) {
+    const ms = near_(x, y, z);
+    if (y < 0.3 || hit(ms, x, y - 0.145, z, 0, -1, 0, 0.2) >= 0) continue;
+    const u = hit(ms, x, y + 0.2, z, 0, 1, 0, 1.7);
+    const ring_ = () => {
+      const t = put(new THREE.TorusGeometry(0.07, 0.008, 6, 14), M.black, x, y + 0.21, z);
+      t.castShadow = false;
+    };
+    if (u >= 0) {
+      ring_();
+      rod(x, y + 0.27, z, x, y + 0.2 + u, z, 0.01, M.black);
+      continue;
+    }
+    let best = null;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        q = hit(ms, x + Math.cos(a) * 0.13, y + 0.3, z + Math.sin(a) * 0.13, Math.cos(a), 0, Math.sin(a), 1.5);
+      if (q >= 0 && (!best || q < best[1])) best = [a, q];
+    }
+    ring_();
+    if (best) {
+      const [a, q] = best,
+        ex = x + Math.cos(a) * (q + 0.13),
+        ez = z + Math.sin(a) * (q + 0.13);
+      rod(x, y + 0.29, z, ex, y + 0.34, ez, 0.018, M.black);
+      rod(x + Math.cos(a) * q * 0.45, y + 0.31, z + Math.sin(a) * q * 0.45, ex, y + 0.02, ez, 0.013, M.black);
+    } else {
+      const px = x + 0.42;
+      rod(px, 0, z, px, y + 0.55, z, 0.045, M.dark);
+      rod(px + 0.05, y + 0.46, z, x - 0.05, y + 0.4, z, 0.03, M.dark);
+      rod(px, y + 0.12, z, x + 0.14, y + 0.42, z, 0.02, M.dark);
+      rod(x, y + 0.27, z, x, y + 0.4, z, 0.01, M.black);
+    }
+  }
+}
+/* things that move as one piece get drawn as one piece: joins the loose meshes directly inside each group, by material */
+export function bake(g) {
+  for (const c of [...g.children]) if (!c.isMesh && !c.isSprite && c.children.length) bake(c);
+  const bins = new Map();
+  for (const m of g.children) {
+    if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || m.children.length || !m.visible || m.name || Array.isArray(m.material))
+      continue;
+    const k = m.material.uuid + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(m);
+  }
+  const v = new THREE.Vector3(),
+    nm = new THREE.Matrix3();
+  for (const l of bins.values()) {
+    if (l.length < 2) continue;
+    const P_ = [],
+      N_ = [],
+      U_ = [],
+      I_ = [];
+    for (const m of l) {
+      m.updateMatrix();
+      nm.getNormalMatrix(m.matrix);
+      const a = m.geometry.attributes,
+        b = P_.length / 3;
+      for (let i = 0; i < a.position.count; i++) {
+        v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrix);
+        P_.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize();
+        N_.push(v.x, v.y, v.z);
+        U_.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0);
+      }
+      if (m.geometry.index) for (const i of m.geometry.index.array) I_.push(i + b);
+      else for (let i = 0; i < a.position.count; i++) I_.push(i + b);
+      g.remove(m);
+    }
+    const q = new THREE.BufferGeometry();
+    q.setAttribute('position', new THREE.Float32BufferAttribute(P_, 3));
+    q.setAttribute('normal', new THREE.Float32BufferAttribute(N_, 3));
+    q.setAttribute('uv', new THREE.Float32BufferAttribute(U_, 2));
+    q.setIndex(I_);
+    const o = new THREE.Mesh(q, l[0].material);
+    o.castShadow = l[0].castShadow;
+    o.receiveShadow = l[0].receiveShadow;
+    g.add(o);
+  }
+  return g;
+}
+export function endArea() {
+  const g = building.group,
+    bins = new Map(),
+    nm = new THREE.Matrix3(),
+    v = new THREE.Vector3();
+  g.updateMatrixWorld(true);
+  /* remember flat pieces near the ground: footsteps look them up */
+  const bb = new THREE.Box3(),
+    floors = (building.floors = []);
+  const find = () => {
+    const l = [];
+    (function walk(o) {
+      if (o.userData.live) return;
+      if (o.isMesh) l.push(o);
+      o.children.forEach(walk);
+    })(g);
+    return l;
+  };
+  if (building.lan) {
+    hangLanterns(building.lan, find());
+    g.updateMatrixWorld(true);
+  }
+  const found = find();
+  for (const o of found) {
+    const sf = o.material.userData.surf;
+    if (sf) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      const w = bb.max.x - bb.min.x,
+        d = bb.max.z - bb.min.z;
+      if (bb.max.y < 0.4 && bb.max.y > -0.05 && bb.max.y - bb.min.y < 0.35 && w * d > 0.35 && w > 0.28 && d > 0.28 && w * d < 3000)
+        floors.push([bb.min.x, bb.max.x, bb.min.z, bb.max.z, bb.max.y, sf]);
+    }
+    v.setFromMatrixPosition(o.matrixWorld);
+    const k = o.material.uuid + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + Math.floor(v.x / 36) + ',' + Math.floor(v.z / 36);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(o);
+  }
+  for (const list of bins.values()) {
+    let nv = 0,
+      ni = 0;
+    for (const o of list) {
+      const a = o.geometry;
+      nv += a.attributes.position.count;
+      ni += a.index ? a.index.count : a.attributes.position.count;
+    }
+    const pos = new Float32Array(nv * 3),
+      nor = new Float32Array(nv * 3),
+      uv = new Float32Array(nv * 2),
+      idx = new Uint32Array(ni);
+    let pv = 0,
+      pi = 0;
+    for (const o of list) {
+      const a = o.geometry,
+        p = a.attributes.position,
+        n = a.attributes.normal,
+        u = a.attributes.uv;
+      nm.getNormalMatrix(o.matrixWorld);
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i)
+          .applyMatrix4(o.matrixWorld)
+          .toArray(pos, (pv + i) * 3);
+        v.fromBufferAttribute(n, i)
+          .applyMatrix3(nm)
+          .normalize()
+          .toArray(nor, (pv + i) * 3);
+        if (u) {
+          uv[(pv + i) * 2] = u.getX(i);
+          uv[(pv + i) * 2 + 1] = u.getY(i);
+        }
+      }
+      if (a.index) for (let i = 0; i < a.index.count; i++) idx[pi++] = a.index.getX(i) + pv;
+      else for (let i = 0; i < p.count; i++) idx[pi++] = i + pv;
+      pv += p.count;
+      o.parent.remove(o);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const b = new THREE.Mesh(geo, list[0].material);
+    b.castShadow = list[0].castShadow;
+    b.receiveShadow = list[0].receiveShadow;
+    b.matrixAutoUpdate = false;
+    geo.computeBoundingSphere();
+    b.userData.cx = geo.boundingSphere.center.x;
+    b.userData.cz = geo.boundingSphere.center.z;
+    b.userData.cr = geo.boundingSphere.radius;
+    (building.chunks = building.chunks || []).push(b);
+    g.add(b);
+  }
+  boardMesh(building);
+  g.visible = false;
+  scene.add(g);
+  building = null;
+  root = scene;
+}
+/* ---------- building blocks ---------- */
+/* textures repeat every couple of meters instead of stretching across a whole face */
+function tile(geo, w, h, d, s) {
+  const uv = geo.attributes.uv,
+    dim = [
+      [d, h],
+      [d, h],
+      [w, d],
+      [w, d],
+      [w, h],
+      [w, h],
+    ];
+  for (let f = 0; f < 6; f++)
+    for (let i = 0; i < 4; i++) {
+      const k = f * 4 + i;
+      uv.setXY(k, (uv.getX(k) * dim[f][0]) / s, (uv.getY(k) * dim[f][1]) / s);
+    }
+}
+export function put(geo, m, x, y, z, parent) {
+  const b = new THREE.Mesh(geo, m);
+  b.position.set(x, y, z);
+  if (building) b.castShadow = b.receiveShadow = true;
+  (parent || root).add(b);
+  return b;
+}
+export const box = (w, h, d, m, x, y, z, parent) => {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  if (m.map && building) tile(geo, w, h, d, 2.2);
+  return put(geo, m, x, y, z, parent);
+};
+export const soft = (w, h, d, m, x, y, z, parent, r) =>
+  put(new THREE.RoundedBoxGeometry(w, h, d, 2, r || Math.min(w, h, d) * 0.22), m, x, y, z, parent);
+export const cyl = (r0, r1, h, m, x, y, z, parent, seg) => put(new THREE.CylinderGeometry(r0, r1, h, seg || 12), m, x, y, z, parent);
+export const orb = (r, m, x, y, z, parent, sy) => {
+  const b = put(new THREE.SphereGeometry(r, 12, 9), m, x, y, z, parent);
+  if (sy) b.scale.y = sy;
+  return b;
+};
+/* a rod between two points */
+export function rod(ax, ay, az, bx, by, bz, r, m, parent) {
+  const d = new THREE.Vector3(bx - ax, by - ay, bz - az),
+    l = d.length(),
+    b = put(new THREE.CylinderGeometry(r, r, l, 6), m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, parent);
+  b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return b;
+}
+export const group = (x, z, ry, y) => {
+  const g = new THREE.Group();
+  g.position.set(x, y || 0, z);
+  g.rotation.y = ry || 0;
+  root.add(g);
+  return g;
+};
+/* extruded side profile: pts are [along, up] */
+export function profile(pts, width, m, parent, bevel) {
+  const s = new THREE.Shape();
+  pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
+  const b = bevel === undefined ? 0.06 : bevel;
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: width - 2 * b,
+    bevelEnabled: b > 0,
+    bevelSize: b,
+    bevelThickness: b,
+    bevelSegments: 2,
+    curveSegments: 4,
+  });
+  g.translate(0, 0, -(width - 2 * b) / 2);
+  return put(g, m, 0, 0, 0, parent);
+}
+/* colliders: axis aligned boxes: x0 x1 z0 z1, bottom y0, top h. shot = height that stops bullets when lower than h */
+export const collider = (w, y0, h, d, x, z, extra) => {
+  const c = Object.assign({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, h }, extra);
+  walls.push(c);
+  return c;
+};
+function solid(w, h, d, m, x, z, extra) {
+  box(w, h, d, m, x, h / 2, z);
+  return collider(w, 0, h, d, x, z, extra);
+}
+export const TALL = { noClimb: true };
+export const barrier = (w, d, x, z, shot) => collider(w, 0, 9, d, x, z, { noClimb: true, shot: shot || 0 });
+export function floor(w, d, m, x, z, y, rep) {
+  const geo = new THREE.PlaneGeometry(w, d),
+    uv = geo.attributes.uv,
+    s = rep || 3;
+  for (let i = 0; i < 4; i++) uv.setXY(i, (uv.getX(i) * w) / s, (uv.getY(i) * d) / s);
+  const p = put(geo, m, x, y, z);
+  p.rotation.x = -Math.PI / 2;
+  p.castShadow = false;
+  return p;
+}
+export function prop(w, h, d, m, x, z, y, parent) {
+  return soft(w, h, d, m, x, y === undefined ? h / 2 : y, z, parent || null, Math.min(w, h, d) * 0.18);
+}
+/* lamps are only entries in a list; a small pool of real lights follows the ones nearest the player */
+export function glowAt(x, y, z, color, power, range, flicker) {
+  const l = { x, y, z, color: new THREE.Color(color), power, range, flicker: flicker || 0 };
+  building.lamps.push(l);
+  return l;
+}
+export function lamp(x, y, z, color, power, range) {
+  box(0.3, 0.16, 0.3, M.lamp, x, y, z).castShadow = false;
+  return glowAt(x, y - 0.3, z, color, power, range);
+}
+
+export const setRoot = v => (root = v);
+
+/* filled in by bootKit */
+export let root;
+
+export function bootKit() {
+  root = scene;
+}
