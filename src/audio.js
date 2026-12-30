@@ -47,7 +47,7 @@ const S={
  stab:quiet(()=>{thump(0,.1,.8,130,55);N(0,.11,.7,'lowpass',1400,300,1);N(.03,.14,.14,'bandpass',800,420,2)}),
  flesh:quiet(h=>{thump(0,.06,h?.6:.4,h?210:150,60);N(0,h?.09:.05,h?.6:.32,'lowpass',h?3000:1500,350,1);if(h)N(.01,.05,.14,'bandpass',1700,900,3)}),
  ram:quiet(()=>{thump(0,.18,.9,105,40);N(0,.12,.22,'lowpass',800,200,1)}),
- step:quiet(run=>{const war=area===1,inside=!war&&my().z>-.2&&Math.abs(my().x)<9.2&&my().z<14.2;const v=run?.17:.09;if(inside){thump(0,.06,v*2,jit(140),70);N(0,.03,v,'lowpass',900,400,1)}else{N(0,.07,v*1.3,'lowpass',jit(war?700:1300),260,.8);N(.05,.05,v*.6,'bandpass',jit(1900,.2),1100,1);thump(0,.05,v,90,55)}}),
+ step:quiet(run=>{const war=area>0,inside=!war&&my().z>-.2&&Math.abs(my().x)<9.2&&my().z<14.2;const v=run?.17:.09;if(inside){thump(0,.06,v*2,jit(140),70);N(0,.03,v,'lowpass',900,400,1)}else{N(0,.07,v*1.3,'lowpass',jit(war?700:1300),260,.8);N(.05,.05,v*.6,'bandpass',jit(1900,.2),1100,1);thump(0,.05,v,90,55)}}),
  jump:quiet(()=>{N(0,.12,.16,'bandpass',500,1000,1,null,.03)}),
  land:quiet(k=>{thump(0,.14,.25*(k||1),100,45);N(0,.1,.14*(k||1),'lowpass',900,250,1)}),
  slam:quiet(()=>{thump(0,.5,.8,85,26);N(0,.35,.4,'lowpass',1400,120,1);N(0,.6,.3,'lowpass',900,120,1,wet)}),
@@ -78,6 +78,12 @@ const S={
  truck:quiet(()=>{const t=ac.currentTime,o=ac.createOscillator(),b=ac.createOscillator(),v=ac.createGain(),f=ac.createBiquadFilter(),sh=ac.createWaveShaper();sh.curve=crush;o.type='sawtooth';b.type='square';for(const[x,k]of[[o,1],[b,.503]]){x.frequency.setValueAtTime(26*k,t);x.frequency.linearRampToValueAtTime(48*k,t+.9);x.frequency.linearRampToValueAtTime(38*k,t+1.3);x.frequency.linearRampToValueAtTime(66*k,t+3.2);x.connect(sh);x.start(t);x.stop(t+3.6)}f.type='lowpass';f.frequency.value=260;sh.connect(f);f.connect(v);env(v,t,.2,.3,3.2);v.connect(dry);N(0,3.2,.12,'lowpass',420,280,1,null,.4)}),
  blast:quiet((x,z)=>{const to=x===undefined?null:from(x,z,12);thump(0,.5,.8,110,28,to);N(0,.45,.6,'lowpass',2600,120,.8,to);N(0,1.2,.5,'lowpass',900,100,.8,wet)}),
  guns:quiet(()=>{const v=.1+Math.random()*.14;thump(0,1,v*1.8,52,24);N(0,1.6,v,'lowpass',240,60,.8,null,.03);N(0,2,v,'lowpass',420,80,.8,wet)}),
+ pin:quiet(()=>{clack(0,.15,1.6);clack(.1,.1,2)}),
+ tink:quiet((x,z)=>{const to=from(x,z,7);clack(0,.35,1.7,to);thump(0,.05,.3,180,90,to)}),
+ drum:quiet((x,z)=>{const to=from(x,z,16);thump(0,.07,.55,260,170,to);N(0,.05,.25,'bandpass',2400,1800,1.5,to);clack(.1,.12,2.2,to)}),
+ roar:quiet((x,z,k)=>{const to=from(x,z,22);k===3?(throat({dur:1.9,f:[52,72,38],vol:1,breath:.6,rough:13,growl:.25,size:.7,att:.15},to),thump(0,1.2,.6,60,30,to)):throat({dur:1.3,f:[260,jit(430,.1),210],vol:.85,breath:1.1,rough:44,growl:.22,size:1.18,att:.1},to)}),
+ zap:quiet(()=>{thump(0,2.6,.5,40,120);N(0,2.8,.2,'bandpass',300,4200,3,null,1.6);for(let i=0;i<14;i++)N(Math.random()*2.6,.05,.2,'highpass',2500+Math.random()*3000,1800,2);N(2.6,.7,.4,'lowpass',3000,160,1,wet)}),
+ crawl:quiet(()=>{clack(0,.3,.5);for(let i=0;i<7;i++){N(.3+i*.42,.22,.12,'lowpass',900,260,1,null,.05);thump(.3+i*.42,.09,.25,85,50)}}),
  walker:quiet(()=>{thump(0,.9,.35,48,22);N(0,.8,.1,'lowpass',300,70,1,wet)})
 };
 /* low wind under everything */

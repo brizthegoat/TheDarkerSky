@@ -6,8 +6,8 @@ const MAP=['############################','##########xxxxxxxx##########','######
 '####,,,,,,,,,,,,,,,,,,,,####','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###','###,,,,,,,,,,,,,,,,,,,,,,###',
 '####3##################4####','##ccccc##############wwwww##','##ccccc##...####...##wwwww##','##ccccc...#.####.#...wwwww##','##ccccc##.#.####.#.##wwwww##','##ccccc##...####...##wwwww##','##########1######2##########','##########bbbbbbbb##########','##########bbbbbbbb##########','##########bbbbbbbb##########','############################'];
 const MX=-56,MZ=-60,cx=c=>MX+c*4+2,cz=r=>MZ+r*4+2,mapAt=(c,r)=>(MAP[r]||'')[c]||'#';
-beginArea({name:'front',bounds:[-57,57,-61,45],spawn:[0,37,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
-spawns:[[-14.6,37.6],[14,36],[-10,10],[10,10],[-33.5,7],[30,6],[-46.6,17],[44,21],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-24],[20,-25],[0,-4],[-10,-14],[12,-16],[-24,-18],[30,-16],[-14,-54],[14,-54],[-17,-41],[17,-41]]});
+beginArea({name:'front',title:'The front',war:true,bounds:[-57,57,-61,45],spawn:[0,35.5,0],fog:0x5a4032,density:.0135,hemi:[0xb08a70,0x2e241c,.75],sun:[0xffb480,1.05,-26,24,-30],sky:warSky,ash:true,
+spawns:[[-7.6,35.2],[14,33.5],[-10,10],[10,10],[-38,11.2],[30,6],[-38,18.6],[44,21],[-38,-23],[41,-21],[-40,-6],[40,-6],[-20,-24],[20,-25],[0,-4],[-10,-14],[12,-16],[-24,-18],[30,-16],[-14,-54],[14,-54],[-17,-41],[17,-41]]});
 /* ground: flat where you walk, steep earth banks everywhere else */
 (function(){const pad=36,nx=112+pad*2,nz=104+pad*2,g=new THREE.PlaneGeometry(nx,nz,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,open=(x,z)=>mapAt(Math.floor((x-MX)/4),Math.floor((z-MZ)/4))!=='#';
   for(let i=0;i<p.count;i++){const x=Math.round(p.getX(i)+MX+56),z=Math.round(p.getZ(i)+MZ+52);let d=9;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const q=Math.hypot(a,b);if(q<d&&(open(x+a+.01,z+b+.01)||open(x+a-.01,z+b-.01)||open(x+a+.01,z+b-.01)||open(x+a-.01,z+b+.01)))d=q}
@@ -30,38 +30,51 @@ MAP.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#')return;const X=cx(c),
 const duck=(x,z,ry,n)=>{const g=group(x,z,ry);for(let i=0;i<n;i++)box(1.5,.05,.3,M.wood,0,.035,(i-n/2)*.44,g).rotation.y=(sr()-.5)*.1;for(const s of[-.6,.6])box(.08,.03,n*.44,M.dark,s,.015,0,g)};
 
 /* ---- forward camp, where the truck drops you ---- */
-armyTruck(10.5,40.6,-1);duck(0,35.5,0,11);duck(-7,31.2,Math.PI/2,16);duck(7,31.2,Math.PI/2,16);
+armyTruck(10.6,37.4,-1);duck(0,35.5,0,11);duck(-7,31.2,Math.PI/2,16);duck(7,31.2,Math.PI/2,16);
 function tent(x,z,w,d,ry){const g=group(x,z,ry);for(const s of[-1,1]){const l=Math.hypot(w/2,1.5),p=box(d,.05,l,M.canvas,0,1.75+.0,s*w/4,g);p.rotation.x=s*Math.atan2(1.5,w/2);box(d,1.05,.05,M.canvas,0,.52,s*w/2,g)}for(const e of[-1,1])cyl(.05,.05,2.6,M.wood,e*d/2,1.3,0,g);for(const s of[-1,1])for(const e of[-1,1])rod(e*d/2,1.05,s*w/2,e*d/2,0,s*(w/2+.9),.012,M.linen,g);const b=box(.05,1.1,w,M.canvas,-d/2,.55,0,g);const a=Math.abs(Math.cos(ry||0))>.7;for(const s of[-1,1])a?collider(d,0,1.1,.15,x,z+s*w/2,TALL):collider(.15,0,1.1,d,x+s*w/2,z,TALL);
   for(const s of[-1,1])if(w>3){box(1.9,.05,.7,M.canvas,-.2,.42,s*(w/2-.6),g);for(const e of[-1,1])rod(-.2+e*.8,.4,s*(w/2-.9),-.2+e*.8,0,s*(w/2-.3),.02,M.dark,g);soft(.4,.12,.5,M.linen,-.9,.5,s*(w/2-.6),g,.04)}}
-tent(-10.5,40.2,3.6,5,0);lantern(-10.5,2.1,40.2,1,9);tent(-11.5,35,3.2,4,0);
-ammoCrate(4.6,29);crate(6,28.9,.9,M.army);crate(5.4,28.9,.7,M.wood,.9);crate(-14.6,30.2,1);crate(-14.5,31.3,.8,M.army);crate(-14.5,30.3,.7,M.wood,1);barrel(3,41.8,M.rust,true);barrel(-6.6,28.9);barrel(-5.9,29,M.army);barrel(14.8,29.2,M.rust);
+tent(-11.2,37.1,3,4.6,0);lantern(-11.2,2.1,37.1,1,9);tent(-11.2,32.7,2.8,4,0);
+ammoCrate(4.6,29);crate(6,28.9,.9,M.army);crate(5.4,28.9,.7,M.wood,.9);crate(-14.9,34.9,.9);crate(-8.2,28.9,.8,M.army);barrel(-2.4,38.8,M.rust,true);barrel(-6.6,28.9);barrel(-5.9,29,M.army);barrel(14.8,29.2,M.rust);
 {const x=-4,z=33.4;soft(2.2,.07,1.2,M.wood,x,.8,z,null,.02);for(const a of[-1,1])for(const b of[-.5,.5])box(.08,.78,.08,M.dark,x+a,.39,z+b);collider(2.2,0,.84,1.2,x,z);flat(1.4,.95,std({map:canvasTex(256,(g,s)=>{g.fillStyle='#b8a67c';g.fillRect(0,0,s,s);grime(g,s,30,'#4a3a18');g.strokeStyle='#6a2418';g.lineWidth=3;for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,i*44+sr()*20);for(let x=0;x<=s;x+=32)g.lineTo(x,i*44+sr()*26);g.stroke()}g.fillStyle='#8a1f18';for(let i=0;i<9;i++)g.fillRect(sr()*s,sr()*s,9,9)})}),x-.2,z,.842,.1);lantern(x+.8,.97,z-.3,1,10);mug(x+.6,.84,z+.3,M.metal);soft(.5,.4,.3,M.army,x-.9,1.04,z+.35,null,.03);rod(x-1.05,1.2,z+.35,x-1.05,2.6,z+.35,.01,M.chrome)}
-{const x=3.6,z=33;cyl(.05,.07,6,M.dark,x,3,z);const f=box(1.7,.95,.02,M.cloth,x+.9,5.3,z);f.rotation.y=.15;collider(.2,0,9,.2,x,z,TALL);post(-1.9,29.2,['CHAPEL TRENCH'],'#5a4630','#d8cfae',0,1.6,.34);post(1.9,29.2,['TANK WORKS'],'#5a4630','#d8cfae',0,1.6,.34)}
+{const x=3.6,z=33;cyl(.05,.07,6,M.dark,x,3,z);const f=box(1.7,.95,.02,M.cloth,x+.9,5.3,z);f.rotation.y=.15;collider(.2,0,9,.2,x,z,TALL);post(-5.6,29.2,['CHAPEL TRENCH'],'#5a4630','#d8cfae',0,1.6,.34);post(1.9,29.2,['TANK WORKS'],'#5a4630','#d8cfae',0,1.6,.34)}
 for(let i=0;i<7;i++){const a=-9+i*.28;rod(a,0,28.5,a+.02,1.15,28.35,.022,M.dark);rod(a,.7,28.42,a+.02,1.4,28.3,.012,M.metal)}
-const cot=(x,z,ry)=>{const g=group(x,z,ry);box(2,.05,.65,M.canvas,0,.3,0,g);for(const s of[-1,1])rod(-1.2,.3,s*.33,1.2,.3,s*.33,.025,M.wood,g);soft(1.5,.22,.45,M.linen,.1,.42,0,g,.1);orb(.1,M.linen,-.8,.45,0,g)};cot(-1,40.8,.1);cot(-3.6,41,-.1);
+const cot=(x,z,ry)=>{const g=group(x,z,ry);box(2,.05,.65,M.canvas,0,.3,0,g);for(const s of[-1,1])rod(-1.2,.3,s*.33,1.2,.3,s*.33,.025,M.wood,g);soft(1.5,.22,.45,M.linen,.1,.42,0,g,.1);orb(.1,M.linen,-.8,.45,0,g)};cot(-5.6,38.6,0);cot(-5.6,37.3,0);
+tunnelMouth(3.4,39.75,Math.PI);{const g=group(-.4,39.8,Math.PI);for(const s of[-1,1])box(.18,2.6,.18,M.wood,s*1.1,1.3,0,g);box(2.2,2.2,.05,M.void,0,1.1,-.02,g);sign(['BACK TO','THE WOODS'],1.3,.5,'#5a4630','#d8cfae',0,2.5,.1,0,g)}wallGun('rifle',-1.6,28.16,0,1500);wallGun('lmg',38,23.8,Math.PI,3000);
+building.links=[{x:3.4,z:38.6,to:0,via:'tunnel',arr:[3.4,37.2,0]},{x:-.4,z:38.6,to:2,via:'walk',arr:[-.4,36.6,0],name:'go back to the war woods'}];
 for(const[x,z]of[[-15.6,33],[15.4,33],[0,28.3]])lantern(x,2,z,.8,10);
 
 /* ---- trenches ---- */
 for(const[c,r]of[[9,17],[11,19],[8,18],[18,17],[16,19],[19,18],[10,20],[17,20],[13,7],[9,19],[18,19]]){const X=cx(c),Zc=cz(r);lantern(X+(sr()<.5?-1.75:1.75)*(mapAt(c-1,r)==='#'?1:1),1.85,Zc,.85,9)}
 /* supports overhead and dugout doors in the walls */
 for(const[x,z,ry]of[[-18,10,0],[-10,20,Math.PI/2],[18,10,0],[10,20,Math.PI/2],[-2,-31,Math.PI/2]]){const g=group(x,z,ry);for(const s of[-1,1])box(.2,2.6,.2,M.dark,0,1.3,s*1.75,g);box(.24,.24,4.2,M.dark,0,2.65,0,g);box(1.5,.08,4.4,M.wood,.2,2.8,0,g);for(let i=0;i<6;i++)put(BAG,M.bag,.2,2.95,-1.7+i*.66,g).rotation.y=Math.PI/2}
-for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,34.4,Math.PI/2],[15.93,34.4,-Math.PI/2],[9,28.07,0],[-47.85,12,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],[-43.8,-14,Math.PI/2],[43.8,-12,-Math.PI/2],[-14,-27.8,0],[24,-27.8,0],[-19.7,-46,Math.PI/2],[19.7,-46,-Math.PI/2]])entry({x:x+Math.sin(ry)*.1,z:z+Math.cos(ry)*.1,ry,w:1.4,y0:.25,y1:1.95,out:1.5,look:'dugout'});
-perkMachine(0,12.6,28.8,0);perkMachine(3,-47,19.2,Math.PI/2);perkMachine(1,28.7,19.4,Math.PI/2);perkMachine(4,47.2,6.6,-Math.PI/2);perkMachine(2,6,-27.1,0);
+for(const[x,z,ry]of[[-14,8.05,0],[14,8.05,0],[-19.93,14,Math.PI/2],[-14,23.93,Math.PI],[14,23.93,Math.PI],[-15.93,29.8,Math.PI/2],[15.93,34.4,-Math.PI/2],[9,28.07,0],[-47.85,22.4,Math.PI/2],[47.85,18,-Math.PI/2],[47.85,10,-Math.PI/2],[-43.8,-14,Math.PI/2],[43.8,-12,-Math.PI/2],[-14,-27.8,0],[24,-27.8,0],[-19.7,-46,Math.PI/2],[19.7,-46,-Math.PI/2]])entry({x:x+Math.sin(ry)*.1,z:z+Math.cos(ry)*.1,ry,w:1.4,y0:.25,y1:1.95,out:1.5,look:'dugout'});
+perkMachine(0,12.6,28.8,0);perkMachine(3,-32.2,23.2,Math.PI);perkMachine(1,28.7,19.4,Math.PI/2);perkMachine(4,47.2,6.6,-Math.PI/2);perkMachine(2,6,-27.1,0);
 for(const[x,z,s,m]of[[-19.4,9,.8],[-8.7,16,.7,M.army],[19.4,9,.8],[8.7,16,.7,M.army],[-11.3,23.3,.8],[19.2,23.2,.9]])crate(x,z,s,m);
 const cross=(x,z,h)=>{const g=group(x,z,sr()*.6-.3);g.rotation.z=(sr()-.5)*.25;box(.1,1.2,.08,M.dark,0,.6,0,g);box(.6,.1,.08,M.dark,0,.88,0,g);if(h){const b=put(new THREE.SphereGeometry(.15,12,6,0,TAU,0,Math.PI/2),M.army,0,1.17,0,g);cyl(.2,.2,.015,M.army,0,1.17,0,g,14)}};
 
 /* ---- ruined chapel ---- */
 floor(20,20,M.slab,-38,14,.012,2);
-{const x=-38;for(const s of[-1,1])for(let i=0;i<4;i++){const z=9+i*3.2,broke=(i+s)%3===0;const g=group(x+s*3.4,z,broke?s*.35:0);box(3.2,.07,.45,M.wood,0,.45,0,g);const b=box(3.2,.6,.06,M.wood,0,.75,.22,g);if(broke)b.rotation.x=.4;for(const e of[-1.55,1.55])box(.08,.95,.5,M.dark,e,.47,.03,g);collider(3.3,0,.6,.6,x+s*3.4,z)}
- /* columns, some snapped */
- for(const s of[-1,1])for(let i=0;i<4;i++){const z=6.5+i*5,h=[5.4,2.2,4.6,3][(i+(s>0?2:0))%4];cyl(.42,.46,h,M.stone,x+s*7,h/2,z,null,12);cyl(.6,.6,.3,M.stone,x+s*7,.15,z,null,12);if(h>4)box(1.2,.35,1.2,M.stone,x+s*7,h,z);else for(let k=0;k<3;k++){const d=cyl(.4,.4,.8,M.stone,x+s*(7-1-k*.4)+k*.3,.4,z+1+k*.5,null,10);d.rotation.set(Math.PI/2,k,0)}collider(1,0,9,1,x+s*7,z,{noClimb:true,shot:h})}
- for(const z of[6.5,16.5])rod(x-7,5.5,z,x+4,4.3,z+.6,.16,M.dark);rod(x+7,5.3,11.5,x+1,.2,13.4,.17,M.dark);
- /* altar and candles at the north end */
- box(8,.25,3.4,M.stone,x,.12,6);box(2.6,1,.9,M.stone,x,.75,5.4);box(2.9,.1,1.1,M.slab,x,1.3,5.4);collider(2.9,0,1.35,1.1,x,5.4);collider(8,0,.25,3.4,x,6);box(.16,2.6,.14,M.dark,x,2.9,4.55);box(1.4,.16,.14,M.dark,x,3.4,4.55);for(let i=0;i<9;i++){const a=x-1.2+i*.3,h=.1+sr()*.2;cyl(.025,.03,h,M.paper,a,1.35+h/2,5.3+(i%2)*.25);orb(.018,M.lamp,a,1.38+h,5.3+(i%2)*.25,null,1.8).castShadow=false}glowAt(x,2,5.8,0xffa850,1.3,12,.15);
- /* fallen bell */
- const g=group(x+4.6,20.6,.4,.5);g.rotation.z=1;const pts=[[.02,1],[.3,.98],[.42,.8],[.5,.4],[.62,.12],[.8,0]].map(p=>new THREE.Vector2(p[0],p[1]));put(new THREE.LatheGeometry(pts,18),std({color:0x6d5426,metalness:.8,roughness:.4,side:THREE.DoubleSide}),0,0,0,g);collider(1.6,0,1.1,1.6,x+4.4,20.6);
- for(const[a,b]of[[-5.5,21.5],[2,22],[-2.8,18.9]])for(let i=0;i<7;i++){const s=.2+sr()*.45;box(s,s*.7,s,M.stone,x+a+(sr()-.5)*1.8,s*.3,b+(sr()-.5)*1.4).rotation.set(sr(),sr()*3,0)}
- mysteryBox(x-5.4,21.6);fire(x+8.6,.05,21.8,1.1,1.4);fire(x+8.4,.05,9.4,.8);cross(x-2,4.6);lantern(x+9,2,14,.8,9)}
+{const X=-38,Z=14;
+ /* the aisle runs from the big doors in the east to the altar in the west. A cross aisle leads out the side door to no man's land */
+ floor(17.6,2.6,M.rug,X-.2,Z,.02,2.6);floor(2.8,8.6,tint(M.slab,0xb0a690),X,8.4,.024,2);
+ const pew=(x,z,len,b)=>{const g=group(x,z,Math.PI/2+(b||0));box(len,.07,.45,M.wood,0,.45,0,g);box(len,.62,.06,M.wood,0,.76,-.22,g).rotation.x=b?-.35:0;for(const e of[-1,1])box(.08,.98,.52,M.dark,e*len/2,.49,-.02,g);collider(.6,0,.65,len,x,z)};
+ for(const s of[-1,1]){for(const[k,x]of[-31,-33,-35].entries())pew(x,Z+s*3.75,3.6,s>0&&k===1?.28:0);for(const[k,x]of[-41.2,-43].entries())pew(x,Z+s*3.75,3.6,s<0&&k===1?-.24:0)}
+ /* two rows of columns carry what is left of the arches */
+ for(const s of[-1,1])for(const[i,x]of[-30,-35.2,-40.8,-46].entries()){const z=Z+s*6.6,h=[5.4,5.4,2.6,5.4][(i+(s>0?1:0))%4];cyl(.42,.46,h,M.stone,x,h/2,z,null,12);cyl(.62,.62,.3,M.stone,x,.15,z,null,12);if(h>4)box(1.2,.35,1.2,M.stone,x,h,z);collider(.95,0,9,.95,x,z,{noClimb:true,shot:h})}
+ for(const[x0,x1,z]of[[-30,-35.2,Z-6.6],[-30,-35.2,Z+6.6]]){const pts=[];for(let k=0;k<=8;k++)pts.push([x0+(x1-x0)*k/8,5.5+Math.sin(k/8*Math.PI)*1.1]);for(let k=0;k<8;k++){const a=pts[k],b=pts[k+1],q=box(Math.hypot(b[0]-a[0],b[1]-a[1])+.08,.4,.7,M.stone,(a[0]+b[0])/2,(a[1]+b[1])/2,z);q.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])}}
+ rod(-31.5,6.3,Z-6,-31.2,6.1,Z+6,.15,M.dark);rod(-34.5,6.4,Z-6,-34.8,3.2,Z+6.4,.15,M.dark);
+ /* altar, candles and the broken round window */
+ box(3.6,.22,8,M.stone,-46.1,.11,Z);collider(3.6,0,.22,8,-46.1,Z);box(.95,1,2.8,M.stone,-46.6,.72,Z);box(1.1,.1,3.1,M.slab,-46.6,1.27,Z);collider(1.1,0,1.3,3.1,-46.6,Z);for(let i=0;i<11;i++){const z=Z-1.35+i*.27,h=.1+sr()*.22;cyl(.025,.03,h,M.paper,-46.6+(i%2)*.2,1.32+h/2,z);orb(.018,M.lamp,-46.6+(i%2)*.2,1.35+h,z,null,1.8).castShadow=false}glowAt(-45.4,2,Z,0xffa850,1.5,13,.15);
+ box(.14,2.6,.16,M.dark,-47.5,3,Z);box(.14,.16,1.4,M.dark,-47.5,3.55,Z);
+ {const m=new THREE.MeshBasicMaterial({map:canvasTex(256,(g,s)=>{g.clearRect(0,0,s,s);for(let k=0;k<12;k++){for(const[r0,r1]of[[22,64],[68,120]]){if(sr()<.2)continue;const a=k/12*TAU+.04,b=(k+1)/12*TAU-.04;g.fillStyle=['#8a3a22','#c07a2a','#2a5a72','#5a2a5a'][(k+(r0>30?1:0))%4];g.beginPath();g.arc(128,128,r1,a,b);g.arc(128,128,r0,b,a,true);g.fill()}}g.fillStyle='#d8a050';g.beginPath();g.arc(128,128,18,0,TAU);g.fill()}),transparent:true,side:THREE.DoubleSide,toneMapped:false,color:0xb0a090});const p=put(new THREE.CircleGeometry(1.7,40),m,-47.72,5.6,Z);p.rotation.y=Math.PI/2;p.castShadow=false;const t=put(new THREE.TorusGeometry(1.78,.17,8,36),M.stone,-47.74,5.6,Z);t.rotation.y=Math.PI/2;for(const s of[-1,1])box(.5,4.2,.8,M.stone,-47.8,5,Z+s*2.3);box(.5,.8,5.2,M.stone,-47.8,7.6,Z)}
+ /* the great doors, hanging open */
+ for(const s of[-1,1]){box(.6,4.4,.7,M.stone,-28.2,2.2,Z+s*2.05);const d=box(1.7,3.2,.12,M.wood,-29.1,1.6,Z+s*2.35);d.rotation.y=s*.16;for(const y of[.7,1.6,2.5])box(1.6,.1,.16,M.rust,-29.1,y,Z+s*2.35).rotation.y=s*.16;collider(1.7,0,3.2,.3,-29.1,Z+s*2.4,TALL)}box(.6,.8,4.8,M.stone,-28.2,4.7,Z);
+ /* side door frame north, lit so you can see where to go */
+ for(const s of[-1,1])box(.6,3.2,.6,M.stone,X+s*1.9,1.6,4.3);box(4.4,.5,.6,M.stone,X,3.4,4.3);lantern(X-1.5,2.4,4.8,1.2,11);lantern(X+1.5,2.4,4.8,.9,9);post(X+2.9,5.2,["NO MAN'S LAND"],'#5a4630','#d8cfae',0,1.5,.34);
+ /* bell in the corner, rubble kept to the walls */
+ const g=group(-43.6,6.6,.4,.5);g.rotation.z=1;const pts=[[.02,1],[.3,.98],[.42,.8],[.5,.4],[.62,.12],[.8,0]].map(p=>new THREE.Vector2(p[0],p[1]));put(new THREE.LatheGeometry(pts,18),std({color:0x6d5426,metalness:.8,roughness:.4,side:THREE.DoubleSide}),0,0,0,g);collider(1.6,0,1.1,1.6,-43.8,6.6);
+ for(const[a,b]of[[-30.4,5.6],[-46.6,22.6],[-42.4,5.3],[-33,22.9]])for(let i=0;i<7;i++){const s=.2+sr()*.4;box(s,s*.7,s,M.stone,a+(sr()-.5)*1.6,s*.3,b+(sr()-.5)*1).rotation.set(sr(),sr()*3,0)}
+ mysteryBox(X,22.4);fire(-29.4,.05,5.4,1,1.3);lantern(X,2,23.6,.8,9)}
 
 /* ---- tank works ---- */
 floor(20,20,tint(M.slab,0x8a8378),38,14,.012,3);
@@ -86,7 +99,7 @@ const crater=(x,z,r)=>{const w=cyl(r*.72,r*.72,.012,M.wet,x,.02,z,null,20);w.cas
 for(const[x,z,r]of[[-30,-22,2.4],[-16,-8,3],[8,-24,2.2],[30,-10,2.8],[-6,-20,1.8],[22,-24,2],[-38,-12,2],[38,-20,2.3],[14,-6,1.7]])crater(x,z,r);
 /* the footprint of something enormous */
 {const x=2,z=-13;const w=cyl(3.6,3.6,.02,M.wet,x,.024,z,null,6);w.scale.z=1.35;for(let i=0;i<26;i++){const a=i/26*TAU,s=.4+sr()*.5,b=put(new THREE.DodecahedronGeometry(s,0),M.mud,x+Math.cos(a)*4.1,s*.25,z+Math.sin(a)*5.4);b.rotation.set(sr()*3,sr()*3,0)}for(let i=0;i<5;i++)box(.5+sr(),.08,.35,M.rust,x+(sr()-.5)*5,.08,z+(sr()-.5)*7).rotation.y=sr()*3}
-for(const[a,b,c,d]of[[-34,-27,-24,-26],[-12,-27,-5,-25],[10,-28,20,-27],[27,-26,36,-24],[-28,-16,-22,-14],[17,-15,24,-16],[-12,-3.5,-4,-4.5],[27,-3.5,36,-4]]){wire(a,b,c,d,0,.5);const n=4;for(let i=0;i<n;i++)collider(Math.abs(c-a)/n+.1,0,1.1,.9+Math.abs(d-b)/n,a+(c-a)*(i+.5)/n,b+(d-b)*(i+.5)/n,{noClimb:true,shot:0})}
+for(const[a,b,c,d]of[[-34,-27,-24,-26],[-12,-27,-5,-25],[10,-26.4,20,-25.6],[27,-26,36,-24],[-28,-16,-22,-14],[17,-15,24,-16],[-12,-3.5,-4,-4.5],[27,-3.5,36,-4]]){wire(a,b,c,d,0,.5);const n=4;for(let i=0;i<n;i++)collider(Math.abs(c-a)/n+.1,0,1.1,.9+Math.abs(d-b)/n,a+(c-a)*(i+.5)/n,b+(d-b)*(i+.5)/n,{noClimb:true,shot:0})}
 for(const[x,z,s]of[[-35,-6,1.1],[-22,-20,1.3],[-10,-10,.9],[12,-19,1.2],[25,-7,1],[35,-14,1.3],[-41,-19,1.2],[41,-9,1.1],[18,-10,.8]]){deadTree(x,z,s,tint(M.bark,0x4a4038));collider(.6,0,9,.6,x,z,TALL)}
 tank(-30,-9,.35,true);fire(-31,2.3,-9.3,1.5,2);
 /* a biplane that came down */

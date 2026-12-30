@@ -1,0 +1,27 @@
+/* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
+const VERSION='0.5';
+const NOTES=[
+ ['0.5','War woods and the draft','December 29, 2026',['New map: the war woods, with cabins, a bunker, a plane wreck, a sawmill and a graveyard. It sits between home and the front','Accept the draft for a free gun and perk, or dodge it, find five parts and build a teleporter','A storm cellar at home and tunnels in the war let you go home and come back','Grenades and monkey bombs','Guns you can buy off walls','Special zombies: crawlers, screamers and armored brutes','Difficulty: easy, normal or hard','Mod menu: click for you, double-click for you and your friend','Graphics settings with automatic quality, brightness and color','Patch notes','The church, the camp and other spots with things stuck in walls were rebuilt','Zombie piles are smaller: about four or five in one spot']],
+ ['0.4','Houses, perks and barriers','December 29, 2026',['All nine neighbor houses can be entered','Five perk machines: whiskey, cigarettes, vapes, beer and moonshine','The host picks what happens to perks when you go down','Zombies break through boarded windows, and you can rebuild them','Only spawners near you are active','Six power-ups: double points, one-hit kills, fire sale, carpenter, max ammo and nuke','New gun models and reload animations','All arcade sounds replaced','Both players see the mystery box, with a new model','Smoother movement for the other player']],
+ ['0.3','A real street and the front','December 29, 2026',['The house has a living room, kitchen, bedrooms and a bathroom','Neighbor houses, street lights, cars, yards and roadblocks','Woods behind the house with a trail, a campfire and a cabin','The draft truck takes you to the front: trenches, a chapel, a tank works, no man\'s land and the dig']],
+ ['0.2','Home','Earlier',['Home starting area','Doors you buy with points','Host mod menu','New zombie models']],
+ ['0.1','First test','Earlier',['Two players with a room code','Rounds, points, guns and the mystery box','Sliding, diving, mantling and double jumps','Controller support and custom controls']]];
+function showNotes(on){$('notes').hidden=!on;$('main').hidden=on;if(!on)return;try{localStorage.setItem('dn-seen',VERSION)}catch(e){}$('newdot').hidden=true;const l=$('notelist');l.textContent='';
+  NOTES.forEach(([v,t,d,items],i)=>{const b=document.createElement('details');b.open=i===0;const s=document.createElement('summary');s.textContent='Version '+v+': '+t;b.appendChild(s);const p=document.createElement('p');p.textContent=d;b.appendChild(p);const u=document.createElement('ul');for(const x of items){const li=document.createElement('li');li.textContent=x;u.appendChild(li)}b.appendChild(u);l.appendChild(b)})}
+$('notesbtn').onclick=()=>showNotes(true);$('notesdone').onclick=()=>showNotes(false);$('ver').textContent='Version '+VERSION;
+try{$('newdot').hidden=localStorage.getItem('dn-seen')===VERSION}catch(e){}
+
+/* ---------- graphics settings ---------- */
+let gfx={quality:'auto',bright:1,color:1.1};try{Object.assign(gfx,JSON.parse(localStorage.getItem('dn-gfx')||'{}'))}catch(e){}
+let level='high',autoT=0,autoBad=0,autoGood=0,resScale=1;
+function applyLevel(l){level=l;const v=LEVELS[l];Object.assign(GFX,v);renderer.setPixelRatio(Math.min(devicePixelRatio,v.scale)*resScale);renderer.setSize(innerWidth,innerHeight);
+  if(moon.shadow.mapSize.x!==v.shadow){moon.shadow.mapSize.set(v.shadow,v.shadow);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}}
+  POOL.forEach((p,i)=>{p.l.visible=i<v.lights});scene.fog.density=AREAS[area].density*(v.view<100?1.25:1)}
+function applyGfx(){if(gfx.quality!=='auto'){resScale=1;applyLevel(gfx.quality)}else applyLevel(level);renderer.toneMappingExposure=1.15*gfx.bright;renderer.domElement.style.filter=Math.abs(gfx.color-1)>.02?'saturate('+gfx.color+')':'';try{localStorage.setItem('dn-gfx',JSON.stringify(gfx))}catch(e){}}
+/* auto: when the frame rate stays low, lower the sharpness first, then the level. Climb back slowly */
+function autoQuality(fps){if(gfx.quality!=='auto'||document.hidden)return;if(fps<56){autoBad++;autoGood=0}else if(fps>58){autoGood++;autoBad=0}
+  if(autoBad>=4){autoBad=0;if(level==='high')applyLevel('medium');else if(resScale>.85){resScale=.8;applyLevel(level)}else if(level==='medium')applyLevel('low');else if(resScale>.62){resScale=.6;applyLevel(level)}}
+  if(autoGood>=40&&fps>85){autoGood=0;if(resScale<1){resScale=1;applyLevel(level)}else if(level==='low')applyLevel('medium');else if(level==='medium'&&fps>110)applyLevel('high')}}
+(function(){const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),n=x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)):'',m=n.match(/(NVIDIA|AMD|Intel|Apple|Radeon|SwiftShader|Microsoft Basic)[^,(]*/i),name=m?m[0].trim():'unknown',slow=/intel|swiftshader|basic render/i.test(n);
+  $('gpu').textContent='Graphics chip in use: '+name+'.'+(slow?' This is the slow built-in one. If this PC has a gaming card, open Windows Settings, System, Display, Graphics, add your browser and pick High performance. Also turn on hardware acceleration in the browser settings.':'');
+  $('quality').value=gfx.quality;$('bright').value=gfx.bright;$('vivid').value=gfx.color;$('quality').onchange=e=>{gfx.quality=e.target.value;level=gfx.quality==='auto'?level:gfx.quality;applyGfx()};$('bright').oninput=e=>{gfx.bright=+e.target.value;applyGfx()};$('vivid').oninput=e=>{gfx.color=+e.target.value;applyGfx()};applyGfx()})();

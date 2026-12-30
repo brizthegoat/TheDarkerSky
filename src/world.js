@@ -38,6 +38,8 @@ const M={
  metal:std({color:0x8a9096,metalness:0.7,roughness:0.4}),chrome:std({color:0xb8c0c6,metalness:0.6,roughness:0.25}),black:std({color:0x14161a,roughness:0.6}),rust:bumpy(ironTex,0.03,{metalness:0.35,roughness:0.7}),rubber:std({color:0x111112,roughness:0.95}),
  white2:std({color:0xc8ccca,roughness:0.3}),red:std({color:0x8a1f18,roughness:0.5}),green:std({color:0x33502c,roughness:0.8}),yellow:std({color:0xa8842a,roughness:0.6}),orange:std({color:0xb9541c,roughness:0.6}),teal:std({color:0x2c6a6c,roughness:0.5}),
  bread:std({color:0x9a6430,roughness:0.9}),meat:std({color:0x7c3f1c,roughness:0.5}),cheese:std({color:0xc98f35,roughness:0.6}),
+ void:new THREE.MeshBasicMaterial({color:0x020202}),
+ leaf:bumpy(canvasTex(512,(g,s)=>{g.fillStyle='#2c2a1c';g.fillRect(0,0,s,s);for(let i=0;i<5200;i++){g.fillStyle=['#3d3a24','#1d1c12','#4c4226','#2f3a22','#5a4a2a'][i%5];g.globalAlpha=.25+sr()*.5;g.beginPath();g.ellipse(sr()*s,sr()*s,1.5+sr()*5,1+sr()*2.4,sr()*3,0,TAU);g.fill()}g.globalAlpha=1}),0.03,{roughness:1}),
  mud:bumpy(mudTex,0.08,{roughness:0.92}),wet:std({color:0x16130f,roughness:0.08,metalness:0.2}),bag:bumpy(bagTex,0.02,{roughness:1}),
  roof:std({color:0x2a2624,roughness:1}),shingle:bumpy(shingle,0.04,{roughness:1,color:0x8a8078}),
  glass:new THREE.MeshStandardMaterial({color:0x26384a,transparent:true,opacity:0.28,roughness:0.08,metalness:0.3,depthWrite:false}),
@@ -66,7 +68,7 @@ function endArea(){
       if(a.index)for(let i=0;i<a.index.count;i++)idx[pi++]=a.index.getX(i)+pv;else for(let i=0;i<p.count;i++)idx[pi++]=i+pv;
       pv+=p.count;o.parent.remove(o)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1));
-    const b=new THREE.Mesh(geo,list[0].material);b.castShadow=list[0].castShadow;b.receiveShadow=list[0].receiveShadow;b.matrixAutoUpdate=false;g.add(b)}
+    const b=new THREE.Mesh(geo,list[0].material);b.castShadow=list[0].castShadow;b.receiveShadow=list[0].receiveShadow;b.matrixAutoUpdate=false;geo.computeBoundingSphere();b.userData.cx=geo.boundingSphere.center.x;b.userData.cz=geo.boundingSphere.center.z;b.userData.cr=geo.boundingSphere.radius;(building.chunks=building.chunks||[]).push(b);g.add(b)}
   boardMesh(building);g.visible=false;scene.add(g);building=null;root=scene;
 }
 
@@ -189,6 +191,13 @@ function mysteryBox(x,z){const g=group(x,z,0);
   collider(1.95,0,.75,.95,x,z);for(let i=0;i<5;i++)cyl(.03,.035,.06+sr()*.1,M.paper,x-1.2+sr()*.2,.05,z+.5-i*.2,null,8);halo(x-1.12,.2,z,.6,0xffa850);
   building.box={x,z};glowAt(x,1.4,z+.2,0x55c8ff,1,9,.1)}
 const beamTex=canvasTex(64,(g,s)=>{const k=g.createLinearGradient(0,0,0,s);k.addColorStop(0,'#000');k.addColorStop(1,'#fff');g.fillStyle=k;g.fillRect(0,0,s,s)});
+/* guns hung on a wall: chalk outline now, the gun itself is added once the models exist */
+const wallBoard=(x,z,ry)=>{const g=group(x,z,ry);for(let i=0;i<6;i++)box(2.6,.3,.06,i%2?M.wood:M.dark,0,.6+i*.31,0,g);for(const s of[-1.2,1.2])box(.12,2.5,.12,M.dark,s,1.25,-.06,g);const a=Math.abs(Math.cos(ry))>.7;collider(a?2.6:.3,0,2.4,a?.3:2.6,x,z)};
+const chalkTex=canvasTex(256,(g,s)=>{g.clearRect(0,0,s,s);g.strokeStyle='#e9e4d4';g.lineCap='round';for(let k=0;k<4;k++){g.globalAlpha=.35;g.lineWidth=2+sr()*2;g.beginPath();g.ellipse(128+sr()*4,128+sr()*4,116+sr()*6,62+sr()*6,sr()*.05,0,TAU);g.stroke()}g.globalAlpha=1});
+const chalkMat=new THREE.MeshBasicMaterial({map:chalkTex,transparent:true,opacity:.75,depthWrite:false});
+function wallGun(id,x,z,ry,cost){const g=group(x,z,ry);const p=put(new THREE.PlaneGeometry(1.5,1.5),chalkMat,0,1.5,.05,g);p.castShadow=false;sign([String(cost)],.42,.18,'#2a2620','#e6dcc0',0,.98,.05,0,g);(building.guns=building.guns||[]).push({id,cost,x:x+Math.sin(ry)*.7,z:z+Math.cos(ry)*.7,wx:x+Math.sin(ry)*.12,wz:z+Math.cos(ry)*.12,ry})}
+/* the way down: a timbered hole with steps and no boards on it */
+function tunnelMouth(x,z,ry){const g=group(x,z,ry);box(1.7,2.1,.06,M.void,0,1.05,0,g);for(const s of[-1,1])box(.2,2.3,.24,M.wood,s*.95,1.15,.08,g);box(2.3,.24,.3,M.wood,0,2.25,.08,g);for(let i=0;i<4;i++)box(1.6,.05,.28,M.dark,0,.03+i*.0,.25+i*.3,g);rod(-.7,1.7,.12,.7,1.7,.12,.02,M.rust,g);const p=new THREE.Vector3(0,1.3,.35).applyAxisAngle(new THREE.Vector3(0,1,0),ry);glowAt(x+p.x,1.4,z+p.z,0x7fb0c8,.7,6,.2)}
 /* doors: bought with points */
 const DOORS=[],LADDERS=[];
 function door(o){const d=Object.assign({area:AREAS.length-1,open:false,mesh:new THREE.Group()},o);d.mesh.userData.live=true;root.add(d.mesh);const keep=root;root=d.mesh;const alongX=d.w>=d.d,L=Math.max(d.w,d.d);
@@ -202,6 +211,7 @@ const std0=bumpy(siding,.03,{roughness:.8});
 //@include perks.js
 //@include home.js
 //@include front.js
+//@include woods.js
 
 /* ---------- pathfinding: distances from the players, spread across a grid ---------- */
 const CELL=0.5;let GX=0,GZ=0,NX=1,NZ=1,blocked,dist,queue;
@@ -240,9 +250,12 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(260,32,20),new THREE.MeshBasic
 const ASH=700,ashGeo=new THREE.BufferGeometry(),ashPos=new Float32Array(ASH*3);for(let i=0;i<ASH*3;i++)ashPos[i]=Math.random()*30;ashGeo.setAttribute('position',new THREE.BufferAttribute(ashPos,3));
 const ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xb8aca0,size:.045,transparent:true,opacity:.75}));ash.frustumCulled=false;scene.add(ash);
 let worldT=0,poolT=0;
+/* graphics levels. Auto steps between them by watching the frame rate */
+const LEVELS={high:{view:150,lights:8,shadow:2048,every:1,scale:1.25},medium:{view:115,lights:6,shadow:1536,every:2,scale:1},low:{view:80,lights:4,shadow:1024,every:3,scale:.8}};
+const GFX=Object.assign({},LEVELS.high);
 function setArea(n){
   area=n;const a=AREAS[n];walls=a.walls;AREAS.forEach((b,i)=>b.group.visible=i===n);
-  scene.background.set(a.fog);scene.fog.color.set(a.fog);scene.fog.density=a.density;hemi.color.set(a.hemi[0]);hemi.groundColor.set(a.hemi[1]);hemi.intensity=a.hemi[2];moon.color.set(a.sun[0]);moon.intensity=a.sun[1];sky.material.map=a.sky;sky.material.needsUpdate=true;ash.visible=!!a.ash;
+  scene.background.set(a.fog);scene.fog.color.set(a.fog);scene.fog.density=a.density*(GFX.view<100?1.25:1);hemi.color.set(a.hemi[0]);hemi.groundColor.set(a.hemi[1]);hemi.intensity=a.hemi[2];moon.color.set(a.sun[0]);moon.intensity=a.sun[1];sky.material.map=a.sky;sky.material.needsUpdate=true;ash.visible=!!a.ash;
   Object.assign(CRATE,a.crate);Object.assign(BOX,a.box);for(const h of areaHooks)h();
   for(const p of POOL){p.src=null;p.l.intensity=0}poolT=0;buildGrid();
 }
@@ -252,7 +265,7 @@ function ambience(dt,at){
   /* the shadow box follows the player in whole steps so edges do not shimmer */
   const sx=Math.round(at.x/2)*2,sz=Math.round(at.z/2)*2;sunDir.set(a.sun[2],a.sun[3],a.sun[4]);moon.position.set(sx,0,sz).add(sunDir);moon.target.position.set(sx,0,sz);
   poolT-=dt;
-  if(poolT<=0){poolT=.2;const near=a.lamps.map(l=>[l,Math.hypot(l.x-at.x,l.z-at.z)-l.range*.6]).filter(q=>q[1]<34).sort((p,q)=>p[1]-q[1]).slice(0,POOL.length).map(q=>q[0]);
+  if(poolT<=0){poolT=.2;for(const c of a.chunks)c.visible=Math.hypot(c.userData.cx-at.x,c.userData.cz-at.z)-c.userData.cr<GFX.view;const near=a.lamps.map(l=>[l,Math.hypot(l.x-at.x,l.z-at.z)-l.range*.6]).filter(q=>q[1]<34).sort((p,q)=>p[1]-q[1]).slice(0,GFX.lights).map(q=>q[0]);
     for(const p of POOL)p.keep=near.includes(p.src);const free=near.filter(l=>!POOL.some(p=>p.src===l));
     for(const p of POOL)if(!p.keep&&p.l.intensity<.03&&free.length){p.src=free.shift();p.keep=true;p.l.color.copy(p.src.color);p.l.distance=p.src.range;p.l.position.set(p.src.x,p.src.y,p.src.z)}}
   for(const p of POOL){const want=p.keep&&p.src?p.src.power*(1-(p.src.flicker?p.src.flicker*(.5+.5*Math.sin(worldT*11+p.src.x)*Math.sin(worldT*17.3+p.src.z)):0)):0;p.l.intensity+=(want-p.l.intensity)*Math.min(1,dt*9)}

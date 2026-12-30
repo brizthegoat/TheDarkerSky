@@ -36,7 +36,7 @@ function perkMachine(i,x,z,ry){const p=PERKS[i],g=group(x,z,ry),body=tint(std0,p
 const BOARDS=6;
 function entry(o){const n=[Math.sin(o.ry),Math.cos(o.ry)],e=Object.assign({w:1.4,y0:1.05,y1:2.3,out:2.8,boards:BOARDS,vis:Array(BOARDS).fill(1),climb:0},o,{nx:n[0],nz:n[1]});
   e.lay=[...Array(BOARDS)].map((_,i)=>({y:e.y0+(e.y1-e.y0)*(i+.5)/BOARDS+(sr()-.5)*.05,r:(sr()-.5)*.24,x:(sr()-.5)*.14,z:.1+(i%2)*.035}));(building.entries=building.entries||[]).push(e);
-  const g=group(o.x,o.z,o.ry);if(o.look==='dugout'){box(o.w+.1,e.y1,.06,M.black,0,e.y1/2,-.02,g);for(const s of[-1,1])box(.2,e.y1+.2,.26,M.wood,s*(o.w/2+.1),(e.y1+.2)/2,.06,g);box(o.w+.6,.24,.3,M.wood,0,e.y1+.2,.06,g);for(let i=0;i<4;i++)put(BAG,M.bag,(i-1.5)*.55,e.y1+.44,.02,g);for(let i=0;i<5;i++){const s=.16+sr()*.2;put(new THREE.DodecahedronGeometry(s,0),M.mud,(sr()-.5)*o.w*1.5,s*.3,.25+sr()*.5,g)}}
+  const g=group(o.x,o.z,o.ry);if(o.look==='dugout'){box(o.w+.1,e.y1,.06,M.void,0,e.y1/2,-.02,g);for(const s of[-1,1])box(.2,e.y1+.2,.26,M.wood,s*(o.w/2+.1),(e.y1+.2)/2,.06,g);box(o.w+.6,.24,.3,M.wood,0,e.y1+.2,.06,g);for(let i=0;i<4;i++)put(BAG,M.bag,(i-1.5)*.55,e.y1+.44,.02,g);for(let i=0;i<5;i++){const s=.16+sr()*.2;put(new THREE.DodecahedronGeometry(s,0),M.mud,(sr()-.5)*o.w*1.5,s*.3,.25+sr()*.5,g)}}
   else if(o.look==='gap'){for(const s of[-1,1]){const b=box(.16,2.3,.16,M.dark,s*(o.w/2+.08),1.1,0,g);b.rotation.z=s*-.06}for(let i=0;i<4;i++){const b=box(.5+sr()*.5,.12,.05,M.wood,(sr()-.5)*o.w,.05,-.5-sr()*.9,g);b.rotation.y=sr()*3}}
   else for(let i=0;i<7;i++){const s=box(.05+sr()*.08,.004,.05+sr()*.08,M.pane,(sr()-.5)*o.w,.02,.25+sr()*.5,g);s.rotation.y=sr()*3}
   return e}

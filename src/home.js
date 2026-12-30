@@ -7,7 +7,7 @@ const nightSky=canvasTex(1024,(g,s)=>{const k=g.createLinearGradient(0,0,0,s/2);
 beginArea({name:'home',bounds:[-70,70,-52,51],spawn:[-.4,10,.95],fog:0x0c121c,density:.017,hemi:[0x8ea6cc,0x2a2018,.5],sun:[0xaec4ee,1,-18,38,-30],sky:nightSky,
   /* bare ground they can dig out of. Indoors they only come through windows */
   spawns:[[-14,-15],[14,-15],[-14,-3],[13,-4],[0,-14],[-12,5],[-33,-36],[34,-37],[-33,-21],[33,-21],[-12,-37],[9.5,-36],[-25,-24],[0,-33],[-62,-36],[62,-37],[-60,-22],[37,-24],[-45,-10],[45,-12],[-27,-7],[34,-5],[-58,-10],[60,-8],
-   [-14,18],[13,17],[-24,26],[24.5,29],[-24,46],[19.5,46.5],[8,26],[-14,40],[8,46],[3,22]]});
+   [-14,18],[13,17],[-24,26],[24.5,29],[-24,46],[19.5,46.5],[5,27.5],[-14,40],[8,46],[3,22]]});
 {const q=new Float32Array(1500*3);for(let i=0;i<1500;i++){const a=sr()*TAU,y=.12+sr()*.88,r=Math.sqrt(1-y*y);q.set([Math.cos(a)*r*235,y*235,Math.sin(a)*r*235],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q,3));const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xb8c4dc,size:1.3,sizeAttenuation:false,fog:false,transparent:true,opacity:.75,depthWrite:false}));st.userData.live=true;root.add(st)}
 {const gr=put(new THREE.PlaneGeometry(260,260),M.grass,0,0,0);gr.rotation.x=-Math.PI/2;gr.castShadow=false}
 
@@ -85,7 +85,7 @@ shelf(-3.55,13.62,1.4,0,5);
 {cyl(.16,.18,.04,M.black,-8.45,.02,13.45);cyl(.02,.02,1.6,M.black,-8.45,.8,13.45);const sh=cyl(.13,.24,.3,M.lamp,-8.45,1.65,13.45,null,14);sh.castShadow=false;glowAt(-8.2,1.6,13.2,0xffb366,.8,9)}
 const plant=(x,z,s)=>{cyl(.17*s,.12*s,.3*s,M.red,x,.15*s,z,null,12);const q=[];for(let k=0;k<11;k++){const a=k*.57+sr(),c=Math.cos(a),d=Math.sin(a),w=.13*s,r=(.3+sr()*.25)*s,y=.3*s;q.push([[-d*w,y,c*w],[d*w,y,-c*w],[c*r+d*w,y+(.7+sr()*.4)*s,d*r-c*w],[c*r-d*w,y+(.7+sr()*.4)*s,d*r+c*w]])}cards(q,M.tuft,x,z,0,1);collider(.4*s,0,.6*s,.4*s,x,z)};
 plant(.55,13.5,1.1);plant(-8.4,8.6,.9);
-picture(.86,1.75,11.4,Math.PI/2,.4,.5,'#8a7c62','#3f3628');picture(.86,1.7,12.1,Math.PI/2,.4,.5,'#7a8290','#2f3440');picture(-1,1.75,6.14,0,.9,.6,'#6b5a7a','#2d2a3a');
+picture(.86,1.75,11.4,Math.PI/2,.4,.5,'#8a7c62','#3f3628');picture(.86,1.7,12.1,Math.PI/2,.4,.5,'#7a8290','#2f3440');
 prop(.9,.72,.4,M.wood,.55,10.4);collider(.5,0,.75,.95,.6,10.4);soft(.2,.1,.24,M.black,.6,.79,10.4,null,.03);
 glowAt(-3.6,2.6,9.8,0xffb366,.8,12);cyl(.28,.12,.14,M.lamp,-3.6,2.98,9.8,null,16).castShadow=false;
 /* the letter that starts all this */
@@ -288,6 +288,12 @@ box(6,.04,3.4,M.slab,-1.5,.02,15.9).castShadow=false;lamp(-1.2,2.7,14.35,0xffc27
 swingSet(9.5,19.5,.2);collider(3.8,0,2.2,.4,9.5,19.5,{noClimb:true,shot:0});for(const x of[-13,-7.5]){cyl(.05,.05,2.1,M.white2,x,1.05,20);box(.06,.06,1.2,M.white2,x,2.1,20)}for(const d of[-.5,.5])rod(-13,2.1,20+d,-7.5,2.05,20+d,.008,M.linen);[[M.linen,1.1],[M.blue,.5],[M.red,.5],[M.linen,1.2]].forEach(([m,w],i)=>box(w,.95+i%2*.2,.02,m,-12.2+i*1.25,1.6,20+(i%2-.5)));
 /* garden shed */
 {const x=13,z=9;box(3.4,2.3,3,M.dark,x,1.15,z);gable(x,z,3.4,3,2.3,1,M.shingle,M.dark,null,.25);box(1.1,1.9,.06,M.wood,x,.95,z+1.53);collider(3.5,0,9,3.1,x,z,TALL);for(let i=0;i<22;i++)cyl(.1,.1,.8,M.bark,10.4+(i%6)*.21,.1+(i/6|0)*.19,12.4,null,7).rotation.x=Math.PI/2;collider(1.5,0,.8,.8,10.9,12.4);rod(14.9,0,10.8,14.8,1.5,10.6,.02,M.wood);soft(.25,.3,.04,M.metal,14.8,1.55,10.6,null,.02);barrel(14.6,12)}
+/* storm cellar against the side of the house */
+{const x=-10.1,z=6.4,g=group(x,z,0);box(1.7,.5,2.3,M.slab,0,.25,0,g);for(const s of[-1,1]){const b=box(1.75,.07,1.05,M.wood,-.05,.74,s*.53,g);b.rotation.z=.32;const k=box(1.6,.05,.08,M.rust,-.05,.8,s*.8,g);k.rotation.z=.32;rod(-.3,.75,s*.12,-.1,.82,s*.12,.02,M.metal,g)}collider(1.7,0,.95,2.3,x,z);glowAt(x-1.2,1,z,0x7fb0c8,.5,5,.2)}
+building.links=[{x:-11.6,z:6.4,to:-1,via:'tunnel',arr:[-12.4,7.6,-1.2]}];
+/* where the teleporter gets built */
+const RIG={x:7.4,z:16.6};{const g=group(RIG.x,RIG.z,0);box(3,.14,2,M.wood,0,.07,0,g);for(const s of[-1,1]){box(.14,2.7,.14,M.rust,s*1.25,1.35,0,g);box(.14,.14,1.6,M.rust,s*1.25,.2,0,g);rod(s*1.25,1.5,0,s*1.25,.2,.75,.035,M.metal,g)}rod(-1.25,2.65,0,1.25,2.65,0,.06,M.rust,g);collider(.2,0,2.7,.3,RIG.x-1.25,RIG.z);collider(.2,0,2.7,.3,RIG.x+1.25,RIG.z);sign(['IT WILL WORK','THIS TIME'],.9,.4,'#c9c0a6','#3a2a18',0,2.3,.08,.05,g)}
+wallGun('shotgun',-.95,6.12,0,1000);wallGun('smg',-5,5.88,Math.PI,1200);
 sideFence(-16,0,14);sideFence(16,0,14);fence(-28,-16,14);fence(16,28,14);bin(-15,3);soft(1,.8,.7,M.metal,-9.6,.4,3,null,.05);collider(1,0,.8,.9,-9.7,3);
 /* wheelbarrow and dead garden beds */
 for(const z of[17,19]){box(3,.25,1.1,M.dark,-11.5,.12,z-1);box(2.85,.05,.95,M.mud,-11.5,.24,z-1);for(let i=0;i<6;i++)rod(-12.7+i*.5,.2,z-1,-12.6+i*.5,.8+sr()*.4,z-.95,.012,M.bread)}
