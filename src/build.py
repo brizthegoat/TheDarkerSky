@@ -24,8 +24,8 @@ p{margin:8px 0;color:#bbb;line-height:1.5}
 <div id="lobby"><p>One player hosts. The other types the room code.</p>
 <button id="host">Host a game</button><br><input id="joincode" maxlength="5" placeholder="CODE" aria-label="Room code"><button id="join">Join</button></div>
 <div id="code"></div><p id="status"></p><button id="resume" hidden>Resume</button>
-<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C crouch (slide while sprinting), Z lie down, Q dolphin dive, Space jump (twice to double jump), R reload, E use or revive, V first/third person, Esc menu.<br>
-<b>Controller:</b> sticks move and aim, RT shoot, LT aim, L3 sprint, tap B crouch or slide, hold B dive or lie down, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
+<p><b>Keyboard:</b> WASD move, mouse shoot, right-click aim, Shift sprint any direction, C crouch (slide while sprinting), Z lie down, Q dolphin dive, Space jump (twice to double jump), R reload, F melee, E use or revive, V first/third person, Esc menu.<br>
+<b>Controller:</b> sticks move and aim, RT shoot, R3 melee, LT aim, L3 sprint, tap B crouch or slide, hold B dive or lie down, X reload, use or revive, Y view, A jump. Click Resume with the mouse first.</p>
 </div></div>
 '''
 def lib(p): return '<script>'+open(p).read().replace('</script','<\\/script')+'</script>\n'
