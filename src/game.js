@@ -245,7 +245,10 @@ let me=0,isHost=true,conn=null,peer=null,running=false,paused=true,third=false;
 let brutes=0,round=0,toSpawn=0,between=3,over=false,overT=0,spawnT=0,nextId=1;
 const Z=new Map();/* id -> zombie */
 const avatars=[person(0xffffff),person(0xd9a48c)];
-for(const a of avatars)soft(0.09,0.12,0.7,dark,0.12,1.25,-0.42,a.root,0.02);
+/* what a player really carries, in their hands, pointing where their hands point */
+const holdA=new THREE.Vector3(),holdB=new THREE.Vector3(),holdM=new THREE.Matrix4(),holdU=new THREE.Vector3(0,1,0),holdO=new THREE.Vector3();
+function holdGun(a,q){const id=MODELS[q.gun]?q.gun:'pistol',k=id+(q.gunUp?1:0);if(a.gunK!==k){if(a.gun)a.root.remove(a.gun);const g=cloneGun(MODELS[id]);for(let i=g.children.length;i--;)if(g.children[i].name==='arm'||g.children[i].isSprite)g.remove(g.children[i]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;if(q.gunUp&&SKIN.has(o.material))o.material=upM;else if(!q.gunUp&&o.material===upM)o.material=metal}});g.scale.setScalar(1.08);a.root.add(g);a.gun=g;a.gunK=k}
+  const g=a.gun;g.visible=!!a.b&&!(q.sh&&q.shield>0)&&!q.down;if(!g.visible)return;a.root.updateWorldMatrix(true,true);a.root.worldToLocal(a.b.rh.getWorldPosition(holdA));a.root.worldToLocal(a.b.lh.getWorldPosition(holdB));const short=id==='pistol'||id==='revolver'||id==='ray';holdO.copy(holdB).sub(holdA);if(short||holdO.length()<.08)holdO.set(.05,.02,-1);holdO.normalize();holdO.lerp(holdU.set(0,0,-1),.35).normalize();holdU.set(0,1,0);holdM.lookAt(holdB.set(0,0,0),holdO,holdU);g.quaternion.setFromRotationMatrix(holdM);holdB.set(0,.085,-.1).applyQuaternion(g.quaternion);g.position.copy(holdA).add(holdB)}
 const ammo=(id,up)=>{const q=(up?UPG:GUNS)[id];return{id,up:!!up,mag:q.mag,res:q.res}};
 let slots=[ammo('pistol')],slot=0,gunS=slots[0];
 const W=()=>(gunS.up?UPG:GUNS)[gunS.id],fx={cool:0,reload:0,recoil:0,since:9,len:1,empty:false,n:1,last:0};
@@ -511,13 +514,13 @@ const send=o=>{if(conn&&conn.open)conn.send(o)};
 const r2=v=>Math.round(v*100)/100;
 function snapshot(){
   return{t:'s',n:r2(performance.now()),round,over,v:VERSION,area,trip:r2(trip),via:tripVia,draft,parts:parts.map(q=>[q.i,q.s,q.got]),rig:rigDone?1:0,sr:stashRoll,q:Object.assign({},quest,{lan:quest.lan.map(r2),hp:r2(quest.hp),wake:r2(quest.wake)}),hz:haze.on>0?1:0,aw:goalText.away?1:0,tn:tunnelOpen?1:0,lw:lastWar,df:diff,sk:skipped,bl:builds,fn:fun,dp:Object.assign({},deep,{t:r2(deep.t),c:r2(deep.c)}),run:runId,
-    p:P.map(p=>({x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),hp:p.hp|0,down:p.down,dead:p.dead,points:p.points,revive:r2(p.revive),bleed:p.bleed|0,on:p.on,pose:p.pose,perks:p.perks,selfUp:r2(p.selfUp),kills:p.kills|0,heads:p.heads|0,downs:p.downs|0,revs:p.revs|0,name:p.name,shield:Math.ceil(p.shield||0),sh:p.sh?1:0})),
+    p:P.map(p=>({x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),hp:p.hp|0,down:p.down,dead:p.dead,points:p.points,revive:r2(p.revive),bleed:p.bleed|0,on:p.on,pose:p.pose,perks:p.perks,selfUp:r2(p.selfUp),kills:p.kills|0,heads:p.heads|0,downs:p.downs|0,revs:p.revs|0,name:p.name,shield:Math.ceil(p.shield||0),sh:p.sh?1:0,gun:p===P[me]?gunS.id:p.gun,gunUp:p===P[me]?(gunS.up?1:0):p.gunUp?1:0})),
     z:[...Z.values()].map(z=>[z.id,r2(z.x),r2(z.z),r2(z.yaw),r2(z.y+(z.lift||0)),(z.down?1:0)|z.act<<1|(z.web>0?8:0)|(z.burn>0?16:0),r2(z.rise),z.kind]),b:AREAS[area].entries.map(e=>e.boards).join(''),dr:drops.map(d=>[d.id,d.t,r2(d.x),r2(d.z),r2(d.left)]),pw:[r2(pw.double),r2(pw.insta),r2(pw.sale)],doors:DOORS.map(d=>d.open?1:0)};
 }
 const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,16);
 function hostMessage(d){
   const p=P[1];if(!d||typeof d!=='object')return;
-  if(d.t==='i'){if(d.v!==VERSION&&!hostMessage.old){hostMessage.old=true;msg('You and your friend have different versions. Both press Ctrl+Shift+R',9000)}if(d.area===area&&[d.x,d.y,d.z,d.yaw].every(Number.isFinite)){p.x=d.x;p.y=d.y;p.z=d.z;p.yaw=d.yaw;p.using=!!d.using;p.sh=!!d.sh;p.pose=d.pose|0;heard(track[1],sentAt(d.n),d.x,d.y,d.z,d.yaw)}}
+  if(d.t==='i'){if(d.v!==VERSION&&!hostMessage.old){hostMessage.old=true;msg('You and your friend have different versions. Both press Ctrl+Shift+R',9000)}if(d.area===area&&[d.x,d.y,d.z,d.yaw].every(Number.isFinite)){p.x=d.x;p.y=d.y;p.z=d.z;p.yaw=d.yaw;p.using=!!d.using;p.sh=!!d.sh;p.gun=String(d.g||'pistol').slice(0,12);p.gunUp=!!d.u;p.pose=d.pose|0;heard(track[1],sentAt(d.n),d.x,d.y,d.z,d.yaw)}}
   else if(d.t==='hit'){if(Number.isFinite(d.dmg))damage(1,d.id,clamp(d.dmg,0,4000),!!d.head,d.g)}
   else if(d.t==='shot')shotFx(1,d.gun);
   else if(d.t==='bolt')heardBolt(d);
@@ -576,7 +579,7 @@ function guestMessage(d){
   if(d.trip>0&&!(trip>0))tripSound();trip=+d.trip||0;
   if(d.round!==round){round=d.round;if(round)msg('Round '+round)}
   const when=sentAt(d.n);over=d.over;if(Array.isArray(d.doors))d.doors.forEach((o,i)=>o&&openDoor(i));
-  d.p.forEach((s,i)=>{const p=P[i];if(i===me){const{x,y,z,yaw,pose,sh,...rest}=s;Object.assign(p,rest)}else{Object.assign(p,s);heard(track[i],when,s.x,s.y,s.z,s.yaw)}});
+  d.p.forEach((s,i)=>{const p=P[i];if(i===me){const{x,y,z,yaw,pose,sh,gun,gunUp,...rest}=s;Object.assign(p,rest)}else{Object.assign(p,s);heard(track[i],when,s.x,s.y,s.z,s.yaw)}});
   if(typeof d.b==='string'&&d.area===area)AREAS[area].entries.forEach((e,i)=>{const n=+d.b[i];if(n>=0)e.boards=n});
   if(Array.isArray(d.dr))drops=d.dr.filter(q=>POWERS[q[1]]).map(q=>({id:q[0],t:q[1],x:q[2],z:q[3],left:q[4]}));if(Array.isArray(d.pw))[pw.double,pw.insta,pw.sale]=d.pw.map(Number);
   const seen=new Set();
@@ -1017,7 +1020,7 @@ function render(dt){
     animate(a,q.down?0:Math.min(a.sp,7),dt);
     const lift=(q.down?.3:q.pose===2||q.pose===4?s.y+.25:s.y);r.y+=(lift-r.y)*Math.min(1,dt*(i===me?18:16));
     const tilt=q.down?1.4:q.pose===2||q.pose===4?-1.45:q.pose===1?0.9:0;a.tilt=(a.tilt||0)+(tilt-(a.tilt||0))*Math.min(1,dt*12);
-    a.root.rotation.set(a.tilt,a.yaw+(a.twist||0),0,'YXZ');r.y-=0;a.body&&(a.body.position.y=-(a.crouch||0)*.42);wearShield(a,q);
+    a.root.rotation.set(a.tilt,a.yaw+(a.twist||0),0,'YXZ');r.y-=0;a.body&&(a.body.position.y=-(a.crouch||0)*.42);if(i===me){q.gun=gunS.id;q.gunUp=gunS.up}if(a.root.visible)holdGun(a,q);wearShield(a,q);
   });
   const k=Math.min(1,dt*12);let i_=0;zf++;
   for(const z of Z.values()){
@@ -1085,7 +1088,7 @@ setInterval(()=>{
   if(hostStep.round!==round){hostStep.round=round;if(round)msg('Round '+round)}
 },16);
 setInterval(()=>{if(!running)return;const p=my();
-  if(isHost)send(snapshot());else send({t:'i',v:VERSION,n:r2(performance.now()),x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),using:p.using,pose:p.pose,sh:p.sh?1:0,area})},33);
+  if(isHost)send(snapshot());else send({t:'i',v:VERSION,n:r2(performance.now()),x:r2(p.x),y:r2(p.y),z:r2(p.z),yaw:r2(p.yaw),using:p.using,pose:p.pose,sh:p.sh?1:0,g:gunS.id,u:gunS.up?1:0,area})},33);
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;
   frames++;fpsT+=dt;if(fpsT>=0.5){$('fps').textContent=Math.round(frames/fpsT)+' fps';if(running&&!paused)autoQuality(frames/fpsT);frames=0;fpsT=0}

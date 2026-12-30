@@ -1,6 +1,7 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
-const VERSION='0.15';
+const VERSION='0.16';
 const NOTES=[
+ ['0.16','Hands full','December 30, 2026',['You now see the gun your friend is really carrying, upgraded finish included']],
  ['0.15','Depth','December 30, 2026',['Soft shading where things meet: corners, furniture, boards and bodies sit on the ground now. It switches off by itself on Low','Real wood grain and real camouflage instead of blocks','Shadows cost half as much']],
  ['0.14','The show','December 30, 2026',['The big top opens: find all seven tickets, then start the show at the drum in the ring. Three acts, then Mister Grin the ringmaster, who throws exploding pies','New wonder weapon: the Jester cannon. Its pies stop zombies in their tracks and burst them','Brutes are rebuilt: sagging butchers with an apron, spikes and a hook','A new camera look: glow around lights and fire, colder shadows and warmer highlights']],
  ['0.13','Smoother','December 30, 2026',['Faster everywhere: lighter zombie bodies, far fewer things sent to the graphics card, and shadows only for zombies close to you']],
