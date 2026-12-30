@@ -12,6 +12,7 @@ import { TALL, beginArea, box, building, collider, cyl, endArea, floor, glowAt, 
 import { cot, tent } from './front-kit.js';
 import { HILLS, bed, bottle, flat, gable, mug, picture, plate, post, shelf } from './home.js';
 import { clearOut } from './cut.js';
+import { campTraces } from './traces.js';
 import { liveIn } from './lived-in.js';
 import { buildPassages } from './passages.js';
 import { WX, WZ, logs, shack, wx, wz } from './woods-kit.js';
@@ -763,6 +764,7 @@ export function buildWoods() {
   ];
   clearOut((x, z) => [...HUTS, ['', -78, -30, 8, 12.4]].some(q => Math.abs(x - q[1]) < q[3] / 2 && Math.abs(z - q[2]) < q[4] / 2), true);
   liveIn(HUTS.map(([kind, x, z, w, d]) => [kind, x - w / 2 + 0.2, x + w / 2 - 0.2, z - d / 2 + 0.2, z + d / 2 - 0.2]));
+  campTraces();
   buildPassages(2);
   endArea();
 }

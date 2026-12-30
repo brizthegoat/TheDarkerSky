@@ -34,6 +34,7 @@ import {
   soft,
 } from '../kit.js';
 import { carveOut, clearOut, gapInFence } from './cut.js';
+import { streetTraces } from './traces.js';
 import { curb, leftBehind, liveIn, washing } from './lived-in.js';
 import {
   storm,
@@ -860,6 +861,7 @@ function streetLight(x, z, f, on) {
   }
 }
 const hydrant = (x, z) => {
+  if (model('fire_hydrant', 0, 0.78, 0, x, 0, z, x)) return void collider(0.35, 0, 0.7, 0.35, x, z);
   cyl(0.13, 0.16, 0.55, M.red, x, 0.28, z);
   orb(0.14, M.red, x, 0.58, z);
   cyl(0.06, 0.06, 0.42, M.red, x, 0.4, z).rotation.z = Math.PI / 2;
@@ -2244,5 +2246,6 @@ export function buildHome() {
     [56, -21],
   ]);
   washing(9, 6, 14.6, 6);
+  streetTraces(HOUSES, building.group);
   endArea();
 }

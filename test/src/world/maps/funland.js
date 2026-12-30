@@ -29,6 +29,7 @@ import {
 } from '../kit.js';
 import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
+import { parkTraces } from './traces.js';
 import { buildPassages } from './passages.js';
 import { shack } from './woods-kit.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
@@ -730,6 +731,7 @@ export function buildFunland() {
   for (const q of [carG, ferG, cartG, ...ferC]) bake(q);
   buildLot(bulbs);
   building.links = [{ x: 0, z: 53.5, to: 1, via: 'gate', pass: true, arr: [0, 46.5, 0] }];
+  parkTraces(building.group);
   buildPassages(3);
   endArea();
 }
