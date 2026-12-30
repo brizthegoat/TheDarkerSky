@@ -19,7 +19,7 @@ const needleTex=(()=>{const c=canvasTex(256,(g,s)=>{g.clearRect(0,0,s,s);g.lineC
 const grassTex=(()=>{const c=canvasTex(128,(g,s)=>{for(let i=0;i<46;i++){const x=14+sr()*100,h=40+sr()*80,v=100+sr()*75|0;g.strokeStyle='rgb('+(v*0.85|0)+','+v+','+(v*0.45|0)+')';g.lineWidth=1.5+sr()*2;g.beginPath();g.moveTo(x,s);g.quadraticCurveTo(x,s-h*0.6,x+sr()*36-18,s-h);g.stroke()}});c.wrapS=c.wrapT=THREE.ClampToEdgeWrapping;return c})();
 
 /* ---------- materials ---------- */
-const bumpy=(map,scale,o)=>std(Object.assign({map,bumpMap:map,bumpScale:scale},o));
+const nset=new Map(),bumpy=(map,scale,o)=>{const m=weather(map);if(!nset.has(m))nset.set(m,normalFrom(m.image,1.25));const q=Object.assign({map:m,normalMap:nset.get(m)},o),k=clamp(.35+scale*14,.4,1.3);q.normalScale=new THREE.Vector2(k,k);if(o&&o.map)q.map=weather(o.map);return std(q)};
 const plank=streaks('#6a5138','#2a1a0d','#96785a',420),barkT=streaks('#3b2e24','#120c07','#5d4c3e',700);
 const M={
  brick:std({map:file('brick_diffuse.jpg',true),bumpMap:file('brick_bump.jpg'),bumpScale:0.04,color:0xb9a79a}),
@@ -29,12 +29,12 @@ const M={
  paintA:bumpy(streaks('#8d9a92','#75827a','#a5b0a8',90,1),0.004),paintB:bumpy(streaks('#a89778','#8f7f63','#baaa8c',90,1),0.004),paintC:bumpy(streaks('#6f86a0','#5b718a','#86a0b8',90,1),0.004),paintD:bumpy(streaks('#9c7f78','#836861','#b3978f',90,1),0.004),
  plaster:bumpy(speckle('#a39f94',['#8f8b80','#b5b1a6'],7000,5),0.01,{roughness:1}),
  tileK:bumpy(tiles('#a79f8c','#6f6657','#3d372d',6),0.006,{roughness:0.4}),tileB:bumpy(tiles('#b8c4c4','#aebcbc','#5d6a6a',8),0.006,{roughness:0.25}),
- carpet:std({map:speckle('#5d5648',['#463f33','#746c5b'],14000,2),roughness:1}),rug:std({map:canvasTex(256,(g,s)=>{g.fillStyle='#5b1f1c';g.fillRect(0,0,s,s);for(const[i,c]of[[10,'#b08a4c'],[22,'#2b2434'],[40,'#8c5a34'],[70,'#4a1613']]){g.strokeStyle=c;g.lineWidth=7;g.strokeRect(i,i,s-2*i,s-2*i)}g.strokeStyle='#b08a4c';g.lineWidth=4;for(let r=10;r<50;r+=12){g.beginPath();g.ellipse(128,128,r*0.8,r,0,0,TAU);g.stroke()}grime(g,s,30,'#120a04')}),roughness:1}),
- asphalt:std({map:speckle('#303134',['#55575a','#141517','#5d5c56'],9000,3),roughness:0.9}),slab:bumpy(slab,0.01),stone:bumpy(stoneTex,0.05),
+ carpet:std({map:weather(speckle('#5d5648',['#463f33','#746c5b'],14000,2)),roughness:1}),rug:std({map:canvasTex(256,(g,s)=>{g.fillStyle='#5b1f1c';g.fillRect(0,0,s,s);for(const[i,c]of[[10,'#b08a4c'],[22,'#2b2434'],[40,'#8c5a34'],[70,'#4a1613']]){g.strokeStyle=c;g.lineWidth=7;g.strokeRect(i,i,s-2*i,s-2*i)}g.strokeStyle='#b08a4c';g.lineWidth=4;for(let r=10;r<50;r+=12){g.beginPath();g.ellipse(128,128,r*0.8,r,0,0,TAU);g.stroke()}grime(g,s,30,'#120a04')}),roughness:1}),
+ asphalt:std({map:weather(speckle('#303134',['#55575a','#141517','#5d5c56'],9000,3)),roughness:0.9}),slab:bumpy(slab,0.01),stone:bumpy(stoneTex,0.05),
  wood:bumpy(plank,0.012,{roughness:0.75}),dark:bumpy(plank,0.012,{color:0x7a6656}),white:bumpy(plank,0.006,{color:0xffffff,map:streaks('#c9c6bc','#97938a','#dedbd2',160,1)}),bark:bumpy(barkT,0.06,{roughness:1}),
- cloth:std({map:speckle('#5c332d',['#3b201c','#7c483f'],9000,2),roughness:1}),blue:std({map:speckle('#39485e',['#26324a','#4c5e78'],9000,2),roughness:1}),
- linen:std({map:speckle('#9a968a',['#77736a','#bbb7aa'],6000,2),roughness:1}),paper:std({color:0xc9c0a6}),
- army:std({map:speckle('#4a5236',['#2f3522','#65704a','#3a3f2a'],2500,22),roughness:0.9,color:0xb4ac98}),canvas:std({map:speckle('#6a6749',['#4b492f','#7f7c5b'],9000,3),roughness:1,side:THREE.DoubleSide}),
+ cloth:std({map:weather(speckle('#5c332d',['#3b201c','#7c483f'],9000,2)),roughness:1}),blue:std({map:weather(speckle('#39485e',['#26324a','#4c5e78'],9000,2)),roughness:1}),
+ linen:std({map:weather(speckle('#9a968a',['#77736a','#bbb7aa'],6000,2)),roughness:1}),paper:std({color:0xc9c0a6}),
+ army:std({map:weather(speckle('#4a5236',['#2f3522','#65704a','#3a3f2a'],2500,22)),roughness:0.9,color:0xb4ac98}),canvas:std({map:speckle('#6a6749',['#4b492f','#7f7c5b'],9000,3),roughness:1,side:THREE.DoubleSide}),
  metal:std({color:0x8a9096,metalness:0.7,roughness:0.4}),chrome:std({color:0xb8c0c6,metalness:0.6,roughness:0.25}),black:std({color:0x14161a,roughness:0.6}),rust:bumpy(ironTex,0.03,{metalness:0.35,roughness:0.7}),rubber:std({color:0x111112,roughness:0.95}),
  white2:std({color:0xc8ccca,roughness:0.3}),red:std({color:0x8a1f18,roughness:0.5}),green:std({color:0x33502c,roughness:0.8}),yellow:std({color:0xa8842a,roughness:0.6}),orange:std({color:0xb9541c,roughness:0.6}),teal:std({color:0x2c6a6c,roughness:0.5}),
  bread:std({color:0x9a6430,roughness:0.9}),meat:std({color:0x7c3f1c,roughness:0.5}),cheese:std({color:0xc98f35,roughness:0.6}),

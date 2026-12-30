@@ -1,9 +1,11 @@
 /* ---------- first person models ---------- */
 const pm=new THREE.PMREMGenerator(renderer),envTex=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
-const scuff=canvasTex(128,(g,s)=>{g.fillStyle='#d6d6d6';g.fillRect(0,0,s,s);for(let i=0;i<260;i++){g.strokeStyle=sr()<.5?'#ffffff':'#8d8d8d';g.globalAlpha=sr()*.35;g.beginPath();const x=sr()*s,y=sr()*s;g.moveTo(x,y);g.lineTo(x+sr()*22-6,y+sr()*8-4);g.stroke()}g.globalAlpha=1});
-const gm=(color,metalness,roughness,e)=>std({color,metalness,roughness,envMap:envTex,envMapIntensity:e||0.3,map:scuff});
-const metal=gm(0x23262b,.75,.42),dark=gm(0x15171a,.55,.5),steel=gm(0x6f767d,.9,.32,.4),worn=gm(0x3f444a,.85,.36,.35),olive=gm(0x262c1c,.15,.7),red=gm(0x6d1c14,.5,.4),brass=gm(0xa87a2c,.9,.3,.5),
- grip=std({map:plank,color:0xa87452,roughness:.55,envMap:envTex,envMapIntensity:.15}),glove=std({color:0x1b1712,roughness:1}),skinM=std({color:0x8d6a52,roughness:.8}),sleeve=std({map:M.army.map,color:0x7c7666,roughness:1}),
+/* machined steel: fine grain, long scratches, worn bright patches and oil in the low spots */
+const scuff=canvasTex(512,(g,s)=>{const q=octaves(s,[[6,.5],[24,.3],[128,.35]]),d=g.createImageData(s,s);for(let i=0;i<s*s;i++){const v=196+(q[i]-.5)*70+(sr()-.5)*22;d.data[i*4]=v;d.data[i*4+1]=v;d.data[i*4+2]=v+2;d.data[i*4+3]=255}g.putImageData(d,0,0);for(let i=0;i<520;i++){g.strokeStyle=sr()<.6?'#ffffff':'#6d6d6d';g.globalAlpha=.05+sr()*.3;g.lineWidth=.5+sr()*1.1;g.beginPath();const x=sr()*s,y=sr()*s,a=(sr()-.5)*.5+(sr()<.2?1.4:0),l=8+sr()*70;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1}),
+ roughT=canvasTex(512,(g,s)=>{const q=octaves(s,[[5,.6],[18,.35],[90,.3]]),d=g.createImageData(s,s);for(let i=0;i<s*s;i++){const v=clamp(120+(q[i]-.5)*230+(sr()-.5)*30,40,255);d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}g.putImageData(d,0,0);for(let i=0;i<260;i++){g.strokeStyle='#303030';g.globalAlpha=.2+sr()*.4;g.beginPath();const x=sr()*s,y=sr()*s;g.moveTo(x,y);g.lineTo(x+sr()*60-10,y+sr()*16-8);g.stroke()}g.globalAlpha=1}),scuffN=normalFrom(scuff.image,1.1);roughT.encoding=THREE.LinearEncoding;
+const gm=(color,metalness,roughness,e)=>std({color,metalness,roughness,envMap:envTex,envMapIntensity:(e||0.3)*1.5,map:scuff,roughnessMap:roughT,normalMap:scuffN,normalScale:new THREE.Vector2(.35,.35)});
+const metal=gm(0x1b1e22,.8,.62),dark=gm(0x111316,.6,.72),steel=gm(0x7c848c,.92,.46,.4),worn=gm(0x30353b,.85,.55,.35),olive=gm(0x262c1c,.15,.7),red=gm(0x6d1c14,.5,.4),brass=gm(0xa87a2c,.9,.3,.5),
+ grip=std({map:plank,color:0xa87452,roughness:.55,envMap:envTex,envMapIntensity:.15}),glove=std({color:0x1b1712,roughness:1}),skinM=std({color:0x8d6a52,roughness:.8}),sleeve=std({map:M.army.map,normalMap:M.army.normalMap,color:0x7c7666,roughness:1}),kit2=std({color:0x0d0e10,roughness:.6}),
  glow=new THREE.MeshBasicMaterial({color:0xffb04a}),zap=new THREE.MeshBasicMaterial({color:0x3fe85a,toneMapped:false});
 const arcM=new THREE.MeshBasicMaterial({color:0x59b8ff,toneMapped:false});
 const flashTex=canvasTex(128,(g,s)=>{const r=g.createRadialGradient(64,64,2,64,64,62);r.addColorStop(0,'#fff');r.addColorStop(0.25,'rgba(255,214,140,.85)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,s,s);
@@ -13,15 +15,22 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function hand(parent,x,y,z,ex,ey,ez,s){const g=new THREE.Group();g.name='arm';g.position.set(x,y,z);parent.add(g);const d=V3(ex-x,ey-y,ez-z),l=d.length();d.normalize();
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.036,.058,l,12),sleeve);c.position.copy(d).multiplyScalar(l/2+.045);c.quaternion.setFromUnitVectors(V3(0,-1,0),d);g.add(c);
   const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.041,.043,.035,12),glove);cuff.position.copy(d).multiplyScalar(.055);cuff.quaternion.copy(c.quaternion);g.add(cuff);
-  soft(.062,.05,.085,glove,0,-.012,0,g,.022);for(let i=0;i<4;i++){const f=soft(.03,.021,.02,glove,-s*.03,.006+(i===3?-.004:0),-.032+i*.021,g,.009);f.rotation.z=s*.35;const t=soft(.021,.036,.019,glove,-s*.041,.028,-.032+i*.021,g,.009);t.rotation.z=s*-.15}
-  const th=soft(.021,.05,.022,glove,s*.034,.022,-.012,g,.009);th.rotation.set(-.35,0,s*.25);return g}
+  for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.TorusGeometry(.0385+i*.0045,.0038,7,18),sleeve);f.position.copy(d).multiplyScalar(.1+i*.055);f.quaternion.setFromUnitVectors(V3(0,0,1),d);f.rotateX((i%2?1:-1)*.12);g.add(f)}
+  const strap=new THREE.Mesh(new THREE.TorusGeometry(.0415,.0055,6,18),kit2);strap.position.copy(d).multiplyScalar(.045);strap.quaternion.setFromUnitVectors(V3(0,0,1),d);g.add(strap);
+  soft(.058,.046,.084,glove,0,-.012,0,g,.02);soft(.03,.05,.076,glove,s*.012,-.02,.004,g,.014);soft(.012,.03,.074,kit2,-s*.034,-.004,-.002,g,.006);
+  const bone=(r,ax,ay,az,bx,by,bz,m)=>{const a=V3(ax,ay,az),b=V3(bx,by,bz),e=b.clone().sub(a),n=e.length(),c=new THREE.Mesh(new THREE.CapsuleGeometry(r,n,4,10),m||glove);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(V3(0,1,0),e.normalize());g.add(c)};
+  /* three joints a finger, wrapped round whatever it holds */
+  for(let i=0;i<4;i++){const z=-.033+i*.0215,k=[1,1.06,1,.84][i],q=.0098*(i===3?.88:1);bone(q,-s*.026,-.012,z,-s*.041*k,.012,z);bone(q*.96,-s*.041*k,.012,z,-s*.034*k,.034*k,z);bone(q*.9,-s*.034*k,.034*k,z,-s*.012,.041*k,z+.001,i<2?skinM:glove);soft(.011,.013,.013,kit2,-s*.047*k,.013,z,g,.004)}
+  bone(.0125,s*.02,-.012,.016,s*.036,.012,-.012);bone(.0115,s*.036,.012,-.012,s*.026,.034,-.032);return g}
 /* side view outline pushed out to a width. pts are [forward, up] */
-function slab3(pts,w,m,parent,b){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const e=b===undefined?.004:b,g=new THREE.ExtrudeGeometry(s,{depth:w-2*e,bevelEnabled:e>0,bevelSize:e,bevelThickness:e,bevelSegments:2});g.translate(0,0,-(w-2*e)/2);g.rotateY(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8);const o=new THREE.Mesh(g,m);parent.add(o);return o}
+function slab3(pts,w,m,parent,b){const s=new THREE.Shape(),N=pts.length;/* every corner is rounded off a little, like something that was milled and then carried around */
+  pts.forEach((p,i)=>{const a=pts[(i+N-1)%N],c=pts[(i+1)%N],la=Math.hypot(a[0]-p[0],a[1]-p[1]),lc=Math.hypot(c[0]-p[0],c[1]-p[1]),k=Math.min(.012,la*.32,lc*.32),x0=p[0]+(a[0]-p[0])/la*k,y0=p[1]+(a[1]-p[1])/la*k;i?s.lineTo(x0,y0):s.moveTo(x0,y0);s.quadraticCurveTo(p[0],p[1],p[0]+(c[0]-p[0])/lc*k,p[1]+(c[1]-p[1])/lc*k)});s.closePath();
+  const e=b===undefined?.0055:b,g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,w-2*e),bevelEnabled:e>0,bevelSize:e,bevelOffset:-e*.5,bevelThickness:e,bevelSegments:4,curveSegments:5});g.translate(0,0,-(w-2*e)/2);g.rotateY(Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*8,uv.getY(i)*8);const o=new THREE.Mesh(g,m);parent.add(o);return o}
 //@include arsenal.js
 function makeGun(id){
   const g=new THREE.Group(),part=n=>{const p=new THREE.Group();p.name=n;g.add(p);return p},mag=part('mag'),slide=part('slide'),pump=part('pump'),cover=part('cover');
   const B=(w,h,d,m,x,y,z,p)=>soft(w,h,d,m,x,y,z,p||g,Math.min(w,h,d)*.25);
-  const tube=(r,len,m,y,z,p,x,r2)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r2===undefined?r:r2,r,len,18),m);c.rotation.x=-Math.PI/2;c.position.set(x||0,y,z);(p||g).add(c);return c};
+  const tube=(r,len,m,y,z,p,x,r2)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r2===undefined?r:r2,r,len,28),m);c.rotation.x=-Math.PI/2;c.position.set(x||0,y,z);(p||g).add(c);return c};
   const bore=(r,y,z)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.004,14),M.black);c.rotation.x=Math.PI/2;c.position.set(0,y,z);g.add(c)};
   const guard=(z,y,r)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r||.026,.0045,6,14,Math.PI),dark);t.rotation.set(0,Math.PI/2,Math.PI);t.position.set(0,y,z);g.add(t);const k=B(.007,.026,.007,steel,0,y-.008,z);k.rotation.x=.25};
   const screw=(x,y,z)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.004,8),steel);c.rotation.z=Math.PI/2;c.position.set(x,y,z);g.add(c)};
@@ -57,6 +66,11 @@ function makeGun(id){
   else{
     slab3([[-.1,-.02],[-.13,.02],[-.09,.055],[.06,.05],[.1,.02],[.08,-.02]],.056,red,g,.012);for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.036-i*.007,.0065,8,20),brass);t.position.set(0,.015,-.12-i*.045);g.add(t)}tube(.012,.19,steel,.015,-.17);tube(.02,.026,zap,.015,-.27,g,0,.012);
     for(const s of[-1,1]){const f=slab3([[-.08,.04],[-.13,.1],[-.05,.052]],.006,brass,g,.002);f.position.x=s*.024}slab3([[-.03,-.01],[-.07,-.14],[-.12,-.13],[-.09,-.01]],.038,grip,g,.009);guard(-.0,-.02);tube(.014,.07,zap,-.045,-.06,mag);tube(.018,.012,steel,-.045,-.022,mag);tube(.018,.012,steel,-.045,-.098,mag);B(.03,.02,.03,dark,0,.055,.07,slide);irons(-.1,.08,.082);u.sight=.088;u.muzzle=-.31;u.magAt.set(0,-.06,-.06);u.rest.set(-.022,-.1,.05);u.elbow.set(-.24,-.33,.4);u.charge.set(0,.06,.07);u.travel=.02}
+  /* fittings every gun gets: pins, ejection port, maker's plate, sling loop, seams */
+  if(!['ray','coil','lamp','cinder','hammer','widow'].includes(id)){const q=id==='pistol'||id==='revolver',w=q?.026:.029,y=q?.0:.004;
+    if(!q){B(.003,.02,.062,M.black,w,y+.008,-.028);B(.004,.004,.07,steel,w+.0005,y+.02,-.028);B(.004,.012,.02,brass,w,y+.007,-.03);for(const z of[.045,.075,-.09])for(const s of[-1,1])screw(s*w,-.018,z);B(.0025,.016,.05,steel,-w,-.004,.02);for(let i=0;i<5;i++)B(.003,.002,.03,dark,-w-.001,-.009+i*.0028,.02);B(.008,.014,.02,dark,-w,.004,.07);
+      const loop=new THREE.Mesh(new THREE.TorusGeometry(.011,.002,6,16),steel);loop.position.set(-w-.004,-.03,.12);loop.rotation.y=.4;g.add(loop);for(let i=0;i<6;i++)B(.0012,.03,.0012,M.black,w-.0005,-.002,.09+i*.004)}
+    else for(const s of[-1,1]){screw(s*.0235,-.05,.075);screw(s*.0235,-.11,.095)}}
   const gripZ={pistol:.09,smg:.145,rifle:.135,shotgun:.16,ballista:.14,lmg:.165,ray:.08}[id]||u.gz;
   const rh=hand(g,.008,-.085,gripZ,.15,-.32,gripZ+.36,1),lh=hand(g,u.rest.x,u.rest.y,u.rest.z,u.elbow.x,u.elbow.y,u.elbow.z,-1);rh.rotation.x=.25;
   const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:id==='ray'?0x9dffa8:id==='coil'||id==='lamp'?0x9fd8ff:0xffd27a,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.3,.3,1);f.position.set(0,.01,u.muzzle-.05);f.visible=false;g.add(f);u.flash=f;

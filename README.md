@@ -13,6 +13,8 @@ Co-op zombies in the browser. Open `index.html` through a web server (or GitHub 
 - `src/gore.js` blood, pieces, the lightning bolt and flames
 - `src/workshop.js` the gun upgrade machine at the front
 - `src/board.js` leaderboard, saved in each player's browser
+- `src/people.js` player and zombie bodies. The head (`assets/Head.glb`, `assets/face.jpg`) is "Infinite, 3D Head Scan" by Lee Perry-Smith, www.triplegangers.com, CC BY 3.0, made lighter for this game
+- `src/builds.js` the shield and monkey bomb you build from parts
 - `src/notes.js` version number, patch notes and graphics settings. Add a new entry with every update
 - `src/perks.js` perk machines, boarded windows, power ups
 - `src/guns.js` gun models and reload animations
