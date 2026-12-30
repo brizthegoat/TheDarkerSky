@@ -276,16 +276,20 @@ $('host').onclick=host;$('join').onclick=join;$('resume').onclick=resume;
 
 /* ---------- input ---------- */
 const keys={};let firing=false,jumpV=0,aiming=false;
-const mv={vx:0,vz:0,slide:0,dive:0,cool:0,dx:0,dz:0,bob:0,dip:0,roll:0,ads:0,eye:1.65,swayX:0,swayY:0,sprint:false,strafe:0,stance:0,stam:100,rest:0,tired:false,jumps:0,wantJump:false,padB:0};
+const mv={vx:0,vz:0,slide:0,dive:0,cool:0,dx:0,dz:0,bob:0,dip:0,roll:0,ads:0,eye:1.65,swayX:0,swayY:0,sprint:false,strafe:0,stance:0,stam:100,rest:0,tired:false,jumps:0,wantJump:false,padB:0,queued:false,slam:false};
 const spend=n=>{mv.stam=Math.max(0,mv.stam-n);mv.rest=0.8;if(!mv.stam)mv.tired=true};
 /* crouch (C): slides if sprinting. lie down (Z): toggles prone */
 function crouch(){const p=my();if(paused||p.down||p.dead||mv.slide>0||mv.dive>0)return;
+  if(p.y>0){mv.queued=true;return} /* slide the moment we land */
   if(mv.sprint&&p.y===0&&Math.hypot(mv.vx,mv.vz)>=5)return startMove('slide');
   mv.stance=mv.stance===1?0:1}
 function prone(){const p=my();if(paused||p.down||p.dead||mv.slide>0||mv.dive>0||p.y>0)return;mv.stance=mv.stance===2?0:2}
-function startMove(type){
-  const p=my();if(paused||p.down||p.dead||mv.cool>0||mv.slide>0||mv.dive>0)return;
-  const speed=Math.hypot(mv.vx,mv.vz);if(speed<(type==='slide'?5:2)||p.y>0||mv.tired||mv.stance===2)return;
+function startMove(type,landing){
+  const p=my();
+  if(type==='dive'&&p.y>0&&mv.jumps===2&&mv.dive<=0&&!paused&&!p.down&&!p.dead){ /* slam: dive out of a double jump */
+    const v=Math.hypot(mv.vx,mv.vz);mv.dx=v?mv.vx/v:0;mv.dz=v?mv.vz/v:0;mv.dive=0.9;mv.slam=true;mv.stance=0;jumpV=-16;spend(15);sound(300,0.25,'sawtooth',0.1,60);return}
+  if(landing)mv.cool=0;if(paused||p.down||p.dead||mv.cool>0||mv.slide>0||mv.dive>0)return;
+  const speed=Math.hypot(mv.vx,mv.vz);if(speed<(type==='slide'&&!landing?5:2)||p.y>0||mv.tired||mv.stance===2)return;
   spend(type==='slide'?15:22);mv.stance=type==='slide'?1:0;
   mv.dx=mv.vx/speed;mv.dz=mv.vz/speed;
   if(type==='slide'){mv.slide=0.75;sound(90,0.5,'sawtooth',0.07,40)}else{mv.dive=0.9;jumpV=4.8;sound(120,0.2,'triangle',0.1,60)}
@@ -354,12 +358,12 @@ function update(dt){
   const wantRun=up&&len>0.2&&!aiming&&!g_.aim&&!!(keys.ShiftLeft||g_.sprint);
   mv.sprint=wantRun&&!mv.tired;if(mv.sprint&&mv.dive<=0&&mv.slide<=0){if(mv.cool<=0)mv.stance=0;spend(14*dt)}
   mv.rest-=dt;if(mv.rest<=0)mv.stam=Math.min(100,mv.stam+30*dt);if(mv.tired&&mv.stam>=25)mv.tired=false;
-  if(!up){mv.stance=0;mv.jumps=0}
+  if(!up){mv.stance=0;mv.jumps=0;mv.queued=mv.slam=false}
   const sp=p.down?0.8:p.dead?9:mv.stance===2?1.3:mv.stance===1?2.6:(aiming||g_.aim)?2.8:mv.sprint?7.2:4.8,s=Math.sin(p.yaw),c=Math.cos(p.yaw);
   let tx=(mx*c+mz*s)*sp,tz=(mz*c-mx*s)*sp,accel=p.y>0?3:12;
   if(!up){mv.slide=mv.dive=0}
   if(mv.slide>0){mv.slide-=dt;const v=5+mv.slide*8;tx=mv.dx*v;tz=mv.dz*v;accel=20;if(mv.slide<=0)mv.cool=0.25}
-  if(mv.dive>0){mv.dive-=dt;const v=p.y>0?8.5:1.5;tx=mv.dx*v;tz=mv.dz*v;accel=18;if(mv.dive<=0)mv.cool=0.35}
+  if(mv.dive>0){mv.dive-=dt;const v=p.y>0?(mv.slam?4:8.5):1.5;tx=mv.dx*v;tz=mv.dz*v;accel=18;if(mv.dive<=0)mv.cool=0.35}
   mv.cool-=dt;
   const a=1-Math.exp(-accel*dt);mv.vx+=(tx-mv.vx)*a;mv.vz+=(tz-mv.vz)*a;
   const ox=p.x,oz=p.z;p.x+=mv.vx*dt;p.z+=mv.vz*dt;collide(p,0.4);
@@ -371,7 +375,8 @@ function update(dt){
   }
   mv.wantJump=false;
   const air=p.y>0;
-  jumpV-=16*dt;p.y=Math.max(0,p.y+jumpV*dt);if(p.y===0){if(air){mv.dip=Math.min(0.22,-jumpV*0.03);if(mv.dive>0){mv.dive=0;mv.stance=2;mv.cool=0.6;mv.dip=0.25;sound(70,0.25,'square',0.14,35)}}jumpV=0;mv.jumps=0}
+  jumpV-=16*dt;p.y=Math.max(0,p.y+jumpV*dt);if(p.y===0){if(air){mv.dip=Math.min(0.22,-jumpV*0.03);if(mv.dive>0){mv.dive=0;mv.stance=2;mv.cool=0.6;mv.dip=0.25;sound(70,0.25,'square',0.14,35);if(mv.slam){mv.slam=false;mv.dip=0.45;sound(55,0.5,'sawtooth',0.22,28)}}}jumpV=0;mv.jumps=0;
+    if(air&&mv.queued){mv.queued=false;startMove('slide',true)}}
   p.pose=mv.dive>0?2:mv.slide>0?1:mv.stance===2?4:mv.stance===1?3:0;
   mv.ads+=(((!paused&&up&&(aiming||g_.aim)&&!gunS.reload)?1:0)-mv.ads)*Math.min(1,dt*14);
   p.using=!paused&&(!!keys.KeyE||g_.use);
