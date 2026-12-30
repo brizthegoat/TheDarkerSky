@@ -117,7 +117,7 @@ const guns = await R(async () => {
       my().z = -12;
       my().yaw = 0;
       my().pitch = 0;
-      mv.ads = 1;
+      mv.ads = mv.adsT = 1;
       update(0.001);
       render(0.001);
       const before = gunS.mag;
@@ -130,8 +130,8 @@ const guns = await R(async () => {
   return out;
 });
 t.ok(
-  '27 guns, plain and upgraded, all use ammo',
-  guns.length === 54 && guns.every(g => g[1] === 1),
+  '36 guns, plain and upgraded, all use ammo',
+  guns.length === 72 && guns.every(g => g[1] === 1),
   guns.filter(g => g[1] !== 1),
 );
 t.ok(
@@ -502,6 +502,107 @@ const arms = await R(async () => {
 });
 t.ok('grenade, monkey bomb, knife and shield bash', arms === true, arms);
 
+/* 0.18 */
+const hands = await R(() => {
+  const o = {},
+    p = my();
+  paused = false;
+  over = false;
+  trip = 0;
+  use_ = null;
+  draft = 1;
+  between = 1e9;
+  toSpawn = 0;
+  setArea(0);
+  place();
+  p.sh = false;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  pw.insta = 0;
+  P[0].perks = 0;
+  const step = n => {
+      for (let i = 0; i < n; i++) {
+        update(0.02);
+        render(0.02);
+      }
+    },
+    dummy = (id, x) => {
+      const z = addZombie(id, 0);
+      z.x = p.x - Math.sin(p.yaw) * x;
+      z.z = p.z - Math.cos(p.yaw) * x;
+      z.y = p.y;
+      z.hp = z.max = z.full = 5000;
+      z.speed = 0.001;
+      return z;
+    };
+  slots = [ammo('rifle'), ammo('smg')];
+  equip(0);
+  step(30);
+  let z = dummy(71e4, 1.2);
+  mv.melee = 0;
+  melee();
+  o.butt = z.hp === 4850 && z.stag > 0 && !mv.blade;
+  step(40);
+  dropZombie(z.id);
+  keys.melee = true;
+  step(30);
+  keys.melee = false;
+  o.knifeOut = mv.blade && inHand() === 'knife';
+  z = dummy(72e4, 1.2);
+  mv.melee = 0;
+  const had = gunS.mag;
+  keys.fire = true;
+  step(2);
+  keys.fire = false;
+  o.cut = z.hp === 4770 && gunS.mag === had;
+  dropZombie(z.id);
+  step(40);
+  swapGun();
+  o.away = !mv.blade && gunS.id === 'rifle';
+  swapGun();
+  o.swaps = gunS.id === 'smg';
+  slots = [ammo('frost')];
+  equip(0);
+  step(25);
+  z = dummy(73e4, 3);
+  mv.ads = mv.adsT = 1;
+  render(0.001);
+  shoot();
+  o.frozen = z.cold > 0;
+  dropZombie(z.id);
+  slots = [ammo('rifle')];
+  equip(0);
+  step(30);
+  const from = p.pitch;
+  for (let i = 0; i < 5; i++) {
+    fx.cool = 0;
+    shoot();
+    step(4);
+  }
+  const top = p.pitch;
+  step(60);
+  o.kick = top > from + 0.02 && p.pitch < top;
+  p.pitch = 0;
+  const e = AREAS[0].entries.findIndex(e => e.boards > 0);
+  AREAS[0].entries[e].boards = 2;
+  step(60);
+  o.boards = AREAS[0].entries[e].vis.filter(v => v > 0.99).length === 2;
+  setArea(2);
+  tunnelOpen = false;
+  const l = AREAS[2].links.find(l => l.via === 'tunnel');
+  p.x = l.x;
+  p.z = l.z;
+  p.points = 5000;
+  rideLink(0);
+  o.opens = tunnelOpen && !(trip > 0) && p.points === 4000;
+  rideLink(0);
+  o.goes = trip > 0;
+  trip = 0;
+  setArea(0);
+  place();
+  return o;
+});
+t.ok('butt, knife, freezing, recoil, boards, tunnel in two presses', Object.values(hands).every(Boolean), hands);
+
 /* fighting leaves nothing behind */
 const pile = await R(async () => {
   paused = false;
@@ -570,7 +671,7 @@ const mods = await R(() => {
   modOpen = false;
   return n;
 });
-t.ok('mod menu', mods >= 27 + 20, mods);
+t.ok('mod menu', mods >= 36 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',
   await R(async () => {

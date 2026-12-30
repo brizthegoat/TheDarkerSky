@@ -356,7 +356,7 @@ await G(() => {
   my().z = 20;
   my().yaw = 0;
   my().pitch = 0;
-  mv.ads = 1;
+  mv.ads = mv.adsT = 1;
   for (let i = 0; i < 3; i++) render(0.001);
   for (let i = 0; i < 6; i++) shoot();
 });
@@ -365,6 +365,19 @@ t.ok(
   (await until(H, () => Z.size === 0)) && (await until(G, () => my().kills > 0)),
 );
 t.ok('the host sees the gun the friend holds', await until(H, () => P[1].gun === 'smg'));
+await G(() => (mv.blade = true));
+const knifeSeen = await until(H, () => P[1].gun === 'knife');
+await H(() => {
+  const z = addZombie(7e5 + 1, 0);
+  z.x = z.tx = my().x + 0;
+  z.z = z.tz = my().z - 3;
+  z.hp = z.max = z.full = 5000;
+  z.cold = 4;
+});
+const iceSeen = await until(G, () => [...Z.values()].some(z => z.iced));
+await H(() => [...Z.keys()].forEach(k => dropZombie(k)));
+await G(() => (mv.blade = false));
+t.ok('the host sees the knife out, the guest sees the ice', knifeSeen && iceSeen, { knifeSeen, iceSeen });
 await G(() => {
   bag.nade = 2;
   mv.throwT = 0;

@@ -1,4 +1,5 @@
 /* Builds every gun's model */
+import { sawModel } from '../render/effects.js';
 import { THREE } from '../core/lib.js';
 import { V3, clamp } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -164,6 +165,57 @@ function buildSpec(s, g, u, K) {
       const c = tube(s.br * 0.72, 0.004, M.black, by, -tip - 0.001, g, x);
     }
   else bore(s.br * 0.65, by, -tip - 0.001);
+  if (s.water) {
+    /* a fat jacket full of water round the barrel, with a filler cap and a hose */
+    tube(0.038, s.bl * 0.8, worn, by, -(end + s.bl * 0.42));
+    for (const q of [0.04, 0.4, 0.78]) tube(0.041, 0.012, dark, by, -(end + s.bl * q));
+    tube(0.012, 0.02, brass, by + 0.045, -(end + 0.06));
+    rod(0.03, by - 0.03, -(end + 0.05), 0.05, -h * 0.9, -f * 0.4, 0.007, M.rubber, g);
+  }
+  if (s.brake) for (const q of [0.02, 0.06]) B(0.07, 0.034, 0.018, dark, 0, by, -tip + q);
+  if (s.round) tube(h * 0.62, f + b - 0.02, worn, 0, (b - f) / 2);
+  if (s.slim) {
+    slab3(
+      [
+        [-b, h * 0.1],
+        [-b, top + 0.004],
+        [f + s.bl - 0.012, top + 0.004],
+        [f + s.bl - 0.012, h * 0.1],
+      ],
+      w * 0.94,
+      dark,
+      slide,
+    );
+    for (let i = 0; i < 6; i++) B(w * 0.98, h * 0.4, 0.004, M.black, 0, h * 0.36, b * 0.9 - i * 0.01, slide);
+  }
+  if (s.bull)
+    slab3(
+      [
+        [-b, h * 0.3],
+        [-b - 0.02, h * 0.2],
+        [-b - 0.025, -h * 0.95],
+        [-b + 0.05, -h * 0.95],
+        [-0.08, -h * 0.4],
+        [-0.08, h * 0.3],
+      ],
+      w * 0.92,
+      m,
+      g,
+      0.008,
+    );
+  if (s.saw) {
+    /* the next blade lies in the open jaw at the front */
+    for (const x of [-1, 1]) B(0.02, 0.02, 0.2, steel, x * 0.05, by, -(end + 0.09));
+    const q = sawModel();
+    q.position.set(0, by + 0.006, -(end + 0.09));
+    mag.add(q);
+    for (let i = 0; i < 4; i++) {
+      const o = sawModel();
+      o.position.set(0, -h * 0.45 - i * 0.012, -0.02);
+      g.add(o);
+    }
+    tube(0.03, 0.07, red, by - 0.004, -(end - 0.02));
+  }
   if (s.nose) {
     tube(s.br * 1.75, s.nose, worn, by, -tip + s.nose / 2 - 0.004);
     for (let i = 0; i < 3; i++) B(s.br * 3.7, 0.004, 0.006, M.black, 0, by, -tip + 0.012 + i * 0.014);
@@ -269,16 +321,16 @@ function buildSpec(s, g, u, K) {
   }
   if (s.tanks) {
     for (const x of [-0.036, 0.036]) {
-      tube(0.034, 0.24, red, -h * 0.42 - 0.05, 0.0, g, x);
+      tube(0.034, 0.24, s.frost ? M.white2 : red, -h * 0.42 - 0.05, 0.0, g, x);
       tube(0.036, 0.012, steel, -h * 0.42 - 0.05, -0.09, g, x);
       tube(0.036, 0.012, steel, -h * 0.42 - 0.05, 0.08, g, x);
     }
     rod(0, -h * 0.4, -0.12, 0, by - 0.03, -(end + 0.2), 0.007, brass, g);
     tube(0.024, 0.09, dark, by, -tip + 0.045);
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), M.ember);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), s.frost ? arcM : M.ember);
     e.position.set(0, by - 0.035, -tip + 0.0);
     g.add(e);
-    const q = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 14), red);
+    const q = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 14), s.frost ? M.white2 : red);
     q.position.set(0, -h * 0.42 - 0.06, -0.02);
     q.visible = false;
     mag.add(q);
@@ -421,6 +473,17 @@ function buildSpec(s, g, u, K) {
     B(0.12, 0.13, 0.16, olive, -0.05, y - 0.06, z, mag);
     B(0.124, 0.012, 0.164, dark, -0.05, y, z, mag);
     for (let i = 0; i < 6; i++) tube(0.0055, 0.055, brass, -0.01 - i * 0.006, y + 0.022, mag, -0.1 + i * 0.016);
+  } else if (s.mag === 'pan') {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.045, 30), worn);
+    c.position.set(0, top + 0.03, z);
+    mag.add(c);
+    for (let i = 0; i < 10; i++)
+      B(0.006, 0.004, 0.07, dark, Math.cos(i * 0.628) * 0.06, top + 0.054, z + Math.sin(i * 0.628) * 0.06, mag).rotation.y =
+        -i * 0.628 + 1.57;
+  } else if (s.mag === 'grip') {
+    const q = B(0.028, 0.12, 0.04, steel, 0, -h * 0.4 - 0.06, -s.grip + 0.045, mag);
+    q.rotation.x = 0.24;
+    B(0.038, 0.012, 0.052, dark, 0, -h * 0.4 - 0.122, -s.grip + 0.06, mag).rotation.x = 0.24;
   } else if (s.mag === 'cell') {
     tube(0.024, 0.1, arcM, y - 0.03, z, mag);
     for (const q of [-0.045, 0, 0.045]) tube(0.029, 0.014, brass, y - 0.03, z + q, mag);
@@ -480,6 +543,7 @@ function buildSpec(s, g, u, K) {
   u.muzzle = -tip - 0.03;
   u.rest.set(-0.018, s.fore ? -h * 0.3 - 0.07 : -h * 0.4 - 0.025, -(s.fore || f + s.hg * 0.55 + 0.02));
   if (!s.hg && !s.fore) u.rest.set(-0.022, -0.1, 0.05);
+  if (s.slim) u.elbow.set(-0.24, -0.33, 0.4);
   u.magAt.set(-0.005, s.kind === 'shell' ? -0.08 : s.kind === 'bolt' ? 0.1 : y - 0.12, s.kind === 'shell' ? -0.03 : z);
   if (s.kind === 'bolt') u.magAt.z = -0.01;
   u.charge.set(s.kind === 'bolt' ? 0.06 : 0.045, h * 0.2, s.kind === 'bolt' ? b * 0.5 : 0.01);

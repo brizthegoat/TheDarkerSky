@@ -1,4 +1,5 @@
 /* The Storm coil's bolt and the flamethrower's fire */
+import { mistTex } from '../world/props.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
@@ -74,6 +75,16 @@ export function boltTick(dt) {
     p = Math.max(p, (1 - o.t / 0.32) * 7);
   }
   boltL.intensity = p;
+}
+/* freezing mist: slower and wider than fire, and it hangs */
+export function frostAt(o, d) {
+  for (let i = 0; i < 2; i++) {
+    if (bits.length > 90) break;
+    const b = addBit(o, mistTex, false, i ? 0xe8f8ff : 0x8fd4ff, rnd(0, 6), rnd(0.45, 0.8), rnd(0.8, 1.4), 0),
+      f = rnd(22, 30);
+    b.s.position.addScaledVector(d, 0.3 + i * 0.4);
+    b.v.set(d.x * f + rnd(-1.8, 1.8), d.y * f + rnd(-1.2, 1.4), d.z * f + rnd(-1.8, 1.8));
+  }
 }
 /* burning fuel */
 export function flameAt(o, d) {

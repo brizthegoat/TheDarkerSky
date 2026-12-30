@@ -120,13 +120,18 @@ function wThing(i) {
     }
     const t = new THREE.Group();
     t.position.y = 1.3;
-    t.rotation.x = -0.45;
+    t.rotation.x = 0.45;
     g.add(t);
     cyl(0.1, 0.12, 1.3, brass, 0, 0, 0, t, 18).rotation.x = Math.PI / 2;
     cyl(0.05, 0.05, 0.3, M.black, 0, 0.02, 0.75, t, 12).rotation.x = Math.PI / 2;
     cyl(0.14, 0.14, 0.05, brass, 0, 0, -0.66, t, 20).rotation.x = Math.PI / 2;
-    const l = cyl(0.12, 0.12, 0.03, new THREE.MeshBasicMaterial({ color: 0x9fdcff, toneMapped: false }), 0, 1.6, -0.62, good, 20);
-    l.rotation.x = Math.PI / 2 - 0.45;
+    /* the lens sits in the big end of the tube */
+    const seat = new THREE.Group();
+    seat.position.copy(t.position);
+    seat.rotation.copy(t.rotation);
+    good.add(seat);
+    cyl(0.122, 0.122, 0.03, new THREE.MeshBasicMaterial({ color: 0x9fdcff, toneMapped: false }), 0, 0, -0.68, seat, 20).rotation.x =
+      Math.PI / 2;
     for (let k = 0; k < 4; k++) box(0.05, 0.004, 0.03, M.pane, (sr() - 0.5) * 0.5, 0.01, -0.5 - sr() * 0.3, bad);
   } else if (i === 1) {
     soft(1, 0.8, 0.7, M.black, 0, 0.55, 0, g, 0.05);

@@ -68,7 +68,7 @@ export function entry(o) {
     }
   return e;
 }
-function boardsTick(dt) {
+export function boardsTick(dt) {
   const a = AREAS[area];
   a.entries.forEach((e, i) => {
     for (let k = 0; k < BOARDS; k++) {

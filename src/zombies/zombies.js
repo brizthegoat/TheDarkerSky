@@ -100,6 +100,7 @@ export function removeZombie(id) {
   corpses.push({
     neck: z.neck || 0,
     root: z.c.root,
+    c: z.c,
     base: Math.max(0, z.y),
     t: 0,
     side: rnd(-0.5, 0.5),

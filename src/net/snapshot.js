@@ -1,4 +1,5 @@
 /* What the host tells the friend thirty times a second */
+import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
 import {
   AREAS,
@@ -79,7 +80,7 @@ export function snapshot() {
       name: p.name,
       shield: Math.ceil(p.shield || 0),
       sh: p.sh ? 1 : 0,
-      gun: p === P[me] ? gunS.id : p.gun,
+      gun: p === P[me] ? inHand() : p.gun,
       gunUp: p === P[me] ? (gunS.up ? 1 : 0) : p.gunUp ? 1 : 0,
     })),
     z: [...Z.values()].map(z => [
@@ -88,7 +89,7 @@ export function snapshot() {
       r2(z.z),
       r2(z.yaw),
       r2(z.y + (z.lift || 0)),
-      (z.down ? 1 : 0) | (z.act << 1) | (z.web > 0 ? 8 : 0) | (z.burn > 0 ? 16 : 0),
+      (z.down ? 1 : 0) | (z.act << 1) | (z.web > 0 ? 8 : 0) | (z.burn > 0 ? 16 : 0) | (z.cold > 0 ? 32 : 0),
       r2(z.rise),
       z.kind,
     ]),

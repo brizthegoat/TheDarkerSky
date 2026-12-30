@@ -14,7 +14,10 @@ export const ammo = (id, up) => {
   return { id, up: !!up, mag: q.mag, res: q.res };
 };
 export const W = () => (gunS.up ? UPG : GUNS)[gunS.id];
+/* what others see in your hands */
+export const inHand = () => (mv.blade ? 'knife' : gunS.id);
 export function equip(i) {
+  mv.blade = false;
   setSlot(i);
   setGunS(slots[i]);
   fx.reload = 0;
@@ -26,7 +29,9 @@ export function equip(i) {
 }
 export function swapGun() {
   const p = my();
-  if (paused || p.down || p.dead || slots.length < 2) return;
+  if (paused || p.down || p.dead) return;
+  if (mv.blade) return equip(slot);
+  if (slots.length < 2) return;
   equip((slot + 1) % slots.length);
 }
 export const gunCap = () => (has(MULE) ? 3 : 2);

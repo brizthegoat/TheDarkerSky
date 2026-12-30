@@ -5,6 +5,7 @@ import {
   Z,
   area,
   brutes,
+  builds,
   draft,
   haze,
   isHost,
@@ -154,6 +155,8 @@ export function bootModmenu() {
     true,
   );
   mod('Find all parts', () => parts.forEach(q => (q.got = 1)), true);
+  mod('Find all woods parts', () => (quest.w.forEach(q => (q.got = 1)), builds && builds[1].g.fill(1)), true);
+  mod('Find all shield parts', () => builds && builds[0].g.fill(1), true);
   mod(
     'Get all three stones',
     () => {

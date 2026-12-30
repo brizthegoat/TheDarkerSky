@@ -1,4 +1,5 @@
 /* Stances, slides, dives, climbing and being shoved */
+import { push } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { clamp } from '../core/math.js';
 import { Z, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls } from '../core/state.js';
@@ -174,6 +175,10 @@ function land(p) {
     boomLand = mv.slam || (mv.dive > 0 && v > 4);
   if (v > 3) {
     mv.dip = Math.min(0.25, v * 0.03);
+    push('up', -v * 0.12);
+    push('pitch', -v * 0.35);
+    push('viewX', -v * 0.05);
+    if (v > 6.5) mv.heavy = 0.22;
     S.land(0.5);
   }
   if (mv.dive > 0) {

@@ -1,4 +1,5 @@
 /* The bodies you see for players, and the gun in their hands */
+import { knife } from './viewmodel.js';
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun, metal } from './gunmodels.js';
 import { SKIN, upM } from './gunskin.js';
@@ -11,11 +12,11 @@ const holdM = new THREE.Matrix4();
 const holdU = new THREE.Vector3(0, 1, 0);
 const holdO = new THREE.Vector3();
 export function holdGun(a, q) {
-  const id = MODELS[q.gun] ? q.gun : 'pistol',
+  const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
     k = id + (q.gunUp ? 1 : 0);
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
-    const g = cloneGun(MODELS[id]);
+    const g = cloneGun(id === 'knife' ? knife : MODELS[id]);
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
       if (o.isMesh) {
@@ -35,7 +36,7 @@ export function holdGun(a, q) {
   a.root.updateWorldMatrix(true, true);
   a.root.worldToLocal(a.b.rh.getWorldPosition(holdA));
   a.root.worldToLocal(a.b.lh.getWorldPosition(holdB));
-  const short = id === 'pistol' || id === 'revolver' || id === 'ray';
+  const short = id === 'pistol' || id === 'revolver' || id === 'ray' || id === 'knife';
   holdO.copy(holdB).sub(holdA);
   if (short || holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
   holdO.normalize();

@@ -37,6 +37,22 @@ function grains(d, r, from_, to_, n, cut, v) {
     }
   }
 }
+/* blade drawn from its sheath: a scrape, then the steel sings */
+export const DRAWN = () =>
+  sample(0.7, (d, r) => {
+    grains(d, r, 0, 0.2, 60, 5200, 0.5);
+    ring(
+      d,
+      r,
+      0.15,
+      [
+        [2900, 0.09, 0.5],
+        [4350, 0.07, 0.35],
+        [6100, 0.05, 0.2],
+      ],
+      0.5,
+    );
+  });
 /* flying saucer pew: a tone that dives while it wobbles, with a rubbery ring behind it */
 export const PEW = () =>
   sample(0.5, (d, r) => {

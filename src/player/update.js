@@ -1,4 +1,6 @@
 /* One step of your own player: input to movement to trigger */
+import { knifeTick, melee } from './melee.js';
+import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { pad } from '../core/input.js';
 import { clamp } from '../core/math.js';
@@ -40,7 +42,9 @@ export function update(dt) {
     mz /= len;
   }
   mv.strafe = mx;
-  const wantRun = up && len > 0.2 && !keys.aim && !g_.aim && !!(keys.sprint || g_.sprint);
+  /* pulling the trigger ends a sprint. The gun has to come up before it fires */
+  const wantFire = (keys.fire || g_.fire) && !mv.blade && !p.sh,
+    wantRun = up && len > 0.2 && !keys.aim && !g_.aim && !wantFire && !!(keys.sprint || g_.sprint);
   mv.sprint = wantRun && !mv.tired;
   if (mv.sprint && mv.dive <= 0 && mv.slide <= 0) {
     if (mv.cool <= 0) mv.stance = 0;
@@ -54,17 +58,21 @@ export function update(dt) {
     mv.jumps = 0;
     mv.queued = mv.slam = false;
   }
+  /* a sprint builds up over a quarter second, and a hard landing takes the speed out of your legs for a moment */
+  mv.rush = clamp((mv.rush || 0) + (mv.sprint ? dt * 4.5 : -dt * 6), 0, 1);
+  mv.heavy = Math.max(0, (mv.heavy || 0) - dt);
   const sp = p.down
       ? 0.8
       : p.dead
         ? 9
-        : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : mv.sprint ? 7.2 : 4.8) *
-          (p.down || p.dead ? 1 : W().move * (has(VAPE) ? 1.09 : 1)),
+        : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : 4.8 + 2.4 * mv.rush) *
+          (p.down || p.dead ? 1 : (mv.blade ? 1.06 : W().move) * (has(VAPE) ? 1.09 : 1)),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
   let tx = (mx * c + mz * s) * sp,
     tz = (mz * c - mx * s) * sp,
-    accel = mv.air ? 3.5 : 12;
+    /* heavy guns are slower to get going. Stopping is always crisp */
+    accel = mv.air ? 3.5 : len > 0.2 ? 11 * (mv.blade ? 1.15 : W().move) * (mv.heavy > 0 ? 0.35 : 1) : 14;
   if (!up) {
     mv.slide = mv.dive = 0;
   }
@@ -133,18 +141,14 @@ export function update(dt) {
   mv.melee -= dt;
   if (!paused) contact(p, dt);
   p.pose = mv.dive > 0 ? 2 : mv.slide > 0 ? 1 : mv.stance === 2 ? 4 : mv.stance === 1 ? 3 : 0;
-  mv.ads += ((!paused && up && (keys.aim || g_.aim) && !fx.reload && !mv.swapT ? 1 : 0) - mv.ads) * Math.min(1, dt * W().ads);
+  aimTick(dt, !paused && up && (keys.aim || g_.aim) && !fx.reload && !mv.swapT && !mv.blade && !(mv.melee > 0.15) && mv.run < 0.5);
   p.using = !paused && (!!keys.use || g_.use);
   diveTick(dt);
   rollTick(dt);
   mv.swapT = Math.max(0, mv.swapT - dt);
   fx.cool -= dt;
   fx.recoil = Math.max(0, fx.recoil - dt * 8);
-  if (mv.recover > 0) {
-    const back = Math.min(mv.recover, mv.recover * dt * 9 + 0.02 * dt);
-    p.pitch = clamp(p.pitch - back, -1.4, 1.4);
-    mv.recover -= back;
-  }
+  recoilTick(dt);
   if (mv.dive < 0) mv.dive = 0;
   fx.since += dt;
   if (fx.reload) {
@@ -164,6 +168,8 @@ export function update(dt) {
   }
   const trigger = !!(keys.fire || g_.fire);
   if (!trigger) mv.shotHeld = false;
+  if (mv.blade && trigger && !paused && !(mv.melee > 0)) melee();
+  knifeTick(dt, up);
   if (
     !paused &&
     up &&
@@ -175,7 +181,9 @@ export function update(dt) {
     !(upT > 0) &&
     !p.sh &&
     !mv.swapT &&
-    mv.melee <= 0.3 &&
+    mv.melee <= 0.15 &&
+    !mv.blade &&
+    !(mv.run > 0.4) &&
     (W().auto || !mv.shotHeld)
   ) {
     mv.shotHeld = true;

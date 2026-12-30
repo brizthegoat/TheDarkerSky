@@ -313,11 +313,13 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/player/`**
 
 - `avatars.js` The bodies you see for players, and the gun in their hands
+- `camera.js` Keeps the camera and the gun out of the walls
+- `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
 - `gunmodels.js` Builds every gun's model
 - `gunskin.js` The black and fire finish of an upgraded gun
 - `interact.js` The use key: works out what is in front of you
 - `inventory.js` Guns you carry, ammo and reloading
-- `melee.js` Knife
+- `melee.js` The butt of the gun, and the knife
 - `movement.js` Stances, slides, dives, climbing and being shoved
 - `perkitems.js` Drinking and smoking: the perk item in your hand
 - `players.js` What a player is, and getting hurt, going down and coming back

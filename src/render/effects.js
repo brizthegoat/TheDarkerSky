@@ -137,6 +137,47 @@ export function burnTick(z) {
       s.scale.set(0.75 * k, 1.25 * k, 1);
     });
 }
+/* frozen solid, or nearly */
+export function iceTick(z) {
+  const on = z.iced || (isHost && z.cold > 0);
+  if (on && !z.c.iceM) {
+    z.c.iceM = new THREE.Mesh(iceGeo, iceM);
+    z.c.iceM.position.y = 0.92;
+    z.c.root.add(z.c.iceM);
+  }
+  if (z.c.iceM) z.c.iceM.visible = !!on;
+}
+/* a saw blade on its way through everybody */
+const blades = [];
+export function flyBlade(a, b) {
+  const m = take('saw', () => sawModel());
+  m.position.copy(a);
+  blades.push({ m, v: b.clone().sub(a).normalize(), left: a.distanceTo(b) });
+}
+export function sawModel() {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * TAU,
+      r = i % 2 ? 0.1 : 0.078;
+    i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0);
+  }
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelEnabled: false });
+  g.rotateX(Math.PI / 2);
+  return new THREE.Mesh(g, sawM);
+}
+export function bladeTick(dt) {
+  for (let i = blades.length - 1; i >= 0; i--) {
+    const q = blades[i],
+      d = 55 * dt;
+    q.left -= d;
+    q.m.position.addScaledVector(q.v, d);
+    q.m.rotation.y += dt * 45;
+    if (q.left <= 0) {
+      give('saw', q.m);
+      blades.splice(i, 1);
+    }
+  }
+}
 export function webTick(z) {
   const on = z.webbed || (z.web > 0 && isHost);
   if (on && !z.c.webM) {
@@ -157,6 +198,9 @@ let tracerMat;
 let arcMat;
 let webMat;
 let webGeo;
+let iceM;
+let iceGeo;
+let sawM;
 
 export function bootEffects() {
   sparkGeo = new THREE.SphereGeometry(0.028, 4, 4);
@@ -169,4 +213,28 @@ export function bootEffects() {
   /* strands around whatever got caught */
   webMat = new THREE.MeshBasicMaterial({ color: 0xd8dcd8, transparent: true, opacity: 0.55, wireframe: true });
   webGeo = new THREE.SphereGeometry(0.62, 9, 7);
+  iceM = new THREE.MeshStandardMaterial({
+    color: 0x7fc4ea,
+    transparent: true,
+    opacity: 0.2,
+    roughness: 0.12,
+    metalness: 0.1,
+    emissive: 0x2a6f96,
+    emissiveIntensity: 0.25,
+    flatShading: true,
+    depthWrite: false,
+  });
+  iceGeo = new THREE.IcosahedronGeometry(0.5, 1);
+  {
+    const p = iceGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i),
+        z = p.getZ(i),
+        k = 1 + 0.16 * Math.sin(x * 23 + y * 31 + z * 17);
+      p.setXYZ(i, x * k * 1.05, y * k * 1.95, z * k * 0.95);
+    }
+    iceGeo.computeVertexNormals();
+  }
+  sawM = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.9, roughness: 0.25 });
 }

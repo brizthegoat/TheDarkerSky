@@ -1,4 +1,5 @@
 /* Being carried by a ride */
+import { aimTick, recoilTick } from '../player/feel.js';
 import { clack } from '../audio/engine.js';
 import { cfg, keyName } from '../core/config.js';
 import { TAU, clamp, ease } from '../core/math.js';
@@ -109,7 +110,8 @@ export function rideTick(p, dt) {
       fx.reload = 0;
     }
   }
-  mv.ads += ((keys.aim && !fx.reload ? 1 : 0) - mv.ads) * Math.min(1, dt * W().ads);
+  aimTick(dt, keys.aim && !fx.reload);
+  recoilTick(dt);
   if (done) {
     const s = RIDES[r.k].at;
     p.x = s[0];

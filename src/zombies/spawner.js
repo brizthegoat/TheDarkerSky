@@ -125,6 +125,7 @@ export function spawnZombie() {
     zb.rise = 1.3;
   }
   zb.hp = (60 + round * 22) * D.hp * (kind === BRUTE ? 9 + round * 0.4 : kind === CRAWLER ? 0.7 : kind === SCREAMER ? 0.8 : 1);
+  zb.full = zb.hp;
   if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout')) spray(new THREE.Vector3(zb.x, 0.1, zb.z), dirt, 14, 1.6);
   /* the crowd is always mixed: shamblers, walkers, from round 5 some that run and from round 10 some that sprint */
   const r_ = Math.random(),

@@ -383,7 +383,12 @@ export function animGun(g, k, since, empty, n) {
 const casings = [];
 export function shellOut() {
   const k = MODELS[gunS.id].userData;
-  if (['ray', 'coil', 'lamp', 'revolver', 'double', 'thumper', 'cinder', 'widow', 'hammer', 'rivet', 'jester'].includes(gunS.id)) return;
+  if (
+    ['ray', 'coil', 'lamp', 'revolver', 'double', 'thumper', 'cinder', 'widow', 'hammer', 'rivet', 'jester', 'frost', 'ripsaw'].includes(
+      gunS.id,
+    )
+  )
+    return;
   casings.push({ t: k.kind === 'bolt' ? -0.42 : k.kind === 'shell' ? -0.2 : 0, id: gunS.id, m: null, v: null });
 }
 export function casingTick(dt) {

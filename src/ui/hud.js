@@ -223,9 +223,9 @@ export function hud() {
     o = P[1 - me];
   tally(round, dt_());
   $('points').textContent = p.points;
-  $('gunname').textContent = W().name;
-  $('mag').textContent = gunS.mag;
-  $('res').textContent = gunS.res;
+  $('gunname').textContent = mv.blade ? 'Combat knife' : W().name;
+  $('mag').textContent = mv.blade ? '' : gunS.mag;
+  $('res').textContent = mv.blade ? '' : gunS.res;
   $('mag').style.color = gunS.mag <= W().mag * 0.25 ? '#e0502e' : '';
   $('gunslots').textContent = slots.length > 1 ? slots.map((s, i) => (i === slot ? '\u25cf' : '\u25cb')).join(' ') : '';
   $('hurt').style.opacity = p.down ? 0.8 : clamp((100 - p.hp) / 110, 0, 1);

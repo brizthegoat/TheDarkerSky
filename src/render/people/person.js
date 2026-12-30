@@ -43,12 +43,32 @@ export function reuse(c, kind) {
   c.kind = kind;
   c.phase0 = rnd(0, 6);
   c.phase = rnd(0, 6);
-  for (const k of ['s2', 'claw', 'haul', 'style', 'limp', 'lost', 'asleep', 'owed']) c[k] = undefined;
+  for (const k of [
+    's2',
+    'claw',
+    'haul',
+    'style',
+    'limp',
+    'lost',
+    'asleep',
+    'owed',
+    'hunch',
+    'jx',
+    'jy',
+    'jz',
+    'jh',
+    'ox',
+    'oy',
+    'oz',
+    'oh',
+  ])
+    c[k] = undefined;
   for (const k of ['head', 'la', 'ra']) c.b[k].scale.setScalar(1);
   for (const k in c.act) Object.assign(c.act[k], { time: Math.random() * c.act[k].length, weight: k === 'Idle' ? 1 : 0, timeScale: 1 });
   [c.skin.geometry, c.skin.material] = outfit(c);
   c.skin.visible = true;
   if (c.webM) c.webM.visible = false;
+  if (c.iceM) c.iceM.visible = false;
   if (c.fireM) for (const s of c.fireM) s.visible = false;
   c.root.rotation.set(0, 0, 0);
   scene.add(c.root);

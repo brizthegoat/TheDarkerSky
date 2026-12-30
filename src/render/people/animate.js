@@ -66,8 +66,58 @@ const blow = (o, s) => {
   const u = (worldT * 0.92 + s * 0.37 + o) % 1;
   return u < 0.55 ? ease(u / 0.55) : 1 - ease((u - 0.55) / 0.17);
 };
-const LEFT = [0.95, 0.85, 0.18, 0.4],
-  RIGHT = [0.9, 0.15, 0.9, 0.35];
+/* how far each arm is raised, by how somebody carries themselves: both up, one dead, both hanging, one reaching, one swinging */
+const LEFT = [0.95, 0.85, 0.18, 0.4, 1, 0.08],
+  RIGHT = [0.9, 0.15, 0.9, 0.35, 0.3, 0.12];
+/* a shot or a blow, coming along x, z. The body gives where it is hit: the head snaps back, the shoulder is thrown round */
+export function jolt(c, x, z, dmg, head) {
+  if (!c || !c.root) return;
+  const a = c.root.rotation.y,
+    side = x * Math.cos(a) - z * Math.sin(a),
+    along = x * Math.sin(a) + z * Math.cos(a),
+    k = clamp(dmg / 160, 0.25, 1.6) * (c.kind >= 3 ? 0.35 : 1);
+  c.jx = (c.jx || 0) - along * k * (head ? 2.2 : 5);
+  c.jz = (c.jz || 0) + side * k * (head ? 1.5 : 3.6);
+  c.jy = (c.jy || 0) + rnd(-1, 1) * k * (head ? 1.5 : 5);
+  if (head) c.jh = (c.jh || 0) - along * k * 11;
+}
+function joltTick(c, dt) {
+  if (c.jx === undefined && c.jh === undefined) return;
+  dt = Math.min(dt, 0.05);
+  for (const [v, p] of JOLTS) {
+    c[v] = (c[v] || 0) + (-150 * (c[p] || 0) - 15 * (c[v] || 0)) * dt;
+    c[p] = clamp((c[p] || 0) + c[v] * dt, -0.7, 0.7);
+  }
+}
+const JOLTS = [
+  ['jx', 'ox'],
+  ['jy', 'oy'],
+  ['jz', 'oz'],
+  ['jh', 'oh'],
+];
+/* the last second: the knees go, the back curls, the arms fly up. k from 0 to 1, dir: 1 onto the back, -1 onto the face */
+export function crumple(c, k, dir, side) {
+  if (!c.rig || c.asleep) return;
+  const b = c.b,
+    S = b.spine.rotation,
+    H = b.head.rotation,
+    e = ease(k);
+  play(c, 0, false);
+  b.spine.quaternion._onChangeCallback();
+  b.head.quaternion._onChangeCallback();
+  S.set(S.x + 0.1 - dir * 0.42 * e, S.y + side * 0.9 * e, S.z + side * 0.5 * e);
+  H.set(H.x - dir * 0.5 * e, H.y + side * e, H.z);
+  placeTrunk(c);
+  aimLimb(c, b.lu, b.ll, 0.16 + side * 0.2, -0.8, -0.62 * e, 0.85 * e);
+  aimLimb(c, b.ll, b.lt, 0.05, -0.75, 0.75 * e, 0.85 * e);
+  aimLimb(c, b.ru, b.rl, -0.2 + side * 0.2, -0.92, -0.25 * e, 0.8 * e);
+  aimLimb(c, b.rl, b.rt, -0.1, -0.9, 0.42 * e, 0.8 * e);
+  aimLimb(c, b.la, b.lf, -0.85, 0.15 + side * 0.4, -0.35 * dir, 0.9 * e);
+  aimLimb(c, b.lf, b.lh, -0.6, 0.45, -0.3, 0.9 * e);
+  aimLimb(c, b.ra, b.rf, 0.8, -0.1 - side * 0.4, -0.45 * dir, 0.9 * e);
+  aimLimb(c, b.rf, b.rh, 0.5, 0.3, -0.6, 0.9 * e);
+  if (c.lost) for (const n of c.lost) c.b[n].scale.setScalar(0.01);
+}
 /* speed is what the body really does over the ground, smoothed, so feet and floor agree */
 export function animate(c, speed, dt, zombie, act, fingers) {
   if (!c.body) return;
@@ -93,7 +143,9 @@ export function animate(c, speed, dt, zombie, act, fingers) {
   if (zombie) {
     c.claw = (c.claw || 0) + ((act === 1 ? 1 : 0) - (c.claw || 0)) * Math.min(1, dt * 7);
     c.haul = (c.haul || 0) + ((act === 2 ? 1 : 0) - (c.haul || 0)) * Math.min(1, dt * 7);
-    if (c.style === undefined) c.style = (Math.random() * 4) | 0;
+    if (c.style === undefined) c.style = (Math.random() * 6) | 0;
+    joltTick(c, dt);
+    if (c.hunch === undefined) c.hunch = rnd(-0.04, 0.2);
     const w = c.claw,
       h = c.haul,
       s = c.phase0,
@@ -106,12 +158,12 @@ export function animate(c, speed, dt, zombie, act, fingers) {
       H = b.head.rotation;
     /* the whole trunk rolls with the walk, the head follows a moment later */
     S.set(
-      S.x + 0.1 + run * 0.16 + wob(t * 1.3, s) * 0.045 + w * 0.12,
-      S.y + Math.sin(ph * 0.9 + 0.8) * 0.1 * loose + (w > 0.05 ? (kl - kr) * 0.42 * w : 0),
-      S.z + Math.sin(ph * 0.9) * 0.075 * loose + wob(t * 0.7, s + 2) * 0.05,
+      S.x + 0.1 + (c.ox || 0) + c.hunch * loose + run * 0.16 + wob(t * 1.3, s) * 0.045 + w * 0.12,
+      S.y + (c.oy || 0) + Math.sin(ph * 0.9 + 0.8) * 0.1 * loose + (w > 0.05 ? (kl - kr) * 0.42 * w : 0),
+      S.z + (c.oz || 0) + Math.sin(ph * 0.9) * 0.075 * loose + wob(t * 0.7, s + 2) * 0.05,
     );
     H.set(
-      H.x + 0.06 + wob(t, s + 4) * 0.1 - run * 0.18,
+      H.x + 0.06 + (c.oh || 0) - c.hunch * 0.6 * loose + wob(t, s + 4) * 0.1 - run * 0.18,
       H.y + wob(t * 0.6, s + 6) * 0.16 * (1 - w),
       H.z + (c.tilt_ || 0) * 0.9 + wob(t * 0.8, s + 1) * 0.13,
     );

@@ -1,6 +1,6 @@
 # Must keep
 
-The audit of version 0.16. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
+The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
 ## Mechanics
 
@@ -14,11 +14,11 @@ The audit of version 0.16. Nothing on this page may get lost or change by accide
 - First and third person
 
 ### Fighting
-- 27 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
+- 36 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
 - Two guns, three with Pack Mule
-- Recoil climbs, drifts and settles part of the way back
+- Recoil climbs, drifts along a pattern and settles part of the way back. The first shot is the truest
 - Shots pass through windows and dugouts to whoever stands behind them
-- Knife. Grenades: start with 2, two more each round, at most 4. Monkey bombs lure zombies, at most 3
+- Tap melee: butt of the gun (150, staggers). Hold melee: knife out, 230 a cut, slightly faster on your feet, put away by switching weapons. Grenades: start with 2, two more each round, at most 4. Monkey bombs lure zombies, at most 3
 - Barricade shield: raised it covers your front, on your back it covers your back, and it can bash. It wears out
 
 ### Zombies
@@ -26,7 +26,7 @@ The audit of version 0.16. Nothing on this page may get lost or change by accide
 - Five ways in: windows, rubble holes, out of the ground, out of trees, from under cars. Only spots near the players are live
 - They tear off boards one at a time, climb in, find their way around walls, climb ledges, and pack into crowds
 - Those left far behind come up again closer
-- States: burning, webbed, knocked down, stuck in cream
+- States: burning, webbed, knocked down, stuck in cream, staggered, frozen (shatters when killed)
 - Speeds are mixed: shamblers and walkers, runners from round 5, sprinters from round 10
 - Brutes always leave a power up
 
@@ -46,7 +46,7 @@ The audit of version 0.16. Nothing on this page may get lost or change by accide
 - 10 a hit, 50 a kill, 90 a headshot, 120 a knife kill, 400 more for a brute
 - Mystery box 950, ammo 250, wall guns at their price and half for ammo
 - Boards 50 each, paid up to 20 a round
-- Gun upgrade 5,000, refill 2,500. Tunnel home 1,000. Draft truck 3,000. Hall trap 1,000
+- Gun upgrade 5,000, refill 2,500. Tunnel home 1,000 to open, free after that. Draft truck 3,000. Hall trap 1,000
 
 ### Power ups
 Double points, one hit kills and fire sale (30 seconds each), carpenter, max ammo, nuke
@@ -97,6 +97,15 @@ Auto, high, medium and low, brightness, color, glow, contact shading, color grad
 | `jester` | Jester cannon | Last Laugh | 8 / 56 | not in the box |
 | `lamp` | The Lamplighter | The Pale Beacon | 12 / 108 | not in the box |
 | `coil` | Storm coil | Judgement Day | 8 / 64 | 0.5 |
+| `mauler` | Mauler .50 | Skullcracker | 7 / 63 | 2 |
+| `grease` | Grease Monkey | Oil Fire | 30 / 210 | 2 |
+| `bulldog` | Bulldog bullpup | Hellhound | 36 / 252 | 2 |
+| `hunter` | Huntmaster | Trophy Taker | 12 / 84 | 1.6 |
+| `slugger` | Slugger | Gravedigger | 6 / 48 | 1.8 |
+| `ironside` | Old Ironside | Iron Coffin | 96 / 288 | 1.2 |
+| `boneyard` | Boneyard anti-tank rifle | Mass Grave | 4 / 28 | 0.9 |
+| `frost` | Cold Snap | Absolute Zero | 90 / 270 | 0.9 |
+| `ripsaw` | Ripsaw | The Butcher | 8 / 64 | 1 |
 
 ## Perks
 

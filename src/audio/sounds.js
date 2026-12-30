@@ -1,5 +1,5 @@
 /* S: every sound in the game by name */
-import { ALIEN, PEW, PLANK, STEP_, STONES } from './effects.js';
+import { ALIEN, DRAWN, PEW, PLANK, STEP_, STONES } from './effects.js';
 import { N, ac, bank, blast_, clack, crush, dry, env, from, play, quiet, thump, wet } from './engine.js';
 import { gunshot } from './gunfire.js';
 import { throat } from './voices.js';
@@ -27,6 +27,11 @@ export function bootSounds() {
         ])
           thump(0.004, 0.22, v, f * jit(1, 0.04), f * 0.9, to);
         N(0.02, 0.16, 0.18, 'bandpass', 2600, 900, 1.4, to);
+        return;
+      }
+      if (id === 'frost') {
+        N(0, 0.2, 0.34, 'highpass', jit(3600, 0.2), 2200, 0.8, to, 0.03);
+        N(0, 0.14, 0.16, 'bandpass', jit(900, 0.2), 500, 1.2, to, 0.02);
         return;
       }
       if (id === 'cinder') {
@@ -81,6 +86,16 @@ export function bootSounds() {
       clack(0.12, 0.12, 1.1);
     }),
     swing: quiet(() => N(0, 0.2, 0.16, 'bandpass', 500, 1500, 1.4, null, 0.05)),
+    butt: quiet(() => {
+      thump(0, 0.13, 1, 150, 48);
+      N(0, 0.07, 0.6, 'lowpass', 1900, 500, 1);
+      clack(0.02, 0.35, 0.8);
+    }),
+    unsheathe: quiet(() => play(bank('drawn', 2, DRAWN), 0.3, jit(1, 0.05))),
+    freeze: quiet((x, z) => {
+      const to = from(x, z, 12);
+      for (let i = 0; i < 9; i++) N(Math.random() * 0.3, 0.03, 0.4, 'highpass', 3000 + Math.random() * 4000, 2500, 3, to);
+    }),
     stab: quiet(() => {
       thump(0, 0.1, 0.8, 130, 55);
       N(0, 0.11, 0.7, 'lowpass', 1400, 300, 1);

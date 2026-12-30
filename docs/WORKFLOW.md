@@ -1,7 +1,7 @@
 # Workflow
 
-**Active phase: 2, finished.** Waiting for the go-ahead for Phase 3. The owner has not played 0.17 in a browser yet.
-**Live game (`main`): 0.17**, promoted by the owner on December 30, 2026. The commit to go back to is `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Active phase: 4.** Phase 3 is finished as 0.18. The owner approved Phase 3, promoting it when ready, and starting Phase 4 straight after, on December 30, 2026.
+**Live game (`main`): 0.18**. Commits to go back to: `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
@@ -39,14 +39,14 @@ Movement weight, camera collision, field of view and sway, recoil recovery, aimi
 **Done when:** every gun and move in the audit works cleanly and feels responsive.
 
 Extras from the owner (Dec 30):
-- [ ] Mod menu: a button that grabs all the woods parts
-- [ ] The Lamplighter lens sits inside the telescope instead of floating above it
-- [ ] Tap melee with a gun out: hit with the butt of the gun
-- [ ] Hold melee: take the knife out and run with it. Switching weapons puts it away
-- [ ] Clearing the tunnel home only opens it. A second press takes you through
+- [x] Mod menu: a button that grabs all the woods parts
+- [x] The Lamplighter lens sits inside the telescope instead of floating above it
+- [x] Tap melee with a gun out: hit with the butt of the gun
+- [x] Hold melee: take the knife out and run with it. Switching weapons puts it away
+- [x] Clearing the tunnel home only opens it. A second press takes you through
 
-Found during the split, not fixed because Phase 1 changes nothing:
-- [ ] Boards on windows never visibly come off or go back on, and make no sound. Two functions had the same name, so the score screen's replaced the boards' one. The fix is to call `boardsTick(dt)` (`src/world/entries.js`) in `src/render/view.js`. Boards have worked underneath all along
+Found during the split, fixed in Phase 3:
+- [x] Boards on windows never visibly come off or go back on, and make no sound. Two functions had the same name, so the score screen's replaced the boards' one. The fix is to call `boardsTick(dt)` (`src/world/entries.js`) in `src/render/view.js`. Boards have worked underneath all along
 
 ### Phase 4: visuals, lighting, models
 Lighting (power on and emergency states, fog, selective bloom, ACES, contact shadows), PBR materials, rounder shapes or free-license models. Models are listed for approval before any is added.

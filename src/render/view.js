@@ -1,8 +1,11 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { stepBack, wallAhead } from '../player/camera.js';
+import { feel, feelTick, push } from '../player/feel.js';
+import { boardsTick } from '../world/entries.js';
 import { drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
-import { clamp, rnd, v1, v2 } from '../core/math.js';
+import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
   AREAS,
   P,
@@ -29,7 +32,6 @@ import {
   trip,
   upT,
   use_,
-  walls,
   worldT,
 } from '../core/state.js';
 import { GFX } from '../data/quality.js';
@@ -39,7 +41,7 @@ import { workshopTick } from '../economy/workshop.js';
 import { glide } from '../net/smoothing.js';
 import { avatars, holdGun } from '../player/avatars.js';
 import { MODELS } from '../player/gunmodels.js';
-import { W } from '../player/inventory.js';
+import { W, inHand } from '../player/inventory.js';
 import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
@@ -48,12 +50,12 @@ import { storyTick } from '../quests/draft.js';
 import { questDraw } from '../quests/mainquest.js';
 import { funDraw } from '../quests/show.js';
 import { deepDraw } from '../quests/station9.js';
-import { burnTick, dirt, sparkTick, spray, tracerTick, webTick } from './effects.js';
+import { bladeTick, burnTick, dirt, iceTick, sparkTick, spray, tracerTick, webTick } from './effects.js';
 import { bitsTick, blastTick } from './explosions.js';
 import { goreTick } from './gore.js';
 import { ambience } from './lighting.js';
 import { boltTick } from './lightning.js';
-import { animate } from './people/animate.js';
+import { animate, crumple } from './people/animate.js';
 import { draw } from './post.js';
 import { cam, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
@@ -67,6 +69,7 @@ function effects(dt) {
   boltTick(dt);
   sparkTick(dt);
   tracerTick(dt);
+  bladeTick(dt);
 }
 const prevPos = [
   { x: 0, z: 0 },
@@ -76,6 +79,7 @@ let zf = 0;
 export let shN = 0;
 export function render(dt) {
   effects(dt);
+  feelTick(dt);
   setShadeT(shadeT - dt);
   setShade(clamp(shade + (trip > 0 || shadeT > 1.2 ? dt * 1.1 : -dt * 0.9), 0, 1));
   drawShade();
@@ -86,6 +90,15 @@ export function render(dt) {
   mv.dip *= Math.exp(-dt * 9);
   mv.swayX *= Math.exp(-dt * 10);
   mv.swayY *= Math.exp(-dt * 10);
+  /* the gun hangs a little behind the way you are going */
+  {
+    const s = Math.sin(p.yaw),
+      c = Math.cos(p.yaw),
+      side = mv.vx * c - mv.vz * s,
+      ahead = -(mv.vx * s + mv.vz * c);
+    mv.leanX = (mv.leanX || 0) + (side - (mv.leanX || 0)) * Math.min(1, dt * 7);
+    mv.leanZ = (mv.leanZ || 0) + (ahead - (mv.leanZ || 0)) * Math.min(1, dt * 7);
+  }
   const height = p.dead ? 6 : p.down ? 0.6 : p.pose === 2 ? 0.6 : p.pose === 4 ? 0.45 : p.pose === 1 ? 0.95 : p.pose === 3 ? 1.15 : 1.65;
   mv.eye += (height - mv.eye) * Math.min(1, dt * 12);
   const calm = 1 - mv.ads * 0.85,
@@ -94,56 +107,51 @@ export function render(dt) {
   mv.step *= Math.exp(-dt * 12);
   const eye = mv.eye + p.y + bobY - mv.dip + mv.step;
   mv.roll += ((p.pose === 1 ? 0.07 : -mv.strafe * 0.025 + Math.sin(mv.bob) * 0.012 * (mv.run || 0)) - mv.roll) * Math.min(1, dt * 9);
-  cam.rotation.set(p.pitch, p.yaw, mv.roll);
+  cam.rotation.set(p.pitch + feel.viewX, p.yaw, mv.roll + feel.viewZ);
   cam.position.set(p.x + Math.cos(p.yaw) * bobX, eye, p.z - Math.sin(p.yaw) * bobX);
-  const fov = 75 + (mv.sprint ? 7 : 0) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
+  const fov = 75 + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
   if (Math.abs(cam.fov - fov) > 0.05) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * (mv.ads > 0.02 ? 16 : 10));
     cam.updateProjectionMatrix();
   }
-  if (third && !p.dead) {
-    v1.set(0.7, 0.35, 3.2).applyQuaternion(cam.quaternion);
-    let t = 1;
-    for (; t > 0.1; t -= 0.1) {
-      const x = p.x + v1.x * t,
-        z = p.z + v1.z * t;
-      if (
-        !walls.some(
-          w =>
-            x > w.x0 - 0.2 &&
-            x < w.x1 + 0.2 &&
-            z > w.z0 - 0.2 &&
-            z < w.z1 + 0.2 &&
-            cam.position.y + v1.y * t < (w.shot === undefined ? w.h : w.shot) + 0.2 &&
-            cam.position.y + v1.y * t > w.y0 - 0.2,
-        )
-      )
-        break;
-    }
-    cam.position.addScaledVector(v1, t);
-    cam.position.y = Math.max(p.y + 0.3, cam.position.y);
-  }
+  if (third && !p.dead) stepBack(p, dt);
   for (const k in MODELS) MODELS[k].visible = false;
   const gun = MODELS[gunS.id],
     sight = gun.userData.sight;
-  gun.visible = !third && !p.dead && !(mv.melee > 0.2);
-  knife.visible = !third && !p.dead && mv.melee > 0.2;
+  gun.visible = !third && !p.dead && !mv.blade;
+  knife.visible = !third && !p.dead && mv.blade && !use_ && !(upT > 0);
   if (knife.visible) {
-    const k = (0.55 - mv.melee) / 0.35;
-    const w = k * k * (3 - 2 * k);
-    knife.position.set(0.34 - w * 0.52, -0.05 - w * 0.12, -0.36 - Math.sin(k * Math.PI) * 0.2);
-    knife.rotation.set(-0.15 + w * 0.25, -0.75 + w * 1.75, -0.9 + w * 0.55);
+    /* held low and ready, then a slash: one way, and back the other */
+    const k = mv.melee > 0 ? clamp((0.42 - mv.melee) / 0.34, 0, 1) : 0,
+      cut = Math.sin(k * Math.PI),
+      w = k * k * (3 - 2 * k),
+      way = mv.strikes % 2 ? 1 : -1,
+      out = mv.swapT / 0.35;
+    knife.position.set(
+      0.27 + bobX * 0.6 + mv.swayX - cut * (way > 0 ? 0.42 * w + 0.1 : 0.16) - mv.leanX * 0.004,
+      -0.2 - bobY * 0.4 + mv.swayY + cut * 0.13 - out * 0.35 + feel.up - (mv.air ? 0.02 : 0),
+      -0.42 - cut * 0.24,
+    );
+    knife.rotation.set(
+      0.35 + cut * 0.2 - mv.run * 0.25,
+      0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) + mv.run * 0.35,
+      -0.5 + way * cut * 0.9 + mv.bob * 0,
+    );
   }
   const hip = 1 - mv.ads,
     run = mv.sprint && !fx.recoil ? 1 : 0;
   mv.run = (mv.run || 0) + (run - (mv.run || 0)) * Math.min(1, dt * 10);
-  const heavy = W().kick > 0.05 ? 2 : 1;
   const breath = Math.sin(worldT * 1.7) * 0.0035 * hip,
     swap = mv.swapT / 0.35,
     a_ = animGun(gun, fx.reload ? clamp(1 - fx.reload / fx.len, 0, 1) : -1, fx.since, gunS.mag <= 0, fx.n || 1),
-    jolt = fx.recoil * fx.recoil;
+    /* the butt of the gun: back over the shoulder, then through */
+    b_ = mv.melee > 0 && !mv.blade ? clamp((0.55 - mv.melee) / 0.42, 0, 1) : 0,
+    wind = Math.sin(Math.min(1, b_ / 0.3) * Math.PI * 0.5) * (b_ > 0.3 ? Math.max(0, 1 - (b_ - 0.3) / 0.12) : 1) * (b_ > 0 ? 1 : 0),
+    hit = b_ > 0.3 ? Math.sin(clamp((b_ - 0.3) / 0.7, 0, 1) * Math.PI) : 0;
+  mv.near = (mv.near || 0) + (wallAhead(p, eye) - (mv.near || 0)) * Math.min(1, dt * 12);
+  const near = mv.near * (1 - mv.ads * 0.6);
   gun.position.set(
-    0.2 * hip + mv.swayX * (1 - mv.ads * 0.8) + bobX * 0.4 + a_.x - mv.run * 0.05,
+    0.2 * hip + mv.swayX * (1 - mv.ads * 0.8) + bobX * 0.4 + a_.x - mv.run * 0.05 - mv.leanX * 0.0045 * hip - hit * 0.16 + wind * 0.06,
     -0.19 * hip -
       sight * mv.ads +
       mv.swayY * hip -
@@ -152,15 +160,22 @@ export function render(dt) {
       breath -
       swap * 0.34 -
       mv.run * 0.035 -
-      (mv.air ? clamp(jumpV * 0.006, -0.04, 0.04) : 0),
-    -0.42 + jolt * 0.075 * heavy + a_.z,
+      (mv.air ? clamp(jumpV * 0.006, -0.04, 0.04) : 0) +
+      feel.up -
+      near * 0.07 +
+      hit * -0.11 -
+      wind * 0.03,
+    -0.42 + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
   );
   gun.rotation.set(
-    jolt * 0.11 * heavy * (1 - mv.ads * 0.7) + a_.rx - mv.run * 0.3 - swap * 0.9 + Math.sin(mv.bob * 2) * 0.012 * walking,
-    mv.swayX * 1.5 * hip + mv.run * 0.62 + a_.ry,
+    feel.pitch + near * 0.5 + hit * 1.05 - wind * 0.25 + a_.rx - mv.run * 0.3 - swap * 0.9 + Math.sin(mv.bob * 2) * 0.012 * walking,
+    mv.swayX * 1.5 * hip + mv.run * 0.62 + a_.ry + feel.yaw + hit * 0.5 - wind * 0.3,
     (p.pose === 1 ? 0.25 : 0) +
       mv.swayX * 2 * hip +
       a_.rz +
+      feel.roll -
+      mv.leanX * 0.012 * hip +
+      hit * 0.35 +
       swap * 0.5 +
       Math.sin(mv.bob + 0.5) * (0.02 + 0.05 * mv.run) * walking +
       mv.run * 0.12,
@@ -207,7 +222,7 @@ export function render(dt) {
   funDraw(dt);
   useTick(dt);
   casingTick(dt);
-  boardTick(dt);
+  boardsTick(dt);
   doorTick(dt);
   dropTick(dt);
   setFlashT(Math.max(0, flashT - dt));
@@ -240,6 +255,8 @@ export function render(dt) {
       mv.kx = clamp((p.x - n.x) * k, -7, 7);
       mv.kz = clamp((p.z - n.z) * k, -7, 7);
       mv.shake = Math.max(mv.shake || 0, n.kind >= BRUTE ? 0.7 : 0.28);
+      push('viewZ', (Math.random() < 0.5 ? -1 : 1) * (n.kind >= BRUTE ? 2.4 : 1.1));
+      push('viewX', -(n.kind >= BRUTE ? 1.6 : 0.7));
     }
   }
   hud.hp = p.hp;
@@ -295,7 +312,7 @@ export function render(dt) {
     r.y -= 0;
     a.body && (a.body.position.y = -(a.crouch || 0) * 0.42);
     if (i === me) {
-      q.gun = gunS.id;
+      q.gun = inHand();
       q.gunUp = gunS.up;
     }
     if (a.root.visible) holdGun(a, q);
@@ -363,6 +380,7 @@ export function render(dt) {
     );
     z.c.root.position.y += z.kd * 0.18;
     webTick(z);
+    iceTick(z);
     burnTick(z);
     z.prone =
       (z.prone === undefined ? (z.act === 3 || z.st === 4 ? 1 : 0) : z.prone) +
@@ -389,6 +407,7 @@ export function render(dt) {
     const d = corpses[i];
     d.t += dt;
     const f = Math.min(1, d.t / 0.55);
+    if (d.t < 0.75) crumple(d.c, Math.min(1, d.t / 0.45), d.dir, d.side);
     d.root.rotation.x = d.dir * 1.52 * f * f;
     d.root.rotation.z = d.side * f;
     d.root.position.y = d.base + 0.18 * f - Math.max(0, d.t - 2) * 0.35;

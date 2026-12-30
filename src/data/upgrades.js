@@ -32,6 +32,15 @@ export const UPNAMES = {
   hammer: 'Hammer of Hell',
   cinder: 'The Crematorium',
   jester: 'Last Laugh',
+  mauler: 'Skullcracker',
+  grease: 'Oil Fire',
+  bulldog: 'Hellhound',
+  hunter: 'Trophy Taker',
+  slugger: 'Gravedigger',
+  ironside: 'Iron Coffin',
+  boneyard: 'Mass Grave',
+  frost: 'Absolute Zero',
+  ripsaw: 'The Butcher',
 };
 export const UPG = Object.fromEntries(
   Object.entries(GUNS).map(([id, q]) => [
@@ -49,7 +58,7 @@ export const UPG = Object.fromEntries(
         reload: q.reload * 0.85,
       },
       q.splash ? { splash: q.splash * 1.3 } : {},
-      q.pellets || q.flame || q.launcher ? {} : { pierce: (q.pierce || 1) + (q.bolt ? 5 : 2) },
+      q.pellets || q.flame || q.frost || q.launcher ? {} : { pierce: (q.pierce || 1) + (q.bolt ? 5 : 2) },
     ),
   ]),
 );

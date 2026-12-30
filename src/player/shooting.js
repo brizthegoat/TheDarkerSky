@@ -1,4 +1,6 @@
 /* What a shot hits */
+import { jolt } from '../render/people/animate.js';
+import { recoil } from './feel.js';
 import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
@@ -12,10 +14,10 @@ import { reload } from './reload.js';
 import { launch } from './throwables.js';
 import { shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
-import { blood, dust, spray, tracer } from '../render/effects.js';
+import { blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
 import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
-import { bigBolt, flameAt } from '../render/lightning.js';
+import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { cam } from '../render/renderer.js';
 import { damage } from '../zombies/damage.js';
 
@@ -25,6 +27,7 @@ const sph = new THREE.Sphere();
 const bx = new THREE.Box3();
 function dealt(z, dmg, head) {
   z.flinch = 1;
+  jolt(z.c, tmpDir.x, tmpDir.z, dmg, head);
   if (!W().flame) wound(z, dmg, head);
   if (isHost) damage(me, z.id, dmg, head, gunS.id);
   else send({ t: 'hit', id: z.id, dmg, head, g: gunS.id });
@@ -39,9 +42,7 @@ function lob() {
     m = { k: kind, up: gunS.up ? 1 : 0, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
   launch(m);
   send(Object.assign({ t: 'throw' }, m));
-  const p = my();
-  p.pitch = clamp(p.pitch + W().kick, -1.4, 1.4);
-  mv.recover += W().kick * 0.6;
+  recoil(1);
 }
 export function shoot() {
   const g_ = W();
@@ -52,19 +53,25 @@ export function shoot() {
     return;
   }
   gunS.mag--;
+  /* the first shot is true, holding the trigger opens the cone up */
+  const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
+  fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
   fx.recoil = 1;
-  fx.since = 0;
   fx.roll = rnd(0, 6);
   shellOut();
   S.shot(gunS.id);
   if (gunS.up) S.charged();
   send({ t: 'shot', gun: gunS.id });
-  if (g_.launcher) return lob();
+  if (g_.launcher) {
+    lob();
+    fx.since = 0;
+    return;
+  }
   const p = my(),
     moving = Math.min(Math.hypot(mv.vx, mv.vz) / 6, 1),
     steady = p.pose === 3 || p.pose === 4 ? 0.6 : 1;
   const spread =
-    (has(CIGAR) ? 0.55 : 1) * g_.spread * (1 - mv.ads * 0.93) * (1 + moving * 0.8 + (mv.air ? 1 : 0)) * steady +
+    (has(CIGAR) ? 0.55 : 1) * g_.spread * (0.72 + hot * 0.5) * (1 - mv.ads * 0.93) * (1 + moving * 0.8 + (mv.air ? 1 : 0)) * steady +
     (g_.pellets ? g_.spread * 0.6 * mv.ads : 0);
   cam.getWorldPosition(ray.origin);
   cam.getWorldDirection(tmpDir);
@@ -138,6 +145,14 @@ export function shoot() {
       const far = ray.at(hits.length >= g_.pierce ? hits[g_.pierce - 1].d + 0.6 : Math.min(wall, 60), new THREE.Vector3());
       bigBolt(muzzle, far, hits.slice(0, g_.pierce));
       send({ t: 'bolt', a: muzzle.toArray().map(r2), b: far.toArray().map(r2) });
+    } else if (g_.frost) {
+      if (n === 0) frostAt(muzzle, ray.direction);
+    } else if (g_.blade) {
+      const far = ray.at(Math.min(wall, 60), new THREE.Vector3());
+      flyBlade(muzzle, far);
+      send({ t: 'bolt', k: 'saw', a: muzzle.toArray().map(r2), b: far.toArray().map(r2) });
+      spray(far, dust, 6, 1.5);
+      for (const h of hits.slice(0, g_.pierce)) spray(v2.set(h.z.x, h.z.y + 1.2, h.z.z), blood, 9, 2.4);
     } else if (n < 4) {
       tracer(muzzle, end);
       spray(end, hits.length ? blood : dust, hits.length ? 12 : 3, hits.length ? 2 : 0.7);
@@ -157,11 +172,8 @@ export function shoot() {
         total.set(z, { dmg: g_.body * 0.7, head: false });
     boom(impact);
   }
-  /* recoil: the view climbs and drifts, then settles part of the way back */
-  const kick = g_.kick * (1 - mv.ads * 0.35) * steady;
-  p.pitch = clamp(p.pitch + kick, -1.4, 1.4);
-  p.yaw += rnd(-kick, kick) * 0.45;
-  mv.recover += kick * 0.6;
+  recoil(steady);
+  fx.since = 0;
   if (!total.size) return;
   let head = false;
   for (const [z, t] of total) {

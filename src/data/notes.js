@@ -3,6 +3,21 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.18',
+    'Heavy hands',
+    'December 30, 2026',
+    [
+      'Nine new guns: Mauler .50, Grease Monkey, Bulldog bullpup, Huntmaster, Slugger, Old Ironside, Boneyard anti-tank rifle, Ripsaw and the Cold Snap, which freezes the dead so they shatter',
+      'Tap melee to hit with the butt of your gun. Hold it to take the knife out and run with it. Switching weapons puts it away',
+      'Guns kick, drift and settle in a way you can learn. The first shot is the truest. Aiming is smoother, and guns pull back near walls',
+      'Moving has weight: sprints build up, heavy guns are slower to start, hard landings cost a step',
+      'The dead react to where they are hit, stagger, and crumple when they fall instead of tipping over like boards',
+      'Boards on windows come off and go back on again, with their sounds. That had been broken for a while',
+      'Clearing the tunnel home only opens it now. Use it again to go through',
+      'The great lens sits in the telescope. Mod menu: grab all woods parts, or all shield parts',
+    ],
+  ],
+  [
     '0.17',
     'Smooth',
     'December 30, 2026',

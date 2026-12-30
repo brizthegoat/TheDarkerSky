@@ -11,7 +11,7 @@ import { send } from '../net/send.js';
 import { snapshot } from '../net/snapshot.js';
 import { avatars } from '../player/avatars.js';
 import { MODELS } from '../player/gunmodels.js';
-import { takeGun } from '../player/inventory.js';
+import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
 import { update } from '../player/update.js';
 import { knife } from '../player/viewmodel.js';
@@ -114,7 +114,7 @@ export function bootLoop() {
         using: p.using,
         pose: p.pose,
         sh: p.sh ? 1 : 0,
-        g: gunS.id,
+        g: inHand(),
         u: gunS.up ? 1 : 0,
         area,
       });

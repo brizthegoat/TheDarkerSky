@@ -52,6 +52,8 @@ export function press(code, down, repeat) {
   return used;
 }
 export function look(dx, dy) {
+  /* pulling down against the kick uses up the part that would have settled by itself */
+  if (dy > 0 && mv.recover > 0) mv.recover = Math.max(0, mv.recover - dy);
   const p = my();
   p.yaw -= dx;
   p.pitch = clamp(p.pitch - dy, -1.4, 1.4);

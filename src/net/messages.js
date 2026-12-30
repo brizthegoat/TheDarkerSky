@@ -65,9 +65,9 @@ import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
 import { useDeep, warp } from '../quests/station9.js';
-import { sparkRing } from '../render/effects.js';
+import { flyBlade, sparkRing } from '../render/effects.js';
 import { fireball } from '../render/explosions.js';
-import { bigBolt, flameAt } from '../render/lightning.js';
+import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { enterArea } from '../world/arrive.js';
 import { buyDoor, openDoor } from '../world/doors.js';
 import { rideLink, rideTruck } from '../world/travel.js';
@@ -255,6 +255,7 @@ export function guestMessage(d) {
     zb.down = !!(dn & 1);
     zb.act = (dn >> 1) & 3;
     zb.webbed = !!(dn & 8);
+    zb.iced = !!(dn & 32);
     zb.lit = !!(dn & 16);
     zb.ty = y;
     zb.tx = x;
@@ -266,13 +267,13 @@ export function guestMessage(d) {
 }
 function heardBolt(d) {
   const v = [d.a, d.b].map(q => (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite) ? new THREE.Vector3(...q) : null));
-  if (v[0] && v[1]) bigBolt(...v);
+  if (v[0] && v[1]) d.k === 'saw' ? flyBlade(...v) : bigBolt(...v);
 }
 function shotFx(i, id) {
   const p = P[i];
-  if (id === 'cinder') {
+  if (id === 'cinder' || id === 'frost') {
     const a = p.yaw;
-    flameAt(
+    (id === 'frost' ? frostAt : flameAt)(
       new THREE.Vector3(p.x - Math.sin(a) * 0.9, p.y + 1.35, p.z - Math.cos(a) * 0.9),
       new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)),
     );

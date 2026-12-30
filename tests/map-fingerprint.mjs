@@ -1,5 +1,5 @@
 /* Are the maps still the maps? Builds the game with fixed dice and compares every wall, prop, texture and table
-   with the saved fingerprint of 0.16.
+   with the saved fingerprint of the last version that changed a map or gun on purpose.
      node tests/map-fingerprint.mjs                      compare this folder with the baseline
      node tests/map-fingerprint.mjs --save NAME DIR      make a baseline from another copy of the game
    Only save a new baseline when a phase changes a map on purpose. */
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { ROOT, serve, browser, open, run, checks } from './lib/harness.mjs';
 
 const save = process.argv.indexOf('--save'),
-  name = save > 0 ? process.argv[save + 1] : '0.16',
+  name = save > 0 ? process.argv[save + 1] : '0.18',
   dir = save > 0 ? path.resolve(process.argv[save + 2]) : ROOT,
   file = path.join(ROOT, 'tests/baseline', name + '.json');
 

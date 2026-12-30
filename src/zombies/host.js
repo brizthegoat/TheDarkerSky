@@ -121,7 +121,9 @@ export function hostStep(dt) {
       }
     }
     z.web = (z.web || 0) - dt;
-    const wade = (z.web > 0 ? 0.22 : 1) * (slowBurn > 0 && z.kind !== KEEPER ? 0.35 : 1);
+    z.stag = Math.max(0, (z.stag || 0) - dt);
+    z.cold = Math.max(0, (z.cold || 0) - dt);
+    const wade = (z.web > 0 ? 0.22 : 1) * (z.cold > 0 ? 0.12 : z.stag > 0 ? 0.3 : 1) * (slowBurn > 0 && z.kind !== KEEPER ? 0.35 : 1);
     z.atk -= dt * (wade < 1 ? 0.45 : 1);
     z.act = 0;
     if (z.rise > 0) {

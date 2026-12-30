@@ -1,4 +1,5 @@
 /* Everything that hurts a zombie ends up here */
+import { S } from '../audio/sounds.js';
 import { P, Z, dropLeft, isHost, me, pw, round, setDropLeft } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, CHEW } from '../data/perks.js';
@@ -19,6 +20,10 @@ export function damage(pi, id, dmg, head, gun) {
     z.burn = 4;
     z.by = pi;
   }
+  if (G_.frost && z.kind < KEEPER) {
+    if (!(z.cold > 0)) S.freeze(z.x, z.z);
+    z.cold = z.kind === BRUTE ? 1.5 : 4;
+  }
   hitZ(
     z,
     (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
@@ -36,13 +41,15 @@ export function damage(pi, id, dmg, head, gun) {
     p,
     head ? 90 : 50,
     head,
-    G_.flame ? 'fire' : G_.bolt ? 'bolt' : G_.splash ? 'blast' : '',
+    G_.flame ? 'fire' : G_.bolt || z.cold > 0 ? 'bolt' : G_.splash ? 'blast' : '',
   );
 }
 /* all damage ends up here. Brutes always leave a power up */
 export function hitZ(z, dmg, p, reward, head, how) {
   if (!Z.has(z.id)) return;
   if (z.kind >= KEEPER) dmg = Math.min(dmg, z.max * 0.09);
+  /* a hit that takes a good piece of somebody stops them for a moment */
+  if (z.kind < BRUTE && dmg > (z.full || 200) * 0.3 && how !== 'fire') z.stag = Math.max(z.stag || 0, 0.32);
   z.hp -= dmg;
   if (how !== 'fire' || Math.random() < 0.14) gain(p, 10);
   if (z.hp <= 0) {
@@ -67,7 +74,7 @@ export function bump(pi, id, kind) {
   const z = Z.get(id),
     p = P[pi];
   if (!z || !p.on || p.down || p.dead || Math.hypot(p.x - z.x, p.z - z.z) > 4) return;
-  if (z.kind >= BRUTE && kind !== 'melee') return;
+  if (z.kind >= BRUTE && kind !== 'melee' && kind !== 'stab') return;
   if (kind === 'bash') {
     if (!(p.shield > 0)) return;
     p.shield = Math.max(0, p.shield - 2.5);
@@ -79,10 +86,11 @@ export function bump(pi, id, kind) {
     z.knock = 1.6;
     return;
   }
-  if (kind !== 'melee' && kind !== 'dive') return;
-  hitZ(z, pw.insta > 0 ? 1e6 : 150, p, kind === 'melee' ? 120 : 80);
+  if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
+  hitZ(z, pw.insta > 0 ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120);
   if (!Z.has(z.id)) return;
-  else if (kind === 'dive') z.knock = 1.8;
+  if (kind === 'dive') z.knock = 1.8;
+  /* the butt of a gun sends them reeling */ else if (kind === 'melee' && z.kind < BRUTE) z.stag = 0.7;
 }
 export const doBump = (z, kind) => {
   if (isHost) bump(me, z.id, kind);

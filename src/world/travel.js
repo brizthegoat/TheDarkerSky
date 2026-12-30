@@ -79,6 +79,8 @@ export function rideLink(pi) {
     setTunnelOpen(true);
     S.crash(l.x, l.z);
     say(1 - pi, 'The tunnel home is open');
+    /* opening it and crawling in are two different things */
+    return say(pi, 'The tunnel is clear. Use it again to go home');
   }
   if (P.some(q => q.on && !q.dead && (q.down || Math.hypot(q.x - l.x, q.z - l.z) > 6))) return say(pi, 'Everyone has to be here first');
   startTrip(l.to < 0 ? lastWar : l.to, l.via);
