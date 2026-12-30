@@ -605,9 +605,23 @@ export const wallBoard = (x, z, ry) => {
 };
 export function wallGun(id, x, z, ry, cost) {
   const g = group(x, z, ry);
-  const p = put(new THREE.PlaneGeometry(1.5, 1.5), chalkMat, 0, 1.5, 0.05, g);
-  p.castShadow = false;
-  sign([String(cost)], 0.42, 0.18, '#2a2620', '#e6dcc0', 0, 0.98, 0.05, 0, g);
+  /* a rack: two old boards on battens, iron hooks for the gun, and a tag on a string */
+  for (const [y, h, m] of [
+    [1.62, 0.2, M.dark],
+    [1.4, 0.2, M.wood],
+  ])
+    box(1.24, h, 0.03, m, 0, y, 0.035, g);
+  for (const s of [-0.46, 0.46]) {
+    box(0.07, 0.5, 0.025, M.dark, s, 1.51, 0.014, g);
+    for (const y of [1.62, 1.4]) orb(0.011, M.metal, s, y, 0.052, g);
+  }
+  for (const s of [-0.24, 0.2]) {
+    box(0.035, 0.12, 0.012, M.black, s, 1.45, 0.055, g);
+    rod(s, 1.42, 0.05, s, 1.42, 0.17, 0.008, M.black, g);
+    rod(s, 1.42, 0.17, s, 1.47, 0.175, 0.008, M.black, g);
+  }
+  rod(0.5, 1.31, 0.055, 0.5, 1.22, 0.06, 0.003, M.linen, g);
+  sign([String(cost)], 0.17, 0.085, '#b9a67c', '#2a1f14', 0.5, 1.18, 0.06, 0, g).rotation.z = -0.07;
   (building.guns = building.guns || []).push({
     id,
     cost,
@@ -637,7 +651,6 @@ export let mistTex;
 export let BAG;
 let qGlow;
 let beamTex;
-let chalkMat;
 export let std0;
 
 export function bootProps() {
@@ -681,19 +694,7 @@ export function bootProps() {
     g.fillStyle = k;
     g.fillRect(0, 0, s, s);
   });
-  const chalkTex = canvasTex(256, (g, s) => {
-    g.clearRect(0, 0, s, s);
-    g.strokeStyle = '#e9e4d4';
-    g.lineCap = 'round';
-    for (let k = 0; k < 4; k++) {
-      g.globalAlpha = 0.35;
-      g.lineWidth = 2 + sr() * 2;
-      g.beginPath();
-      g.ellipse(128 + sr() * 4, 128 + sr() * 4, 116 + sr() * 6, 62 + sr() * 6, sr() * 0.05, 0, TAU);
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-  });
-  chalkMat = new THREE.MeshBasicMaterial({ map: chalkTex, transparent: true, opacity: 0.75, depthWrite: false });
+  /* a chalk ring used to be drawn here. Its rolls stay, or every map would come out different */
+  for (let i = 0; i < 24; i++) sr();
   std0 = bumpy(siding, 0.03, { roughness: 0.8 });
 }

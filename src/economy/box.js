@@ -70,14 +70,14 @@ export let shown;
 export function bootBox() {
   /* mystery box */
   const boxNade = nadeModel('monkey');
-  boxNade.scale.setScalar(1.7);
+  boxNade.scale.setScalar(1.15);
   boxNade.visible = false;
   scene.add(boxNade);
   shown = Object.fromEntries(
     Object.keys(GUNS).map(k => {
       const m = cloneGun(MODELS[k]);
       for (let i = m.children.length; i--;) if (m.children[i].name === 'arm') m.remove(m.children[i]);
-      m.scale.setScalar(2);
+      m.scale.setScalar(1);
       m.rotation.y = Math.PI / 2;
       m.position.set(BOX.x, 1.45, BOX.z);
       m.visible = false;

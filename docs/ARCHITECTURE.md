@@ -182,7 +182,7 @@ Kept by their own module, changed from outside through a setter:
 | `bodyImg` | `setBodyImg` | `render/people/person.js` |
 | `bodyNor` | `setBodyNor` | `render/people/person.js` |
 | `shN` | `setShN` | `core/loop.js` |
-| `root` | `setRoot` | `world/doors.js` |
+| `root` | `setRoot` | `world/doors.js`, `world/maps/overgrown.js` |
 
 `nextId` changes only through `newId()`.
 
@@ -429,6 +429,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
 - `lived-in.js` Furniture, clothes, stains and half packed bags, inside and out
 - `traces.js` Traces of the people who were here: marks, posters, letters, tools
+- `overgrown.js` Funland after nobody came back: grass, ivy, trees
 - `cut.js` Takes pieces out of a map that is already standing
 - `passages.js` The two passages you walk through between maps, built the same on both sides
 - `funland.js` Map 3: Hollow Pines Funland

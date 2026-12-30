@@ -196,3 +196,8 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 ## Added in Phase 6 (0.26)
 - Shadows of everything that stands still come from joined shadow-only pieces (`shades()` in `world/kit.js`, switched on in `render/renderer.js`)
 - Traces of people on every map (`world/maps/traces.js`): search marks, posters, letters, gas masks, chalk, memorial, camp. No living animals: the owner does not want them
+
+## Added in Phase 6 (0.27)
+- Funland is overgrown (`world/maps/overgrown.js`): grass, weeds, ivy, trees. Paths, rides and everything you can use stay clear
+- Wall guns hang on wooden racks with a small price tag, no chalk rings. Guns in the box, on walls and on other players are life size
+- No big writing on fences: the owner found it out of place
