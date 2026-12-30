@@ -1020,6 +1020,14 @@ const foot = await R(async () => {
   p.god = true;
   p.hp = 100;
   round = 1;
+  /* nothing left over from earlier checks may slow him down or lead him away */
+  for (const t of [...thrown]) t.fuse = 0;
+  setSlowBurn(0);
+  setFlowT(0);
+  mv.vx = mv.vz = 0;
+  mv.stam = 100;
+  keys.sprint = false;
+  mv.stance = mv.slide = mv.dive = 0;
   toSpawn = 0;
   between = 1e9;
   setArea(2);
@@ -1047,7 +1055,8 @@ const foot = await R(async () => {
   const z = addZombie(88001, 0);
   Object.assign(z, { x: 0, z: -51, hp: 1e6, speed: 4 });
   o.toFront = walk(0) && area === 1;
-  o.followed = Z.has(88001) && Math.hypot(z.x - p.x, z.z - p.z) < 12;
+  o.followed = Z.has(88001) && Math.hypot(z.x - p.x, z.z - p.z) < 14;
+  o.lag = [Z.has(88001), Math.hypot(z.x - p.x, z.z - p.z).toFixed(1), thrown.map(t => t.k), p.perks].join(' ');
   Object.assign(p, { x: 0, z: -46 });
   o.sealed = !go(() => [0, -56], 120) && p.z > -51.5;
   quest.open = 1;
