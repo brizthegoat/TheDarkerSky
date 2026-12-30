@@ -11,6 +11,8 @@ import { entry } from '../entries.js';
 import { TALL, beginArea, box, building, collider, cyl, endArea, floor, glowAt, group, orb, put, rod, soft } from '../kit.js';
 import { cot, tent } from './front-kit.js';
 import { HILLS, bed, bottle, flat, gable, mug, picture, plate, post, shelf } from './home.js';
+import { clearOut } from './cut.js';
+import { liveIn } from './lived-in.js';
 import { buildPassages } from './passages.js';
 import { WX, WZ, logs, shack, wx, wz } from './woods-kit.js';
 import { buildWoodsPlaces } from './woods-places.js';
@@ -749,6 +751,18 @@ export function buildWoods() {
     [16, 16, 22, 0.12],
   ])
     mist(x, z, s, 0x9fb4ae, o);
+  /* no branches through anybody's roof */
+  const HUTS = [
+    ['cabin', -46, 3, 7.4, 6],
+    ['cabin', -47, 10.8, 9, 5.4],
+    ['shed', -50.5, -20, 6.6, 5.6],
+    ['cabin', -82, 2, 9, 8],
+    ['shed', -76, 16, 12, 8.6],
+    ['cabin', 80, 16, 9, 7],
+    ['shed', 87, -21.8, 5.4, 4.6],
+  ];
+  clearOut((x, z) => [...HUTS, ['', -78, -30, 8, 12.4]].some(q => Math.abs(x - q[1]) < q[3] / 2 && Math.abs(z - q[2]) < q[4] / 2), true);
+  liveIn(HUTS.map(([kind, x, z, w, d]) => [kind, x - w / 2 + 0.2, x + w / 2 - 0.2, z - d / 2 + 0.2, z + d / 2 - 0.2]));
   buildPassages(2);
   endArea();
 }

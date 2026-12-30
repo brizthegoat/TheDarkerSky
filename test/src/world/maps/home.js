@@ -5,7 +5,7 @@ import { buildRuin } from './ruin.js';
 import { beam } from '../../render/surface.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, clamp } from '../../core/math.js';
-import { sr } from '../../core/rng.js';
+import { aside, sr } from '../../core/rng.js';
 import { walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
@@ -33,6 +33,8 @@ import {
   root,
   soft,
 } from '../kit.js';
+import { carveOut, clearOut, gapInFence } from './cut.js';
+import { curb, leftBehind, liveIn, washing } from './lived-in.js';
 import {
   storm,
   ammoCrate,
@@ -494,6 +496,8 @@ const bball = (x, z, ry) => {
   orb(0.12, M.orange, 0.7, 0.12, -1.1, g);
 };
 /* ---- the other houses, all open to go in. f = 1: front looks toward -z, f = -1: toward +z. m = -1 flips the floor plan ---- */
+/* where the neighbors live, for whoever furnishes the rooms afterwards */
+const HOUSES = [];
 function house(x, z, f, o) {
   const g = group(x, z, f > 0 ? 0 : Math.PI),
     W = o.w || 11,
@@ -505,6 +509,7 @@ function house(x, z, f, o) {
     m = o.m || 1,
     K = o.kind,
     dim = o.boarded;
+  HOUSES.push({ x, z, f, m, hw: W / 2, two: !!o.two, dim: !!dim });
   const X = a => x + f * m * a,
     Y = b => z + f * b,
     R = r => (f > 0 ? m * r : m * r + Math.PI),
@@ -696,6 +701,27 @@ function house(x, z, f, o) {
   }
   soft(0.75, 1.85, 0.8, dim ? M.rust : M.white2, X(1.75), 0.93, Y(0.35), null, 0.05);
   collider(0.8, 0, 1.85, 0.85, X(1.75), Y(0.35), TALL);
+  /* freezer door on top, two handles, what is held up by magnets */
+  {
+    const q = Y(0.35 - 0.41);
+    box(0.74, 0.02, 0.012, M.black, X(1.75), 1.32, q);
+    for (const [y, h] of [
+      [1.55, 0.26],
+      [1.02, 0.42],
+    ])
+      box(0.03, h, 0.04, M.chrome, X(1.5), y, Y(0.35 - 0.43));
+    if (!dim) {
+      for (const [a, y, r] of [
+        [1.8, 1.08, 0.08],
+        [1.98, 0.9, -0.12],
+        [1.72, 1.62, 0.03],
+      ]) {
+        const p = box(0.15, 0.2, 0.003, M.paper, X(a), y, Y(0.35 - 0.415));
+        p.rotation.z = r;
+        orb(0.014, M.red, X(a), y + 0.08, Y(0.35 - 0.42));
+      }
+    }
+  }
   /* bedroom */
   bed(X(-hw + 0.85), Y(3.05), 1.2, 2.1, f > 0 ? 0 : Math.PI, o.quilt || M.blue);
   prop(1.1, 1.9, 0.5, M.wood, X(-1.9), Y(4.0));
@@ -2162,5 +2188,61 @@ export function buildHome() {
   ])
     mist(x, z, s, 0x8fa3c0, o);
   buildRuin();
+  /* two ways round: between the houses, past the bins, into the woods */
+  aside(5151, () => {
+    for (const k of [-1, 1]) {
+      const a = Math.min(k * 16.3, k * 19),
+        b = Math.max(k * 16.3, k * 19);
+      carveOut(a, b, 0.6, 14.6);
+      gapInFence(a, b, 1.4);
+      gapInFence(a, b, 14);
+      clearOut((x, z, m) => x > a - m * 0.3 && x < b + m * 0.3 && z > 1.8 && z < 15);
+      collider(0.3, 0, 9, 12.6, k * 19.15, 7.8, TALL);
+      for (let z = 1.6; z < 14; z += 0.3) box(0.05, 2.1 + ((z * 7) % 1) * 0.12, 0.27, M.dark, k * 19.05, 1.05, z);
+      for (const y of [0.5, 1.7]) box(0.08, 0.1, 12.6, M.wood, k * 18.99, y, 7.8);
+      door({
+        name: k < 0 ? 'west alley to the woods' : 'east alley to the woods',
+        x: k * 17.65,
+        z: 1.4,
+        w: 2.7,
+        d: 0.8,
+        cost: 750,
+        look: 'debris',
+      });
+      lantern(k * 18.7, 2, 8, 0.9, 9);
+    }
+  });
+  liveIn(
+    HOUSES.flatMap(h => {
+      const X = a => h.x + h.f * h.m * a,
+        Z = b => h.z + h.f * b,
+        r = (kind, a, b, c, d) => [kind, X(a), X(b), Z(c), Z(d), h.dim];
+      return [
+        r('living', -h.hw + 0.17, 1.09, -4.33, 0.79),
+        r('kitchen', 1.31, h.hw - 0.17, -4.33, 0.79),
+        r('bedroom', -h.hw + 0.17, -1.31, 1.01, 4.33),
+        r('spare', 1.71, h.hw - 0.17, 1.01, 4.33),
+      ];
+    }),
+  );
+  curb([
+    [-38, -20.6],
+    [-14.6, -20.4],
+    [22, -20.6],
+    [43, -20.6],
+    [-40, -31.6],
+    [13, -31.6],
+    [38, -31.6],
+  ]);
+  leftBehind([
+    [-46, -14],
+    [-6, -14],
+    [30, -14],
+    [48, -16],
+    [-15, -36],
+    [31, -36],
+    [56, -21],
+  ]);
+  washing(9, 6, 14.6, 6);
   endArea();
 }
