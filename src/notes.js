@@ -1,6 +1,7 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
-const VERSION='0.14';
+const VERSION='0.15';
 const NOTES=[
+ ['0.15','Depth','December 30, 2026',['Soft shading where things meet: corners, furniture, boards and bodies sit on the ground now. It switches off by itself on Low','Real wood grain and real camouflage instead of blocks','Shadows cost half as much']],
  ['0.14','The show','December 30, 2026',['The big top opens: find all seven tickets, then start the show at the drum in the ring. Three acts, then Mister Grin the ringmaster, who throws exploding pies','New wonder weapon: the Jester cannon. Its pies stop zombies in their tracks and burst them','Brutes are rebuilt: sagging butchers with an apron, spikes and a hook','A new camera look: glow around lights and fire, colder shadows and warmer highlights']],
  ['0.13','Smoother','December 30, 2026',['Faster everywhere: lighter zombie bodies, far fewer things sent to the graphics card, and shadows only for zombies close to you']],
  ['0.12','Funland, part one','December 30, 2026',['The gate at the dig now takes you somewhere: Hollow Pines Funland, the fourth map','Three rides you can sit on: the carousel, the ferris wheel and the Screamer, a wooden roller coaster. You can shoot from all of them','Seven tickets hidden around the park. Two tickets at the prize booth give the whole team a random perk','A haunted house, a big top, a duck shoot you can really shoot, and a midway full of booths','Clown zombies','Funland is still being built. The show in the big top is next']],
@@ -26,7 +27,7 @@ let level='high',autoT=0,autoBad=0,autoGood=0,resScale=1;
 function applyLevel(l){level=l;const v=LEVELS[l];Object.assign(GFX,v);renderer.setPixelRatio(Math.min(devicePixelRatio,v.scale)*resScale);renderer.setSize(innerWidth,innerHeight);
   if(moon.shadow.mapSize.x!==v.shadow){moon.shadow.mapSize.set(v.shadow,v.shadow);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}}
   POOL.forEach((p,i)=>{p.l.visible=i<v.lights});baseFog=AREAS[area].density*(v.view<100?1.25:1)}
-function applyGfx(){if(gfx.quality!=='auto'){resScale=1;applyLevel(gfx.quality)}else applyLevel(level);renderer.toneMappingExposure=1.15*gfx.bright;renderer.domElement.style.filter=Math.abs(gfx.color-1)>.02?'saturate('+gfx.color+')':'';try{localStorage.setItem('dn-gfx',JSON.stringify(gfx))}catch(e){}}
+function applyGfx(){if(gfx.quality!=='auto'){resScale=1;applyLevel(gfx.quality)}else applyLevel(level);renderer.toneMappingExposure=1.28*gfx.bright;renderer.domElement.style.filter=Math.abs(gfx.color-1)>.02?'saturate('+gfx.color+')':'';try{localStorage.setItem('dn-gfx',JSON.stringify(gfx))}catch(e){}}
 /* auto: when the frame rate stays low, lower the sharpness first, then the level. Climb back slowly */
 function autoQuality(fps){if(gfx.quality!=='auto'||document.hidden)return;if(fps<56){autoBad++;autoGood=0}else if(fps>58){autoGood++;autoBad=0}
   if(autoBad>=4){autoBad=0;if(level==='high')applyLevel('medium');else if(resScale>.85){resScale=.8;applyLevel(level)}else if(level==='medium')applyLevel('low');else if(resScale>.62){resScale=.6;applyLevel(level)}}

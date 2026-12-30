@@ -20,7 +20,8 @@ const grassTex=(()=>{const c=canvasTex(128,(g,s)=>{for(let i=0;i<46;i++){const x
 
 /* ---------- materials ---------- */
 const nset=new Map(),bumpy=(map,scale,o)=>{const m=weather(map);if(!nset.has(m))nset.set(m,normalFrom(m.image,1.25));const q=Object.assign({map:m,normalMap:nset.get(m)},o),k=clamp(.35+scale*14,.4,1.3);q.normalScale=new THREE.Vector2(k,k);if(o&&o.map)q.map=weather(o.map);return std(q)};
-const plank=streaks('#6a5138','#2a1a0d','#96785a',420),barkT=streaks('#3b2e24','#120c07','#5d4c3e',700);
+/* wood: growth rings pulled long, a knot or two, fine fibres, a crack here and there */
+const plank=canvasTex(512,(g,s)=>{const n=octaves(s,[[3,.6],[7,.4]]),f=octaves(s,[[128,.6],[256,.5]]),b=octaves(s,[[2,.6],[5,.5]]),d=g.createImageData(s,s),e=d.data,K=[[130,120,26],[390,370,20]];for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=y*s+x;let q=n[(y>>3)*s+x]*4.4+x/s*11;for(const[kx,ky,r]of K){const h=Math.hypot(x-kx,(y-ky)*.42);if(h<r*3)q+=(1-h/(r*3))**2*3.2}const ring=.5+.5*Math.sin(q*6.283),fib=f[(y>>4)*s+x],v=.42+ring*ring*.3+(fib-.5)*.62+(b[i]-.5)*.3;e[i*4]=54+v*132;e[i*4+1]=39+v*102;e[i*4+2]=24+v*68;e[i*4+3]=255}g.putImageData(d,0,0);g.strokeStyle='#120a05';for(let i=0;i<26;i++){let x=sr()*s,y=sr()*s;g.globalAlpha=.25+sr()*.5;g.lineWidth=.6+sr()*1.5;g.beginPath();g.moveTo(x,y);for(let k=0;k<9;k++){x+=(sr()-.5)*4;y+=8+sr()*18;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1}),barkT=streaks('#3b2e24','#120c07','#5d4c3e',700);
 const M={
  brick:std({map:file('brick_diffuse.jpg',true),bumpMap:file('brick_bump.jpg'),bumpScale:0.04,color:0xb9a79a}),
  floor:std({map:file('hardwood2_diffuse.jpg',true),bumpMap:file('hardwood2_bump.jpg'),bumpScale:0.015,roughness:0.55,color:0xa08a72}),
@@ -34,7 +35,7 @@ const M={
  wood:bumpy(plank,0.012,{roughness:0.75}),dark:bumpy(plank,0.012,{color:0x7a6656}),white:bumpy(plank,0.006,{color:0xffffff,map:streaks('#c9c6bc','#97938a','#dedbd2',160,1)}),bark:bumpy(barkT,0.06,{roughness:1}),
  cloth:std({map:weather(speckle('#5c332d',['#3b201c','#7c483f'],9000,2)),roughness:1}),blue:std({map:weather(speckle('#39485e',['#26324a','#4c5e78'],9000,2)),roughness:1}),
  linen:std({map:weather(speckle('#9a968a',['#77736a','#bbb7aa'],6000,2)),roughness:1}),paper:std({color:0xc9c0a6}),
- army:std({map:weather(speckle('#4a5236',['#2f3522','#65704a','#3a3f2a'],2500,22)),roughness:0.9,color:0xb4ac98}),canvas:std({map:speckle('#6a6749',['#4b492f','#7f7c5b'],9000,3),roughness:1,side:THREE.DoubleSide}),
+ army:std({map:weather(canvasTex(512,(g,s)=>{const a=octaves(s,[[7,.6],[17,.35],[60,.12]]),b=octaves(s,[[6,.6],[15,.35],[60,.12]]),w=octaves(s,[[170,1]]),d=g.createImageData(s,s),C=[[74,82,54],[44,50,32],[98,106,72],[56,52,36]];for(let i=0;i<s*s;i++){const c=C[a[i]>.54?1:b[i]>.56?2:a[i]+b[i]<.86?3:0],k=.86+w[i]*.28;d.data[i*4]=c[0]*k;d.data[i*4+1]=c[1]*k;d.data[i*4+2]=c[2]*k;d.data[i*4+3]=255}g.putImageData(d,0,0)})),roughness:0.9,color:0xb4ac98}),canvas:std({map:speckle('#6a6749',['#4b492f','#7f7c5b'],9000,3),roughness:1,side:THREE.DoubleSide}),
  metal:std({color:0x8a9096,metalness:0.7,roughness:0.4}),chrome:std({color:0xb8c0c6,metalness:0.6,roughness:0.25}),black:std({color:0x14161a,roughness:0.6}),rust:bumpy(ironTex,0.03,{metalness:0.35,roughness:0.7}),rubber:std({color:0x111112,roughness:0.95}),
  white2:std({color:0xc8ccca,roughness:0.3}),red:std({color:0x8a1f18,roughness:0.5}),green:std({color:0x33502c,roughness:0.8}),yellow:std({color:0xa8842a,roughness:0.6}),orange:std({color:0xb9541c,roughness:0.6}),teal:std({color:0x2c6a6c,roughness:0.5}),
  bread:std({color:0x9a6430,roughness:0.9}),meat:std({color:0x7c3f1c,roughness:0.5}),cheese:std({color:0xc98f35,roughness:0.6}),
@@ -289,7 +290,7 @@ let worldT=0,poolT=0,baseFog=.02;
 /* fog bank that rolls through the war woods now and then. The host decides when */
 const haze={on:0,k:1,next:70};
 /* graphics levels. Auto steps between them by watching the frame rate */
-const LEVELS={high:{far:24,view:150,lights:8,shadow:2048,every:1,scale:1.25},medium:{far:15,view:115,lights:6,shadow:1536,every:2,scale:1},low:{far:7,view:80,lights:4,shadow:1024,every:3,scale:.8}};
+const LEVELS={high:{far:24,view:150,lights:8,shadow:2048,every:2,scale:1.25},medium:{far:15,view:115,lights:6,shadow:1536,every:2,scale:1},low:{far:7,view:80,lights:4,shadow:1024,every:3,scale:.8}};
 const GFX=Object.assign({},LEVELS.high);
 function setArea(n){
   area=n;const a=AREAS[n];walls=a.walls;AREAS.forEach((b,i)=>b.group.visible=i===n);

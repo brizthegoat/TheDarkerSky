@@ -56,7 +56,7 @@ function collide(p,r,tall){
 
 /* ---------- characters: one rigged soldier model, rotted for the zombies ---------- */
 let soldier=null;const waiting=[];
-const ready_=()=>{if(soldier||!ready_.s||!headGeo||!lightIdx||lightIdx.head&&!headLow||!(faceTex.image&&faceTex.image.width))return;soldier=ready_.s;soldier.scene.traverse(o=>{if(o.isMesh&&o.material.map&&(!bodyImg||o.geometry.attributes.position.count>1000)){bodyImg=o.material.map.image;bodyNor=o.material.normalMap}});waiting.splice(0).forEach(dress)};setTimeout(function again(){ready_();if(!soldier)setTimeout(again,60)},60);
+const ready_=()=>{if(soldier||!ready_.s||!headGeo||!lightIdx||lightIdx.head&&!headLow||!(faceTex.image&&faceTex.image.width))return;soldier=ready_.s;soldier.scene.traverse(o=>{if(o.isMesh&&o.material.map&&(!bodyImg||o.geometry.attributes.position.count>1000)){bodyImg=o.material.map.image;bodyNor=o.material.normalMap}});waiting.splice(0).forEach(dress);setTimeout(warmUp,200)};setTimeout(function again(){ready_();if(!soldier)setTimeout(again,60)},60);
 new THREE.GLTFLoader().load('assets/Soldier.glb',g=>{ready_.s=g},undefined,e=>console.error('model failed to load',e));new THREE.GLTFLoader().load('assets/Head.glb',g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh){headGeo=trimHead(o.geometry);const w=()=>{if(!lightIdx)return setTimeout(w,40);if(lightIdx.head){const q=o.geometry.clone();q.setIndex(lightIdx.head);headLow=trimHead(q)}};w()}})},undefined,e=>console.error('head failed to load',e));
 function person(tint,unused,zombie,kind){
   const root=new THREE.Group(),c={root,zombie,kind:kind||0,tint,phase0:rnd(0,6),phase:rnd(0,6),body:null};scene.add(root);
@@ -232,7 +232,7 @@ const GUNS={
 
 /* mystery box */
 const boxNade=nadeModel('monkey');boxNade.scale.setScalar(1.7);boxNade.visible=false;scene.add(boxNade);
-const shown=Object.fromEntries(Object.keys(GUNS).map(k=>{const m=MODELS[k].clone();for(let i=m.children.length;i--;)if(m.children[i].name==='arm')m.remove(m.children[i]);m.scale.setScalar(2);m.rotation.y=Math.PI/2;m.position.set(BOX.x,1.45,BOX.z);m.visible=false;scene.add(m);return[k,m]}));shown.monkey=boxNade;
+const shown=Object.fromEntries(Object.keys(GUNS).map(k=>{const m=cloneGun(MODELS[k]);for(let i=m.children.length;i--;)if(m.children[i].name==='arm')m.remove(m.children[i]);m.scale.setScalar(2);m.rotation.y=Math.PI/2;m.position.set(BOX.x,1.45,BOX.z);m.visible=false;scene.add(m);return[k,m]}));shown.monkey=boxNade;
 areaHooks.push(()=>{for(const k in shown)shown[k].position.set(BOX.x,1.45,BOX.z);roll.gun=null});
 const roll={t:0,gun:null,show:null,wait:false};
 

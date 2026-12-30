@@ -34,4 +34,4 @@ function bitsTick(dt){for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.t+=dt;
 const wallNear=p=>AREAS[area].guns.findIndex(g=>Math.hypot(p.x-g.x,p.z-g.z)<1.25);
 const wallCost=g=>slots.some(s=>s.id===g.id)?g.cost/2:g.cost;
 function buyWall(pi,half){const p=P[pi],g=AREAS[area].guns[wallNear(p)];if(!g||p.down||p.dead)return;const c=half?g.cost/2:g.cost;if(p.points<c)return;p.points-=c;if(pi===me)takeGun(g.id);else send({t:'gift',gun:g.id})}
-for(const a of AREAS){a.guns=a.guns||[];a.links=a.links||[];for(const g of a.guns){const m=MODELS[g.id].clone();for(let i=m.children.length;i--;)if(m.children[i].name==='arm')m.remove(m.children[i]);m.visible=true;m.scale.setScalar(1.35);m.position.set(g.wx,1.5,g.wz);m.rotation.y=g.ry+Math.PI/2;m.traverse(o=>{if(o.isSprite)o.visible=false});a.group.add(m)}}
+for(const a of AREAS){a.guns=a.guns||[];a.links=a.links||[];for(const g of a.guns){const m=cloneGun(MODELS[g.id]);for(let i=m.children.length;i--;)if(m.children[i].name==='arm')m.remove(m.children[i]);m.visible=true;m.scale.setScalar(1.35);m.position.set(g.wx,1.5,g.wz);m.rotation.y=g.ry+Math.PI/2;m.traverse(o=>{if(o.isSprite)o.visible=false});a.group.add(m)}}

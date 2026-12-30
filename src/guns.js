@@ -76,6 +76,8 @@ function makeGun(id){
   const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,color:id==='ray'?0x9dffa8:id==='coil'||id==='lamp'?0x9fd8ff:0xffd27a,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.3,.3,1);f.position.set(0,.01,u.muzzle-.05);f.visible=false;g.add(f);u.flash=f;
   Object.assign(u,{mag,slide,pump,cover,rh,lh,rh0:rh.position.clone(),cover0:cover.position.clone()});const h_=g.children.filter(c=>c===rh||c===lh);bake(g);g.userData=u;g.visible=false;cam.add(g);return g;
 }
+/* copying a gun must not try to write its whole inside down as text, which is what the library does by default */
+function cloneGun(m){const u=m.userData;m.userData={};const c=m.clone();m.userData=u;return c}
 const MODELS=Object.fromEntries(Object.keys(GUNS).map(k=>[k,makeGun(k)]));
 const gunLight=new THREE.PointLight(0xfff2dd,.1,2);gunLight.position.set(-.25,.45,.15);cam.add(gunLight);/* lifts the gun out of the dark */
 const knife=new THREE.Group();slab3([[0,-.018],[0,.02],[.2,.018],[.27,-.004],[.22,-.02]],.009,steel,knife,.003);B2(.05,.014,.018,brass,0,0,0);B2(.032,.04,.11,grip,0,0,.06);function B2(w,h,d,m,x,y,z){soft(w,h,d,m,x,y,z,knife)}hand(knife,0,-.005,.06,.16,-.24,.4,1);knife.visible=false;cam.add(knife);
