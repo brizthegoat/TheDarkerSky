@@ -2,7 +2,22 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
-import { AREAS, P, area, bag, brutes, diff, newId, round, setBrutes, setDropLeft, setRound, setSpawnT, setToSpawn } from '../core/state.js';
+import {
+  AREAS,
+  P,
+  area,
+  bag,
+  brutes,
+  diff,
+  newId,
+  round,
+  setBrutes,
+  setDropLeft,
+  setRound,
+  setSpawnT,
+  setToSpawn,
+  hasMod,
+} from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 import { BRUTE, CRAWLER, NORMAL, SCREAMER, WAYS } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -13,8 +28,8 @@ import { addZombie } from './zombies.js';
 export function startRound(n) {
   setRound(n);
   const players = P.filter(p => p.on).length;
-  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * DIFF[diff].count));
-  setBrutes(n >= 5 && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0);
+  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * DIFF[diff].count * (hasMod('crowd') ? 1.8 : 1)));
+  setBrutes(Math.max(n >= 5 && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0));
   for (const p of P) if (p.on && n > 1) p.nades = 1;
   send({ t: 'nades' });
   if (n > 1) bag.nade = Math.min(4, bag.nade + 2);
@@ -132,7 +147,7 @@ export function spawnZombie() {
     fast = round >= 10 ? Math.min(0.12 + 0.04 * (round - 10), 0.42) : 0,
     run = round >= 5 ? Math.min(0.14 + 0.07 * (round - 5), 0.42) : 0,
     pace =
-      r_ < fast
+      r_ < fast || hasMod('runners')
         ? rnd(4.4, 5.2)
         : r_ < fast + run
           ? rnd(2.6, 3.5)

@@ -16,6 +16,7 @@ import {
   setSlots,
   setUse_,
   slots,
+  hasMod,
 } from '../core/state.js';
 import { BEER, WHISKEY } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
@@ -32,7 +33,7 @@ export const newPlayer = x => ({
   hp: 100,
   down: false,
   dead: false,
-  points: 500,
+  points: hasMod('rich') ? 5000 : 500,
   revive: 0,
   bleed: 0,
   hurtT: 0,
@@ -50,7 +51,7 @@ export const newPlayer = x => ({
   hitT: 0,
   selfUp: 0,
 });
-export const maxHp = p => (p.perks & WHISKEY ? 200 : 100);
+export const maxHp = p => (p.perks & WHISKEY ? 200 : 100) * (hasMod('glass') ? 0.5 : 1);
 export function hurt(pi, d) {
   const p = P[pi];
   if (!p.on || p.down || p.dead || p.god) return;

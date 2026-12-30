@@ -720,6 +720,8 @@ const wonder = await R(() => {
       [P[0].x, P[0].z] = b.parts[k].s[s.s[k]];
       useBuild(0);
     }
+    /* what drinks souls is tested on its own */
+    for (let k = 0; k < 3; k++) if (s.g[k] === 2) s.g[k] = 1;
     [P[0].x, P[0].z] = b.bench;
     useBuild(0);
     slots = [ammo('pistol')];
@@ -1078,6 +1080,156 @@ const foot = await R(async () => {
 });
 t.ok('the passages can be walked both ways, and the dead follow', Object.values(foot).every(Boolean), foot);
 
+/* 0.24: pedestals, special ammo, bank, traps, modifiers, pings */
+const more = await R(() => {
+  const o = {},
+    p = my(),
+    keep = JSON.stringify(extra);
+  paused = true;
+  if (!running) begin(0);
+  setTrip(0);
+  over = false;
+  draft = 1;
+  p.god = true;
+  p.down = p.dead = false;
+  toSpawn = 0;
+  between = 1e9;
+  pw.insta = 0;
+  const kill = (x, z, head) => {
+      const q = addZombie(newId(), 0);
+      Object.assign(q, { x, z, hp: 1, full: 100 });
+      hitZ(q, 50, p, 50, head);
+    },
+    goTo = i => Object.assign(p, { x: JARS[i].at[0] + 1, z: JARS[i].at[1] + 1 }),
+    tick = n => {
+      for (let i = 0; i < n; i++) hostStep(0.05);
+    };
+  rollBuilds();
+  extra.j = newExtra().j;
+  /* the sap: find it, set it down, feed it, take it */
+  setArea(2);
+  goTo(0);
+  o.empty = !/Press/.test(jarPrompt(p));
+  const sap = BUILDS[3].parts[2].s[builds[3].s[2]];
+  Object.assign(p, { x: sap[0], z: sap[1] });
+  useBuild(0);
+  o.raw = builds[3].g[2] === 2;
+  goTo(0);
+  useJar(0);
+  o.placed = extra.j[0].p === 1 && extra.j[0].m === 12;
+  kill(JARS[0].at[0] + 30, JARS[0].at[1]);
+  o.farDoesNot = extra.j[0].n === 0;
+  for (let i = 0; i < 12; i++) kill(JARS[0].at[0] + 4, JARS[0].at[1]);
+  o.full = extra.j[0].p === 2;
+  for (let i = 0; i < 60; i++) soulDraw(0.05);
+  useJar(0);
+  o.sap = builds[3].g[2] === 1 && extra.j[0].p === 3;
+  /* the valve takes headshots only */
+  setArea(1);
+  builds[2].g[2] = 2;
+  goTo(1);
+  useJar(0);
+  kill(JARS[1].at[0] + 3, JARS[1].at[1], false);
+  const body = extra.j[1].n;
+  kill(JARS[1].at[0] + 3, JARS[1].at[1], true);
+  o.headsOnly = body === 0 && extra.j[1].n === 1;
+  /* the heart leaks */
+  setArea(3);
+  const t = fun.t.slice();
+  fun.t.fill(1);
+  goTo(3);
+  useJar(0);
+  for (let i = 0; i < 5; i++) kill(JARS[3].at[0] + 3, JARS[3].at[1]);
+  Object.assign(p, { x: 0, z: 46 });
+  tick(200);
+  o.leaks = extra.j[3].n < 5;
+  fun.t.splice(0, 7, ...t);
+  /* traps: every lever and what it does */
+  o.traps = TRAPS.every((q, i) => {
+    setArea(q.area);
+    Object.assign(p, { x: q.lever[0], z: q.lever[1] + 0.8, points: 5000 });
+    if (snareNear(p) !== i) return false;
+    useSnare(0);
+    const z = addZombie(newId(), 0);
+    Object.assign(z, { x: q.zone[0], z: q.zone[1], hp: 1e5, full: 100, st: 0, rise: 0 });
+    snareTick(0.05);
+    snareDraw(0.1);
+    return extra.tr[i].t > 0 && p.points < 5100 - q.cost && !Z.has(z.id);
+  });
+  /* the bank keeps points, the locker a gun */
+  o.bank = BANKS.every((q, i) => {
+    setArea(i);
+    const [x, z, ry] = q,
+      stand = k => Object.assign(p, { x: x + Math.cos(ry) * (k - 1) * 0.95 + Math.sin(ry) * 0.9, z: z - Math.sin(ry) * (k - 1) * 0.95 + Math.cos(ry) * 0.9, points: 5000 });
+    stand(0);
+    useBank();
+    const a = p.points;
+    stand(1);
+    useBank();
+    return a === 4000 && p.points === 5900;
+  });
+  slots = [ammo('pistol'), Object.assign(ammo('rifle', true), { el: 2 })];
+  setSlot(1);
+  setGunS(slots[1]);
+  setArea(0);
+  Object.assign(p, { x: BANKS[0][0] - 0.95, z: BANKS[0][1] - 0.9 });
+  useBank();
+  o.away = slots.length === 1 && JSON.parse(localStorage.getItem('dn-bank')).gun.id === 'rifle';
+  useBank();
+  o.again = slots.length === 2 && gunS.id === 'rifle' && gunS.el === 2 && gunS.up;
+  /* special ammo */
+  o.ammo = [1, 2, 3, 4].map(el => {
+    const l = [0, 1, 2].map(i => {
+      const z = addZombie(newId(), 0);
+      Object.assign(z, { x: 2 + i, z: -12, hp: 1e6, full: 100 });
+      return z;
+    });
+    setOff(l[0], el, p, 0);
+    const r = l.every(z => (el === 1 ? z.burn > 0 : el === 2 ? z.cold > 0 : el === 3 ? z.hp < 1e6 : !!z.sick));
+    l.forEach(z => dropZombie(z.id));
+    return r;
+  });
+  o.ammo = o.ammo.every(Boolean) || o.ammo;
+  /* modifiers */
+  extra.m = ['glass', 'heads', 'crowd', 'runners', 'brutes'];
+  const h = maxHp({ perks: 0 }),
+    z = addZombie(newId(), 0);
+  Object.assign(z, { x: 0, z: -12, hp: 1000, full: 1000 });
+  damage(0, z.id, 100, false, 'rifle');
+  o.mods = h === 50 && z.hp === 975;
+  startRound(3);
+  o.crowd = toSpawn === Math.round(11 * 1.8) && brutes > 0;
+  extra.m = [];
+  toSpawn = 0;
+  setBrutes(0);
+  /* pings */
+  paused = false;
+  Object.assign(p, { x: BOX.x, z: BOX.z + 2.2, yaw: 0, pitch: -0.12 });
+  cam.position.set(p.x, 1.6, p.z);
+  cam.rotation.set(-0.12, 0, 0);
+  cam.updateMatrixWorld();
+  for (const k of [...Z.keys()]) dropZombie(k);
+  ping();
+  o.pinged = !!pings[0] && pings[0].name;
+  paused = true;
+  P[1].on = true;
+  Object.assign(P[1], { x: p.x, z: p.z + 20 });
+  markers();
+  o.friend = [...document.querySelectorAll('.mark')].filter(e => !e.hidden).length === 2;
+  P[1].on = false;
+  pings[0] = null;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  localStorage.removeItem('dn-bank');
+  Object.assign(extra, JSON.parse(keep));
+  p.god = false;
+  slots = [ammo('pistol')];
+  setSlot(0);
+  setGunS(slots[0]);
+  setArea(0);
+  place();
+  return o;
+});
+t.ok('pedestals, traps, bank, locker, special ammo, modifiers, pings', Object.values(more).every(Boolean) && more.pinged === 'Mystery box', more);
 t.ok(
   'no test build: the button is gray, the live one is marked',
   await R(() => $('btest').disabled && $('blive').className === 'on'),

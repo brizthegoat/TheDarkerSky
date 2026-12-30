@@ -158,7 +158,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-bank`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by
@@ -184,3 +184,7 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - With two players the grate in the middle opens when both are round the corner. Zombies in the passage come along, the rest respawn
 - Every map says once per game why you are there (`STORY` in `data/places.js`)
 - Live build and Test build buttons in the menu. Gray when there is no test build
+
+## Added in Phase 6 (0.24)
+- Soul pedestals (`quests/souls.js`): jar of sap (any kill), pressure valve (headshots), Stone of Iron (any kill), heart of the organ (leaks when nobody is near). Builds, the gate and the show wait for them
+- Pings (middle mouse), friend marker with edge arrow, special ammo from the workshop, bank and gun locker saved per browser, one lever trap per map, eight lobby modifiers

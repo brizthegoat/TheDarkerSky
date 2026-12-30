@@ -2,7 +2,7 @@
 import { push } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { clamp } from '../core/math.js';
-import { Z, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls } from '../core/state.js';
+import { Z, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls, hasMod } from '../core/state.js';
 import { BLAST } from '../data/perks.js';
 import { BRUTE, CRAWLER } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -269,7 +269,7 @@ export function climb(p, dt, up, mz, len) {
     return;
   }
   mv.air = true;
-  setJumpV(jumpV - 16 * dt);
+  setJumpV(jumpV - (hasMod('moon') ? 7 : 16) * dt);
   p.y += jumpV * dt;
   if (jumpV > 0) {
     for (const w of walls)

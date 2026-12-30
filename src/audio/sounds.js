@@ -292,6 +292,13 @@ export function bootSounds() {
       N(0, 0.6, 0.7, 'bandpass', 1400, 260, 1, to);
       for (let i = 0; i < 7; i++) N(0.05 + Math.random() * 0.5, 0.12, 0.3, 'bandpass', jit(1100, 0.5), 600, 8, to);
     }),
+    ping: quiet(() => {
+      for (const [t, f] of [
+        [0, 1180],
+        [0.07, 1570],
+      ])
+        thump(t, 0.13, 0.22, f, f * 0.98);
+    }),
     crackle: quiet((x, z) => {
       const to = from(x, z, 12);
       for (let i = 0; i < 16; i++) N(Math.random() * 0.45, 0.025, 0.5, 'highpass', 2200 + Math.random() * 3500, 1600, 2, to);

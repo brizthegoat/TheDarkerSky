@@ -1,4 +1,5 @@
 /* The field workshop that upgrades guns */
+import { ELEMENTS } from '../data/extras.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
@@ -21,7 +22,9 @@ export const upPrompt = () =>
       ' (or ' +
       padName(cfg.pad.use) +
       ') to ' +
-      (gunS.up ? 'refill the ' + W().name + ': ' + REFILL : 'upgrade the ' + W().name + ': ' + UPCOST) +
+      (gunS.up
+        ? 'load other special ammo into the ' + W().name + ' and fill it up: ' + REFILL
+        : 'upgrade the ' + W().name + ': ' + UPCOST) +
       ' points';
 export function useWorkshop() {
   if (upT > 0 || fx.reload || mv.swapT) return;
@@ -41,12 +44,19 @@ export function workshopPay(pi, re) {
   p.points -= c;
   pi === me ? workshopGo(re) : send({ t: 'up', re });
 }
+/* a different special ammo than the one it has. Wonder weapons bring their own */
+const another = el => {
+  const l = [1, 2, 3, 4].filter(k => k !== el);
+  return l[(Math.random() * l.length) | 0];
+};
+const tellEl = () => msg('The ' + W().name + ', loaded with ' + ELEMENTS[gunS.el].name + ': it ' + ELEMENTS[gunS.el].does, 5000);
 export function workshopGo(re) {
   S.pay();
   if (re) {
-    Object.assign(gunS, ammo(gunS.id, true));
+    Object.assign(gunS, ammo(gunS.id, true), { el: another(gunS.el) });
     S.magIn();
-    return;
+    S.charged();
+    return tellEl();
   }
   setUpT(3.4);
   upGun = gunS;
@@ -83,10 +93,10 @@ export function workshopTick(dt) {
     workshopGo.m = null;
     const i = slots.indexOf(upGun);
     if (i >= 0) {
-      slots[i] = ammo(upGun.id, true);
+      slots[i] = Object.assign(ammo(upGun.id, true), { el: another(0) });
       equip(i);
       S.charged();
-      msg('You are holding the ' + W().name, 4000);
+      tellEl();
     }
   }
 }

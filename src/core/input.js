@@ -1,4 +1,5 @@
 /* Keyboard, mouse and controller */
+import { ping } from '../player/ping.js';
 import { ACTIONS, cfg } from './config.js';
 import { clamp } from './math.js';
 import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, third } from './state.js';
@@ -46,6 +47,7 @@ export function press(code, down, repeat) {
     else if (act === 'nade' || act === 'monkey') throwIt(act);
     else if (act === 'crouch') crouch();
     else if (act === 'swap') swapGun();
+    else if (act === 'ping') ping();
     else if (act === 'mods') openMods();
     else if (act === 'map') toggleMap();
     else if (act === 'shield') raiseShield();
@@ -86,6 +88,7 @@ export function pad(dt) {
   padHold.score = b(B.score);
   padHold.melee = b(B.melee);
   if (once(B.map)) toggleMap();
+  if (once(B.ping)) ping();
   if (once(B.shield)) raiseShield();
   if (once(B.nade)) throwIt('nade');
   if (once(B.monkey)) throwIt('monkey');

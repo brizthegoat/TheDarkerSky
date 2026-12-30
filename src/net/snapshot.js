@@ -28,6 +28,7 @@ import {
   trip,
   tripVia,
   tunnelOpen,
+  extra,
 } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { goalText } from '../quests/guide.js';
@@ -56,6 +57,7 @@ export function snapshot() {
     sk: skipped,
     bl: builds,
     fn: fun,
+    ex: { m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
     dp: Object.assign({}, deep, { t: r2(deep.t), c: r2(deep.c) }),
     run: runId,
     p: P.map(p => ({

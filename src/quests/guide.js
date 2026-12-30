@@ -1,5 +1,6 @@
 /* What to do now, and the guide in the menu */
-import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { jarDone, jarGoal } from './souls.js';
+import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen, extra } from '../core/state.js';
 import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
 import { funGoal } from './funland.js';
@@ -9,6 +10,8 @@ import { fusesGot } from './station9.js';
 /* ---------- what to do now ---------- */
 export function goalText(p) {
   if (!draft) return '';
+  const jar = quest.boss !== 1 && fun.s !== 1 && jarGoal();
+  if (jar) return jar;
   if (area === 0) {
     if (quest.st[2] === 1) return 'Pick up the stone by the fireplace';
     if (hearthNear(p) || (quest.st[1] === 2 && !quest.st[2])) return 'Search behind the fireplace in your living room';
@@ -43,6 +46,7 @@ export function goalText(p) {
   if (quest.st[1] === 1) return 'Pick up the stone by the chapel bell';
   if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
   if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
+  if (!jarDone(2)) return 'Take the Stone of Iron to the pedestal in the ruined chapel';
   if (!quest.clear)
     return 'Blow the ash out of the gate at the dig with the Gale Horn. Its parts are around the front, the bench is in camp';
   return 'Set the three stones in the gate at the dig';
@@ -108,7 +112,7 @@ export function guideSteps() {
     ],
     [
       'Side job: the hollow oak',
-      'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
+      'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: fill it on the pedestal at the crossroads by killing near it. Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
       !!quest.oak,
     ],
     [
@@ -120,6 +124,12 @@ export function guideSteps() {
       'Break the bell',
       'Go through the west trench to the ruined chapel. The bell lies in the corner by the side door. Throw a grenade at it and pick up the Stone of Iron.',
       quest.st[1] === 2,
+    ],
+    [
+      'Feed the Stone of Iron',
+      'The stone is cold. Set it on the pedestal in the same chapel and kill inside the ring: every soul flies into the bowl. When the bowl is full, take the stone back.',
+      jarDone(2),
+      extra.j[2].p === 1 ? extra.j[2].n + ' of ' + extra.j[2].m : '',
     ],
     [
       'Side job: Station Nine',
@@ -134,9 +144,9 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      "Three parts around the front, each in one of two places: a brass horn (tank works or ruined chapel), a bellows (ruined village or west field) and a pressure valve (no man's land or the field workshop). The bench is in camp. The first one is free for everybody.",
+      "Three parts around the front, each in one of two places: a brass horn (tank works or ruined chapel), a bellows (ruined village or west field) and a pressure valve (no man's land or the field workshop). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.",
       !!(builds && builds[2] && builds[2].d),
-      builds && builds[2] && !builds[2].d ? builds[2].g.filter(Boolean).length + ' of 3' : '',
+      builds && builds[2] && !builds[2].d ? builds[2].g.filter(q => q === 1).length + ' of 3' : '',
     ],
     [
       'Clear the gate',
@@ -158,6 +168,12 @@ export function guideSteps() {
       fun.t.filter(Boolean).length + ' of 7',
     ],
     [
+      'Wake the heart of the organ',
+      'With all seven tickets, go to the pedestal beside the carousel and set the brass heart down. Fill it with souls. It leaks when nobody stays close, so hold the spot.',
+      jarDone(3),
+      extra.j[3].p === 1 ? extra.j[3].n + ' of ' + extra.j[3].m : '',
+    ],
+    [
       'Side fun: the back lot',
       'North of the prize booth: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket.',
       false,
@@ -165,7 +181,7 @@ export function guideSteps() {
     ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
     [
       'See the show',
-      'With all seven tickets found, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
+      'With the heart beating, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
       fun.s === 2,
     ],
     ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],

@@ -109,6 +109,15 @@ export let fun = {
   p: { t: 0, v: 0 },
   w8: { t: 0, s: -1, by: 0 },
 };
+/* m: lobby modifiers. j: soul pedestals, p 0 empty 1 filling 2 full 3 emptied, n souls in it, m souls it needs.
+   tr: map traps, t seconds left, c seconds until it works again */
+export const newExtra = () => ({
+  m: [],
+  j: [0, 1, 2, 3].map(() => ({ p: 0, n: 0, m: 0 })),
+  tr: [0, 1, 2, 3].map(() => ({ t: 0, c: 0, by: 0 })),
+});
+export let extra = newExtra();
+export const hasMod = k => extra.m.includes(k);
 export let ride = null;
 export let mapOpen = false;
 export const track = [[], []];
@@ -216,3 +225,4 @@ export const setModOpen = v => (modOpen = v);
 export const setPerkRule = v => (perkRule = v);
 export const setThird = v => (third = v);
 export const setHadPerks = v => (hadPerks = v);
+export const setExtra = v => (extra = v);

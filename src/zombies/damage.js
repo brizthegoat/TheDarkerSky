@@ -1,6 +1,7 @@
 /* Everything that hurts a zombie ends up here */
+import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
-import { P, Z, dropLeft, isHost, me, pw, round, setDropLeft } from '../core/state.js';
+import { P, Z, dropLeft, isHost, me, pw, round, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, RINGER } from '../data/zombies.js';
@@ -37,7 +38,8 @@ export function damage(pi, id, dmg, head, gun) {
             : 0.15
           : z.kind === BRUTE && !head && dmg < 900
             ? 0.6
-            : 1),
+            : 1) *
+      (hasMod('heads') && !head && dmg < 900 && z.kind < KEEPER ? 0.25 : 1),
     p,
     head ? 90 : 50,
     head,
@@ -67,6 +69,7 @@ export function hitZ(z, dmg, p, reward, head, how) {
       setDropLeft(dropLeft + 1);
       addDrop(z.x, z.z);
     }
+    soulFrom(z, head);
     slain(z);
   }
 }

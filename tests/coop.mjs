@@ -214,6 +214,33 @@ await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200
 const iron = await H(() => STONE_AT[1]);
 await use(G, iron[0], iron[1] + 0.7);
 t.ok('the bell cracks: Stone of Iron', await H(() => quest.st[1] === 2));
+/* the stone is cold: the guest sets it down, the host feeds it, both see it fill */
+const [jx, jz] = await H(() => JARS[2].at);
+await use(G, jx + 1, jz + 1);
+t.ok('the guest sets the stone on the pedestal', await until(G, () => extra.j[2].p === 1 && extra.j[2].m === 25));
+await H(() => {
+  for (let i = 0; i < 25; i++) {
+    const z = addZombie(newId(), 0);
+    Object.assign(z, { x: JARS[2].at[0] + 3, z: JARS[2].at[1], hp: 1, full: 100 });
+    hitZ(z, 50, P[0], 50, false);
+  }
+});
+t.ok('it fills for both', await until(G, () => extra.j[2].p === 2));
+await use(G, jx + 1, jz + 1);
+t.ok('and comes back alive', await until(H, () => extra.j[2].p === 3));
+await G(() => {
+  const was = paused;
+  paused = false;
+  ping();
+  paused = was;
+});
+t.ok("the host sees the guest's ping", await until(H, () => !!pings[1]));
+/* the guest's money moves through the host */
+await H(() => (P[1].points = 3000));
+const bk = await G(() => [BANKS[1][0] - 0.95, BANKS[1][1] + 0.9]);
+await until(G, () => my().points === 3000);
+await use(G, ...bk);
+t.ok('the guest banks points', (await until(H, () => P[1].points === 2000)) && (await until(G, () => /1000 saved/.test(bankPrompt(my())))));
 /* Station Nine */
 const lift = await H(() => LIFTS[0][0]);
 await use(G, lift[0], lift[1]);
@@ -324,6 +351,9 @@ t.ok(
 );
 const drum = await H(() => DRUM);
 await use(H, ...drum);
+t.ok('the drum waits for the heart of the organ', await H(() => !fun.s));
+await H(() => (extra.j[3].p = 3));
+await use(H, ...drum);
 t.ok('the show starts', await H(() => fun.s === 1));
 let acts = 0;
 for (let i = 0; i < 400; i++) {
@@ -359,7 +389,7 @@ t.ok(
 
 /* the guest at the fair */
 await quiet();
-await H(() => ((P[1].points = 5000), fun.t.fill(1)));
+await H(() => ((P[1].points = 5000), fun.t.fill(1), (extra.j[3].p = 3)));
 await G(() => Object.assign(my(), { x: GAMES[1].at[0], z: GAMES[1].at[1], y: 0 }));
 await wait(400);
 await G(() => playFair());

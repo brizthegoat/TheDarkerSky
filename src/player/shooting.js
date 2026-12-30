@@ -20,7 +20,7 @@ import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { cam } from '../render/renderer.js';
-import { damage } from '../zombies/damage.js';
+import { shotHit } from '../zombies/elements.js';
 
 /* ---------- shooting ---------- */
 const ray = new THREE.Ray();
@@ -30,8 +30,8 @@ function dealt(z, dmg, head) {
   z.flinch = 1;
   jolt(z.c, tmpDir.x, tmpDir.z, dmg, head);
   if (!W().flame) wound(z, dmg, head);
-  if (isHost) damage(me, z.id, dmg, head, gunS.id);
-  else send({ t: 'hit', id: z.id, dmg, head, g: gunS.id });
+  if (isHost) shotHit(me, z.id, dmg, head, gunS.id, gunS.el);
+  else send({ t: 'hit', id: z.id, dmg, head, g: gunS.id, e: gunS.el || 0 });
 }
 const tmpDir = new THREE.Vector3();
 /* the launcher throws a real shell instead of firing a line */

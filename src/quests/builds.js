@@ -1,4 +1,6 @@
 /* Shield and monkey bomb parts and benches */
+import { JARS } from '../data/extras.js';
+import { jarDone } from './souls.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
@@ -100,6 +102,7 @@ export const BUILDS = [
       },
       {
         n: 'pressure valve',
+        soul: 1,
         s: [
           [2, -12],
           [-5.2, -54.3],
@@ -131,6 +134,7 @@ export const BUILDS = [
       },
       {
         n: 'jar of sap',
+        soul: 0,
         s: [
           [76.1, -24.7],
           [41.4, -24.9],
@@ -187,7 +191,11 @@ export const buildNear = p => {
   }
   return null;
 };
-const missB = i => BUILDS[i].parts.filter((q, k) => !builds[i].g[k]).map(q => q.n);
+/* a part with a soul number is only half of it: it has to be filled at its pedestal first. 2 is carried and empty */
+const missB = i =>
+  BUILDS[i].parts
+    .filter((q, k) => builds[i].g[k] !== 1)
+    .map(q => q.n + (builds[i].g[BUILDS[i].parts.indexOf(q)] === 2 ? ' (fill it at ' + JARS[q.soul].where + ')' : ''));
 export function buildPrompt(p) {
   const { i, k } = buildNear(p),
     b = BUILDS[i],
@@ -209,9 +217,12 @@ export function useBuild(pi) {
   const b = BUILDS[n.i],
     s = builds[n.i];
   if (n.k >= 0) {
-    s.g[n.k] = 1;
+    const soul = b.parts[n.k].soul;
+    s.g[n.k] = soul === undefined || jarDone(soul) ? 1 : 2;
     gain(p, 150);
     both('scrap', p.x, p.z);
+    if (s.g[n.k] === 2)
+      return tellAll('You found the ' + b.parts[n.k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
     const l = missB(n.i).length;
     tellAll(
       'You found the ' +

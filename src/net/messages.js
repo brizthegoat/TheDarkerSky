@@ -1,4 +1,10 @@
 /* Every message in both directions */
+import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
+import { bankMove, banked } from '../economy/bank.js';
+import { showPing } from '../player/ping.js';
+import { soulFly, useJar } from '../quests/souls.js';
+import { useSnare } from '../quests/traps.js';
+import { shotHit } from '../zombies/elements.js';
 import { from } from '../audio/engine.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
@@ -40,6 +46,7 @@ import {
   setTunnelOpen,
   track,
   trip,
+  setExtra,
 } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { VERSION } from '../core/version.js';
@@ -74,7 +81,7 @@ import { enterArea, slip } from '../world/arrive.js';
 import { buyDoor, openDoor } from '../world/doors.js';
 import { rideLink, rideTruck } from '../world/travel.js';
 import { tripSound } from '../world/trips.js';
-import { bump, damage } from '../zombies/damage.js';
+import { bump } from '../zombies/damage.js';
 import { addZombie, dropZombie, removeZombie } from '../zombies/zombies.js';
 
 export const cleanName = n =>
@@ -103,7 +110,7 @@ export function hostMessage(d) {
       heard(track[1], sentAt(d.n), d.x, d.y, d.z, d.yaw);
     }
   } else if (d.t === 'hit') {
-    if (Number.isFinite(d.dmg)) damage(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g);
+    if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') shotFx(1, d.gun);
   else if (d.t === 'bolt') heardBolt(d);
   else if (d.t === 'door') buyDoor(1);
@@ -120,6 +127,11 @@ export function hostMessage(d) {
   else if (d.t === 'slam') slamBlast(1);
   else if (d.t === 'build') useBuild(1);
   else if (d.t === 'oak') useOak(1);
+  else if (d.t === 'jar') useJar(1);
+  else if (d.t === 'snare') useSnare(1);
+  else if (d.t === 'bank') {
+    if (bankMove(1, d.d > 0 ? 1 : -1) && d.d > 0) send({ t: 'banked' });
+  } else if (d.t === 'ping') showPing(1, d);
   else if (d.t === 'deep') useDeep(1);
   else if (d.t === 'fun') useFun(1);
   else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
@@ -147,6 +159,9 @@ export function hostMessage(d) {
 }
 export function guestMessage(d) {
   if (d.t === 'ammo') return gotAmmo();
+  if (d.t === 'ping') return showPing(0, d);
+  if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
+  if (d.t === 'banked') return banked();
   if (d.t === 'roll') return shown[d.gun] && startRoll(d.gun, d.by | 0);
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
@@ -217,6 +232,15 @@ export function guestMessage(d) {
   setSkipped(d.sk | 0);
   if (d.fn && Array.isArray(d.fn.t) && Array.isArray(d.fn.g) && d.fn.g.length === 3 && d.fn.p && d.fn.w8) setFun(d.fn);
   if (d.dp && Array.isArray(d.dp.f) && Array.isArray(d.dp.s)) setDeep(d.dp);
+  if (
+    d.ex &&
+    Array.isArray(d.ex.m) &&
+    Array.isArray(d.ex.j) &&
+    d.ex.j.length === JARS.length &&
+    Array.isArray(d.ex.tr) &&
+    d.ex.tr.length === TRAPS.length
+  )
+    setExtra(d.ex);
   if (Array.isArray(d.bl) && d.bl.length === BUILDS.length) setBuilds(d.bl);
   if (typeof d.run === 'string') setRunId(d.run.slice(0, 20));
   if (Number.isInteger(d.area) && AREAS[d.area] && d.area !== area) {

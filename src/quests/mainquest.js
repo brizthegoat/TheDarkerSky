@@ -1,4 +1,6 @@
 /* The easter egg through the woods and the front, up to the gate */
+import { JARS } from '../data/extras.js';
+import { jarDone } from './souls.js';
 import { level, onMains } from '../render/power.js';
 import { beam } from '../render/surface.js';
 import { drawBossBar } from '../ui/overlay.js';
@@ -227,11 +229,13 @@ export function questPrompt(p) {
       ? ''
       : quest.placed
         ? u + 'wake the gate again'
-        : stonesHeld() === 3
-          ? quest.clear
-            ? u + 'set the three stones'
-            : 'Ash has choked the three hollows. It would take a gale to blow them clear'
-          : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
+        : stonesHeld() === 3 && !jarDone(2)
+          ? 'The Stone of Iron is cold. It has to be fed first, at ' + JARS[2].where
+          : stonesHeld() === 3
+            ? quest.clear
+              ? u + 'set the three stones'
+              : 'Ash has choked the three hollows. It would take a gale to blow them clear'
+            : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
   return '';
 }
 export function useQuest(pi) {
@@ -298,7 +302,11 @@ export function useQuest(pi) {
   if (i >= 0) {
     quest.st[i] = 2;
     both('stone', p.x, p.z);
-    tellAll('You have the ' + KEYSTONES[i] + '. ' + stonesHeld() + ' of 3');
+    tellAll(
+      i === 1 && !jarDone(2)
+        ? 'You have the Stone of Iron, but it is cold. Feed it on ' + JARS[2].where
+        : 'You have the ' + KEYSTONES[i] + '. ' + stonesHeld() + ' of 3',
+    );
     return;
   }
   if (hearthNear(p)) {
@@ -309,7 +317,7 @@ export function useQuest(pi) {
   }
   if (gateNear(p) && !quest.open && quest.wake <= 0) {
     if (!quest.placed) {
-      if (stonesHeld() < 3 || !quest.clear) return;
+      if (stonesHeld() < 3 || !quest.clear || !jarDone(2)) return;
       quest.placed = 1;
     }
     quest.wake = 0.01;

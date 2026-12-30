@@ -1,4 +1,6 @@
 /* The host's step: rounds, chasing, hitting, reviving */
+import { jarTick } from '../quests/souls.js';
+import { snareTick } from '../quests/traps.js';
 import { rnd } from '../core/math.js';
 import {
   AREAS,
@@ -59,6 +61,8 @@ export function hostStep(dt) {
   setSlowBurn(slowBurn - dt);
   if (!builds) rollBuilds();
   deepTick(dt);
+  jarTick(dt);
+  snareTick(dt);
   showTick(dt);
   if (trip > 0) {
     setTrip(trip - dt);

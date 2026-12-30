@@ -1,4 +1,5 @@
 /* Controls and game settings screens */
+import { MODIFIERS } from '../data/extras.js';
 import { ACTIONS, binding, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
@@ -100,7 +101,36 @@ export function showSettings(on) {
   if (on) drawSettings();
 }
 
+/* lobby modifiers: the host picks them before the game, they hold for everybody */
+const picked = new Set();
+export const chosen = () => [...picked];
+function bootModifiers() {
+  try {
+    for (const k of JSON.parse(localStorage.getItem('dn-mods')) || []) if (MODIFIERS.some(q => q[0] === k)) picked.add(k);
+  } catch (e) {}
+  const count = () => ($('modcount').textContent = picked.size ? picked.size + ' on' : '');
+  for (const [k, name, does] of MODIFIERS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<b></b><span></span>';
+    b.firstChild.textContent = name;
+    b.lastChild.textContent = does;
+    const show = () => b.setAttribute('aria-pressed', picked.has(k));
+    b.onclick = () => {
+      picked.has(k) ? picked.delete(k) : picked.add(k);
+      show();
+      count();
+      try {
+        localStorage.setItem('dn-mods', JSON.stringify(chosen()));
+      } catch (e) {}
+    };
+    show();
+    $('modpick').appendChild(b);
+  }
+  count();
+}
 export function bootSettings() {
+  bootModifiers();
   addEventListener('keydown', e => capture(e, e.code), true);
   addEventListener(
     'mousedown',

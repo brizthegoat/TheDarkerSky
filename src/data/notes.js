@@ -3,6 +3,22 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.24',
+    'Feed the Bowl',
+    'December 30, 2026',
+    [
+      'Soul pedestals: some parts are dead when you find them. Set them down, kill inside the ring and watch the souls fly in until the bowl is full. The jar of sap, the pressure valve, the Stone of Iron and the heart of the organ in Funland all work this way, each with its own rule',
+      'Ping with the middle mouse button: zombies, the box, perks, doors, parts or just a spot. Your friend sees what it is and how far',
+      'You always see where your friend is. Off screen, an arrow at the edge points the way, and it turns red when he is down',
+      'Special ammo: every gun you upgrade gets fire, frost, lightning or sickness. Pay again at the workshop for another kind',
+      'Army savings bank and gun locker on every map. Points and one gun stay in your browser from game to game',
+      'Traps with levers: garden gate at home, saw line in the woods, gas pipe at the front, arch lights in Funland',
+      'Smaller, cleaner HUD: the gun, ammo, points, map and round take about half the room they did, and the gun in your hands is smaller until you aim. Names, points and health sit under the perks at the bottom left, the round is under the map',
+      'Fixed: a faint dark band across the bottom of the screen at some window sizes',
+      'Eight lobby modifiers, from Runners to Moon boots. Mix them as you like',
+    ],
+  ],
+  [
     '0.23',
     'On Foot',
     'December 30, 2026',

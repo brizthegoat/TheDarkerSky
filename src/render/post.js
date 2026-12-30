@@ -46,13 +46,14 @@ export function bootPost() {
       { t: { value: null }, d: { value: new THREE.Vector2() } },
       'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.2270;c+=(texture2D(t,v+d*1.3846).rgb+texture2D(t,v-d*1.3846).rgb)*.3162;c+=(texture2D(t,v+d*3.2308).rgb+texture2D(t,v-d*3.2308).rgb)*.0703;gl_FragColor=vec4(c,1.);}',
     );
-    /* soft shade where things meet: corners, under furniture, between boards. Worked out from depth alone */
+    /* soft shade where things meet: corners, under furniture, between boards. Worked out from depth alone.
+       m: the middle of a pixel. This picture is half as big, so v lies on the line between two and would catch either */
     const shade_ = mat(
       { z: { value: null }, px: { value: new THREE.Vector2() }, k: { value: new THREE.Vector2() }, n: { value: 0.05 }, f: { value: 300 } },
       `uniform sampler2D z;uniform vec2 px,k;uniform float n,f;
    float D(vec2 u){float d=texture2D(z,u).x*2.-1.;return 2.*n*f/(f+n-d*(f-n));}vec3 V(vec2 u){float d=D(u);return vec3((u*2.-1.)*k*d,-d);}
-   void main(){vec3 p=V(v);float d=-p.z;if(d>34.||d<.95){gl_FragColor=vec4(1.);return;}vec3 r1=V(v+vec2(px.x,0.))-p,r2=p-V(v-vec2(px.x,0.)),u1=V(v+vec2(0.,px.y))-p,u2=p-V(v-vec2(0.,px.y));vec3 N=normalize(cross(abs(r1.z)<abs(r2.z)?r1:r2,abs(u1.z)<abs(u2.z)?u1:u2));
-    float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2832,o=0.;float R=.62;vec2 s=R/(k*d)*.5;for(int i=0;i<11;i++){float t=(float(i)+.6)/11.;float q=a+t*17.6;vec3 w=V(v+vec2(cos(q),sin(q))*s*t)-p;float l=dot(w,w);o+=max(0.,dot(w,N)-.012*d-.01)/(l+.03)*max(0.,1.-l/(R*R*1.6));}
+   void main(){vec2 m=(floor(v/px)+.5)*px;vec3 p=V(m);float d=-p.z;if(d>34.||d<.95){gl_FragColor=vec4(1.);return;}vec3 r1=V(m+vec2(px.x,0.))-p,r2=p-V(m-vec2(px.x,0.)),u1=V(m+vec2(0.,px.y))-p,u2=p-V(m-vec2(0.,px.y));vec3 N=normalize(cross(abs(r1.z)<abs(r2.z)?r1:r2,abs(u1.z)<abs(u2.z)?u1:u2));
+    float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2832,o=0.;float R=.62;vec2 s=R/(k*d)*.5;for(int i=0;i<11;i++){float t=(float(i)+.6)/11.;float q=a+t*17.6;vec3 w=V(m+vec2(cos(q),sin(q))*s*t)-p;float l=dot(w,w);o+=max(0.,dot(w,N)-.012*d-.01)/(l+.03)*max(0.,1.-l/(R*R*1.6));}
     float A=clamp(1.-o*.215,0.,1.);gl_FragColor=vec4(mix(A,1.,smoothstep(20.,34.,d)));}`,
     );
     const soft4 = mat(

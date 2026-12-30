@@ -1,8 +1,12 @@
 /* Everything on screen while you play */
+import { ELEMENTS } from '../data/extras.js';
+import { bankNear, bankPrompt } from '../economy/bank.js';
+import { jarNear, jarPrompt } from '../quests/souls.js';
+import { snareNear, snarePrompt } from '../quests/traps.js';
+import { markers } from './markers.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { msg } from '../core/events.js';
-import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import {
   AREAS,
@@ -50,16 +54,14 @@ import { funNear, funPrompt } from '../quests/funland.js';
 import { goalText } from '../quests/guide.js';
 import { questNear, questPrompt } from '../quests/mainquest.js';
 import { deepNear, deepPrompt } from '../quests/station9.js';
-import { cam } from '../render/renderer.js';
 import { gunPicture } from './gunart.js';
-import { PCOL, bigMap, maps, miniMap, seenAt, takeMap, toggleMap } from './map.js';
+import { bigMap, maps, miniMap, takeMap, toggleMap } from './map.js';
 import { DOORS, doorNear } from '../world/doors.js';
 import { entryNear } from '../world/entries.js';
 import { TRUCK } from '../world/maps/home.js';
 import { passAt } from '../world/maps/passages.js';
 import { linkNear, truckNear } from '../world/travel.js';
 
-const tagV = new THREE.Vector3();
 let mapWait = 0;
 /* tells you once per game, on every map, why you are there. Coming out of a passage also shows the name of the map */
 const told = new Set();
@@ -125,27 +127,7 @@ export function hudTick(dt) {
     $('matehp').style.background = o.down ? '#d4402c' : '#8fb3c0';
     $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.points;
   }
-  /* name over the other player's head */
-  let show = false;
-  if (o.on && !o.dead) {
-    const s = seenAt(1 - me);
-    tagV.set(s.x, (s.y || 0) + (o.down ? 1.1 : 2.2), s.z);
-    const d = tagV.distanceTo(cam.position);
-    tagV.project(cam);
-    if (tagV.z < 1 && Math.abs(tagV.x) < 1.1 && Math.abs(tagV.y) < 1.1) {
-      show = true;
-      tagEl.style.transform =
-        'translate(-50%,-100%) translate(' +
-        (((tagV.x + 1) / 2) * innerWidth).toFixed(1) +
-        'px,' +
-        (((1 - tagV.y) / 2) * innerHeight).toFixed(1) +
-        'px)';
-      tagEl.style.opacity = clamp(1.2 - d / 70, 0.35, 1);
-      tagEl.style.color = o.down ? '#ff6a4a' : PCOL[1 - me];
-      tagEl.textContent = (o.name || (me ? 'Host' : 'Friend')) + (o.down ? '  DOWN' : '') + (d > 14 ? '  ' + Math.round(d) + ' m' : '');
-    }
-  }
-  tagEl.hidden = !show || mapOpen;
+  markers();
 }
 /* ---------- round counter: scratched in blood, tallies up to ten and then numbers ---------- */
 let tallyN = -1;
@@ -282,7 +264,11 @@ export function hud() {
     o = P[1 - me];
   tally(round, dt_());
   $('points').textContent = p.points;
-  $('gunname').textContent = mv.blade ? 'Combat knife' : W().name;
+  {
+    const e = !mv.blade && ELEMENTS[gunS.el];
+    $('gunname').textContent = mv.blade ? 'Combat knife' : W().name + (e ? '  ' + e.name : '');
+    $('gunname').style.color = e ? e.color : '';
+  }
   $('mag').textContent = mv.blade ? '' : gunS.mag;
   $('res').textContent = mv.blade ? '' : gunS.res;
   $('mag').style.color = gunS.mag <= W().mag * 0.25 ? '#ff6a3d' : '';
@@ -351,6 +337,9 @@ export function hud() {
   else if (oakNear(p)) t = oakPrompt();
   else if (buildNear(p)) t = buildPrompt(p);
   else if (upNear(p)) t = upPrompt();
+  else if (jarNear(p) >= 0) t = jarPrompt(p);
+  else if (snareNear(p) >= 0) t = snarePrompt(p);
+  else if (bankNear(p) >= 0) t = bankPrompt(p);
   else if (questNear(p)) t = questPrompt(p);
   else if (rigNear(p))
     t = partsLeft()
@@ -415,11 +404,9 @@ export function hud() {
 }
 
 /* filled in by bootHud */
-let tagEl;
 let lastH;
 
 export function bootHud() {
   /* ---------- the rest of the screen ---------- */
-  tagEl = $('nametag');
   lastH = performance.now();
 }
