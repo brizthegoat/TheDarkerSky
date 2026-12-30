@@ -1,4 +1,6 @@
 /* Map 0: your house, the street and the woods behind it */
+import { model } from '../../render/models.js';
+import { rock } from '../../render/models.js';
 import { buildRuin } from './ruin.js';
 import { beam } from '../../render/surface.js';
 import { THREE } from '../../core/lib.js';
@@ -249,7 +251,14 @@ export function shelf(x, z, w, ry, rows) {
       : books(x - Math.sin(ry) * 0.03, 0.09 + r * 0.42, z - w / 2 + 0.06, Math.floor((w / 0.055) * (0.5 + sr() * 0.35)), 'z');
 }
 export function sofa(x, z, ry, w, m) {
-  const g = group(x, z, ry);
+  const g = group(x, z, ry),
+    real = w > 1.4 ? model('sofa_01', w, 0.92, 0.95, 0, 0, 0, Math.PI, g) : model('armchair_01', w * 0.95, 1.02, 0.92, 0, 0, 0, Math.PI, g);
+  if (!real) codeSofa(g, w, m);
+  const a = Math.abs(Math.cos(ry)) > 0.7;
+  collider(a ? w : 1.05, 0, 0.72, a ? 1.05 : w, x, z);
+  return g;
+}
+function codeSofa(g, w, m) {
   soft(w, 0.32, 0.95, m, 0, 0.26, 0, g, 0.08);
   const n = w > 1.4 ? 3 : 1,
     c = (w - 0.5) / n;
@@ -260,9 +269,6 @@ export function sofa(x, z, ry, w, m) {
   }
   soft(w, 0.75, 0.2, m, 0, 0.55, 0.45, g, 0.08);
   for (const s of [-1, 1]) soft(0.24, 0.62, 0.95, m, s * (w / 2 - 0.1), 0.36, 0, g, 0.1);
-  const a = Math.abs(Math.cos(ry)) > 0.7;
-  collider(a ? w : 1.05, 0, 0.72, a ? 1.05 : w, x, z);
-  return g;
 }
 export const picture = (x, y, z, ry, w, h, c1, c2) => {
   const g = group(x, z, ry, y);
@@ -319,7 +325,13 @@ export const plant = (x, z, s) => {
 };
 /* parents' room */
 export function bed(x, z, w, l, ry, m, kid) {
-  const g = group(x, z, ry);
+  const g = group(x, z, ry),
+    real = !kid && model('vintage_day_bed', l, 1, w + 0.1, 0, 0, 0, Math.PI / 2, g);
+  if (!real) codeBed(g, w, l, m, kid);
+  const a = Math.abs(Math.cos(ry)) > 0.7;
+  collider(a ? w + 0.1 : l, 0, 0.66, a ? l : w + 0.1, x, z);
+}
+function codeBed(g, w, l, m, kid) {
   box(w + 0.1, 0.3, l, M.wood, 0, 0.2, 0, g);
   soft(w, 0.24, l - 0.06, M.linen, 0, 0.45, 0, g, 0.08);
   const q = soft(w + 0.08, 0.14, l * 0.62, m, 0, 0.56, -l * 0.18, g, 0.06);
@@ -331,8 +343,6 @@ export function bed(x, z, w, l, ry, m, kid) {
       const p = soft(0.7, 0.15, 0.42, M.linen, (s * w) / 4, 0.65, l / 2 - 0.35, g, 0.07);
       p.rotation.y = s * 0.12;
     }
-  const a = Math.abs(Math.cos(ry)) > 0.7;
-  collider(a ? w + 0.1 : l, 0, 0.66, a ? l : w + 0.1, x, z);
 }
 const heap = (x, z, ms) =>
   ms.forEach(
@@ -838,6 +848,7 @@ export const post = (x, z, lines, bg, fg, ry, w, h) => {
 /* roadblocks: the army has closed both ends */
 function jersey(x, z, ry) {
   const g = group(x, z, ry);
+  if (model('concrete_road_barrier_02', 2.3, 1, 0.6, 0, 0, 0, 0, g)) return;
   const s = profile(
     [
       [-0.32, 0],
@@ -1150,9 +1161,10 @@ export function buildHome() {
   /* tv corner */
   prop(2, 0.5, 0.5, M.wood, -6, 6.5);
   collider(2, 0, 0.5, 0.5, -6, 6.5);
-  soft(0.95, 0.75, 0.45, M.dark, -6, 0.9, 6.5, null, 0.05);
+  const tv = model('television_01', 0.95, 0.75, 0.6, -6, 0.52, 6.5);
+  if (!tv) soft(0.95, 0.75, 0.45, M.dark, -6, 0.9, 6.5, null, 0.05);
   box(0.6, 0.5, 0.02, M.night, -6.1, 0.92, 6.735).castShadow = false;
-  for (const y of [1.05, 0.9]) cyl(0.03, 0.03, 0.03, M.chrome, -5.65, y, 6.74, null, 10).rotation.x = Math.PI / 2;
+  for (const y of tv ? [] : [1.05, 0.9]) cyl(0.03, 0.03, 0.03, M.chrome, -5.65, y, 6.74, null, 10).rotation.x = Math.PI / 2;
   for (const s of [-1, 1]) rod(-6, 1.27, 6.5, -6 + s * 0.3, 1.75, 6.45, 0.008, M.chrome);
   glowAt(-6, 1, 7.3, 0x6f9ad8, 0.55, 5, 0.35);
   soft(0.4, 0.12, 0.28, M.black, -6.7, 0.56, 6.55, null, 0.03);
@@ -1670,14 +1682,14 @@ export function buildHome() {
   post(20, RZ + RW / 2 + 0.8, ['SPEED', 'LIMIT', '25'], '#d5d6d2', '#17181a', -Math.PI / 2, 0.6, 0.8);
   post(-8, RZ - RW / 2 - 0.8, ['ASHER ST'], '#1d4a34', '#e4e6df', 0, 1.3, 0.35);
   /* parked, abandoned and wrecked cars */
-  car(-24, RZ - 3.1, 0x2f4a63, 0, 'sedan');
+  car(-24, RZ - 3.1, 0x2f4a63, 0, 'covered');
   car(-6, RZ - 3.1, 0x5d5f55, 0, 'pickup');
   car(18, RZ + 3.1, 0x8a7a4c, Math.PI, 'sedan');
   car(-19, RZ + 1.6, 0x26282b, 0.4, 'sedan', true);
   car(-17.4, -36.5, 0x3f5a3f, -Math.PI / 2, 'pickup');
   car(-7.8, -36.8, 0x7a2d22, -Math.PI / 2, 'sedan');
-  car(32, -36.5, 0x9a9c98, -Math.PI / 2, 'wagon');
-  car(-20.9, -6, 0x2f3f58, Math.PI / 2, 'sedan');
+  car(32, -36.5, 0x9a9c98, -Math.PI / 2, 'covered');
+  car(-20.9, -6, 0x2f3f58, Math.PI / 2, 'covered');
   car(21, -9, 0x5a4a34, Math.PI / 2, 'pickup');
   car(-50, RZ - 3, 0x44484c, 0);
   car(43, RZ + 3, 0x5a2020, Math.PI);
@@ -2042,8 +2054,8 @@ export function buildHome() {
     [-22, 42, 4.5, 1],
   ]) {
     const g = group(x, z, r);
-    const b = cyl(0.3, 0.36, l, M.bark, 0, 0.32, 0, g, 10);
-    b.rotation.z = Math.PI / 2;
+    if (!model('dead_tree_trunk', l * 1.1, 0.75, 0.75, 0, 0, 0, 0, g))
+      cyl(0.3, 0.36, l, M.bark, 0, 0.32, 0, g, 10).rotation.z = Math.PI / 2;
     for (let i = 0; i < 4; i++) rod((sr() - 0.5) * l, 0.5, 0, (sr() - 0.5) * l, 1.1, (sr() - 0.5) * 0.8, 0.04, M.bark, g);
   }
   for (let i = 0; i < 36; i++) {
@@ -2051,7 +2063,7 @@ export function buildHome() {
       z = 21 + sr() * 28;
     if (trailD(x, z) < 1.6) continue;
     const r = 0.2 + sr() * 0.5,
-      b = put(new THREE.DodecahedronGeometry(r, 1), M.stone, x, r * 0.3, z);
+      b = put(rock(r), M.stone, x, r * 0.3, z);
     b.scale.y = 0.65;
     b.rotation.set(sr(), sr() * 3, sr());
   }

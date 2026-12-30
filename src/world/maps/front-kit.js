@@ -1,4 +1,5 @@
 /* Map 1: its floor plan and the props only the front uses */
+import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -100,7 +101,7 @@ export function deepWall(k, g) {
     for (let i = 0; i < 7; i++) {
       const s = 1 + sr() * 1.1,
         b = put(
-          new THREE.DodecahedronGeometry(s, 1),
+          rock(s),
           rockM,
           -1.7 + (i % 3) * 1.7 + (sr() - 0.5) * 0.5,
           0.5 + Math.floor(i / 3) * 1.9 + sr() * 0.4,
@@ -228,13 +229,7 @@ export const crater = (x, z, r) => {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + sr() * 0.2,
       s = 0.22 + sr() * 0.3,
-      b = put(
-        new THREE.DodecahedronGeometry(s, 0),
-        M.mud,
-        x + Math.cos(a) * r * (0.9 + sr() * 0.25),
-        s * 0.12,
-        z + Math.sin(a) * r * (0.9 + sr() * 0.25),
-      );
+      b = put(rock(s), M.mud, x + Math.cos(a) * r * (0.9 + sr() * 0.25), s * 0.12, z + Math.sin(a) * r * (0.9 + sr() * 0.25));
     b.rotation.set(sr() * 3, sr() * 3, 0);
     b.scale.y = 0.6;
   }

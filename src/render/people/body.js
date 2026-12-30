@@ -322,7 +322,7 @@ export function cloth(name, wash, dirt, gore) {
   const g = c.getContext('2d');
   g.drawImage(bodyImg, 0, 0, 1024, 1024);
   g.globalCompositeOperation = 'saturation';
-  g.fillStyle = 'rgba(120,120,120,' + (gore ? 0.65 : 0.25) + ')';
+  g.fillStyle = 'rgba(120,120,120,' + (gore ? 0.85 : 0.35) + ')';
   g.fillRect(0, 0, 1024, 1024);
   g.globalCompositeOperation = 'multiply';
   g.fillStyle = wash;
@@ -473,17 +473,17 @@ const WAR = [
   ['w3', '#6c7560', 26, 40],
 ];
 const TOWN = [
-  ['h0', '#6a7ca0', 22, 24],
-  ['h1', '#a06a58', 22, 30],
+  ['h0', '#6a7280', 22, 24],
+  ['h1', '#8a6a60', 22, 30],
   ['h2', '#8a8a8a', 30, 34],
-  ['h3', '#7f925f', 24, 22],
-  ['h4', '#a89a78', 26, 30],
+  ['h3', '#76806a', 24, 22],
+  ['h4', '#988e78', 26, 30],
 ];
 const CIRCUS = [
-  ['c0', '#d86a5a', 14, 22],
-  ['c1', '#e0b84a', 14, 24],
-  ['c2', '#6a8ad8', 14, 22],
-  ['c3', '#b06ad0', 16, 26],
+  ['c0', '#a8584c', 14, 22],
+  ['c1', '#aa9350', 14, 24],
+  ['c2', '#5f74a0', 14, 22],
+  ['c3', '#84608f', 16, 26],
 ];
 export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */

@@ -1,4 +1,5 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
+import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -565,7 +566,7 @@ export function buildWoodsPlaces() {
     box(9, 5, 1.4, M.stone, x, 2.5, z - 1);
     for (let i = 0; i < 26; i++) {
       const q = 0.6 + sr() * 1.1,
-        b = put(new THREE.DodecahedronGeometry(q, 0), M.stone, x + (sr() - 0.5) * 24, q * 0.35 + sr() * 1.2, z + (sr() - 0.3) * 1.1);
+        b = put(rock(q), M.stone, x + (sr() - 0.5) * 24, q * 0.35 + sr() * 1.2, z + (sr() - 0.3) * 1.1);
       b.rotation.set(sr() * 3, sr() * 3, sr());
     }
     box(3.2, 2.9, 0.1, M.void, x, 1.45, z - 0.27);
@@ -597,8 +598,7 @@ export function buildWoodsPlaces() {
         0.03,
       );
       for (const q of [-0.5, 0.5]) for (const w of [-0.5, 0.5]) cyl(0.2, 0.2, 0.08, M.black, q, 0.22, w, g, 12).rotation.x = Math.PI / 2;
-      if (f)
-        for (let i = 0; i < 8; i++) put(new THREE.DodecahedronGeometry(0.25, 0), M.stone, (sr() - 0.5) * 1.3, 1.3, (sr() - 0.5) * 0.7, g);
+      if (f) for (let i = 0; i < 8; i++) put(rock(0.25), M.stone, (sr() - 0.5) * 1.3, 1.3, (sr() - 0.5) * 0.7, g);
       collider(1.4, 0, 1.3, 2, a, b);
     }
     /* crusher and its conveyor */
@@ -631,13 +631,7 @@ export function buildWoodsPlaces() {
     ]) {
       for (let i = 0; i < n; i++) {
         const q = 0.35 + sr() * 0.5,
-          b2 = put(
-            new THREE.DodecahedronGeometry(q, 0),
-            M.stone,
-            a + (sr() - 0.5) * 2.2,
-            q * 0.4 + (i > 5 ? 0.5 : 0),
-            b + (sr() - 0.5) * 2,
-          );
+          b2 = put(rock(q), M.stone, a + (sr() - 0.5) * 2.2, q * 0.4 + (i > 5 ? 0.5 : 0), b + (sr() - 0.5) * 2);
         b2.rotation.set(sr() * 3, sr() * 3, 0);
       }
       collider(2.2, 0, 1, 2, a, b);

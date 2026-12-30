@@ -2,6 +2,7 @@
    Rolls its own dice, so nothing else on the maps moves */
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
+import { model } from '../../render/models.js';
 import { M } from '../../render/materials.js';
 import { box, building, glowAt, root } from '../kit.js';
 import { flameMat, mistTex } from '../props.js';
@@ -75,6 +76,18 @@ export function buildRuin() {
   blaze(-30.3, 0.35, -33.9, 0.6, 1);
   blaze(-38, 0.9, -18.2, 0.6, 1);
   blaze(33.5, 0.9, -18.2, 0.55, 0.9);
+  /* tires nobody came back for */
+  for (const [x, z, y] of [
+    [-13.2, -22.6, 0],
+    [-13, -22.5, 0.17],
+    [26.4, -29.4, 0],
+    [40.6, -22.3, 0],
+    [-44, -29.6, 0],
+    [9.7, -29.8, 0],
+  ]) {
+    const t = model('old_tyre', 0.66, 0.66, 0.19, x, y + 0.1, z, 0);
+    if (t) t.rotation.set(-Math.PI / 2, 0, x);
+  }
   /* splinters, shingles and paper on the road and the lawns */
   for (let i = 0; i < 170; i++) {
     const road = i % 3 === 0,

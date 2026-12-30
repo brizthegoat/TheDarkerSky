@@ -1,0 +1,11 @@
+Models (assets/models) and surfaces (assets/surfaces) are from Poly Haven, https://polyhaven.com, licensed CC0 (public domain).
+They were made smaller for the game: fewer triangles, smaller pictures.
+
+Models: covered_car, Barrel_01, barrel_03, wooden_crate_01, old_military_crate, Television_01, Sofa_01, ArmChair_01,
+concrete_road_barrier_02, wooden_lantern_01, vintage_day_bed, moon_rock_02, metal_jerrycan_green, old_tyre, dead_tree_trunk, ammo_box
+
+Surfaces: brick_wall_001, stone_brick_wall_001, weathered_brown_planks, dark_wooden_planks, old_planks_02, wood_floor_worn,
+dirty_concrete, asphalt_02, brown_mud_03, forest_leaves_02, leafy_grass, plastered_wall, grey_roof_01, bark_brown_02,
+rusty_metal_02, green_metal_rust
+
+Fonts: see assets/fonts/LICENSES.txt

@@ -1,4 +1,5 @@
 /* Map 2: the war woods */
+import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -381,7 +382,7 @@ export function buildWoods() {
         if (sr() < 0.25) wBush(wx(c) + (sr() - 0.5) * 3, wz(r) + (sr() - 0.5) * 3, 0.6 + sr() * 0.4);
         if (sr() < 0.12) {
           const q = 0.25 + sr() * 0.45,
-            b = put(new THREE.DodecahedronGeometry(q, 1), M.stone, wx(c) + (sr() - 0.5) * 3, q * 0.3, wz(r) + (sr() - 0.5) * 3);
+            b = put(rock(q), M.stone, wx(c) + (sr() - 0.5) * 3, q * 0.3, wz(r) + (sr() - 0.5) * 3);
           b.scale.y = 0.6;
           b.rotation.y = sr() * 3;
         }

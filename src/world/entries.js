@@ -1,6 +1,6 @@
 /* Windows and holes zombies come through, and their boards */
+import { rock } from '../render/models.js';
 import { S } from '../audio/sounds.js';
-import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
 import { AREAS, Z, area } from '../core/state.js';
@@ -32,7 +32,7 @@ export function entry(o) {
     for (let i = 0; i < 4; i++) put(BAG, M.bag, (i - 1.5) * 0.55, e.y1 + 0.44, 0.02, g);
     for (let i = 0; i < 5; i++) {
       const s = 0.16 + sr() * 0.2;
-      put(new THREE.DodecahedronGeometry(s, 0), M.mud, (sr() - 0.5) * o.w * 1.5, s * 0.3, 0.25 + sr() * 0.5, g);
+      put(rock(s), M.mud, (sr() - 0.5) * o.w * 1.5, s * 0.3, 0.25 + sr() * 0.5, g);
     }
   } else if (o.look === 'rubble') {
     /* a burrow: dark hole, thrown up earth around it, broken roots and boards */
@@ -42,7 +42,7 @@ export function entry(o) {
       const a = (i / 22) * TAU + sr() * 0.2,
         q = 0.14 + sr() * 0.24,
         d = 0.78 + sr() * 0.34,
-        b = put(new THREE.DodecahedronGeometry(q, 0), i % 4 ? M.mud : M.stone, Math.cos(a) * d, q * 0.25, Math.sin(a) * d, g);
+        b = put(rock(q), i % 4 ? M.mud : M.stone, Math.cos(a) * d, q * 0.25, Math.sin(a) * d, g);
       b.rotation.set(sr() * 3, sr() * 3, 0);
       b.scale.y = 0.7;
     }

@@ -1,4 +1,5 @@
 /* Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms */
+import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
@@ -608,7 +609,7 @@ export function buildFrontOuter() {
     [36, 174, 1.6],
   ]) {
     for (let i = 0; i < 4; i++) {
-      const b = put(new THREE.DodecahedronGeometry(s * (0.5 + sr() * 0.5), 1), rockM, x + (sr() - 0.5) * s, s * 0.35, z + (sr() - 0.5) * s);
+      const b = put(rock(s * (0.5 + sr() * 0.5)), rockM, x + (sr() - 0.5) * s, s * 0.35, z + (sr() - 0.5) * s);
       b.rotation.set(sr() * 3, sr() * 3, 0);
     }
     collider(s * 1.7, 0, 2.6, s * 1.7, x, z, TALL);

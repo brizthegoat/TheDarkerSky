@@ -34,7 +34,7 @@ t.ok('patch notes start with this version', code['data/notes.js'].match(/\[\s*'(
 const imports = {},
   bad = [],
   unused = [];
-const exported = f => new Set([...plain(code[f]).matchAll(/^export (?:const|let|function) ([\w$]+)/gm)].map(m => m[1]));
+const exported = f => new Set([...plain(code[f]).matchAll(/^export (?:const|let|function|async function) ([\w$]+)/gm)].map(m => m[1]));
 const ex = Object.fromEntries(files.map(f => [f, exported(f)]));
 for (const f of files) {
   imports[f] = {};

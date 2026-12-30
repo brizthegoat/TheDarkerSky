@@ -37,25 +37,27 @@ export function tint(m, color) {
   return tints.get(k);
 }
 
+/* a surface photographed in the real world, from Poly Haven (CC0). times: how often it repeats */
+const scanned = (name, times, o) =>
+  std(
+    Object.assign(
+      {
+        map: file('surfaces/' + name + '.jpg', true, times, times),
+        normalMap: file('surfaces/' + name + '_n.jpg', false, times, times),
+        roughness: 0.95,
+      },
+      o,
+    ),
+  );
+
 /* filled in by bootMaterials */
 export let M;
 
 export function bootMaterials() {
   M = {
-    brick: std({ map: file('brick_diffuse.jpg', true), bumpMap: file('brick_bump.jpg'), bumpScale: 0.04, color: 0xb9a79a }),
-    floor: std({
-      map: file('hardwood2_diffuse.jpg', true),
-      bumpMap: file('hardwood2_bump.jpg'),
-      bumpScale: 0.015,
-      roughness: 0.55,
-      color: 0xa08a72,
-    }),
-    grass: std({
-      map: file('grasslight-big.jpg', true, 26, 26),
-      normalMap: file('grasslight-big-nm.jpg', false, 26, 26),
-      color: 0x4c443c,
-      roughness: 1,
-    }),
+    brick: scanned('brick', 1),
+    floor: scanned('floor', 1, { roughness: 0.6 }),
+    grass: scanned('grass', 70),
     wall: std({ map: wallpaper, roughness: 0.95 }),
     paintA: bumpy(streaks('#8d9a92', '#75827a', '#a5b0a8', 90, 1), 0.004),
     paintB: bumpy(streaks('#a89778', '#8f7f63', '#baaa8c', 90, 1), 0.004),
@@ -227,6 +229,23 @@ export function bootMaterials() {
     };
     m.customProgramCacheKey = () => 'leaf';
   }
+  /* photographed surfaces over the drawn ones. The drawn ones are still made: their dice decide where things stand on the maps */
+  for (const [k, times, o] of [
+    ['stone', 1],
+    ['wood', 1],
+    ['dark', 1],
+    ['plank2', 1],
+    ['slab', 1, { roughness: 0.8 }],
+    ['asphalt', 1, { roughness: 0.85 }],
+    ['mud', 1],
+    ['leaf', 1],
+    ['plaster', 1],
+    ['shingle', 1],
+    ['bark', 1],
+    ['rust', 1, { roughness: 0.7, metalness: 0.3 }],
+  ])
+    M[k].copy(scanned(k, times, o));
+  M.paint = scanned('paint', 1, { roughness: 0.42, metalness: 0.35 });
   /* things that give light are brighter than anything lit, so only they glow in the camera */
   for (const [k, v] of [
     ['lamp', 2.4],

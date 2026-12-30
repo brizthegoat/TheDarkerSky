@@ -359,6 +359,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `lighting.js` Lamps near you, sky, falling ash, fog and moonlight
 - `lightning.js` The Storm coil's bolt and the flamethrower's fire
 - `materials.js` M: every material the maps are built from
+- `models.js` Real models for the things you see all the time
 - `pool.js` Things that come and go all the time are kept and used again, so nothing is built or thrown away in the middle of a fight
 - `post.js` The camera look: glow, contact shading, color, grain
 - `power.js` Lights on a generator: weak red emergency light until it runs, then the real lamps stutter on

@@ -2,6 +2,10 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
+  ['0.21', 'Real weight', 'December 30, 2026', [
+    'Brick, wood, concrete, mud, asphalt, bark, rust, roofs and forest floor are photographs of the real thing now, on every map',
+    'Real models for barrels, crates, ammo crates, sofas, armchairs, beds, the TV, lanterns, road barriers, rocks, fallen logs, tires and covered cars',
+    'Car paint is scratched and rusted. The dead wear duller, dirtier clothes']],
   [
     '0.20',
     'Things that should not be fired',

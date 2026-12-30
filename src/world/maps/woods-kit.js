@@ -1,5 +1,5 @@
 /* Map 2: shacks and log piles, shared with Funland */
-import { THREE } from '../../core/lib.js';
+import { rock } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M } from '../../render/materials.js';
 import { door } from '../doors.js';
@@ -83,7 +83,7 @@ export function shack(x, z, w, d, o) {
       }
     for (let a = 0; a < 14; a++) {
       const q = 0.4 + sr() * 0.6,
-        b = put(new THREE.DodecahedronGeometry(q, 0), M.mud, x + (sr() - 0.5) * w * 0.8, HH + 0.45, z + (sr() - 0.5) * d * 0.7);
+        b = put(rock(q), M.mud, x + (sr() - 0.5) * w * 0.8, HH + 0.45, z + (sr() - 0.5) * d * 0.7);
       b.scale.y = 0.5;
     }
   } else gable(x, z, w, d, HH, o.rise || 1.9, M.shingle, m, null, 0.6);

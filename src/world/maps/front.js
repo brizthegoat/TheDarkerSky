@@ -1,4 +1,5 @@
 /* Map 1: the trenches and the dig */
+import { rock } from '../../render/models.js';
 import { S } from '../../audio/sounds.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
@@ -288,7 +289,7 @@ export function buildFront() {
         } else
           for (let i = 0; i < 4; i++) {
             const s = 0.25 + sr() * 0.5,
-              b = put(new THREE.DodecahedronGeometry(s, 0), M.mud, (sr() - 0.5) * 4, s * 0.3, 0.2 + sr() * 0.4, g);
+              b = put(rock(s), M.mud, (sr() - 0.5) * 4, s * 0.3, 0.2 + sr() * 0.4, g);
             b.rotation.set(sr() * 3, sr() * 3, 0);
           }
       }
@@ -444,7 +445,7 @@ export function buildFront() {
       const s = 0.22 + sr() * 0.34,
         o = (sr() - 0.5) * 2,
         b = put(
-          new THREE.DodecahedronGeometry(s, 0),
+          rock(s),
           i % 4 ? M.mud : M.stone,
           x + Math.sin(ry) * 0.22 + Math.cos(ry) * o,
           s * 0.45 + (1 - Math.abs(o)) * sr() * 0.55,
@@ -700,7 +701,7 @@ export function buildFront() {
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * TAU,
         s = 0.4 + sr() * 0.5,
-        b = put(new THREE.DodecahedronGeometry(s, 0), M.mud, x + Math.cos(a) * 4.1, s * 0.25, z + Math.sin(a) * 5.4);
+        b = put(rock(s), M.mud, x + Math.cos(a) * 4.1, s * 0.25, z + Math.sin(a) * 5.4);
       b.rotation.set(sr() * 3, sr() * 3, 0);
     }
     for (let i = 0; i < 5; i++) box(0.5 + sr(), 0.08, 0.35, M.rust, x + (sr() - 0.5) * 5, 0.08, z + (sr() - 0.5) * 7).rotation.y = sr() * 3;
@@ -894,8 +895,7 @@ export function buildFront() {
         0.03,
       );
       for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) cyl(0.2, 0.2, 0.08, M.black, a, 0.22, b, g, 12).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 8; i++)
-        put(new THREE.DodecahedronGeometry(0.25, 0), i % 3 ? M.stone : M.rune, (sr() - 0.5) * 1.3, 1.3, (sr() - 0.5) * 0.7, g);
+      for (let i = 0; i < 8; i++) put(rock(0.25), i % 3 ? M.stone : M.rune, (sr() - 0.5) * 1.3, 1.3, (sr() - 0.5) * 0.7, g);
       collider(2, 0, 1.3, 1.5, 6.8, -41.6);
     }
     crate(-7, -41, 0.9);

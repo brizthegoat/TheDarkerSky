@@ -1,4 +1,5 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
+import { model } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -270,9 +271,18 @@ export function wheel(x, y, z, r, w, parent) {
   cyl(r * 0.58, r * 0.58, w + 0.03, M.chrome, 0, 0, 0, g, 14);
   cyl(r * 0.2, r * 0.2, w + 0.06, M.black, 0, 0, 0, g, 8);
 }
+/* a car somebody covered up and never came back for */
+function coveredCar(x, z, ry) {
+  const along = Math.abs(Math.cos(ry || 0)) > 0.7;
+  if (!model('covered_car', 1.95, 1.5, 4.55, x, 0, z, (ry || 0) + Math.PI / 2)) return false;
+  collider(along ? 4.6 : 2, 0, 1.5, along ? 2 : 4.6, x, z);
+  under(x, z, along ? 0 : 1, along ? 1 : 0, 1.75);
+  return true;
+}
 export function car(x, z, color, ry, type, lights) {
+  if (type === 'covered' && coveredCar(x, z, ry)) return;
   const g = group(x, z, ry),
-    paint = tint(std({ metalness: 0.55, roughness: 0.32 }), color);
+    paint = tint(M.paint, color);
   const truck = type === 'pickup',
     wagon = type === 'wagon';
   profile(
@@ -407,8 +417,12 @@ export function armyTruck(x, z, dir) {
 }
 /* ---------- shared props ---------- */
 export const barrel = (x, z, m, lit) => {
-  cyl(0.3, 0.3, 0.9, m || M.rust, x, 0.45, z, null, 14);
-  for (const y of [0.08, 0.45, 0.82]) cyl(0.315, 0.315, 0.04, M.black, x, y, z, null, 14);
+  /* the army's are green, the rest are what is left of blue and red ones. Each stands turned its own way */
+  if (!model(m === M.army ? 'barrel_01' : 'barrel_03', 0.62, 0.92, 0.62, x, 0, z, x * 7 + z * 3)) {
+    cyl(0.3, 0.3, 0.9, m || M.rust, x, 0.45, z, null, 14);
+    for (const y of [0.08, 0.45, 0.82]) cyl(0.315, 0.315, 0.04, M.black, x, y, z, null, 14);
+  }
+  if (!lit && Math.round(x * 3 + z) % 3 === 0) model('metal_jerrycan_green', 0, 0.46, 0, x + 0.46, 0, z + 0.2, x);
   collider(0.6, 0, 0.9, 0.6, x, z);
   if (lit) fire(x, 0.85, z, 0.9, 1.5);
 };
@@ -416,8 +430,9 @@ export const crate = (x, z, s, m, y) => {
   const b = m || M.wood,
     h = s || 1,
     g = group(x, z, (sr() - 0.5) * 0.3, y);
-  box(h * 0.94, h * 0.94, h * 0.94, b, 0, h / 2, 0, g);
-  for (const a of [-1, 1])
+  const real = b === M.wood && model('wooden_crate_01', h, h, h, 0, 0, 0, Math.round(x + z) % 2 ? 0 : Math.PI / 2, g);
+  if (!real) box(h * 0.94, h * 0.94, h * 0.94, b, 0, h / 2, 0, g);
+  for (const a of real ? [] : [-1, 1])
     for (const c of [-1, 1]) {
       box(h * 0.1, h, h * 0.1, M.dark, a * h * 0.46, h / 2, c * h * 0.46, g);
       box(h, h * 0.1, h * 0.1, M.dark, 0, h / 2 + a * h * 0.45, c * h * 0.46, g);
@@ -459,17 +474,27 @@ export function wire(x0, z0, x1, z1, y, r) {
 }
 export function lantern(x, y, z, power, range) {
   (building.lan = building.lan || []).push([x, y, z]);
-  cyl(0.08, 0.1, 0.2, M.lamp, x, y, z, null, 8).castShadow = false;
-  cyl(0.03, 0.11, 0.08, M.black, x, y + 0.14, z, null, 8);
-  cyl(0.11, 0.11, 0.04, M.black, x, y - 0.12, z, null, 8);
+  if (model('wooden_lantern_01', 0, 0.36, 0, x, y - 0.14, z, x + z)) cyl(0.035, 0.045, 0.14, M.lamp, x, y, z, null, 8).castShadow = false;
+  else {
+    cyl(0.08, 0.1, 0.2, M.lamp, x, y, z, null, 8).castShadow = false;
+    cyl(0.03, 0.11, 0.08, M.black, x, y + 0.14, z, null, 8);
+    cyl(0.11, 0.11, 0.04, M.black, x, y - 0.12, z, null, 8);
+  }
   halo(x, y, z, 0.9, 0xffa850);
   glowAt(x, y, z, 0xffa850, power || 0.9, range || 10, 0.08);
 }
 /* places you spend points */
 export function ammoCrate(x, z) {
-  soft(1.4, 0.8, 0.8, M.army, x, 0.4, z, null, 0.05);
-  box(1.42, 0.1, 0.82, M.lamp, x, 0.55, z).castShadow = false;
-  for (let i = 0; i < 3; i++) soft(0.3, 0.2, 0.18, M.metal, x - 0.4 + i * 0.4, 0.88, z, null, 0.04);
+  /* two crates stacked, the glow of the open one between them, and boxes of rounds on top */
+  if (model('old_military_crate', 1.42, 0.4, 0.8, x, 0, z)) {
+    model('old_military_crate', 1.36, 0.36, 0.76, x, 0.44, z, Math.PI);
+    box(1.3, 0.05, 0.7, M.lamp, x, 0.42, z).castShadow = false;
+    for (let i = 0; i < 3; i++) model('ammo_box', 0, 0.22, 0, x - 0.4 + i * 0.4, 0.8, z, 1.4 + i * 0.3);
+  } else {
+    soft(1.4, 0.8, 0.8, M.army, x, 0.4, z, null, 0.05);
+    box(1.42, 0.1, 0.82, M.lamp, x, 0.55, z).castShadow = false;
+    for (let i = 0; i < 3; i++) soft(0.3, 0.2, 0.18, M.metal, x - 0.4 + i * 0.4, 0.88, z, null, 0.04);
+  }
   collider(1.4, 0, 0.8, 0.8, x, z);
   building.crate = { x, z };
 }
