@@ -1,4 +1,6 @@
 /* The easter egg through the woods and the front, up to the gate */
+import { level, onMains } from '../render/power.js';
+import { beam } from '../render/surface.js';
 import { drawBossBar } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
@@ -445,7 +447,9 @@ export function questDraw() {
   floodM.forEach((g, i) => {
     const flick = quest.boss === 1 && Math.sin(worldT * 23 + i * 2) * Math.sin(worldT * 7.1 + i) > 0.55;
     g.visible = !!quest.power && !flick;
-    floodL[i].power = quest.power && !flick ? 2.6 : 0;
+    if (flick) floodL[i].power = 0;
+    if (quest.power) g.visible = g.visible && level > 0.5;
+    beacons[i].visible = !quest.power;
   });
   stoneM.forEach((g, i) => {
     g.visible = quest.st[i] === 1;
@@ -468,6 +472,7 @@ let wM;
 let benchGun;
 let floodM;
 let floodL;
+let beacons;
 
 export function bootMainquest() {
   lanM = LANTERNS.map(([x, z]) => {
@@ -526,27 +531,31 @@ export function bootMainquest() {
     const h = new THREE.Sprite(haloMat(0xfff0c8));
     h.scale.set(7, 7, 1);
     g.add(h);
-    const c = new THREE.Mesh(
-      new THREE.ConeGeometry(7, 16, 24, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: 0xfff0c8,
-        transparent: true,
-        opacity: 0.05,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        fog: false,
-      }),
-    );
+    const c = new THREE.Mesh(new THREE.ConeGeometry(7, 16, 24, 1, true), beam(0xfff0c8, 0.16));
     c.geometry.translate(0, -8, 0);
     c.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(dx / l, -0.7, dz / l).normalize());
     g.add(c);
     g.visible = false;
     return g;
   });
+  beacons = FLOODS.map(([x, z]) => {
+    const b = orb(0.09, M.redlit, x, 6.62, z, AREAS[2].group),
+      h = new THREE.Sprite(haloMat(0xff3018));
+    h.scale.set(1.8, 1.8, 1);
+    b.add(h);
+    return b;
+  });
   floodL = FLOODS.map(([x, z]) => {
-    const l = { x: x + (-32 - x) * 0.35, y: 5, z: z + (-24 - z) * 0.35, color: new THREE.Color(0xfff0c8), power: 0, range: 26, flicker: 0 };
+    const l = {
+      x: x + (-32 - x) * 0.35,
+      y: 5,
+      z: z + (-24 - z) * 0.35,
+      color: new THREE.Color(0xfff0c8),
+      power: 1.9,
+      range: 26,
+      flicker: 0,
+    };
     AREAS[2].lamps.push(l);
-    return l;
+    return onMains(2, l);
   });
 }

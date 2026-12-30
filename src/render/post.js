@@ -11,6 +11,11 @@ export function draw() {
 
 /* filled in by bootPost */
 let lens;
+/* color strength and film grain, from the graphics settings */
+export function look(color, grain) {
+  if (lens.off) renderer.domElement.style.filter = Math.abs(color - 1) > 0.02 ? 'saturate(' + color + ')' : '';
+  else lens.look(color, grain ? 0.022 : 0);
+}
 
 export function bootPost() {
   /* ---------- the camera: light bleeds round bright things, shadows go cold, edges fall off, a little film grain ---------- */
@@ -35,7 +40,7 @@ export function bootPost() {
         });
     const pick = mat(
       { t: { value: null }, px: { value: new THREE.Vector2() } },
-      'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)c+=min(texture2D(t,v+vec2(x,y)*px).rgb,vec3(12.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.72,1.5,l),1.);}',
+      'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)c+=min(texture2D(t,v+vec2(x,y)*px).rgb,vec3(12.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.,2.2,l),1.);}',
     );
     const blur = mat(
       { t: { value: null }, d: { value: new THREE.Vector2() } },
@@ -63,14 +68,16 @@ export function bootPost() {
         e: { value: 1 },
         s: { value: 0 },
         hurt: { value: 0 },
+        vivid: { value: 1.1 },
+        grain: { value: 0.022 },
       },
-      `uniform sampler2D t,b,b2,ao;uniform float e,s,hurt;
+      `uniform sampler2D t,b,b2,ao;uniform float e,s,hurt,vivid,grain;
    vec3 fit(vec3 x){vec3 a=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return a/q;}
    void main(){vec2 q=v-.5;float r=dot(q,q);vec3 c=texture2D(t,v).rgb*mix(vec3(texture2D(ao,v).r),vec3(1.),.08);c+=texture2D(b,v).rgb*.34+texture2D(b2,v).rgb*.42;c*=e/.6;
     c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=fit(c);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);
-    float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.32,l))*.55);c=mix(c,c*vec3(1.05,1.0,.93),smoothstep(.35,.9,l)*.5);c=mix(vec3(l),c,1.04-hurt*.6);
-    c*=1.-smoothstep(.16,.62,r)*.4;c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),.05);
-    c+=(fract(sin(dot(gl_FragCoord.xy+s*61.7,vec2(12.9898,78.233)))*43758.5453)-.5)*.022*(1.-l*.7);gl_FragColor=vec4(c,1.);}`,
+    float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.32,l))*.55);c=mix(c,c*vec3(1.05,1.0,.93),smoothstep(.35,.9,l)*.5);c=max(mix(vec3(l),c,.8*vivid-hurt*.55),vec3(0.));float gr=max(0.,c.g-max(c.r,c.b));c.g-=gr*.42;c.r+=gr*.2;c=c*.965+vec3(.010,.014,.016)*(1.-l);
+    c*=1.-smoothstep(.16,.62,r)*.4;c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
+    c+=(fract(sin(dot(gl_FragCoord.xy+s*61.7,vec2(12.9898,78.233)))*43758.5453)-.5)*max(grain,.004)*(1.-l*.7);gl_FragColor=vec4(c,1.);}`,
     );
     const white1 = (() => {
       const c = document.createElement('canvas');
@@ -107,6 +114,10 @@ export function bootPost() {
       renderer.render(qs, qc);
     };
     return {
+      look(color, grain) {
+        last.uniforms.vivid.value = color;
+        last.uniforms.grain.value = grain;
+      },
       draw() {
         size();
         renderer.setRenderTarget(A);

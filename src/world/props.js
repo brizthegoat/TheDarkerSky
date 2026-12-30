@@ -90,6 +90,31 @@ export const softCloud = (g, x, y, w, h, c, a) => {
   g.fillRect(-w, -w, 2 * w, 2 * w);
   g.restore();
 };
+/* heavy cloud over a painted sky. cover = how much of the old sky it hides, glow = far fires on the horizon.
+   Rolls its own dice, so the maps stay where they are */
+export function storm(g, s, { top, low, dark, light, glow, cover }) {
+  let seed = 41;
+  const roll = () => (seed = (seed * 48271) % 2147483647) / 2147483647,
+    k = g.createLinearGradient(0, 0, 0, s / 2);
+  k.addColorStop(0, top);
+  k.addColorStop(0.6, top);
+  k.addColorStop(1, low);
+  g.globalAlpha = cover;
+  g.fillStyle = k;
+  g.fillRect(0, 0, s, s);
+  g.globalAlpha = 1;
+  for (let i = 0; i < 260; i++) {
+    const y = 60 + roll() * 430,
+      w = 150 - y * 0.2 + roll() * 60;
+    const x = roll() * s,
+      h = w * (0.2 + roll() * 0.16),
+      c = roll() < 0.5 ? dark : light,
+      a = 0.14 + roll() * 0.2;
+    /* the left edge of the picture meets the right edge */
+    for (const e of [-s, 0, s]) if (x + e > -w && x + e < s + w) softCloud(g, x + e, y, w, h, c, a);
+  }
+  for (const x of glow ? [90, 260, 470, 700, 880] : []) softCloud(g, x + roll() * 60, 505, 60 + roll() * 60, 22 + roll() * 16, glow, 0.5);
+}
 export function mist(x, z, size, color, op) {
   const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, color, transparent: true, opacity: op, depthWrite: false }));
   f.position.set(x, 0.6, z);

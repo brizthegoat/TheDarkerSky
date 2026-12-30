@@ -13,6 +13,7 @@ import { HILLS, bed, bottle, flat, gable, mug, picture, plate, post, shelf } fro
 import { WX, WZ, logs, shack, wx, wz } from './woods-kit.js';
 import { buildWoodsPlaces } from './woods-places.js';
 import {
+  storm,
   ammoCrate,
   armyTruck,
   barrel,
@@ -203,7 +204,8 @@ export function buildWoods() {
       const w = 30 + sr() * 80;
       softCloud(g, sr() * s, 260 + sr() * 230, w, w * 0.22, sr() < 0.6 ? '#0c1213' : '#6f7f78', 0.15 + sr() * 0.2);
     }
-    HILLS(g, s, 0.506, '#0e1614');
+    storm(g, s, { top: '#2a373a', low: '#6d7b78', dark: '#182224', light: '#82918f', glow: '', cover: 0.7 });
+    HILLS(g, s, 0.506, '#55635f');
   });
   WG = WMAP.map(r => ('#'.repeat(WOFF) + r + '#'.repeat(WOFF)).split(''));
   carve(-8, -2, 13, 20, ',', 1);
@@ -259,9 +261,9 @@ export function buildWoods() {
       ['The wire', 0, -50],
     ],
     spawn: [0, 38, 0],
-    fog: 0x2c3835,
+    fog: 0x33403f,
     density: 0.021,
-    hemi: [0x93aba6, 0x1f2419, 0.62],
+    hemi: [0x9db0ac, 0x2a2e24, 1.25],
     sun: [0xb4c8c4, 0.8, -22, 34, -20],
     sky: woodSky,
     war: true,

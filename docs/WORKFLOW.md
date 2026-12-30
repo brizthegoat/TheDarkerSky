@@ -1,6 +1,6 @@
 # Workflow
 
-**Active phase: 4.** Phase 3 is finished as 0.18. The owner approved Phase 3, promoting it when ready, and starting Phase 4 straight after, on December 30, 2026.
+**Active phase: 5.** Phase 4 is finished as 0.19 on branch `phase-4-visuals`, not promoted yet: the owner decides. On December 30, 2026 the owner said to start Phase 5 once Phase 4 is ready.
 **Live game (`main`): 0.18**. Commits to go back to: `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
@@ -53,7 +53,11 @@ Lighting (power on and emergency states, fog, selective bloom, ACES, contact sha
 **Done when:** a clear jump in quality within Phase 2's frame budget, with collisions and the fingerprint intact.
 
 Extras from the owner (Dec 30):
-- [ ] Film grain on/off switch in the graphics settings
+- [x] Film grain on/off switch in the graphics settings
+
+- [x] Look (Dec 30, reference: Steam Workshop 2180904327): creepy, abandoned, storm clouds, mist, small fires, smoke, muted color. A bit closer to it, not a copy, and **brighter than those pictures**
+
+Built from code only. The list of outside models waits for the owner's yes.
 
 ### Phase 5: HUD, gun art, audio mix
 Gun picture on the HUD like Call of Duty, polished HUD, hit markers and prompts, a balanced sound mix, final documents and tests.
@@ -61,6 +65,8 @@ Gun picture on the HUD like Call of Duty, polished HUD, hit markers and prompts,
 
 Extras from the owner (Dec 30):
 - [ ] A cleaner, more modern, more game-like look for the main menu, mod menu, in-game interface and Tab screen
+- [ ] Wonder weapons (Dec 30): our own designs and names with powers in the spirit of the Black Ops 3 ones, not copies of its models or names. All wonder weapons much rarer in the box, some needed for easter egg steps, some built from parts like the Lamplighter
+- [ ] HUD and menus follow the same creepy, abandoned look
 
 ### Phase 6: new features
 One at a time, picked by the owner: elemental ammo, chalkboard quest tracker at home, co-op pings, map traps, lobby modifiers, bank and weapon locker.

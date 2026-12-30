@@ -3,6 +3,21 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.19',
+    'After the rain',
+    'December 30, 2026',
+    [
+      'The neighborhood looks abandoned: storm clouds, mist, burning roofs, smoke, ash, dead street lamps and splinters on the road. Colors are duller on every map, but it is not darker',
+      'Rain stands in puddles on the street and the battlefield, and they mirror the sky and the lamps',
+      'The lumber yard and the deep halls sit in pulsing red emergency light until you start the generator or the engine. Then the lamps stutter on',
+      'Fog lies low along the ground and thins out in the treetops. Street lamps and floodlights throw soft beams',
+      'Boxes, barrels, pipes and furniture have worn, rounded edges instead of razor sharp ones',
+      'Walls get dirty where they meet the ground, and big stains break up repeating textures',
+      'Only things that really give light glow now. Everybody has a soft shadow under their feet on every graphics level',
+      'Film grain has its own switch in the graphics settings',
+    ],
+  ],
+  [
     '0.18',
     'Heavy hands',
     'December 30, 2026',

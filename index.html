@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.18';
+window.GAME_VERSION = '0.19';
 (() => {
 const FILES = {
   '.': 'main',
@@ -18,11 +18,11 @@ const FILES = {
   'net': 'connection messages send smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables update viewmodel',
   'quests': 'builds draft funland guide mainquest pies rides ringer show station9',
-  'render': 'effects explosions gore lighting lightning materials pool post quality renderer textures view',
+  'render': 'contact effects explosions gore lighting lightning materials pool post power quality renderer surface textures view',
   'render/people': 'animate body motion person',
   'ui': 'hud leaderboard map menus modmenu overlay scoreboard session settings',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips',
-  'world/maps': 'front front-halls front-kit front-outer funland home woods woods-kit woods-places',
+  'world/maps': 'front front-halls front-kit front-outer funland home woods woods-kit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
@@ -71,7 +71,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <p>Press Esc in game to open this menu. M opens the map. The host presses N for the mod menu. Controller players: click Resume with the mouse first.</p><p id="ver" style="font-size:13px"></p></div>
 <div id="guide" hidden><h1>Easter egg guide</h1><p>Spoilers. The steps in order, with your progress when a game is running.</p><div id="guidelist"></div><button id="guidedone">Back</button></div>
 <div id="notes" hidden><h1>Patch notes</h1><div id="notelist"></div><button id="notesdone">Back</button></div>
-<div id="settings" hidden><h1>Graphics</h1><p><label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><br><label>Brightness <input type="range" id="bright" min="0.7" max="1.8" step="0.05"></label><br><label>Color <input type="range" id="vivid" min="0.6" max="1.6" step="0.05"></label></p><p id="gpu" style="font-size:13px"></p><h1>Controls</h1><p>Click a control, then press what you want to use.</p>
+<div id="settings" hidden><h1>Graphics</h1><p><label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><br><label>Brightness <input type="range" id="bright" min="0.7" max="1.8" step="0.05"></label><br><label>Color <input type="range" id="vivid" min="0.6" max="1.6" step="0.05"></label><br><label><input type="checkbox" id="grain"> Film grain</label></p><p id="gpu" style="font-size:13px"></p><h1>Controls</h1><p>Click a control, then press what you want to use.</p>
 <div id="binds"></div>
 <p><label>Mouse sensitivity <input type="range" id="mouse" min="0.2" max="3" step="0.1"></label><br>
 <label>Stick sensitivity <input type="range" id="stick" min="0.2" max="3" step="0.1"></label><br>

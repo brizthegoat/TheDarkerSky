@@ -1,4 +1,6 @@
 /* Map 0: your house, the street and the woods behind it */
+import { buildRuin } from './ruin.js';
+import { beam } from '../../render/surface.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, clamp } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -30,6 +32,7 @@ import {
   soft,
 } from '../kit.js';
 import {
+  storm,
   ammoCrate,
   armyTruck,
   barrel,
@@ -926,7 +929,8 @@ export function buildHome() {
     g.fill();
     for (let i = 0; i < 70; i++)
       softCloud(g, sr() * s, 330 + sr() * 150, 30 + sr() * 70, 5 + sr() * 16, sr() < 0.5 ? '#5a6880' : '#04070c', 0.16 + sr() * 0.2);
-    HILLS(g, s, 0.505, '#070b10');
+    storm(g, s, { top: '#36434c', low: '#78868c', dark: '#1d272e', light: '#93a2a9', glow: '#c87444', cover: 0.97 });
+    HILLS(g, s, 0.505, '#65747b');
   });
   beginArea({
     name: 'home',
@@ -939,11 +943,12 @@ export function buildHome() {
     ],
     bounds: [-70, 70, -52, 51],
     spawn: [-0.4, 10, 0.95],
-    fog: 0x0c121c,
-    density: 0.017,
-    hemi: [0x8ea6cc, 0x2a2018, 0.5],
-    sun: [0xaec4ee, 1, -18, 38, -30],
+    fog: 0x414e55,
+    density: 0.019,
+    hemi: [0xa3b4be, 0x302e28, 0.72],
+    sun: [0xb4c6d2, 0.85, -18, 38, -30],
     sky: nightSky,
+    ash: true,
     /* bare ground they can dig out of. Indoors they only come through windows */
     spawns: [
       [-14, -15],
@@ -995,12 +1000,13 @@ export function buildHome() {
     const st = new THREE.Points(
       g,
       new THREE.PointsMaterial({
+        transparent: true,
+        opacity: 0.1,
         color: 0xb8c4dc,
         size: 1.3,
         sizeAttenuation: false,
         fog: false,
-        transparent: true,
-        opacity: 0.75,
+
         depthWrite: false,
       }),
     );
@@ -1626,25 +1632,17 @@ export function buildHome() {
   }
   for (const x of [-14, 16]) cyl(0.42, 0.42, 0.01, M.rust, x, 0.02, RZ + 1.6, null, 20);
   for (const x of [-20, 8]) box(1, 0.02, 0.3, M.black, x, 0.025, RZ + RW / 2 - 0.2);
-  coneMat = new THREE.MeshBasicMaterial({
-    color: 0xffc27a,
-    transparent: true,
-    opacity: 0.035,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false,
-  });
+  coneMat = beam(0xffe2b0, 0.3);
   for (const [x, s, on] of [
     [-30, 1],
     [-15, -1],
     [-1.5, 1, 0.9],
-    [14, -1],
+    [14, -1, false],
     [30, 1],
-    [-46, -1],
+    [-46, -1, false],
     [46, -1, 0.6],
     [-60, 1],
-    [61, 1],
+    [61, 1, 0.8],
     [-78, -1],
     [78, -1],
   ])
@@ -2152,5 +2150,6 @@ export function buildHome() {
     [36, 34, 18, 0.1],
   ])
     mist(x, z, s, 0x8fa3c0, o);
+  buildRuin();
   endArea();
 }

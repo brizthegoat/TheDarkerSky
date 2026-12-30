@@ -53,7 +53,7 @@ export function bootMaterials() {
     grass: std({
       map: file('grasslight-big.jpg', true, 26, 26),
       normalMap: file('grasslight-big-nm.jpg', false, 26, 26),
-      color: 0x4a4638,
+      color: 0x4c443c,
       roughness: 1,
     }),
     wall: std({ map: wallpaper, roughness: 0.95 }),
@@ -204,6 +204,7 @@ export function bootMaterials() {
       depthWrite: false,
     }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffdc9c, toneMapped: false }),
+    tube: new THREE.MeshBasicMaterial({ color: 0xffdc9c, toneMapped: false }),
     night: new THREE.MeshBasicMaterial({ color: 0x2a4468 }),
     pane: std({ color: 0x0d141c, roughness: 0.12, metalness: 0.4 }),
     lit: new THREE.MeshBasicMaterial({ color: 0xd08a3a, toneMapped: false }),
@@ -224,6 +225,20 @@ export function bootMaterials() {
     };
     m.customProgramCacheKey = () => 'leaf';
   }
+  /* things that give light are brighter than anything lit, so only they glow in the camera */
+  for (const [k, v] of [
+    ['lamp', 2.4],
+    ['lit', 1.7],
+    ['ember', 2.2],
+    ['redlit', 2.2],
+    ['rune', 2.2],
+  ])
+    M[k].color.multiplyScalar(v);
+  /* changes color with the power, so it is never joined with another lamp */
+  M.tube.userData.alone = true;
+  /* how much rain stands on it */
+  M.asphalt.userData.wet = 1;
+  M.mud.userData.wet = 0.85;
   /* what each floor sounds like underfoot */
   for (const [k, l] of Object.entries({
     wood: ['floor', 'wood', 'dark'],

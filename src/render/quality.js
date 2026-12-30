@@ -3,10 +3,11 @@ import { $ } from '../core/dom.js';
 import { AREAS, area, setBaseFog } from '../core/state.js';
 import { GFX, LEVELS } from '../data/quality.js';
 import { POOL } from './lighting.js';
+import { look } from './post.js';
 import { moon, renderer } from './renderer.js';
 
 /* ---------- graphics settings ---------- */
-export let gfx = { quality: 'auto', bright: 1, color: 1.1 };
+export let gfx = { quality: 'auto', bright: 1, color: 1.1, grain: true };
 let level = 'high';
 let autoT = 0;
 let autoBad = 0;
@@ -36,7 +37,7 @@ export function applyGfx() {
     applyLevel(gfx.quality);
   } else applyLevel(level);
   renderer.toneMappingExposure = 1.28 * gfx.bright;
-  renderer.domElement.style.filter = Math.abs(gfx.color - 1) > 0.02 ? 'saturate(' + gfx.color + ')' : '';
+  look(gfx.color, gfx.grain);
   try {
     localStorage.setItem('dn-gfx', JSON.stringify(gfx));
   } catch (e) {}
@@ -94,6 +95,11 @@ export function bootQuality() {
     $('quality').value = gfx.quality;
     $('bright').value = gfx.bright;
     $('vivid').value = gfx.color;
+    $('grain').checked = gfx.grain;
+    $('grain').onchange = e => {
+      gfx.grain = e.target.checked;
+      applyGfx();
+    };
     $('quality').onchange = e => {
       gfx.quality = e.target.value;
       level = gfx.quality === 'auto' ? level : gfx.quality;

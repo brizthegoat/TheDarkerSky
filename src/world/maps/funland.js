@@ -28,7 +28,22 @@ import {
 import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
 import { shack } from './woods-kit.js';
-import { ammoCrate, barrel, deadTree, fire, mistTex, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
+import {
+  storm,
+  ammoCrate,
+  barrel,
+  deadTree,
+  fire,
+  mistTex,
+  mysteryBox,
+  perch,
+  pine,
+  sign,
+  softCloud,
+  std0,
+  tufts,
+  wallGun,
+} from '../props.js';
 
 function festoon(x0, z0, x1, z1, h) {
   const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.1);
@@ -142,7 +157,8 @@ export function buildFunland() {
     g.beginPath();
     g.ellipse(300, 170, 17, 34, 0, 0, TAU);
     g.fill();
-    HILLS(g, s, 0.508, '#0a0810');
+    storm(g, s, { top: '#33333f', low: '#74646f', dark: '#1d1c27', light: '#877d8f', glow: '#b8664a', cover: 0.85 });
+    HILLS(g, s, 0.508, '#5d5362');
   });
   beginArea({
     name: 'park',
@@ -160,10 +176,10 @@ export function buildFunland() {
     ],
     bounds: [-70, 70, -60, 60],
     spawn: [0, 49, 0],
-    fog: 0x1a1226,
+    fog: 0x322d38,
     density: 0.0125,
-    hemi: [0xa08ac0, 0x2c2028, 0.72],
-    sun: [0xc8b0e8, 0.85, -22, 34, 20],
+    hemi: [0xa39cb0, 0x2c2028, 0.72],
+    sun: [0xc4bcd2, 0.85, -22, 34, 20],
     sky: funSky,
     spawns: [
       [-10, 34],

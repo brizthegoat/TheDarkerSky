@@ -32,6 +32,7 @@ import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank,
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
 import {
+  storm,
   BAG,
   ammoCrate,
   armyTruck,
@@ -109,7 +110,8 @@ export function buildFront() {
         w = 26 + sr() * 70;
       softCloud(g, sr() * s, y, w, w * (0.16 + sr() * 0.2), sr() < 0.68 ? '#100d0b' : '#b06a40', 0.2 + sr() * 0.3);
     }
-    HILLS(g, s, 0.508, '#241b16');
+    storm(g, s, { top: '#45423f', low: '#94775f', dark: '#262321', light: '#9c8e82', glow: '#d8824a', cover: 0.85 });
+    HILLS(g, s, 0.508, '#7a6759');
   });
   buildFrontKit();
   while (MAP.length < 40) MAP.push('#'.repeat(68));
@@ -142,10 +144,10 @@ export function buildFront() {
     war: true,
     bounds: [-137, 137, -61, 190],
     spawn: [0, 35.5, 0],
-    fog: 0x5a4032,
+    fog: 0x56473d,
     density: 0.0135,
-    hemi: [0xb08a70, 0x2e241c, 0.75],
-    sun: [0xffb480, 1.05, -26, 24, -30],
+    hemi: [0xaa9c90, 0x2e241c, 0.75],
+    sun: [0xf2c09a, 1.05, -26, 24, -30],
     sky: warSky,
     ash: true,
     spawns: [

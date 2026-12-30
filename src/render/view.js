@@ -53,7 +53,10 @@ import { deepDraw } from '../quests/station9.js';
 import { bladeTick, burnTick, dirt, iceTick, sparkTick, spray, tracerTick, webTick } from './effects.js';
 import { bitsTick, blastTick } from './explosions.js';
 import { goreTick } from './gore.js';
-import { ambience } from './lighting.js';
+import { contactTick } from './contact.js';
+import { POOL, ambience } from './lighting.js';
+import { M } from './materials.js';
+import { powerTick } from './power.js';
 import { boltTick } from './lightning.js';
 import { animate, crumple } from './people/animate.js';
 import { draw } from './post.js';
@@ -271,6 +274,7 @@ export function render(dt) {
     S.guns();
   }
   blastTick(dt);
+  powerTick(dt, M.tube, POOL);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
   torch.position.set(p.x, eye, p.z);
@@ -416,6 +420,7 @@ export function render(dt) {
       corpses.splice(i, 1);
     }
   }
+  contactTick();
   renderer.shadowMap.needsUpdate = shN++ % GFX.every === 0;
   draw();
 }

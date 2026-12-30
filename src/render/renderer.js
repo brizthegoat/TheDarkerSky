@@ -1,5 +1,6 @@
 /* The renderer, the camera and the three big lights */
 import { THREE } from '../core/lib.js';
+import { bootSurface } from './surface.js';
 
 /* filled in by bootRenderer */
 export let renderer;
@@ -21,11 +22,7 @@ export function bootRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  /* a lamp that does not reach a spot, or shines on its back, adds nothing there: skip the maths */
-  const facing = 'directLight.visible&&dot(geometry.normal,directLight.direction)>0.';
-  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin
-    .replace(/RE_Direct\( directLight, geometry, material, reflectedLight \);/g, 'if(' + facing + '){$&}')
-    .replace(/directLight\.visible && receiveShadow/g, facing + '&&receiveShadow');
+  bootSurface();
   scene = new THREE.Scene();
   scene.matrixAutoUpdate = false;
   scene.background = new THREE.Color(0x0b111a);

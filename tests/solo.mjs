@@ -603,6 +603,50 @@ const hands = await R(() => {
 });
 t.ok('butt, knife, freezing, recoil, boards, tunnel in two presses', Object.values(hands).every(Boolean), hands);
 
+/* 0.19 */
+const look = await R(() => {
+  const o = {},
+    keep = [quest.power, deep.p];
+  paused = true;
+  over = false;
+  trip = 0;
+  const run = n => {
+      for (let i = 0; i < n; i++) render(0.02);
+    },
+    red = l => l.color.r > 0.9 && l.color.g < 0.2;
+  quest.power = 0;
+  setArea(2);
+  run(3);
+  const w = AREAS[2].lamps.filter(l => l.mains);
+  o.woodsRed = w.length === 4 && w.every(l => red(l) && l.power > 0);
+  quest.power = 1;
+  run(150);
+  o.woodsOn = w.every(l => !red(l) && l.power > 1);
+  deep.p = 0;
+  setArea(1);
+  Object.assign(P[0], { x: 0, z: 114 });
+  run(3);
+  const d = AREAS[1].lamps.filter(l => l.mains);
+  o.hallsRed = d.length > 10 && d.every(red);
+  deep.p = 1;
+  run(150);
+  o.hallsOn = d.every(l => !red(l) && l.power > 0.5);
+  quest.power = keep[0];
+  deep.p = keep[1];
+  setArea(0);
+  place();
+  const g = $('grain');
+  o.shown = g.checked === gfx.grain;
+  g.checked = false;
+  g.onchange({ target: g });
+  o.grainOff = gfx.grain === false && JSON.parse(localStorage.getItem('dn-gfx')).grain === false;
+  g.checked = true;
+  g.onchange({ target: g });
+  o.grainOn = gfx.grain === true;
+  return o;
+});
+t.ok('emergency and full power light, film grain switch', Object.values(look).every(Boolean), look);
+
 /* fighting leaves nothing behind */
 const pile = await R(async () => {
   paused = false;

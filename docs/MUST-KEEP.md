@@ -159,3 +159,9 @@ Owners are in `ARCHITECTURE.md`.
 ## Saved in the browser
 
 These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`
+
+## Added in Phase 4 (0.19)
+- Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by
+- Woods lumber yard and the deep halls: red emergency light until the generator or engine runs, then the lamps stutter on
+- Film grain switch in the graphics settings
+- Soft shadow under everybody on every graphics level. Round edges on boxes

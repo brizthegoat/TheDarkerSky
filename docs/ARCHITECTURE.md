@@ -72,9 +72,10 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 45. `bootConfig` (`core/config.js`)
 46. `bootInput` (`core/input.js`)
 47. `bootPerkitems` (`player/perkitems.js`)
-48. `bootPost` (`render/post.js`)
-49. `bootQuality` (`render/quality.js`)
-50. `bootLoop` (`core/loop.js`)
+48. `bootContact` (`render/contact.js`)
+49. `bootPost` (`render/post.js`)
+50. `bootQuality` (`render/quality.js`)
+51. `bootLoop` (`core/loop.js`)
 
 ## Dice
 
@@ -347,6 +348,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/render/`**
 
+- `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
 - `explosions.js` Fireballs, energy bursts and the smoke after them
 - `gore.js` Blood, pieces and pools
@@ -355,8 +357,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `materials.js` M: every material the maps are built from
 - `pool.js` Things that come and go all the time are kept and used again, so nothing is built or thrown away in the middle of a fight
 - `post.js` The camera look: glow, contact shading, color, grain
+- `power.js` Lights on a generator: weak red emergency light until it runs, then the real lamps stutter on
 - `quality.js` Graphics settings and automatic quality
 - `renderer.js` The renderer, the camera and the three big lights
+- `surface.js` What light does on a surface: shine that follows the texture, reflections of sky and ground, puddles, dirt, low fog
 - `textures.js` Textures painted in code or loaded from assets
 - `view.js` Draws one frame: camera, gun in hand, players, zombies
 
@@ -402,6 +406,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front.js` Map 1: the trenches and the dig
 - `funland.js` Map 3: Hollow Pines Funland
 - `home.js` Map 0: your house, the street and the woods behind it
+- `ruin.js` What the bombs left of the street: burning roofs, smoke over the houses, splinters everywhere
 - `woods-kit.js` Map 2: shacks and log piles, shared with Funland
 - `woods-places.js` Map 2: lumber yard, farm, chapel, ranger station and quarry
 - `woods.js` Map 2: the war woods

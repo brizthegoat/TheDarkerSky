@@ -5,6 +5,7 @@ import { M, tint } from '../../render/materials.js';
 import { std } from '../../render/textures.js';
 import { door } from '../doors.js';
 import { entry } from '../entries.js';
+import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tank, tent } from './front-kit.js';
 import { bed, bottle, flat, mug, plate, post, shelf, sofa } from './home.js';
@@ -106,8 +107,10 @@ const desk = (x, z, ry) => {
 };
 const strip = (x, z, y, p_) => {
   box(1.4, 0.08, 0.24, M.black, x, y, z);
-  box(1.3, 0.05, 0.16, M.lamp, x, y - 0.05, z).castShadow = false;
-  glowAt(x, y - 0.5, z, 0xffdcae, p_ || 0.9, 11, 0.06);
+  const under = z > 76;
+  box(1.3, 0.05, 0.16, under ? M.tube : M.lamp, x, y - 0.05, z).castShadow = false;
+  const l = glowAt(x, y - 0.5, z, 0xffdcae, p_ || 0.9, 11, 0.06);
+  if (under) onMains(1, l);
 };
 const radioSet = (x, z, ry) => {
   const g = group(x, z, ry);

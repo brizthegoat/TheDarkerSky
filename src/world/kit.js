@@ -3,6 +3,7 @@ import { THREE } from '../core/lib.js';
 import { AREAS, area, setWalls, walls } from '../core/state.js';
 import { M } from '../render/materials.js';
 import { scene } from '../render/renderer.js';
+import { still } from '../render/surface.js';
 import { boardMesh } from './boards.js';
 
 export let building = null;
@@ -262,7 +263,7 @@ export function endArea() {
       }
       m = painted.get(k);
     }
-    const b = new THREE.Mesh(geo, m);
+    const b = new THREE.Mesh(geo, still(m));
     b.castShadow = list[0].castShadow;
     b.receiveShadow = list[0].receiveShadow;
     b.matrixAutoUpdate = false;
@@ -301,6 +302,91 @@ function tile(geo, w, h, d, s) {
       uv.setXY(k, (uv.getX(k) * dim[f][0]) / s, (uv.getY(k) * dim[f][1]) / s);
     }
 }
+/* a box with its edges worn round. The corners of each side move in a little and thin strips join them; the light runs
+   smoothly over the strips, so it looks round for the price of a box */
+const FACES = [
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [2, 1],
+  [2, -1],
+];
+let joined = null;
+function wear(geo, w, h, d) {
+  const p = geo.attributes.position,
+    size = [w, h, d],
+    r = Math.min(0.03, Math.min(w, h, d) * 0.16);
+  if (!joined) {
+    /* which corners belong together is the same for every box: work it out once */
+    const at = (axis, side, s) => {
+        const f = FACES.findIndex(q => q[0] === axis && q[1] === side);
+        for (let i = f * 4; i < f * 4 + 4; i++) if ([0, 1, 2].every(a => p.array[i * 3 + a] * s[a] > 0)) return i;
+      },
+      out = [...geo.index.array],
+      a = new THREE.Vector3(),
+      b = new THREE.Vector3(),
+      c = new THREE.Vector3();
+    /* corners facing away from the middle */
+    const tri = (i, j, k, s) => {
+      const q = [i, j, k].map(n => {
+        const f = FACES[n >> 2],
+          v = new THREE.Vector3().fromArray([0, 1, 2].map(x => Math.sign(p.array[n * 3 + x]) * (x === f[0] ? 1 : 0.8)));
+        return v;
+      });
+      a.subVectors(q[1], q[0]);
+      b.subVectors(q[2], q[0]);
+      c.crossVectors(a, b);
+      out.push(...(c.x * s[0] + c.y * s[1] + c.z * s[2] > 0 ? [i, j, k] : [i, k, j]));
+    };
+    for (let x = 0; x < 3; x++) {
+      const y = (x + 1) % 3,
+        z = (x + 2) % 3;
+      for (const u of [-1, 1])
+        for (const v of [-1, 1]) {
+          const s = [0, 0, 0],
+            e = [0, 0, 0];
+          s[y] = e[y] = u;
+          s[z] = e[z] = v;
+          s[x] = -1;
+          e[x] = 1;
+          const A = at(y, u, s),
+            B = at(z, v, s),
+            C = at(y, u, e),
+            D = at(z, v, e),
+            o = [0, 0, 0];
+          o[y] = u;
+          o[z] = v;
+          tri(A, B, C, o);
+          tri(B, D, C, o);
+        }
+    }
+    for (const x of [-1, 1])
+      for (const y of [-1, 1]) for (const z of [-1, 1]) tri(at(0, x, [x, y, z]), at(1, y, [x, y, z]), at(2, z, [x, y, z]), [x, y, z]);
+    joined = new THREE.BufferAttribute(new Uint16Array(out), 1);
+  }
+  for (let i = 0; i < 24; i++)
+    for (let a = 0; a < 3; a++) if (a !== FACES[i >> 2][0]) p.array[i * 3 + a] = Math.sign(p.array[i * 3 + a]) * (size[a] / 2 - r);
+  geo.setIndex(joined);
+}
+/* pieces of walls and floors meet edge to edge: those stay square */
+const square = m =>
+  [
+    M.wall,
+    M.paintA,
+    M.paintB,
+    M.paintC,
+    M.paintD,
+    M.plaster,
+    M.brick,
+    M.tileK,
+    M.tileB,
+    M.slab,
+    M.asphalt,
+    M.shingle,
+    M.roof,
+    M.floor,
+  ].includes(m);
 export function put(geo, m, x, y, z, parent) {
   const b = new THREE.Mesh(geo, m);
   b.position.set(x, y, z);
@@ -311,13 +397,22 @@ export function put(geo, m, x, y, z, parent) {
 export const box = (w, h, d, m, x, y, z, parent) => {
   const geo = new THREE.BoxGeometry(w, h, d);
   if (m.map && building) tile(geo, w, h, d, 2.2);
+  if (building && m.isMeshStandardMaterial && Math.max(w, h, d) <= 2.5 && Math.min(w, h, d) >= 0.025 && !square(m)) wear(geo, w, h, d);
   return put(geo, m, x, y, z, parent);
 };
 export const soft = (w, h, d, m, x, y, z, parent, r) =>
   put(new THREE.RoundedBoxGeometry(w, h, d, 2, r || Math.min(w, h, d) * 0.22), m, x, y, z, parent);
-export const cyl = (r0, r1, h, m, x, y, z, parent, seg) => put(new THREE.CylinderGeometry(r0, r1, h, seg || 12), m, x, y, z, parent);
+export const cyl = (r0, r1, h, m, x, y, z, parent, seg) =>
+  put(
+    new THREE.CylinderGeometry(r0, r1, h, seg >= 8 && Math.max(r0, r1) > 0.12 && h < 2.5 ? Math.max(seg, 20) : seg || (h < 2.5 ? 16 : 12)),
+    m,
+    x,
+    y,
+    z,
+    parent,
+  );
 export const orb = (r, m, x, y, z, parent, sy) => {
-  const b = put(new THREE.SphereGeometry(r, 12, 9), m, x, y, z, parent);
+  const b = put(new THREE.SphereGeometry(r, 16, 12), m, x, y, z, parent);
   if (sy) b.scale.y = sy;
   return b;
 };
@@ -325,7 +420,7 @@ export const orb = (r, m, x, y, z, parent, sy) => {
 export function rod(ax, ay, az, bx, by, bz, r, m, parent) {
   const d = new THREE.Vector3(bx - ax, by - ay, bz - az),
     l = d.length(),
-    b = put(new THREE.CylinderGeometry(r, r, l, 6), m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, parent);
+    b = put(new THREE.CylinderGeometry(r, r, l, r > 0.04 ? 9 : 6), m, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, parent);
   b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
   return b;
 }
