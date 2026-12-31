@@ -9,6 +9,22 @@ export const MODIFIERS = [
   ['fog', 'Thick fog', 'You see half as far'],
   ['moon', 'Moon boots', 'You jump high and fall slowly'],
   ['rich', 'War chest', 'Start with 5,000 points'],
+  ['keg', 'Powder kegs', 'Every zombie blows up when it dies. It only hurts the others'],
+  ['big', 'Big heads', 'Huge heads, easy to hit'],
+  ['gold', 'Blood money', 'Double points, but every hit hurts twice as much'],
+  ['swap', 'Hot hands', 'A new random gun every round'],
+  ['fists', 'Knuckle up', 'Melee kills any ordinary zombie, guns do half the damage'],
+  ['loaded', 'Loaded', 'Every gun you pick up has special ammo'],
+  ['leech', 'Leech', 'Health does not come back by itself. Every kill heals you'],
+];
+/* these do more when both are on */
+export const TOGETHER = [
+  ['heads', 'big', 'Head hunter', 'headshots pay double'],
+  ['runners', 'moon', 'Long legs', 'you run faster too'],
+  ['keg', 'crowd', 'Chain reaction', 'the blasts reach much further'],
+  ['fists', 'leech', 'Brawler', 'a melee kill heals you fully'],
+  ['glass', 'gold', 'All in', 'four times the points'],
+  ['swap', 'loaded', 'Lucky dip', 'rare guns come up as often as any'],
 ];
 /* special ammo from the field workshop. 0 is none */
 export const ELEMENTS = [
@@ -18,9 +34,9 @@ export const ELEMENTS = [
   { name: 'Dead wire', color: '#c9b6ff', does: 'jumps from body to body' },
   { name: 'Blight', color: '#a8d84a', does: 'spreads a sickness that bursts' },
 ];
-/* one in seven hits sets it off, and then it needs a moment */
-export const ELCHANCE = 0.14;
-export const ELWAIT = 4.5;
+/* every hit leaves a little of it behind. About one in four sets it off for everybody around, and then it needs a moment */
+export const ELCHANCE = 0.26;
+export const ELWAIT = 1.8;
 
 /* pedestals that drink souls. rule: any kill counts, only headshots count, or it leaks when nobody is near.
    need is for one player, two need more */
@@ -42,6 +58,38 @@ export const TRAPS = [
 export const TRAPTIME = 20;
 export const TRAPWAIT = 50;
 
+/* where the mystery box can turn up. The first one is where it starts */
+export const BOXES = [
+  [
+    [10, -10],
+    [0, 19],
+    [-2, 37],
+  ],
+  [
+    [-38, 22.4],
+    [-10.5, -46.5],
+    [34, 14],
+    [94, -40],
+    [-96, -18],
+    [0, -12],
+  ],
+  [
+    [-27.4, -21.8],
+    [0, 38],
+    [-44.5, 2],
+    [43, 5.5],
+    [34, -18.5],
+    [78, 8],
+  ],
+  [
+    [20, 16],
+    [0, 40],
+    [-38, -30],
+    [0, -14],
+    [0, -86.5],
+    [38, -34],
+  ],
+];
 /* the army post box: points and one gun, kept in this browser from game to game. which way it faces */
 export const BANKS = [
   [-2, -10, Math.PI],

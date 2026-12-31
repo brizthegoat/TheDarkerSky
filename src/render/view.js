@@ -10,7 +10,6 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
-  AREAS,
   P,
   Z,
   area,
@@ -23,7 +22,6 @@ import {
   me,
   mv,
   my,
-  pw,
   roll,
   setFlashT,
   setShade,
@@ -49,6 +47,7 @@ import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight, knife } from '../player/viewmodel.js';
+import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
 import { wonderTick } from '../player/wonders.js';
 import { oakDraw } from '../quests/oldoak.js';
@@ -239,6 +238,7 @@ export function render(dt) {
   oakDraw();
   bitsTick(dt);
   storyTick(dt);
+  manDraw(dt);
   questDraw();
   boardTick();
   hudTick(dt);
@@ -255,12 +255,6 @@ export function render(dt) {
   dropTick(dt);
   setFlashT(Math.max(0, flashT - dt));
   drawFlash();
-  {
-    const l = AREAS[area].lid,
-      b = AREAS[area].beam;
-    if (l) l.rotation.x += ((roll.gun ? -1.85 : 0) - l.rotation.x) * Math.min(1, dt * (roll.gun ? 6 : 9));
-    if (b) b.material.opacity += ((pw.sale > 0 ? 0.2 : roll.gun ? 0.13 : 0.06) - b.material.opacity) * Math.min(1, dt * 4);
-  }
   /* footsteps, heartbeat and the far guns */
   mv.foot = (mv.foot || 0) + (walking ? speed * dt : 0);
   if (mv.foot > (mv.sprint ? 3.1 : 2.3)) {

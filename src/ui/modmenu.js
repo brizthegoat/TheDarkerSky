@@ -121,6 +121,7 @@ function find() {
 const EGG = [
   ['Take the scrap route at home', () => draft === 2, () => setDraft(2)],
   ['Find the five teleporter parts', () => parts.length > 0 && parts.every(q => q.got), () => parts.forEach(q => (q.got = 1))],
+  ['Get the drawing from the man in the locked bedroom', () => quest.bp, () => (quest.bp = 1)],
   ['Build the teleporter', () => rigDone, () => setRigDone(true)],
   ["Find the gunsmith's three parts", () => quest.w.length > 0 && quest.w.every(q => q.got), () => quest.w.forEach(q => (q.got = 1))],
   ['Build the Lamplighter', () => quest.built, () => (quest.built = 1)],

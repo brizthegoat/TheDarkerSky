@@ -6,7 +6,7 @@ import { TAU, clamp, rnd } from '../core/math.js';
 import { P, Z, area, isHost, me, mv, my, round, walls } from '../core/state.js';
 import { BRUTE, KEEPER, zScale, zWide } from '../data/zombies.js';
 import { questThorn, questWind } from '../quests/oldoak.js';
-import { addBit, bits } from '../render/explosions.js';
+import { addBit, bits, fireball } from '../render/explosions.js';
 import { M } from '../render/materials.js';
 import { give, take } from '../render/pool.js';
 import { scene } from '../render/renderer.js';
@@ -21,13 +21,11 @@ export const FLIGHT = {
   hole: { speed: 15, fall: 0, fuse: 1.1 },
   goo: { speed: 22, fall: 9, fuse: 3 },
   arrow: { speed: 39, fall: 3, fuse: 2.5 },
+  lantern: { speed: 27, fall: 8, fuse: 3 },
 };
 const PULL = 3.4;
 
-function thorn(g, x, z, r, h, lean) {
-  const c = put(new THREE.ConeGeometry(r, h, 6), M.bark, x, h * 0.46, z, g);
-  c.rotation.set(rnd(-lean, lean), rnd(0, 3), rnd(-lean, lean));
-}
+const UP = new THREE.Vector3(0, 1, 0);
 export function wonderModel(k) {
   const g = new THREE.Group(),
     glow = (c, s) => {
@@ -50,13 +48,30 @@ export function wonderModel(k) {
     cyl(0.012, 0.012, 0.8, M.bark, 0, 0, 0, g, 6).rotation.x = Math.PI / 2;
     put(new THREE.ConeGeometry(0.035, 0.14, 6), M.ember, 0, 0, -0.45, g).rotation.x = -Math.PI / 2;
     glow(0xff8a3a, 0.7);
+  } else if (k === 'lantern') {
+    /* a small storm lantern with the fire still in it */
+    cyl(0.07, 0.085, 0.05, M.rust, 0, -0.11, 0, g, 10);
+    cyl(0.05, 0.075, 0.05, M.rust, 0, 0.1, 0, g, 10);
+    orb(0.062, M.ember, 0, -0.01, 0, g).scale.y = 1.5;
+    for (let i = 0; i < 4; i++) cyl(0.006, 0.006, 0.2, M.rust, Math.cos(i * 1.57) * 0.07, 0, Math.sin(i * 1.57) * 0.07, g, 5);
+    put(new THREE.TorusGeometry(0.05, 0.007, 5, 14), M.rust, 0, 0.16, 0, g);
+    glow(0xff9a3a, 1.5);
   } else if (k === 'thorns') {
-    for (let i = 0; i < 26; i++) {
-      const a = i * 2.4,
-        r = 0.3 + Math.sqrt(i / 26) * 2.3;
-      thorn(g, Math.cos(a) * r, Math.sin(a) * r, 0.07, 0.6 + (i % 5) * 0.2, 0.7);
+    /* a tangle of roots, bristling on every side, so it can hang anywhere it hits */
+    orb(0.34, M.bark, 0, 0, 0, g);
+    for (let i = 0; i < 5; i++)
+      put(new THREE.TorusGeometry(0.42 + i * 0.05, 0.045, 5, 22), M.bark, 0, 0, 0, g).rotation.set(i * 1.3, i * 2.1, 0);
+    for (let i = 0; i < 64; i++) {
+      const y = 1 - ((i + 0.5) / 64) * 2,
+        a = i * 2.4,
+        q = Math.sqrt(1 - y * y),
+        d = new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q),
+        l = 0.55 + ((i * 7) % 5) * 0.13,
+        c = put(new THREE.ConeGeometry(0.06, l, 5), i % 9 ? M.bark : M.ember, 0, 0, 0, g);
+      c.position.copy(d).multiplyScalar(0.32 + l / 2);
+      c.quaternion.setFromUnitVectors(UP, d);
     }
-    orb(0.05, M.ember, 0, 0.12, 0, g);
+    glow(0xff7a2a, 1.6);
   }
   return g;
 }
@@ -143,12 +158,27 @@ export function wonderEnd(t) {
     if (isHost) for (const z of Z.values()) if (Math.hypot(z.x - t.p.x, z.z - t.p.z) < 3) infect(z, t.by, t.up, 0);
   } else if (t.k === 'arrow') {
     const g = take('thorns', () => wonderModel('thorns'));
-    g.position.set(t.p.x, Math.max(0, t.p.y > 1.6 ? 0 : t.p.y - 0.05), t.p.z);
-    g.scale.set(1, 0.05, 1);
+    g.position.set(t.p.x, Math.max(0.55, t.p.y), t.p.z);
+    g.scale.setScalar(0.05);
     if (!g.parent) scene.add(g);
-    patches.push({ g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, by: t.by, up: t.up, area, beat: 0 });
+    patches.push({ k: 'thorns', g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, by: t.by, up: t.up, area, beat: 0 });
     S.roots(t.p.x, t.p.z);
     questThorn(t.p);
+  } else if (t.k === 'lantern') {
+    /* it bursts, and what spills out goes on burning */
+    fireball(t.p, 3.4);
+    S.blast(t.p.x, t.p.z);
+    const d = Math.hypot(my().x - t.p.x, my().z - t.p.z);
+    mv.shake = Math.max(mv.shake || 0, clamp(0.8 - d / 18, 0, 0.7));
+    patches.push({ k: 'flames', x: t.p.x, y: t.p.y > 1.6 ? 0 : t.p.y, z: t.p.z, t: 0, life: 4.5, by: t.by, up: t.up, area, beat: 0.4 });
+    if (!isHost) return;
+    for (const z of [...Z.values()]) {
+      const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
+      if (q > 3.8) continue;
+      z.burn = 5;
+      z.by = t.by;
+      hitZ(z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
+    }
   }
 }
 const patches = [];
@@ -161,14 +191,39 @@ export function wonderTick(dt) {
   for (let i = patches.length - 1; i >= 0; i--) {
     const q = patches[i];
     q.t += dt;
-    q.g.scale.y = clamp(Math.min(q.t * 7, (q.life - q.t) * 2), 0.02, 1);
+    if (q.g) {
+      q.g.scale.setScalar(clamp(Math.min(q.t * 7, (q.life - q.t) * 2), 0.02, 1) * (1 + Math.sin(q.t * 9) * 0.04));
+      q.g.rotation.y += dt * 0.5;
+    } else if (Math.random() < dt * 34 && bits.length < 100) {
+      const a = rnd(0, TAU),
+        r = Math.sqrt(Math.random()) * 2.3;
+      addBit(
+        v_.set(q.x + Math.cos(a) * r, q.y + 0.25, q.z + Math.sin(a) * r),
+        mistTex,
+        true,
+        Math.random() < 0.6 ? 0xff3a05 : 0xff8a1c,
+        rnd(0, 6),
+        0.55,
+        rnd(0.5, 1),
+        0,
+      ).v.set(0, rnd(1, 2), 0);
+    }
     if (q.t > q.life || q.area !== area) {
-      give('thorns', q.g);
+      if (q.g) give('thorns', q.g);
       patches.splice(i, 1);
       continue;
     }
     if (!isHost || (q.beat -= dt) > 0) continue;
     q.beat = 0.4;
+    if (q.k === 'flames') {
+      for (const z of [...Z.values()])
+        if (Math.hypot(z.x - q.x, z.z - q.z) < 2.7) {
+          z.burn = 3;
+          z.by = q.by;
+          if (z.kind >= KEEPER) hitZ(z, 90 * q.up, P[q.by], 60, false, 'fire');
+        }
+      continue;
+    }
     for (const z of [...Z.values()])
       if (Math.hypot(z.x - q.x, z.z - q.z) < 2.8) {
         z.web = 0.7;

@@ -18,7 +18,7 @@ import {
   slots,
   hasMod,
 } from '../core/state.js';
-import { BEER, WHISKEY } from '../data/perks.js';
+import { BEER, WHISKEY, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
 import { place } from '../world/arrive.js';
@@ -97,4 +97,15 @@ export function respawn() {
 export function bootPlayers() {
   P.push(newPlayer(-1), newPlayer(1));
   P[0].on = true;
+}
+
+/* a perk you do not have yet, for nothing */
+export function luckyPerk(q) {
+  const free = PERKS.map((_, k) => k).filter(k => !(q.perks & (1 << k)));
+  if (!free.length) return false;
+  const k = free[(Math.random() * free.length) | 0];
+  q.perks |= 1 << k;
+  q.order.push(k);
+  if (k === 0) q.hp = maxHp(q);
+  return true;
 }

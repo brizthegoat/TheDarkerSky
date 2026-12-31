@@ -492,7 +492,7 @@ export function bootSounds() {
     }),
     roar: quiet((x, z, k) => {
       const to = from(x, z, 22);
-      k === 3
+      k >= 3
         ? (throat({ dur: 1.9, f: [52, 72, 38], vol: 1, breath: 0.6, rough: 13, growl: 0.25, size: 0.7, att: 0.15 }, to),
           thump(0, 1.2, 0.6, 60, 30, to))
         : throat({ dur: 1.3, f: [260, jit(430, 0.1), 210], vol: 0.85, breath: 1.1, rough: 44, growl: 0.22, size: 1.18, att: 0.1 }, to);

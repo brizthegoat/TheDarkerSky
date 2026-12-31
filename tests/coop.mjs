@@ -135,17 +135,20 @@ await use(G, ...gen);
 t.ok(
   'the Gatekeeper rises and both see his bar',
   (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) &&
-    (await until(G, () => !$('boss').hidden && $('bossname').textContent === 'The Gatekeeper')),
+    (await until(G, () => !$('boss').hidden && $('bossname').textContent.startsWith('The Gatekeeper'))),
 );
 t.ok(
-  'his armor: the Lamplighter burns through, a pistol does not',
+  'his armor: only fire gets through, and bullets hurt him once it is gone',
   await H(() => {
     const k = [...Z.values()].find(z => z.kind === KEEPER),
-      a = k.hp;
+      a = k.arm,
+      h = k.hp;
     damage(0, k.id, 1000, false, 'pistol');
-    const c = k.hp;
-    damage(0, k.id, 1000, false, 'lamp');
-    return c - k.hp > (a - c) * 4;
+    const rings = k.arm === a && k.hp === h;
+    for (let i = 0; i < 30 && k.arm > 0; i++) hitZ(k, 1000, P[0], 0, false, 'fire');
+    const off = k.arm <= 0 && k.hp === h && quest.ar === 0;
+    damage(0, k.id, 1000, false, 'pistol');
+    return rings && off && k.hp < h - 100;
   }),
 );
 await H(() => {
@@ -158,7 +161,8 @@ await until(H, () => [...Z.values()].some(z => z.kind === KEEPER));
 await wait(400);
 await H(() => {
   const k = [...Z.values()].find(z => z.kind === KEEPER);
-  for (let i = 0; i < 60 && Z.has(k.id); i++) damage(0, k.id, 1500, true, 'lamp');
+  k.arm = 0;
+  for (let i = 0; i < 200 && Z.has(k.id); i++) damage(0, k.id, 5000, true, 'rifle');
 });
 t.ok(
   'he dies, the roots open for both',
@@ -372,7 +376,7 @@ for (let i = 0; i < 400; i++) {
   acts = Math.max(acts, s[0]);
   if (s[1]) break;
 }
-t.ok('three acts, then Mister Grin', acts === 4 && (await until(G, () => $('bossname').textContent.startsWith('Mister Grin'))), acts);
+t.ok('five acts, then Mister Grin', acts === 6 && (await until(G, () => $('bossname').textContent.startsWith('Mister Grin'))), acts);
 await H(() => {
   for (let i = 0; i < 120; i++) hostStep(0.05);
 });

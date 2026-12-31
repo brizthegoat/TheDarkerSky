@@ -1,19 +1,30 @@
 /* The mystery box */
-import { on } from '../core/events.js';
+import { msg, on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { P, my, pw, roll } from '../core/state.js';
+import { THREE } from '../core/lib.js';
+import { AREAS, P, area, isHost, my, pw, roll } from '../core/state.js';
+import { BOXES } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { nadeModel } from '../player/throwables.js';
 import { scene } from '../render/renderer.js';
+import { M } from '../render/materials.js';
 import { BOX } from '../world/areas.js';
+import { bake, orb, put, soft } from '../world/kit.js';
+import { buildGrid } from '../world/pathfinding.js';
+import { boxModel, boxStand } from '../world/props.js';
 
-export const boxName = k => (k === 'monkey' ? 'monkey bombs' : GUNS[k].name);
+export const boxName = k => (k === 'monkey' ? 'monkey bombs' : k === 'doll' ? 'doll' : GUNS[k].name);
 export const boxCost = () => (pw.sale > 0 ? 0 : 950);
 export function buyBox(pi, held) {
   const p = P[pi];
-  if (roll.gun || p.points < boxCost() || Math.hypot(p.x - BOX.x, p.z - BOX.z) > 3) return null;
+  if (roll.gun || roll.fly > 0 || p.points < boxCost() || Math.hypot(p.x - BOX.x, p.z - BOX.z) > 3) return null;
   p.points -= boxCost();
+  /* after a few rolls it gets restless: a clown doll in place of a gun, your points back, and off it goes */
+  if (!(pw.sale > 0) && ++roll.uses > 4 && Math.random() < Math.min(0.5, (roll.uses - 4) * 0.13)) {
+    p.points += boxCost();
+    return 'doll';
+  }
   /* every gun can come out, rarer ones less often */
   const pool = [
     ...Object.keys(GUNS)
@@ -30,6 +41,7 @@ export function buyBox(pi, held) {
 }
 export function startRoll(id, by) {
   roll.wait = false;
+  roll.told = false;
   roll.gun = id;
   roll.by = by;
   roll.t = 11;
@@ -45,12 +57,50 @@ export function rollTick(dt) {
       show = keys_[((Math.pow(11 - roll.t, 0.6) * 12) | 0) % keys_.length];
       if (show !== roll.show) S.tumble(BOX.x, BOX.z);
     } else show = roll.gun;
+    if (roll.gun === 'doll') {
+      if (roll.t <= 8 && !roll.told) {
+        roll.told = true;
+        S.giggle(BOX.x, BOX.z);
+        msg('It laughs at you. The box is leaving', 3500);
+      }
+      if (roll.t < 5) {
+        roll.gun = null;
+        roll.fly = FLY;
+        S.wisp(BOX.x, BOX.z);
+      }
+    }
     if (roll.t <= 0) {
       roll.gun = null;
       show = null;
     }
   }
   roll.show = show;
+  if (roll.fly > 0) {
+    roll.fly -= dt;
+    if (roll.fly <= 0) {
+      roll.uses = 0;
+      if (isHost) {
+        const l = BOXES[area].length,
+          at = roll.at.slice();
+        at[area] = (at[area] + 1 + ((Math.random() * (l - 1)) | 0)) % l;
+        boxAt(at);
+      }
+    }
+  }
+  /* the lid comes off, hangs over the box and turns, and settles again when it is done */
+  const open = roll.gun ? 1 : 0,
+    up = (rollTick.up = (rollTick.up || 0) + (open - (rollTick.up || 0)) * Math.min(1, dt * (open ? 4 : 3))),
+    now = performance.now() / 1000,
+    gone = roll.fly > 0 ? Math.min(1, (FLY - roll.fly) / FLY) : 0;
+  /* it always comes down the way it went up */
+  rollTick.turn = open ? (rollTick.turn || 0) + dt * 0.9 : (rollTick.turn || 0) * Math.exp(-dt * 6);
+  body.lid.position.y = 0.75 + up * 1.75 + Math.sin(now * 1.8) * 0.05 * up;
+  body.lid.rotation.set(Math.sin(now * 1.1) * 0.13 * up, rollTick.turn, Math.cos(now * 1.4) * 0.13 * up);
+  body.g.position.y = gone * gone * 16;
+  body.g.rotation.y = gone * gone * 14;
+  body.g.visible = gone < 1;
+  body.beam.material.opacity +=
+    ((roll.fly > 0 ? 0 : pw.sale > 0 ? 0.42 : roll.gun ? 0.34 : 0.24) - body.beam.material.opacity) * Math.min(1, dt * 3);
   for (const k in shown) {
     shown[k].visible = k === show;
     if (k === show) {
@@ -62,11 +112,55 @@ export function rollTick(dt) {
     }
   }
 }
-export const nearBox = () => Math.hypot(my().x - BOX.x, my().z - BOX.z) < 3;
+export const nearBox = () => !(roll.fly > 0) && Math.hypot(my().x - BOX.x, my().z - BOX.z) < 3;
 
+/* puts the box where it belongs on every map. Its wall goes with it */
+const FLY = 3.2;
+export function boxAt(at) {
+  let moved = false;
+  at.forEach((i, n) => {
+    const s = BOXES[n][i],
+      c = cols[n];
+    if (!s || (roll.at[n] === i && c.x1)) return;
+    moved = true;
+    roll.at[n] = i;
+    Object.assign(c, { x0: s[0] - 0.97, x1: s[0] + 0.97, z0: s[1] - 0.47, z1: s[1] + 0.47 });
+    AREAS[n].box = { x: s[0], z: s[1] };
+  });
+  if (!moved) return;
+  settle();
+  buildGrid();
+}
+function settle() {
+  Object.assign(BOX, AREAS[area].box);
+  body.g.position.set(BOX.x, 0, BOX.z);
+  for (const k in shown) shown[k].position.set(BOX.x, 1.45, BOX.z);
+}
 /* filled in by bootBox */
+let body;
+let cols;
 export let shown;
 
+/* a small clown in a ruff, grinning, one arm up */
+function doll() {
+  const g = new THREE.Group(),
+    add = (geo, m, x, y, z) => put(geo, m, x, y, z, g);
+  orb(0.12, M.white2, 0, 0.18, 0, g);
+  for (const s of [-1, 1]) {
+    orb(0.055, M.red, s * 0.13, 0.22, 0, g);
+    orb(0.018, M.black, s * 0.04, 0.2, 0.108, g);
+    soft(0.07, 0.22, 0.07, s > 0 ? M.red : M.yellow, s * 0.06, -0.26, 0, g, 0.02);
+    soft(0.06, 0.2, 0.06, s > 0 ? M.yellow : M.red, s * 0.17, s > 0 ? 0.09 : -0.05, 0, g, 0.02).rotation.z = s > 0 ? -0.5 : -0.35;
+  }
+  orb(0.03, M.red, 0, 0.17, 0.12, g);
+  add(new THREE.TorusGeometry(0.055, 0.01, 6, 16, Math.PI), M.red, 0, 0.14, 0.1).rotation.z = Math.PI;
+  add(new THREE.TorusGeometry(0.1, 0.035, 6, 14), M.linen, 0, 0.06, 0).rotation.x = Math.PI / 2;
+  soft(0.2, 0.24, 0.14, M.blue, 0, -0.07, 0, g, 0.05);
+  g.scale.setScalar(1.25);
+  g.visible = false;
+  scene.add(g);
+  return g;
+}
 export function bootBox() {
   /* mystery box */
   const boxNade = nadeModel('monkey');
@@ -86,8 +180,19 @@ export function bootBox() {
     }),
   );
   shown.monkey = boxNade;
+  shown.doll = doll();
+  body = boxModel();
+  scene.add(body.g);
+  cols = AREAS.map((a, n) => {
+    const c = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, h: 0.75 };
+    a.walls.push(c);
+    for (const [x, z] of BOXES[n]) a.group.add(bake(boxStand(x, z)));
+    return c;
+  });
+  boxAt([0, 0, 0, 0]);
   on('area:change', () => {
-    for (const k in shown) shown[k].position.set(BOX.x, 1.45, BOX.z);
+    settle();
     roll.gun = null;
+    roll.fly = 0;
   });
 }

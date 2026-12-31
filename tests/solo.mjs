@@ -418,7 +418,7 @@ const powers = await R(() => {
   }
   return o;
 });
-t.ok('all six power ups can be picked up', Object.values(powers).length === 6 && Object.values(powers).every(Boolean), powers);
+t.ok('all twelve power ups can be picked up', Object.values(powers).length === 12 && Object.values(powers).every(Boolean), powers);
 
 /* the dodge route */
 const dodge = await R(async () => {
@@ -435,6 +435,21 @@ const dodge = await R(async () => {
     takePart(0);
   }
   o.found = partsLeft() === 0;
+  /* nobody can build it without the drawing from the man across the street */
+  p.x = RIG.x;
+  p.z = RIG.z + 0.5;
+  useRig(0);
+  o.needsPlan = !rigDone;
+  manDraw(0.1);
+  buildGrid();
+  DOORS.forEach((d, i) => d.area === 0 && openDoor(i));
+  flow([{ x: 0, z: 7 }]);
+  o.canReachHim = pathAt(-2.3, -47.6) >= 0;
+  p.x = -2.3;
+  p.z = -47.4;
+  o.sees = manNear(p) === 'man';
+  useMan(0);
+  o.plan = quest.bp === 1;
   p.x = RIG.x;
   p.z = RIG.z + 0.5;
   useRig(0);
@@ -457,7 +472,104 @@ const dodge = await R(async () => {
   o.woods = area === 2;
   return o;
 });
-t.ok('dodge: five parts, teleporter, truck locked, gun cases, travel', Object.values(dodge).every(Boolean), dodge);
+t.ok('dodge: five parts, the man in the bedroom, teleporter, truck locked, gun cases, travel', Object.values(dodge).every(Boolean), dodge);
+
+/* rounds, the box, lanterns, kegs, crawlers, the waking gate */
+const night = await R(() => {
+  const o = {},
+    p = P[0],
+    clear = () => {
+      for (const k of [...Z.keys()]) dropZombie(k);
+    },
+    one = (id, x, z, kind) => {
+      const q = addZombie(id, kind || 0);
+      Object.assign(q, { x, z, tx: x, tz: z, hp: 5000, full: 5000, speed: 0.01 });
+      return q;
+    };
+  setTrip(0);
+  over = false;
+  p.down = p.dead = false;
+  p.god = true;
+  setArea(0);
+  clear();
+  Object.assign(p, { x: 0, y: 0, z: -14, hp: 100 });
+  flow([p]);
+  startRound(6);
+  o.smokeRound = extra.sp === 1 && toSpawn >= 6;
+  for (let i = 0; i < 40 && !Z.size; i++) spawnZombie();
+  o.smokers = [...Z.values()].every(q => q.kind === SMOKER) && Z.size > 0;
+  setToSpawn(0);
+  drops = [];
+  for (const q of [...Z.values()]) hitZ(q, 1e9, p, 10);
+  o.maxAmmo = drops.some(d => d.t === 'ammo') && !extra.sp;
+  startRound(7);
+  o.usual = !extra.sp;
+  setToSpawn(0);
+  drops = [];
+  clear();
+  /* the box leaves now and then, takes its wall along and gives the points back */
+  for (const k in pw) pw[k] = 0;
+  const from = { ...BOX };
+  p.points = 1e6;
+  let id = null,
+    paid = 0;
+  p.x = BOX.x;
+  p.z = BOX.z + 1;
+  for (let i = 0; i < 200 && id !== 'doll'; i++) {
+    paid = p.points;
+    id = buyBox(0, []);
+  }
+  o.doll = id === 'doll' && p.points === paid;
+  startRoll('doll', 0);
+  for (let i = 0; i < 260; i++) rollTick(0.05);
+  o.boxMoved =
+    Math.hypot(BOX.x - from.x, BOX.z - from.z) > 5 && AREAS[0].walls.some(w => Math.abs((w.x0 + w.x1) / 2 - BOX.x) < 0.01 && w.h === 0.75);
+  boxAt([0, 0, 0, 0]);
+  /* a lantern lights everybody around */
+  const l = [one(71e4, 0, -16), one(71e4 + 1, 1.5, -16), one(71e4 + 2, 9, -16)];
+  wonderEnd({ k: 'lantern', p: new THREE.Vector3(0, 0.2, -16), by: 0, up: 1 });
+  o.lantern = l[0].burn > 0 && l[1].burn > 0 && !l[2].burn && l[0].hp < 5000;
+  clear();
+  /* crawlers only come from blasts, at half health */
+  let cr = 0;
+  for (let i = 0; i < 300; i++) {
+    const q = one(72e4 + i, 0, -16);
+    hitZ(q, 1, p, 0, false, i % 2 ? 'blast' : '');
+    if (q.kind === CRAWLER) {
+      cr++;
+      if (!(i % 2) || q.hp > 2500) cr = -1e9;
+    }
+    dropZombie(q.id);
+  }
+  o.crawlers = cr > 8 && cr < 45;
+  /* powder kegs take the neighbours along */
+  extra.m = ['keg'];
+  const a = one(73e4, 0, -16),
+    b = one(73e4 + 1, 1.5, -16);
+  hitZ(a, 1e9, p, 0);
+  kegTick(0.3);
+  o.keg = b.hp < 5000;
+  extra.m = [];
+  clear();
+  /* the dead push the gate back */
+  setArea(1);
+  quest.open = 0;
+  quest.wake = 30;
+  Object.assign(p, { x: 0, y: 0, z: -36 });
+  const g = one(74e4, GATE[0], GATE[1] + 2.2);
+  g.speed = 1;
+  for (let i = 0; i < 60; i++) hostStep(0.05);
+  o.gate = quest.wake < 33 && quest.wake > 0;
+  quest.wake = 0;
+  clear();
+  setToSpawn(0);
+  setBetween(1e9);
+  drops = [];
+  setArea(0);
+  round = 1;
+  return o;
+});
+t.ok('smoke rounds, the box moves, lanterns, crawlers, kegs, the waking gate', Object.values(night).every(Boolean), night);
 
 /* throwing, knife, shield */
 const arms = await R(async () => {
@@ -907,7 +1019,7 @@ const park = await R(() => {
   for (const k of [...Z.keys()]) dropZombie(k);
   /* Mister Grin uses everything he has */
   fun.s = 1;
-  fun.w = 3;
+  fun.w = 5;
   showNow.n = 0;
   showNow.t = 0.01;
   [p.x, p.z] = [-44, 27];

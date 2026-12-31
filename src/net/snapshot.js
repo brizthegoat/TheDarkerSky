@@ -22,6 +22,7 @@ import {
   pw,
   quest,
   rigDone,
+  roll,
   round,
   toSpawn,
   runId,
@@ -99,9 +100,10 @@ export function snapshot() {
       z.kind,
     ]),
     ts: toSpawn,
+    bx: roll.at,
     b: AREAS[area].entries.map(e => e.boards).join(''),
     dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left)]),
-    pw: [r2(pw.double), r2(pw.insta), r2(pw.sale)],
+    pw: Object.values(pw).map(r2),
     doors: DOORS.map(d => (d.open ? 1 : 0)),
   };
 }

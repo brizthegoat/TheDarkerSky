@@ -4,7 +4,7 @@ import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { pad } from '../core/input.js';
 import { clamp } from '../core/math.js';
-import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_ } from '../core/state.js';
+import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw } from '../core/state.js';
 import { VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
 import { send } from '../net/send.js';
@@ -48,7 +48,7 @@ export function update(dt) {
   mv.sprint = wantRun && !mv.tired;
   if (mv.sprint && mv.dive <= 0 && mv.slide <= 0) {
     if (mv.cool <= 0) mv.stance = 0;
-    spend((has(VAPE) ? 5 : 14) * dt);
+    if (!(pw.rush > 0)) spend((has(VAPE) ? 5 : 14) * dt);
   }
   mv.rest -= dt;
   if (mv.rest <= 0) mv.stam = Math.min(100, mv.stam + (has(VAPE) ? 55 : 30) * dt);

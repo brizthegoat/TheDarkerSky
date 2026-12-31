@@ -5,7 +5,7 @@ import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { sr } from '../core/rng.js';
 import { gunS, mv } from '../core/state.js';
-import { dirt, spray } from './effects.js';
+import { dirt, sparkRing, spray } from './effects.js';
 import { canvasTex } from './textures.js';
 import { mistTex } from '../world/props.js';
 
@@ -82,6 +82,20 @@ export function boom(at) {
   blue ? S.wisp(at.x, at.z) : S.alien(at.x, at.z);
 }
 
+/* special ammo going off, seen by everybody. c: 1 fire, 2 frost, 3 lightning, 4 sickness, 5 smoke */
+const BURST = [0, 0xff3c06, 0x6fc4ff, 0x9a7aff, 0x4fa010, 0x70736c];
+export function elBurst(x, y, z, r, c) {
+  if (c === 3) sparkRing(x, y, z, r);
+  const n = Math.min(26, 4 + r * 5),
+    at = new THREE.Vector3();
+  for (let i = 0; i < n && bits.length < 120; i++) {
+    const a = rnd(0, TAU),
+      d = Math.sqrt(Math.random()) * r;
+    at.set(x + Math.cos(a) * d, y + rnd(0.1, c === 5 ? 1.8 : 1), z + Math.sin(a) * d);
+    const b = addBit(at, mistTex, c !== 4 && c !== 5, BURST[c], rnd(0, 6), rnd(0.4, c === 5 ? 1.5 : 0.9), rnd(0.35, 0.8) + r * 0.13, 0);
+    b.v.set(Math.cos(a) * r * 0.25, rnd(0.3, c === 1 ? 2.2 : 0.9), Math.sin(a) * r * 0.25);
+  }
+}
 /* filled in by bootExplosions */
 export let boomTex;
 

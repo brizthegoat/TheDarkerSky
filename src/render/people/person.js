@@ -413,6 +413,7 @@ function zombieBody(c) {
   const m = new THREE.SkinnedMesh(b.geo, b.mats);
   m.castShadow = true;
   root.add(m);
+  c.plates = m;
   m.updateWorldMatrix(false, false);
   m.bind(new THREE.Skeleton(bones, boneInv), m.matrixWorld);
   c.body.traverse(o => {

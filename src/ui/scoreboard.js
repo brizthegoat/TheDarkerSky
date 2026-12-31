@@ -186,7 +186,7 @@ export function boardTick() {
   };
   /* only what belongs to the map you are on */
   const have = (list, i) => list.some(w => w.i === i && w.got);
-  if (area === 0 && draft === 2 && !rigDone) PARTS.forEach((q, i) => add(i, q.name, have(parts, i)));
+  if (area === 0 && draft && !rigDone) PARTS.forEach((q, i) => add(i, q.name, have(parts, i)));
   if (area === 2) WPARTS.forEach((q, i) => add(8 + i, q.name, have(quest.w, i)));
   if (area === 1) KEYSTONES.forEach((n, i) => add(5 + i, n, quest.st[i] === 2));
   if (area === 3) add(11, fun.t.filter(Boolean).length + ' of 7 tickets', fun.t.every(Boolean));

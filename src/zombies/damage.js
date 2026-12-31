@@ -1,11 +1,14 @@
 /* Everything that hurts a zombie ends up here */
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
-import { rnd } from '../core/math.js';
-import { P, Z, dropLeft, isHost, me, pw, round, setDropLeft, hasMod } from '../core/state.js';
+import { THREE } from '../core/lib.js';
+import { r2, rnd } from '../core/math.js';
+import { elBurst, fireball } from '../render/explosions.js';
+import { tellAll } from '../net/tell.js';
+import { P, Z, dropLeft, isHost, me, pw, round, quest, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, CHEW } from '../data/perks.js';
-import { BRUTE, KEEPER, NORMAL, RINGER } from '../data/zombies.js';
+import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
@@ -29,17 +32,8 @@ export function damage(pi, id, dmg, head, gun) {
   hitZ(
     z,
     (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
-      (z.kind === RINGER
-        ? gun === 'jester'
-          ? 1
-          : 0.3
-        : z.kind === KEEPER
-          ? gun === 'lamp'
-            ? 1
-            : 0.15
-          : z.kind === BRUTE && !head && dmg < 900
-            ? 0.6
-            : 1) *
+      (z.kind === RINGER ? (gun === 'jester' ? 1 : 0.3) : z.kind === KEEPER ? 0.1725 : z.kind === BRUTE && !head && dmg < 900 ? 0.6 : 1) *
+      (hasMod('fists') && z.kind < KEEPER && !G_.up ? 0.5 : 1) *
       (hasMod('heads') && !head && dmg < 900 && z.kind < KEEPER ? 0.25 : 1),
     p,
     head ? 90 : 50,
@@ -48,8 +42,26 @@ export function damage(pi, id, dmg, head, gun) {
   );
 }
 /* all damage ends up here. Brutes always leave a power up */
+function armorOff(z) {
+  quest.ar = 0;
+  z.knock = 0;
+  z.stag = 3;
+  S.roar(z.x, z.z, 3);
+  send({ t: 'roar', x: z.x, z: z.z, k: 3 });
+  tellAll('His armor cracks and falls away. Now bullets hurt him');
+}
 export function hitZ(z, dmg, p, reward, head, how) {
   if (!Z.has(z.id)) return;
+  if (z.arm > 0) {
+    /* the Gatekeeper's armor: only fire gets through it. Bullets ring off */
+    if (how !== 'fire') return S.clang(z.x, z.z);
+    z.arm -= Math.min(dmg, z.armMax * 0.17);
+    gain(p, 10);
+    if (z.arm <= 0) armorOff(z);
+    return;
+  }
+  /* without it, fire hardly bothers him. Bullets do */
+  if (z.kind === KEEPER && how === 'fire') dmg *= 0.1;
   if (z.kind >= KEEPER) dmg = Math.min(dmg, z.max * 0.09);
   /* a hit that takes a good piece of somebody stops them for a moment */
   if (z.kind < BRUTE && dmg > (z.full || 200) * 0.3 && how !== 'fire') z.stag = Math.max(z.stag || 0, 0.32);
@@ -73,6 +85,9 @@ export function hitZ(z, dmg, p, reward, head, how) {
       i === me ? scav() : send({ t: 'scav' });
     }
     if (head) p.heads = (p.heads | 0) + 1;
+    if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e3 : p.hp + 25);
+    if (head && both_('heads', 'big')) gain(p, reward);
+    if (hasMod('keg') && z.kind < KEEPER) kegs.push({ x: z.x, y: z.y || 0, z: z.z, t: 0.16, p });
     gain(p, z.kind === BRUTE ? reward + 400 : reward);
     if (z.kind === BRUTE) {
       setDropLeft(dropLeft + 1);
@@ -105,7 +120,8 @@ export function bump(pi, id, kind) {
     return;
   }
   if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
-  hitZ(z, pw.insta > 0 ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120);
+  const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
+  hitZ(z, pw.insta > 0 || fists ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120, false, fists ? 'fists' : '');
   if (!Z.has(z.id)) return;
   if (kind === 'dive') z.knock = 1.8;
   /* the butt of a gun sends them reeling */ else if (kind === 'melee' && z.kind < BRUTE) z.stag = 0.7;
@@ -114,7 +130,32 @@ export const doBump = (z, kind) => {
   if (isHost) bump(me, z.id, kind);
   else send({ t: 'bump', id: z.id, kind });
 };
+/* powder kegs go off a moment after the body falls, so a crowd goes up one after the other */
+const kegs = [];
+export function kegTick(dt) {
+  for (let i = kegs.length - 1; i >= 0; i--) {
+    const k = kegs[i];
+    if ((k.t -= dt) > 0) continue;
+    kegs.splice(i, 1);
+    const r = hasMod('crowd') ? 4.6 : 2.7;
+    fireball(new THREE.Vector3(k.x, k.y + 0.9, k.z), r * 0.8);
+    S.blast(k.x, k.z);
+    send({ t: 'boom', x: r2(k.x), y: 1, z: r2(k.z) });
+    for (const z of [...Z.values()]) if (Math.hypot(z.x - k.x, z.z - k.z) < r) hitZ(z, 170 + round * 45, k.p, 40, false, 'blast');
+  }
+}
 function slain(z) {
-  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.06 : 0.035)) addDrop(z.x, z.z);
+  /* the last of the smoke soldiers leaves a max ammo */
+  if (z.kind === SMOKER) {
+    elBurst(z.x, z.y || 0, z.z, 1.4, 5);
+    send({ t: 'spark', x: r2(z.x), y: 0, z: r2(z.z), r: 1.4, c: 5 });
+  }
+  if (extra.sp && toSpawn <= 0 && Z.size <= 1) {
+    extra.sp = 0;
+    haze.on = 0;
+    const p = P.find(q => q.on && !q.dead) || P[0];
+    if (!addDrop(z.x, z.z, 'ammo')) addDrop(p.x, p.z, 'ammo');
+  }
+  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023)) addDrop(z.x, z.z);
   removeZombie(z.id);
 }

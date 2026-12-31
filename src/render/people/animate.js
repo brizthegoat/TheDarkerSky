@@ -1,7 +1,8 @@
 /* How bodies move */
 import { placeOne, placeTrunk, play } from './motion.js';
 import { TAU, clamp, ease, q1, q2, rnd, va, vb, vc, wob } from '../../core/math.js';
-import { worldT } from '../../core/state.js';
+import { BRUTE } from '../../data/zombies.js';
+import { hasMod, worldT } from '../../core/state.js';
 
 /* which way a matrix is turned, with stretching taken out */
 function turnOf(m, q) {
@@ -75,7 +76,7 @@ export function jolt(c, x, z, dmg, head) {
   const a = c.root.rotation.y,
     side = x * Math.cos(a) - z * Math.sin(a),
     along = x * Math.sin(a) + z * Math.cos(a),
-    k = clamp(dmg / 160, 0.25, 1.6) * (c.kind >= 3 ? 0.35 : 1);
+    k = clamp(dmg / 160, 0.25, 1.6) * (c.kind >= BRUTE ? 0.35 : 1);
   c.jx = (c.jx || 0) - along * k * (head ? 2.2 : 5);
   c.jz = (c.jz || 0) + side * k * (head ? 1.5 : 3.6);
   c.jy = (c.jy || 0) + rnd(-1, 1) * k * (head ? 1.5 : 5);
@@ -177,6 +178,7 @@ export function animate(c, speed, dt, zombie, act, fingers) {
     aimLimb(c, b.lf, b.lh, 0.1 + w * 0.3, -0.24 + wob(t * 1.5, s + 1) * 0.16 + kl * 1.5 - w * 0.45 - h * 0.6, -1, wl);
     aimLimb(c, b.ra, b.rf, 0.16 - kr * 0.25, -0.3 + wob(t * 1.1, s + 3) * 0.13 + kr * 1.35 - w * 0.25 - h * 0.3, -1 + kr * 0.25, wr);
     aimLimb(c, b.rf, b.rh, -0.1 - w * 0.3, -0.16 + wob(t * 1.4, s + 5) * 0.16 + kr * 1.5 - w * 0.45 - h * 0.6, -1, wr);
+    if (b.head.scale.x === 1 && hasMod('big')) b.head.scale.setScalar(1.9);
     if (c.lost) for (const n of c.lost) c.b[n].scale.setScalar(0.01);
   } else {
     /* rifle at the ready, lower at a run, legs folded in a crouch */

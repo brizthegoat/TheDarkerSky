@@ -70,13 +70,15 @@ export const SUITS = {
     ['c2', 0, '#4f6fa8', '#a8443a', 'dots'],
     ['c3', 2, '#7a4f8c', '#b8963e', 'stripe'],
   ],
+  alive: [['alive', 0, '#5a6a58', '#4a4236', 'plaid', true]],
+  smoke: [['smoke', 0, '#34382f', '#2a2b25', 'tunic']],
   ring: [['ring', 0, '#8e1f18', '#2a2624', 'tails']],
 };
 const W = 2048,
   H = 1024,
   K = 0.75;
 const done = {};
-export function rags([name, shape, top, legs, look], skin = '#6d7159') {
+export function rags([name, shape, top, legs, look, clean], skin = '#6d7159') {
   if (done[name]) return done[name];
   const c = document.createElement('canvas');
   c.width = W * K;
@@ -129,7 +131,7 @@ export function rags([name, shape, top, legs, look], skin = '#6d7159') {
     /* dead skin */
     g.fillStyle = skin;
     g.fillRect(-W / 4, 0, W / 2, H);
-    for (let i = 0; i < 90; i++)
+    for (let i = 0; i < (clean ? 0 : 90); i++)
       soft(R() * 200 - 100, R() * 170, 10 + R() * 40, ['rgba(58,66,42,.4)', 'rgba(70,44,66,.35)', 'rgba(84,22,16,.3)'][i % 3]);
     /* trousers, a belt, a seam down the leg */
     g.fillStyle = legs;
@@ -256,6 +258,7 @@ export function rags([name, shape, top, legs, look], skin = '#6d7159') {
       }
     }
     g.restore();
+    if (clean) return;
     /* torn through to the skin */
     for (let i = 0; i < 5; i++) {
       const arm = i > 2,
