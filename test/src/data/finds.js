@@ -1,4 +1,5 @@
-/* Where things are hidden: dig spots, shovels, bears. [x, z] for one map each */
+/* Where things are hidden: dig spots, shovels, bears. [x, z] for one map each.
+   The use key asks these before parts, benches and wall guns: keep them apart. tests/finds.mjs measures it */
 export const DIGS = [
   [
     [55.3, -36.5],
@@ -55,7 +56,7 @@ export const DIGS = [
     [78, -38.6],
   ],
   [
-    [23.2, 6],
+    [20.2, 7.5],
     [-29.6, 14],
     [1.5, -49.1],
     [49, -18.9],
@@ -116,7 +117,7 @@ export const SHOVELS = [
   [
     [14.4, -3],
     [-11.4, 12.6],
-    [18.6, 41.6],
+    [19.6, 44.1],
     [-26.6, 20],
   ],
   [
@@ -215,7 +216,7 @@ export const MARKS = [
   [
     [-16.4, -12],
     [9.6, 6],
-    [20.9, 40],
+    [13.6, 40.6],
   ],
   [
     [-47.4, 9.4],
