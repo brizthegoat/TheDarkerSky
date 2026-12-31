@@ -5,7 +5,12 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | What | Chosen | To swap it |
 |---|---|---|
 | GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
-| Four players | Four coat colors by seat, no abilities | `COATS` in `player/avatars.js` |
+| Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
+| Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
+| Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |
+| Recoil | One and a half times what it was, about half settles by itself | `KICK`, `SETTLES` in `player/feel.js`, `sway` in `ROLES`, `data/guns.js` |
+| What guns are for | Small ones weaker far away, heavy bullets stop, machine guns go through two | `ROLES` in `data/guns.js` |
+| What the workshop changes | 21 guns get something of their own | `TRICKS` in `data/upgrades.js` |
 | Losing the connection | The game tries to get back in by itself for a minute, and you keep points and perks | `lost` in `net/connection.js` |
 | Soul steps | Only the heart of the organ keeps souls | `JARS` in `data/extras.js`, `needs` in `quests/builds.js` |
 | Times and places of the new steps | Trees 26 s, cabin 60 s, organ 3, 4 and 5 notes | `data/finds.js` |

@@ -82,6 +82,7 @@ import { BUILDS, useBuild } from '../quests/builds.js';
 import { manNear, useMan } from '../quests/hideout.js';
 import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
+import { cleanLook } from '../ui/looks.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
@@ -171,12 +172,14 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'name') {
     p.name = cleanName(d.n);
     p.id = String(d.id || '').slice(0, 40);
+    p.look = cleanLook(d.l);
     if (welcome(p)) {
       sendTo(pi, { t: 'kit', k: p.kit, p: p.perks });
       sendTo(pi, { t: 'say', m: 'Welcome back. You still have your guns, perks and points' });
     }
     p.hp = maxHp(p);
-  } else if (d.t === 'box') {
+  } else if (d.t === 'look') p.look = cleanLook(d.l);
+  else if (d.t === 'box') {
     const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
     if (id) {
       startRoll(id, pi);

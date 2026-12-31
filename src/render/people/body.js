@@ -7,6 +7,8 @@ import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
+import { SOLDIERS } from '../../data/soldiers.js';
+import { dressUp, headgear, paint, skinOf } from './soldiers.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
 
 /* ---------- characters: one rigged soldier model, rotted for the zombies ---------- */
@@ -51,7 +53,10 @@ function trimHead(g) {
 const gearSet = {};
 /* shape: which of the ordinary bodies to dress. Without one it is the soldier himself */
 function buildBody(kind, shape = -1) {
-  const id = shape < 0 ? kind : kind + shape;
+  /* for players the shape is their seat */
+  const seat = shape;
+  if (kind === 'man') shape = SOLDIERS[seat].shape;
+  const id = kind === 'man' ? kind + seat : shape < 0 ? kind : kind + shape;
   if (gearSet[id]) return gearSet[id];
   const sc = soldier.scene;
   sc.updateMatrixWorld(true);
@@ -151,6 +156,48 @@ function buildBody(kind, shape = -1) {
     D = new THREE.SphereGeometry(1, 26, 12, 0, TAU, 0, 1.66),
     T = new THREE.TorusGeometry(1, 0.1, 8, 30),
     X = low ? new THREE.BoxGeometry(1, 1, 1) : new THREE.RoundedBoxGeometry(1, 1, 1, 3, 0.2);
+  /* a player: the plain body, his face, and three batches of gear: cut from his uniform, canvas, and hard things */
+  function soldierBody(n) {
+    const gear = dressUp(n, man, name => sk.bones.findIndex(b => b.name === 'mixamorig' + name)),
+      col = new Array(pos.length).fill(1),
+      lists = [[], [], []],
+      c = new THREE.Color(),
+      base = pos.length / 3,
+      headEnd = idx.length;
+    const on = (o, bi) => (kit, color, geo, x, y, z, sx, sy, sz, rx, ry, rz) => {
+      const from = pos.length / 3,
+        was = idx.length;
+      add(geo, at(o, x, y, z, sx, sy, sz, rx, ry, rz), bi);
+      c.set(color).convertSRGBToLinear();
+      for (let i = from; i < pos.length / 3; i++) {
+        col.push(c.r, c.g, c.b);
+        /* a cover for the helmet is cut from the plain piece of cloth beside the doll's legs */
+        if (kit === 0) [uv[i * 2], uv[i * 2 + 1]] = gear.cut(uv[i * 2], uv[i * 2 + 1]);
+      }
+      lists[kit].push(...idx.splice(was));
+    };
+    for (const k of ['pos', 'nor', 'uv', 'si', 'sw']) for (const q of gear[k]) ({ pos, nor, uv, si, sw })[k].push(q);
+    for (const q of gear.col) col.push(q);
+    gear.idx.forEach((l, i) => l.forEach(q => lists[i].push(q + base)));
+    headgear(n, on(mid, hi), on(hb, pi));
+    const bodyN = groups[0][1],
+      skin = [],
+      all = [];
+    for (let i = 0; i < bodyN; i += 3)
+      if (![0, 1, 2].every(k => gear.hidden.has(idx[i + k]))) skin.push(idx[i], idx[i + 1], idx[i + 2]);
+    all.push(...skin, ...lists[0], ...idx.slice(bodyN, headEnd), ...lists[1], ...lists[2]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    g.setIndex(all);
+    let s = 0;
+    [skin.length + lists[0].length, headEnd - bodyN, lists[1].length, lists[2].length].forEach((n, i) => (g.addGroup(s, n, i), (s += n)));
+    return g;
+  }
   if (kind === 'plain') {
     /* a knitted hat, eyes, a scarf */
     mark(() => {
@@ -279,35 +326,7 @@ function buildBody(kind, shape = -1) {
         add(U, at(mid, 0, -0.034, -0.14, 0.024), hi);
         add(U, at(mid, 0, -0.078, -0.112, 0.045, 0.013, 0.012), hi);
       });
-  } else {
-    mark(() => {
-      /* combat helmet, chin strap, headset */ add(D, at(mid, 0, 0.036, 0.008, 0.12, 0.122, 0.146), hi);
-      add(T, at(mid, 0, 0.026, 0.006, 0.121, 0.147, 0.06, Math.PI / 2), hi);
-      add(X, at(mid, 0, 0.085, -0.13, 0.05, 0.035, 0.02, -0.35), hi);
-      for (const s of [-1, 1]) {
-        add(X, at(mid, s * 0.119, 0.03, 0.005, 0.012, 0.03, 0.09), hi);
-        add(X, at(mid, s * 0.095, -0.055, -0.03, 0.006, 0.12, 0.014, 0.35, 0, s * -0.12), hi);
-      }
-      add(X, at(mid, 0, -0.118, -0.075, 0.055, 0.012, 0.022), hi);
-      add(X, at(cb, 0, 0.0, 0.17, 0.3, 0.4, 0.15), pi);
-      add(X, at(cb, 0, -0.19, 0.18, 0.26, 0.13, 0.13), pi);
-      for (const s of [-1, 1]) add(X, at(cb, s * 0.165, -0.05, 0.17, 0.07, 0.2, 0.11), pi);
-    });
-    mark(() => {
-      /* goggles, ear cups, radio, straps */ add(U, at(mid, -0.045, -0.004, -0.09, 0.043, 0.032, 0.03), hi);
-      add(U, at(mid, 0.045, -0.004, -0.09, 0.043, 0.032, 0.03), hi);
-      add(X, at(mid, 0, -0.002, -0.1, 0.13, 0.03, 0.022), hi);
-      add(T, at(mid, 0, -0.002, 0.0, 0.102, 0.118, 0.09, Math.PI / 2), hi);
-      for (const s of [-1, 1]) {
-        add(U, at(mid, s * 0.105, -0.02, 0.012, 0.022, 0.038, 0.032), hi);
-        add(X, at(cb, s * 0.1, 0.13, 0.02, 0.045, 0.02, 0.3, 0.1), pi);
-      }
-      add(X, at(mid, 0.085, -0.075, -0.055, 0.008, 0.008, 0.09, 0, 0.5), hi);
-      add(U, at(mid, 0.05, -0.085, -0.098, 0.009), hi);
-      add(X, at(cb, -0.12, 0.13, 0.14, 0.045, 0.1, 0.035), pi);
-      add(new THREE.CylinderGeometry(0.004, 0.004, 0.32, 6), at(cb, -0.12, 0.32, 0.14, 1), pi);
-    });
-  }
+  } else if (kind === 'man') return (gearSet[id] = soldierBody(seat));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -445,7 +464,8 @@ const apronM = () =>
     }),
   }));
 const faceSet = {};
-export function face(name, rot) {
+/* rot: how a dead one looks. skin: the color of a living one, light enough to multiply with */
+export function face(name, rot, skin) {
   if (faceSet[name]) return faceSet[name];
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
@@ -495,7 +515,7 @@ export function face(name, rot) {
     }
   } else {
     g.globalCompositeOperation = 'multiply';
-    g.fillStyle = name === 'p1' ? '#d9b498' : '#efd9c8';
+    g.fillStyle = skin ? '#' + new THREE.Color(skin).lerp(new THREE.Color('#ffffff'), 0.35).getHexString() : '#efd9c8';
     g.fillRect(0, 0, 1024, 1024);
   }
   g.globalCompositeOperation = 'source-over';
@@ -510,7 +530,7 @@ export function outfit(c, id) {
   let geo, mats;
   if (c.zombie === 'man') {
     geo = buildBody('plain', 0);
-    mats = [rags(SUITS.alive[0], '#b58d70'), face('p0'), kitM];
+    mats = [rags(SUITS.alive[0], '#b58d70'), face('plain'), kitM];
   } else if (c.zombie && c.kind === BRUTE) {
     geo = buildBody('brute', 1);
     mats = [rags(SUITS.war[2]), face('z1', ROT[1]), glowEye, extraM, fatM2(), apronM()];
@@ -527,8 +547,9 @@ export function outfit(c, id) {
     geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
     mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
-    geo = buildBody('man');
-    mats = [cloth('p' + id, id ? '#8f7a58' : '#6f7a5c', 8, 0), face('p' + id), helmM, kitM];
+    const [suit, canvas, hard] = paint(c.seat | 0);
+    geo = buildBody('man', c.seat | 0);
+    mats = [suit, face('p' + (c.seat | 0), null, skinOf(c.seat | 0)), canvas, hard];
   }
   return [geo, mats];
 }
@@ -538,6 +559,13 @@ export function strip(c) {
   c.bare = true;
   c.plates.visible = false;
   wear(c, 0);
+}
+/* another of the four soldiers */
+export function redress(c, n) {
+  if (!c.skin) return;
+  c.seat = n;
+  c.skin.parent.remove(c.skin);
+  wear(c);
 }
 export function wear(c, id) {
   let o = null;
@@ -561,7 +589,7 @@ export function wear(c, id) {
 export let warmed = 0;
 export function warmUp() {
   const jobs = [
-    () => buildBody('man'),
+    ...[0, 1, 2, 3].flatMap(n => [() => buildBody('man', n), () => paint(n)[0], () => face('p' + n, null, skinOf(n))]),
     ...[0, 1, 2].flatMap(n => ['zed', 'zedh', 'clown'].map(k => () => buildBody(k, n))),
     () => buildBody('brute', 1),
     () => buildBody('mask', 0),

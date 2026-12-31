@@ -301,6 +301,30 @@ button.big:hover {
   padding: 3px 0 3px 10px;
   border-left: 3px solid #7fae6a;
 }
+#crew small {
+  display: block;
+  color: var(--fog);
+  font-size: 13px;
+}
+#looks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#looks button {
+  padding: 4px 4px 6px;
+  font-size: 14px;
+  border: 2px solid transparent;
+}
+#looks button[aria-pressed='true'] {
+  border-color: var(--ember);
+}
+#looks i {
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 5px;
+  background: url(../assets/looks.jpg) 0 0 / 400% 100%;
+}
 #crew .open {
   color: var(--fog);
   border-color: var(--line);

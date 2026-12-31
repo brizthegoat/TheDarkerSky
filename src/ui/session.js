@@ -5,6 +5,7 @@ import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
 import { respawn } from '../player/players.js';
 import { showPage } from './lobby.js';
+import { myLook } from './looks.js';
 
 export function status(t) {
   $('status').textContent = t;
@@ -30,6 +31,7 @@ export function plan() {
 export function begin(i) {
   setMe(i);
   P[i].name = myName();
+  P[i].look = myLook();
   try {
     localStorage.setItem('dn-name', P[i].name);
   } catch (e) {}

@@ -204,6 +204,24 @@ t.ok(
   (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) &&
     (await until(G, () => !$('boss').hidden && $('bossname').textContent.startsWith('The Gatekeeper'))),
 );
+const wear_ = await G(() => ({ arm: quest.ar, plates: [...Z.values()].find(z => z.kind === KEEPER).c.iron.filter(q => !q.off).length }));
+await H(() => {
+  const k = [...Z.values()].find(z => z.kind === KEEPER);
+  k.rise = 0;
+  for (let i = 0; i < 12; i++) lampHit(k, { up: 1, by: 0 }, 1);
+});
+t.ok(
+  'the Lamplighter burns the armor off bit by bit, and a friend sees the flames and the plates go',
+  await until(
+    G,
+    () => {
+      const k = [...Z.values()].find(z => z.kind === KEEPER);
+      return k && k.lit && quest.ar > 0 && quest.ar < 0.67 && k.c.stage === 1 && k.c.iron.some(q => q.off) && k.c.iron.some(q => !q.off);
+    },
+    6000,
+  ),
+  [wear_, await G(() => quest.ar)],
+);
 t.ok(
   'his armor: only fire gets through, and bullets hurt him once it is gone',
   await H(() => {
@@ -212,7 +230,7 @@ t.ok(
       h = k.hp;
     damage(0, k.id, 1000, false, 'pistol');
     const rings = k.arm === a && k.hp === h;
-    for (let i = 0; i < 30 && k.arm > 0; i++) hitZ(k, 1000, P[0], 0, false, 'fire');
+    for (let i = 0; i < 40 && k.arm > 0; i++) lampHit(k, { up: 1, by: 0 }, 1);
     const off = k.arm <= 0 && k.hp === h && quest.ar === 0;
     damage(0, k.id, 1000, false, 'pistol');
     return rings && off && k.hp < h - 100;

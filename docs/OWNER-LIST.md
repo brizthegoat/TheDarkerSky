@@ -139,6 +139,24 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] M5 Home: stairs less wide and steep, a turn, or attic ladders. Houses flow better inside, without moving much, and nothing you buy or find breaks (0.40)
 - [x] M6 Woods: hills flatter and natural, not a huge one in the path (0.40)
 
+## N. Asked on December 31, 11:34 (0.41)
+- [x] N1 Hills on every map normal and natural (front and Funland; woods and home were 0.40)
+- [x] N2 Better player models: quality soldiers, close to how it was
+- [x] N3 First boss: the armor takes a while, the Lamplighter's flames burn it off, afterwards the Lamplighter does nothing to him
+
+## O. His answers on December 31, 11:44
+- [x] O1 Everybody picks a soldier in the lobby (0.41)
+- [x] O2 Recoil a bit stronger, climbing and with its patterns (0.41)
+- [x] O3 Guns feel different, each has a reason. Workshop changes what some do: more bullets per burst, tighter or wider shot (0.41)
+- [ ] O4 Achievements you unlock over time, some of them secret, saved in the browser. They unlock gun camos
+- [ ] O5 A page in the menu to customize every gun: camos unlocked for each gun separately
+- [ ] O6 A bit of design work on how the guns look (goes with O5)
+- [ ] O7 Melee weapons: frying pan and trench shovel
+- [ ] O8 Next big thing before the town: polish the four maps we have
+- [ ] O9 For the town (E): strongman you free from jail, hedge maze, mine maze, saloon with a piano that plays, bank you blow open, ghost that steals points
+- [ ] O10 Town name: he wants other suggestions than Perdition
+- Difficulty: he has not played enough to say
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)

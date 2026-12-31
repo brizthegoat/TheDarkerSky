@@ -694,6 +694,32 @@ const hands = await R(() => {
   step(60);
   o.kick = top > from + 0.02 && p.pitch < top;
   p.pitch = 0;
+  /* guns are not all the same: near and far, what stops them, and what the workshop changes */
+  o.reach = reach(GUNS.smg, 5) === 1 && reach(GUNS.smg, 40) === 0.5 && reach(GUNS.rifle, 80) === 1;
+  z = dummy(73e4 + 1, 6);
+  damage(0, z.id, 1, false, 'warden');
+  const held = z.stag > 0;
+  z.stag = 0;
+  damage(0, z.id, 1, false, 'warden');
+  o.stop = held && z.stag === 0;
+  dropZombie(z.id);
+  o.tricks_ =
+    [0, 1, 2, 3].map(u => gunAt('triad', u).burst).join() === '3,4,5,6' &&
+    gunAt('pistol', 1).burst === 3 &&
+    gunAt('shotgun', 3).spread < GUNS.shotgun.spread * 0.6 &&
+    gunAt('double', 3).spread > GUNS.double.spread * 1.3 &&
+    gunAt('revolver', 1).auto;
+  /* the burst really leaves the barrel, through the trigger */
+  slots = [ammo('triad', 3)];
+  equip(0);
+  step(40);
+  const full = gunS.mag;
+  keys.fire = true;
+  step(2);
+  keys.fire = false;
+  step(60);
+  o.burst = full - gunS.mag === 6;
+  p.pitch = 0;
   const e = AREAS[0].entries.findIndex(e => e.boards > 0);
   AREAS[0].entries[e].boards = 2;
   step(60);
@@ -1072,6 +1098,41 @@ const teeth = await R(() => {
     }
   }
   o.tricks = seen.size === 5;
+  /* his armor against the real Lamplighter, thrown from a few steps away */
+  {
+    for (const k of [...Z.keys()]) if (k !== 9006) dropZombie(k);
+    thrown.length = 0;
+    quest.boss = 1;
+    quest.ar = 1;
+    Object.assign(z, { hp: 1e4, max: 1e4, arm: 5500, armMax: 5500, burn: 0, oil: 0, coat: 0, move: null, x: 36, z: -30 });
+    const lamp = () => launch({ k: 'lantern', up: 0, x: z.x, y: 1.6, z: z.z + 4, vx: 0, vy: 0, vz: -27, by: 0 });
+    damage(0, z.id, 5000, true, 'rifle');
+    const rings = z.arm === 5500 && z.hp === 1e4;
+    let shots = 0,
+      secs = 0;
+    for (; z.arm > 0 && secs < 60; secs += 0.05) {
+      if (secs >= shots * 0.8) (lamp(), shots++);
+      thrownTick(0.05);
+      wonderTick(0.05);
+      if (z.arm > 0) oilTick(z, 0.05);
+    }
+    const kept = z.hp === 1e4;
+    for (let i = 0; i < 200; i++) {
+      if (i % 20 === 0) lamp();
+      thrownTick(0.05);
+      wonderTick(0.05);
+    }
+    const lampNothing = z.hp === 1e4 && !(z.burn > 0) && !(z.oil > 0);
+    damage(0, z.id, 1000, false, 'pistol');
+    const o_ = addZombie(9007, 0);
+    Object.assign(o_, { x: z.x + 1.5, z: z.z, y: 0, rise: 0, hp: 200, full: 200 });
+    lamp();
+    for (let i = 0; i < 20; i++) (thrownTick(0.05), wonderTick(0.05));
+    o.lampSays = [rings, kept, lampNothing, z.hp < 1e4, !Z.has(9007), shots >= 10 && shots <= 22, secs > 7 && secs < 20, shots, +secs.toFixed(1)];
+    o.lamp = o.lampSays.every(Boolean);
+    quest.boss = 2;
+    quest.ar = 0;
+  }
   /* the box lets go of what you do not want */
   setArea(0);
   fresh(BOX.x, BOX.z + 1.4);

@@ -56,32 +56,33 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 29. `bootDraft` (`quests/draft.js`)
 30. `bootMainquest` (`quests/mainquest.js`)
 31. `bootMenus` (`ui/menus.js`)
-32. `bootGunskin` (`player/gunskin.js`)
-33. `bootWorkshop` (`economy/workshop.js`)
-34. `bootLeaderboard` (`ui/leaderboard.js`)
-35. `bootOak` (`quests/oldoak.js`)
-36. `bootBuilds` (`quests/builds.js`)
-37. `bootShield` (`player/shield.js`)
-38. `bootSouls` (`quests/souls.js`)
-39. `bootTraps` (`quests/traps.js`)
-40. `bootBank` (`economy/bank.js`)
-41. `bootStation9` (`quests/station9.js`)
-42. `bootFunland` (`quests/funland.js`)
-43. `bootFair` (`quests/fair.js`)
-44. `bootShow` (`quests/show.js`)
-45. `bootRinger` (`quests/ringer.js`)
-46. `bootHud` (`ui/hud.js`)
-47. `bootMarkers` (`ui/markers.js`)
-48. `bootSettings` (`ui/settings.js`)
-49. `bootModmenu` (`ui/modmenu.js`)
-50. `bootConfig` (`core/config.js`)
-51. `bootInput` (`core/input.js`)
-52. `bootPerkitems` (`player/perkitems.js`)
-53. `bootContact` (`render/contact.js`)
-54. `bootPost` (`render/post.js`)
-55. `bootQuality` (`render/quality.js`)
-56. `bootLoop` (`core/loop.js`)
-57. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+32. `bootLooks` (`ui/looks.js`)
+33. `bootGunskin` (`player/gunskin.js`)
+34. `bootWorkshop` (`economy/workshop.js`)
+35. `bootLeaderboard` (`ui/leaderboard.js`)
+36. `bootOak` (`quests/oldoak.js`)
+37. `bootBuilds` (`quests/builds.js`)
+38. `bootShield` (`player/shield.js`)
+39. `bootSouls` (`quests/souls.js`)
+40. `bootTraps` (`quests/traps.js`)
+41. `bootBank` (`economy/bank.js`)
+42. `bootStation9` (`quests/station9.js`)
+43. `bootFunland` (`quests/funland.js`)
+44. `bootFair` (`quests/fair.js`)
+45. `bootShow` (`quests/show.js`)
+46. `bootRinger` (`quests/ringer.js`)
+47. `bootHud` (`ui/hud.js`)
+48. `bootMarkers` (`ui/markers.js`)
+49. `bootSettings` (`ui/settings.js`)
+50. `bootModmenu` (`ui/modmenu.js`)
+51. `bootConfig` (`core/config.js`)
+52. `bootInput` (`core/input.js`)
+53. `bootPerkitems` (`player/perkitems.js`)
+54. `bootContact` (`render/contact.js`)
+55. `bootPost` (`render/post.js`)
+56. `bootQuality` (`render/quality.js`)
+57. `bootLoop` (`core/loop.js`)
+58. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -245,6 +246,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `song` | The three bears were found | `quests/bears.js` |
 | `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
 | `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
+| `look:picked` | You picked another soldier | `ui/looks.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
@@ -259,7 +261,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 - **Host to one guest:** `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
@@ -419,12 +421,14 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `body.js` The real bodies: head scan, clothes, wounds
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
+- `soldiers.js` Clothes and gear of the four soldiers. Who they are is in `data/soldiers.js`
 
 **`src/ui/`**
 
 - `gunart.js` The picture of your gun by the ammo: the real model seen from the side, drawn once and kept
 - `hud.js` Everything on screen while you play
 - `leaderboard.js` Best runs, saved in this browser
+- `looks.js` Which of the four soldiers you are. The pictures come from `tools/looks.mjs`
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens
 - `markers.js` Friend and ping markers over the game
@@ -477,5 +481,6 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `elements.js` Special ammo from the field workshop
 - `entry.js` Windows, holes, trees and cars: getting in
 - `host.js` The host's step: rounds, chasing, hitting, reviving
+- `plates.js` The Gatekeeper's armor: lamp oil, glowing plates, and how they come off
 - `spawner.js` Rounds: how many, what kind, where from
 - `zombies.js` Adding and removing zombies

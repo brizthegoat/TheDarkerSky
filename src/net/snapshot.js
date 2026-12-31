@@ -95,6 +95,7 @@ export function snapshot() {
       downs: p.downs | 0,
       revs: p.revs | 0,
       name: p.name,
+      look: p.look,
       shield: Math.ceil(p.shield || 0),
       sh: p.sh ? 1 : 0,
       gun: p === P[me] ? inHand() : p.gun,
@@ -109,7 +110,7 @@ export function snapshot() {
       (z.down ? 1 : 0) |
         (z.act << 1) |
         (z.web > 0 ? 8 : 0) |
-        (z.burn > 0 ? 16 : 0) |
+        (z.burn > 0 || z.oil > 0 ? 16 : 0) |
         (z.cold > 0 ? 32 : 0) |
         (z.sick ? 64 : 0) |
         (z.gone > 0 ? 128 : 0),

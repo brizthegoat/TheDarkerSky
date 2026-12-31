@@ -1,10 +1,11 @@
 # Workflow
 
-**Now (December 31, 2026, 08:45):** everything on `docs/OWNER-LIST.md` is done except E (the buried town).
+**Now (December 31, 2026, 12:30):** everything on `docs/OWNER-LIST.md` is done except O4 to O10 and E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.40** (since 0.37: lobby, film behind the menu, faster loading, coming back with your guns, quiet easter egg, new stairs and hills). All work is on branch `phase-7-list`
-- **Waiting for the owner:** he plays 0.40, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
-- **Next after that:** the buried town (E). It waits until he is happy with everything before it. The way down is built (mine station under the big top), the town is not. Its name, Perdition, is a suggestion he has not answered
+- **Live game (`main`): 0.34.** Behind the Test button: **0.41** (new soldiers to pick from, Gatekeeper's armor, recoil, guns with a purpose, flat hills). All work is on branch `phase-7-list`
+- **Next:** 0.42 is O4, O5 and O6: achievements, camos and the page to put them on guns. Then O7, then O8
+- **Waiting for the owner:** he plays 0.41, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
 - **Solved:** the co-op check "monkey bombs: three parts" failed now and then because a dig spot lay on Nutcase's helmet and took the use key. `tests/finds.mjs` now measures that no find lies on a part, bench, wall gun or perk

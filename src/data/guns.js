@@ -844,3 +844,49 @@ for (const [k, w] of Object.entries({
   jester: 0,
 }))
   Object.assign(GUNS[k], { w, wonder: true });
+/* ---------- what each one is for ----------
+   fall: up to where a bullet hits full, from where on it is spent, and what is left of it then. Without it: any distance.
+   stop: a hit holds somebody up for this many seconds, not more than once a second.
+   sway: how far the view wanders to the side while you hold the trigger, how quickly it turns round, which way it pulls */
+const ROLES = {
+  /* side arms: quick in the hand, weak far away. The big ones stop what they hit */
+  pistol: { fall: [14, 30, 0.6], sway: [0.4, 0.7, 0] },
+  revolver: { stop: 0.45, sway: [0.5, 1.1, 0.3] },
+  mauler: { stop: 0.4, sway: [0.6, 1.3, -0.3] },
+  paymaster: { stop: 0.5, sway: [0.7, 1, 0.2] },
+  hornet: { rate: 0.046, fall: [8, 20, 0.4], sway: [1.3, 1.5, 0.35] },
+  bantam: { fall: [10, 24, 0.5], sway: [0.9, 1.3, -0.3] },
+  /* close quarters: you run with them, and they are nothing across a field */
+  smg: { rate: 0.062, move: 1.08, fall: [10, 26, 0.5], sway: [0.9, 1.1, 0.25] },
+  nightjar: { fall: [18, 36, 0.7], sway: [0.35, 0.6, 0] },
+  dockside: { fall: [12, 30, 0.6], stop: 0.15, sway: [1, 0.45, -0.3] },
+  grease: { body: 74, head: 150, fall: [14, 32, 0.6], stop: 0.25, sway: [0.5, 0.5, 0.2] },
+  /* rifles: one all-rounder, one light, one steady, one that pulls hard, and the slow ones that hit like a truck */
+  rifle: { body: 52, head: 122, sway: [0.8, 0.9, 0.2] },
+  viper: { body: 38, head: 100, move: 1.05, sway: [1.1, 1.3, -0.25] },
+  bulldog: { body: 50, head: 135, sway: [0.3, 0.6, 0.1] },
+  harrow: { body: 72, head: 165, kick: 0.017, sway: [0.6, 0.4, 0.45] },
+  warden: { body: 108, head: 245, rate: 0.165, kick: 0.031, stop: 0.3, sway: [0.6, 1.2, 0.3] },
+  tallow: { body: 118, head: 330, rate: 0.17, stop: 0.2, sway: [0.4, 1.4, -0.2] },
+  triad: { sway: [0.25, 2, 0.15] },
+  garrison: { body: 138, head: 380, sway: [0.5, 1.2, 0.2] },
+  rivet: { stop: 0.35, fall: [16, 34, 0.7], sway: [0.4, 0.8, 0] },
+  /* one careful shot: heads count for more here than anywhere */
+  cattleman: { stop: 0.4, sway: [0.5, 1, 0.3] },
+  whitlock: { head: 1300, sway: [0.4, 1, 0.2] },
+  testament: { sway: [0.5, 1.2, -0.2] },
+  /* machine guns go through two, and the slow one through three */
+  lmg: { pierce: 2, sway: [1.1, 0.35, 0.2] },
+  buzzcut: { fall: [16, 40, 0.65], sway: [1.4, 0.6, -0.2] },
+  ironside: { pierce: 3, stop: 0.2, sway: [0.7, 0.3, 0.3] },
+  thresher: { pierce: 2, sway: [1, 0.7, 0] },
+  /* shotguns push back */
+  shotgun: { stop: 0.6, sway: [0.4, 1, 0.2] },
+  double: { stop: 0.8, sway: [0.6, 1, 0] },
+  stub: { stop: 0.6, fall: [5, 13, 0.4], sway: [0.9, 1, 0] },
+  sweeper: { stop: 0.35, sway: [1, 0.8, 0.3] },
+  slugger: { stop: 0.7, sway: [0.4, 1, 0.2] },
+};
+for (const k in ROLES) Object.assign(GUNS[k], ROLES[k]);
+/* what a hit is worth this far away */
+export const reach = (g, d) => (g.fall ? 1 - (1 - g.fall[2]) * Math.min(1, Math.max(0, (d - g.fall[0]) / (g.fall[1] - g.fall[0]))) : 1);

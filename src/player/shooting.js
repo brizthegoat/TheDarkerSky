@@ -7,6 +7,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
 import { AREAS, Z, area, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
+import { reach } from '../data/guns.js';
 import { CIGAR, SHINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -171,7 +172,7 @@ export function shoot() {
     }
     for (const h of hits.slice(0, g_.pierce || 1)) {
       const t = total.get(h.z) || { dmg: 0, head: false };
-      t.dmg += h.head && !hasMod('helmets') ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body;
+      t.dmg += (h.head && !hasMod('helmets') ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body) * reach(g_, h.d);
       t.head = t.head || h.head;
       total.set(h.z, t);
     }

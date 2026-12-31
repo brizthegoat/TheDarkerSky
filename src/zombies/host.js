@@ -61,6 +61,7 @@ import { crowd, strike } from './attack.js';
 import { hitZ, kegTick } from './damage.js';
 import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
+import { oilTick } from './plates.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
 /* who can be chased right now, refilled every step */
@@ -179,6 +180,7 @@ export function hostStep(dt) {
           t = p;
           best = Math.hypot(p.x - z.x, p.z - z.z);
         }
+    if (z.oil > 0) oilTick(z, dt);
     if (z.burn > 0) {
       z.burn -= dt;
       if (z.burn <= 0) z.hot = 0;

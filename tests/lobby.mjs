@@ -146,6 +146,14 @@ await h.selectOption('#diff', 'hard');
 await h.click('#modpick button >> nth=0');
 const mod = await text(h, '#modpick button >> nth=0 >> b');
 t.ok('the friend sees what the host picks', await until(async () => (await text(g, '#hostpick')).includes('Hard') && (await text(g, '#hostpick')).includes(mod)));
+await g.click('#looks button >> nth=2');
+await h.click('#looks button >> nth=3');
+t.ok(
+  'everybody picks a soldier, and both see it',
+  (await until(async () => (await text(h, '#crew')).includes('Gunner') && (await text(h, '#crew')).includes('Engineer'))) &&
+    (await until(async () => (await text(g, '#crew')).includes('Gunner') && (await text(g, '#crew')).includes('Engineer'))) &&
+    (await g.getAttribute('#looks button >> nth=2', 'aria-pressed')) === 'true',
+);
 await shot(h, 'lobby-host');
 await shot(g, 'lobby-friend');
 await h.click('#launch');
@@ -153,6 +161,7 @@ t.ok('start: the host is in the game at once', await until(() => h.evaluate(() =
 t.ok('and the friend can jump in', (await until(() => sees(g, '#resume'))) && (await text(g, '#resume')) === 'Jump in' && (await g.evaluate(() => window.__t.state().me === 1)));
 const now = await g.evaluate(() => 0).then(() => until(() => h.evaluate(() => window.__t.P[1].on && window.__t.P[1].name === 'Buddy')));
 t.ok('the host has them in the game, by name', now);
+t.ok('and as the soldier they picked', await until(() => h.evaluate(() => window.__t.P[0].look === 3 && window.__t.P[1].look === 2)));
 t.ok('the film stops while you play', !(await sees(h, '#backdrop')));
 
 /* a friend drops out and comes back into the running game */
