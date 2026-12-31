@@ -1,4 +1,5 @@
 /* Map 3: Hollow Pines Funland */
+import { wear } from '../../render/trail.js';
 import { settle, skin } from './land.js';
 import { outside } from './thicker.js';
 import { model, relief } from '../../render/models.js';
@@ -236,7 +237,21 @@ export function buildFunland() {
     ],
   });
   /* ground: old asphalt walks over trampled grass */
-  floor(160, 190, M.leaf, 0, -28, 0, 9);
+  building.trail = wear(M.fair, [-80, -123, 160, 190], {
+    rects: [
+      [0, 14, 9, 74],
+      [0, -2, 110, 8],
+      [0, -34, 60, 8],
+      [-30, -4.4, 8, 12],
+      [30, -18, 8, 40],
+      [-30, 12, 8, 24],
+      [30, 12, 8, 24],
+      [0, 10, 21, 21],
+      [0, -84, 10, 56],
+      [0, -86, 96, 7],
+    ],
+  });
+  floor(160, 190, M.fair, 0, -28, 0, 9);
   {
     const w = tint(M.asphalt, 0xb0a4a8);
     floor(9, 74, w, 0, 14, 0.012, 4);
@@ -676,7 +691,7 @@ export function buildFunland() {
   parkTraces(building.group);
   aside(7702, () => {
     outside(130, [-104, 104, -146, 92], (x, z) => (Math.abs(x) < 69 && z > -115 && z < 59) || (Math.abs(x) < 12 && z > 40), 0.25, 3.4);
-    skin(M.leaf, 9);
+    skin(M.fair, 9);
     settle();
   });
   aside(7704, buildMine);

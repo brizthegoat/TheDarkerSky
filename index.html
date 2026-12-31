@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.45';
+window.GAME_VERSION = '0.46';
 (() => {
 const FILES = {
   '.': 'main',
@@ -18,11 +18,11 @@ const FILES = {
   'net': 'connection messages send regulars smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping feats bladework inspect fittings',
   'quests': 'clock steps mains pans bears biggun bleeding digging finds lockin marks mine pipes pit valves voice keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
-  'render': 'woods bricks camo gunstage perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
+  'render': 'trail woods bricks camo gunstage perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
   'render/people': 'dead animate body motion person soldiers',
   'ui': 'modifiers stopwatch armory backdrop compass perklist gunart hud leaderboard loading lobby looks map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit paint pathfinding props travel trips storeys hills',
-  'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
+  'world/maps': 'front front-dress front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
   'zombies': 'attack damage entry host plates spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));

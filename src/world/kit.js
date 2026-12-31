@@ -5,7 +5,7 @@ import { M } from '../render/materials.js';
 import { scene, shadeM } from '../render/renderer.js';
 import { roundedBox } from '../render/rounded.js';
 import { carpenter } from '../render/woods.js';
-import { still } from '../render/surface.js';
+import { still, trails } from '../render/surface.js';
 import { boardMesh } from './boards.js';
 
 export let building = null;
@@ -188,29 +188,33 @@ function finish(m) {
   const plain =
     m.color && !m.transparent && !m.vertexColors && !m.userData.alone && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile');
   const id = t => (t ? t.uuid : 0),
-    k = !plain
-      ? m.uuid
-      : [
-          m.type,
-          m.side,
-          m.opacity,
-          m.alphaTest,
-          m.depthWrite,
-          m.blending,
-          m.fog,
-          m.toneMapped,
-          m.flatShading,
-          m.wireframe,
-          m.polygonOffset,
-          m.roughness,
-          m.metalness,
-          m.emissive && m.emissive.getHex(),
-          m.emissiveIntensity,
-          m.envMapIntensity,
-          m.bumpScale,
-          m.normalScale && m.normalScale.x + '/' + m.normalScale.y,
-          ...[m.map, m.normalMap, m.bumpMap, m.roughnessMap, m.metalnessMap, m.emissiveMap, m.alphaMap, m.aoMap, m.envMap].map(id),
-        ].join();
+    /* worn paths belong to one material alone */
+    k =
+      !plain || trails.has(m)
+        ? m.uuid
+        : [
+            m.type,
+            m.side,
+            m.opacity,
+            m.alphaTest,
+            m.depthWrite,
+            m.blending,
+            m.fog,
+            m.toneMapped,
+            m.flatShading,
+            m.wireframe,
+            m.polygonOffset,
+            m.roughness,
+            m.metalness,
+            m.emissive && m.emissive.getHex(),
+            /* same picture, other finish: mud is not a puddle */
+            ...['soil', 'bank', 'fray', 'puddle', 'mire', 'wet'].map(u => m.userData[u] || 0),
+            m.emissiveIntensity,
+            m.envMapIntensity,
+            m.bumpScale,
+            m.normalScale && m.normalScale.x + '/' + m.normalScale.y,
+            ...[m.map, m.normalMap, m.bumpMap, m.roughnessMap, m.metalnessMap, m.emissiveMap, m.alphaMap, m.aoMap, m.envMap].map(id),
+          ].join();
   finishes.set(m, k);
   return k;
 }
@@ -542,6 +546,12 @@ export const box = (w, h, d, m, x, y, z, parent) => {
 /* rounded: that is furniture, so it gets a wood of its own */
 export const soft = (w, h, d, m, x, y, z, parent, r) =>
   put(roundedBox(w, h, d, r || Math.min(w, h, d) * 0.22), carpenter(m, x, z, parent), x, y, z, parent);
+/* a patch of deep mud that slows you down (world/ground.js). It lies just over the ground and just under a puddle */
+export const mire = (x, z, r) => {
+  const l = (building.mires = building.mires || []);
+  cyl(r, r, 0.008, M.mire, x, 0.012 + (l.length % 4) * 0.002, z, null, 24).castShadow = false;
+  l.push([x, z, r]);
+};
 export const cyl = (r0, r1, h, m, x, y, z, parent, seg) =>
   put(
     new THREE.CylinderGeometry(r0, r1, h, seg >= 8 && Math.max(r0, r1) > 0.12 && h < 2.5 ? Math.max(seg, 20) : seg || (h < 2.5 ? 16 : 12)),

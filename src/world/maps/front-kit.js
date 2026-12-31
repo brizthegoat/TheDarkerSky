@@ -2,9 +2,9 @@
 import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { sr } from '../../core/rng.js';
+import { aside, sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
-import { TALL, box, collider, cyl, group, orb, put, rod, soft } from '../kit.js';
+import { TALL, box, collider, cyl, group, mire, orb, put, rod, soft } from '../kit.js';
 
 /* one letter is 4 m: # earth, . trench, , open ground, c chapel, w tank works, b camp, x dig, digits are blocked paths */
 const MAP0 = [
@@ -176,8 +176,16 @@ export const cross = (x, z, h) => {
 };
 /* ---- no man's land ---- */
 export const crater = (x, z, r) => {
-  const w = cyl(r * 0.72, r * 0.72, 0.012, M.wet, x, 0.02, z, null, 20);
+  const w = cyl(r * 0.72, r * 0.72, 0.012, M.puddle, x, 0.024, z, null, 20);
   w.castShadow = false;
+  /* the ground around it is soaked, and more so on one side */
+  aside(Math.abs(Math.round(x * 131 + z * 977)) + 5, () => {
+    mire(x, z, r * 1.5);
+    for (let i = 0, a = sr() * TAU; i < 3; i++, a += 1.3 + sr() * 1.4) {
+      const d = r * (1.25 + sr() * 0.5);
+      mire(x + Math.cos(a) * d, z + Math.sin(a) * d, r * (0.55 + sr() * 0.5));
+    }
+  });
   const n = Math.round(r * 7);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + sr() * 0.2,

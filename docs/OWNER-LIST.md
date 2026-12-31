@@ -179,6 +179,19 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] Q3 Left side a bit thinner, settings longer and not so wide, guide about as wide as the mod menu (0.45)
 - [x] Q4 Friends in the lobby open the modifiers and vote, the host has the say (0.45)
 
+## R. Asked on December 31, 15:48 and 15:53 (0.46)
+- [x] R1 The front: earth walls, mud and dirt like a believable trench. The layout stays
+- [x] R2 Paths like real paths, not round blobs. Nicer grass, mud and dirt outside. Keep it cheap to draw
+- [x] R3 Small cheap checks, fix what turns up
+- [x] R4 Keep the water, put mud around it that slows you down by about 15% (16:25)
+- [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
+- [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
+
+## S. Next patch, 0.47: the guns (December 31, 16:40 to 16:42)
+- [ ] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`
+- [ ] S2 The ray gun: his picture is the one from Call of Duty. That design is not ours to copy: make our own pulp ray gun with the same quality (worn paint, glowing core, dials)
+- [ ] S3 Camos must work on every gun afterwards. Check all of them
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

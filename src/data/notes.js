@@ -3,6 +3,21 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.46',
+    'Down in the mud',
+    'December 31, 2026',
+    [
+      'The front has new weather: a cold storm, driving rain and warm lanterns in the dark',
+      'The trenches look used: walkways of broken boards, patched walls, pipes, and splintered stakes and torn fences along the top',
+      'Deep mud lies around the water at the front and by the pond in the woods. It slows you down by 15% while you walk in it',
+      'The front: the earth walls look like cut earth, with layers, damp at the bottom and turf on top. The dirt is no longer pulled down the walls like syrup',
+      'Mud looks like mud: brown, damp in places, and it does not shine white any more. Craters hold muddy water with ragged edges instead of gray discs',
+      'Paths are real paths. In the woods and behind your house the ground is worn down to the dirt, with leaves and grass creeping in from the sides. The round patches are gone',
+      'Funland: the ground is trodden along the walks',
+      'Leaves, grass and mud no longer repeat like tiles, and the blades of grass are finer',
+    ],
+  ],
+  [
     '0.45',
     'New glass',
     'December 31, 2026',

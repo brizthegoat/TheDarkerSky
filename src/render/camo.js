@@ -608,7 +608,7 @@ export function camoPaint(n, like, fire) {
              the ghost breathes, candles flicker, and a heart beats twice and rests */
           if(camoMove==1.){camoSlide=vec3(sin(q.z*14.+t*.5)*.05,cos(q.z*11.-t*.4)*.05,t*.045);k=.75+.45*sin(t*1.3+q.z*13.+sin(q.y*30.+t)*1.5);}
           else if(camoMove==3.)k=.18+1.7*pow(.5+.5*sin(q.z*11.-t*3.4+q.y*8.),5.);
-          else if(camoMove==4.)k=.5+2.4*smoothstep(.07,0.,abs(fract(q.z*.8+t*.32)-.5)*1.25)+.12*sin(t*24.);
+          else if(camoMove==4.)k=.5+2.4*(1.-smoothstep(0.,.07,abs(fract(q.z*.8+t*.32)-.5)*1.25))+.12*sin(t*24.);
           else if(camoMove==5.)k=.25+1.1*pow(.5+.5*sin(t*1.1+q.z*2.),2.);
           else if(camoMove==6.){camoSlide=vec3(0.,floor(t*5.)*.0245,0.);k=.35+1.2*pow(.5+.5*sin(q.y*26.+t*3.+floor(q.z*27.)*2.4),3.);}
           else if(camoMove==7.){camoSlide=vec3(sin(t*.7+q.y*9.)*.03,t*.16,0.);k=1.1;}

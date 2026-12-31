@@ -8,7 +8,7 @@ import { std } from '../../render/textures.js';
 import { door } from '../doors.js';
 import { entry } from '../entries.js';
 import { onMains } from '../../render/power.js';
-import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
+import { TALL, box, building, collider, cyl, floor, glowAt, group, mire, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
 import { against, car, furnish, howitzer, steelLockers, tank } from './front-war.js';
 import { bed, bottle, flat, ironBed, mug, plate, post, shelf, sofa } from './home.js';
@@ -295,8 +295,8 @@ export function buildFrontOuter() {
     [120, -16, 3.4, 1.57],
   ])
     sandbags(x, z, l, 3, a);
-  tufts(700, () => [-128 + sr() * 68, -30 + sr() * 22], M.deadTuft, 0.24);
-  tufts(700, () => [60 + sr() * 68, -46 + sr() * 38], M.deadTuft, 0.24);
+  tufts(700, () => [-128 + sr() * 68, -30 + sr() * 22], M.paleTuft, 0.24);
+  tufts(700, () => [60 + sr() * 68, -46 + sr() * 38], M.paleTuft, 0.24);
   fire(-116, 0.05, -8, 1, 1.5);
   fire(-68, 0.05, -27, 1, 1.5);
   for (let i = 0; i < 14; i++) cross(-126 + (i % 7) * 1.4, -30.2 + ((i / 7) | 0) * 1.6, i % 3 === 0);
@@ -632,8 +632,9 @@ export function buildFrontOuter() {
     [4, 164, 3.4],
     [46, 177 - 8, 2.2],
   ]) {
-    const w = cyl(q, q, 0.012, M.wet, x, 0.03, z, null, 26);
+    const w = cyl(q, q, 0.012, M.puddle, x, 0.03, z, null, 26);
     w.castShadow = false;
+    mire(x, z, q * 1.45);
   }
   /* the half buried ring: older than the gate above it */
   {

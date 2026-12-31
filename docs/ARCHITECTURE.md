@@ -419,6 +419,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `camo.js` Paint for guns
 - `gunstage.js` A gun on a turntable in the menu
 - `bricks.js` The camo that rebuilds a gun from toy bricks
+- `trail.js` Paths painted into the ground: where feet have worn it down to the mud
 - `woods.js` Woods, wall boards, floors, wear on paint and steel, so rooms do not repeat one picture
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
@@ -484,6 +485,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/world/maps/`**
 
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
+- `front-dress.js` Map 1: board walkways, patched trench walls, lanterns, stakes and fences on the banks. Only for the eye
 - `front-war.js` Map 1: tanks, guns, and what stands in the bunkers
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms

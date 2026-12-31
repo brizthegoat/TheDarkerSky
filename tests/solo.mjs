@@ -2166,6 +2166,57 @@ const next = await R(() => {
 });
 t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Object.values(next).every(Boolean), next);
 
+/* deep mud around the water costs you 15% of your speed, and the way beside it nothing */
+const bog = await R(() => {
+  const o = {},
+    was = area,
+    p = P[0],
+    at = [p.x, p.y, p.z, p.yaw];
+  setArea(1);
+  const l = AREAS[1].mires;
+  o.front = l.length > 40;
+  o.woods = AREAS[2].mires.length;
+  o.fast = MIRE === 0.85;
+  /* one with nothing in the way */
+  const [x, z] = l[4];
+  o.sound =
+    surfaceAt({ x, y: 0, z }) === 'mud' && mired({ x, y: 0, z }) && !mired({ x, y: 1.2, z }) && !mired({ x: x + 60, y: 0, z: z + 300 });
+  /* the same half second of walking, with the mud and without it */
+  const go = () => {
+    Object.assign(p, { x, y: 0, z, yaw: 0 });
+    mv.vx = mv.vz = 0;
+    mv.air = false;
+    keys.forward = true;
+    for (let i = 0; i < 12; i++) update(0.02);
+    keys.forward = false;
+    return Math.hypot(mv.vx, mv.vz);
+  };
+  const slow = go();
+  AREAS[1].mires = [];
+  const dry = go();
+  AREAS[1].mires = l;
+  o.ratio = Math.abs(slow / dry - 0.85) < 0.02 || slow / dry;
+  setArea(was);
+  [p.x, p.y, p.z, p.yaw] = at;
+  mv.vx = mv.vz = 0;
+  return o;
+});
+t.ok('deep mud slows you down by 15%', bog.ratio === true && Object.values(bog).every(Boolean), bog);
+
+/* the paths are painted into the ground, and they sound like dirt */
+const walk = await R(() => {
+  const o = {};
+  AREAS.forEach((a, i) => (o['trail' + i] = i === 1 ? !a.trail : typeof a.trail === 'function'));
+  o.home = AREAS[0].trail(-2, 23) > 0.7 && AREAS[0].trail(20, 12) === 0;
+  const was = area;
+  setArea(0);
+  o.dirt = surfaceAt({ x: -2, y: 0, z: 23 }) === 'mud' && surfaceAt({ x: 24, y: 0, z: 34 }) !== 'mud';
+  setArea(was);
+  o.ground = [M.forest, M.fair, M.grass].every(m => still(m).defines.TRAIL === '' && still(m).defines.SOIL);
+  return o;
+});
+t.ok('the paths are worn into the ground of the maps', Object.values(walk).every(Boolean), walk);
+
 t.ok(
   'saved settings keep their names',
   await R(() => {

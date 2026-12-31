@@ -51,10 +51,13 @@ export function settle() {
       o.position.y += at(v.x, v.z);
       continue;
     }
-    /* a puddle does not lie on a slope */
-    if (o.material === M.wet) {
+    /* neither a puddle nor a mud hole lies on a slope */
+    if (o.material === M.wet || o.material === M.puddle || o.material === M.mire) {
       b.getCenter(v);
-      if (at(v.x, v.z) > 0.05) g.remove(o);
+      if (at(v.x, v.z) > 0.05) {
+        g.remove(o);
+        if (building.mires) building.mires = building.mires.filter(m => m[0] !== o.position.x || m[1] !== o.position.z);
+      }
       continue;
     }
     const q = o.geometry.clone(),

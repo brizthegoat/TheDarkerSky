@@ -240,6 +240,36 @@ export function bootWoods() {
       }
   });
   M.canvas.map = tent;
+  /* grass: thin blades that bend, dark where they come out of the ground and dry at the tips */
+  const blades = canvasTex(256, (g, s) => {
+    for (let i = 0; i < 95; i++) {
+      const x = 30 + R() * (s - 60),
+        h = (0.3 + R() * 0.66) * s,
+        b = (R() - 0.5) * 90 + (x - s / 2) * 0.25,
+        w = 2.6 + R() * 3.4,
+        q = g.createLinearGradient(0, s, 0, s - h),
+        v = 112 + R() * 72,
+        dry = R() * 0.5;
+      q.addColorStop(0, 'rgb(' + ((v * 0.42) | 0) + ',' + ((v * 0.46) | 0) + ',' + ((v * 0.24) | 0) + ')');
+      q.addColorStop(0.6, 'rgb(' + ((v * (0.72 + dry * 0.4)) | 0) + ',' + ((v * 0.98) | 0) + ',' + ((v * 0.42) | 0) + ')');
+      q.addColorStop(1, 'rgb(' + ((v * (1 + dry * 0.5)) | 0) + ',' + ((v * 1.08) | 0) + ',' + ((v * 0.6) | 0) + ')');
+      g.fillStyle = q;
+      g.beginPath();
+      g.moveTo(x - w, s);
+      g.quadraticCurveTo(x - w * 0.6 + b * 0.2, s - h * 0.6, x + b, s - h);
+      g.quadraticCurveTo(x + w + b * 0.2, s - h * 0.55, x + w, s);
+      g.fill();
+    }
+  });
+  blades.wrapS = blades.wrapT = M.tuft.map.wrapS;
+  M.tuft.map = M.deadTuft.map = blades;
+  /* the same grass, gone gray */
+  M.paleTuft.map = canvasTex(256, (g, s) => {
+    g.filter = 'grayscale(.7)';
+    g.drawImage(blades.image, 0, 0, s, s);
+    g.filter = 'none';
+  });
+  M.paleTuft.map.wrapS = M.paleTuft.map.wrapT = blades.wrapS;
   FURNITURE = [
     wood(grain('#76543a', '#40281a', '#9a7450'), 0.62),
     wood(grain('#4e3220', '#1f110a', '#7a5236'), 0.5),
