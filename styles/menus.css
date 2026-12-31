@@ -586,3 +586,40 @@ input[type='color'] {
   margin: 0;
   padding: 5px 12px;
 }
+
+#cast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#cast button {
+  width: auto;
+  margin: 0;
+  padding: 7px 9px;
+  text-align: left;
+  line-height: 1.2;
+}
+#cast b,
+#cast i,
+#cast span {
+  display: block;
+}
+#cast i {
+  font-size: 13px;
+  opacity: 0.8;
+}
+#cast span {
+  display: none;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+}
+#cast button[aria-checked='true'] {
+  grid-column: 1 / -1;
+  order: -1;
+  border-color: #e8833a;
+  box-shadow: inset 3px 0 0 #e8833a;
+}
+#cast button[aria-checked='true'] span {
+  display: block;
+}

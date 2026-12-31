@@ -23,10 +23,11 @@ import {
   slots,
   track,
   worldT,
+  others,
 } from '../core/state.js';
 import { msg, on } from '../core/events.js';
 import { gain } from '../economy/points.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { glide } from '../net/smoothing.js';
 import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
@@ -103,11 +104,11 @@ export function useFun(pi) {
   if (p.down || p.dead) return;
   const r = rideNear(p);
   if (r >= 0) {
-    pi === me ? startRide(r) : send({ t: 'ride', k: r });
+    pi === me ? startRide(r) : sendTo(pi, { t: 'ride', k: r });
     return;
   }
   if (drumNear(p)) {
-    if (fun.s === 2) return pi === me ? takeGun('jester') : send({ t: 'gift', gun: 'jester' });
+    if (fun.s === 2) return pi === me ? takeGun('jester') : sendTo(pi, { t: 'gift', gun: 'jester' });
     if (fun.s || !fun.t.every(Boolean) || !jarDone(3)) return;
     fun.s = 1;
     fun.w = 0;
@@ -129,9 +130,12 @@ const ferT = a => {
 /* a ride carries you along and sets you down where you got on */
 export function startRide(k) {
   const p = my(),
-    o = P[1 - me],
-    with_ = o.on && ridingOf(o),
-    there = with_ && with_[0] === k ? with_ : null;
+    /* everybody else on the same ride */
+    all = others(me)
+      .map(ridingOf)
+      .filter(q => q && q[0] === k),
+    there = all[0] || null,
+    free = l => l.find(s => !all.some(q => q[1] === s)) ?? -1;
   /* these leave with whoever is on them */
   const gone = there && (k === 1 ? 0.35 : k === 2 ? 0.1 : k === 3 ? 4 : 0),
     along = there && (k === 1 ? turned(there) : there[2]);
@@ -152,20 +156,26 @@ export function startRide(k) {
     ride.a0 = ferA;
     ride.a = ferA;
     setRideOn(ride);
-    if (there) ride.s = (there[1] % 12) + (there[1] > 11 ? 0 : 12);
+    if (there) ride.s = free([there[1] % 12, (there[1] % 12) + 12]);
   }
   if (k === 0) {
     /* the outside horse that is closest, unless somebody sits on it */
     let best = -2;
     for (let i = 1; i < 14; i += 2) {
       const c = Math.cos((i / 14) * TAU - worldT * 0.32);
-      if (c > best && !(there && there[1] === i)) {
+      if (c > best && !all.some(q => q[1] === i)) {
         best = c;
         ride.s = i;
       }
     }
-  } else if (k === 4) ride.s = there && there[1] === 0 ? 2 : 0;
-  else if (k > 1 && k < 6) ride.s = there && !there[1] ? 1 : 0;
+  } else if (k === 4) ride.s = free([0, 2, 3, 5]);
+  else if (k === 2) ride.s = free([0, 1]);
+  else if (k === 3 || k === 5) ride.s = free([0, 1, 2, 3]);
+  if (ride.s < 0) {
+    setRide(null);
+    setRideOn(null);
+    return msg('Every seat is taken. Wait until it is back', 2500);
+  }
   if (there && k === 2) ride.u = there[2];
   if (there && k === 3) ride.t = there[2];
   if (there && k === 1) {
@@ -200,14 +210,14 @@ export function hitDuck(i, pi) {
   if (!fun.d.some(Boolean)) takeTicket(6, pi);
 }
 /* at the start of a frame: the rides go to where the clock will be when they are drawn, and everybody on them with it */
-const onRides = [null, null];
+const onRides = [null, null, null, null];
 export function rideDraw(dt) {
   if (area !== 3) return;
   const t = worldT + dt;
   if (ride && P[me].rd) {
     if (ride.k < 6) sit(my(), ride, t);
   }
-  for (const i of [0, 1]) {
+  for (let i = 0; i < P.length; i++) {
     const q = (onRides[i] = seatOf(i, t, dt));
     if (!q || !q.car) continue;
     const at = i === me ? my() : glide(track[i]) || P[i];
@@ -221,9 +231,8 @@ export function rideDraw(dt) {
     d = coast.getTangentAt(v);
   cartG.position.copy(q);
   cartG.lookAt(q.x - d.x, q.y - d.y, q.z - d.z);
-  const other = onRides[1 - me],
-    k = other && P[1 - me].rd[0];
-  if (!(ride && ride.k === 1)) setRideOn(k === 1 ? { k: 1, a: other.u } : null);
+  const other = onRides.find((q, i) => q && i !== me && P[i].rd[0] === 1);
+  if (!(ride && ride.k === 1)) setRideOn(other ? { k: 1, a: other.u } : null);
   thrillDraw(t, onRides, dt);
 }
 /* the seat player i is in, as it was just drawn, or null */

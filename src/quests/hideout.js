@@ -42,7 +42,7 @@ export function useMan(pi) {
   gain(p, 750);
   both('equip');
   tellAll('He hands you a drawing: how to put the machine together. Take it to the frame in your backyard');
-  say(1 - pi, 'You have the drawing. Build the machine in the backyard');
+  P.forEach((q, i) => i !== pi && q.on && say(i, 'You have the drawing. Build the machine in the backyard'));
 }
 let shut = true;
 function setDoor(on) {

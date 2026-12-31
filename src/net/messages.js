@@ -1,5 +1,6 @@
 /* Every message in both directions */
-import { blow } from '../economy/rules.js';
+import { CAST } from '../data/people.js';
+import { blow, maxHp } from '../economy/rules.js';
 import { heardRules } from '../ui/tune.js';
 import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
@@ -65,7 +66,7 @@ import { buyPerk } from '../economy/perks.js';
 import { gotPower } from '../economy/powerups.js';
 import { buyWall } from '../economy/wallguns.js';
 import { workshopGo, workshopPay } from '../economy/workshop.js';
-import { send } from './send.js';
+import { send, sendTo } from './send.js';
 import { heard, sentAt } from './smoothing.js';
 import { buyAmmo, gotAmmo, scav, takeGun } from '../player/inventory.js';
 import { hurt, respawn } from '../player/players.js';
@@ -96,13 +97,14 @@ export const cleanName = n =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 16);
-export function hostMessage(d) {
-  const p = P[1];
+/* pi: which friend it came from. What others have to see too goes on to them */
+export function hostMessage(d, pi = 1) {
+  const p = P[pi];
   if (!d || typeof d !== 'object') return;
   if (d.t === 'i') {
     if (d.v !== VERSION && !hostMessage.old) {
       hostMessage.old = true;
-      msg('You and your friend have different versions. Both press Ctrl+Shift+R', 9000);
+      msg('Not everybody has the same version. All press Ctrl+Shift+R', 9000);
     }
     if (d.area === area && [d.x, d.y, d.z, d.yaw].every(Number.isFinite)) {
       p.x = d.x;
@@ -118,62 +120,75 @@ export function hostMessage(d) {
       p.gunUp = !!d.u;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
-      heard(track[1], sentAt(d.n), d.x, d.y, d.z, d.yaw);
+      heard(track[pi], sentAt(d.n, pi), d.x, d.y, d.z, d.yaw);
     }
   } else if (d.t === 'hit') {
-    if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
-  } else if (d.t === 'shot') shotFx(1, d.gun);
-  else if (d.t === 'bolt') heardBolt(d);
-  else if (d.t === 'mod') emit('mod:asked', d.i | 0, d.who | 0);
-  else if (d.t === 'vote') vote(1, d.k);
-  else if (d.t === 'door') buyDoor(1);
-  else if (d.t === 'truck') rideTruck(1);
-  else if (d.t === 'perk') buyPerk(1);
+    if (Number.isFinite(d.dmg)) shotHit(pi, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
+  } else if (d.t === 'shot') {
+    shotFx(pi, d.gun);
+    send({ t: 'shot', gun: d.gun, i: pi }, pi);
+  } else if (d.t === 'bolt') {
+    heardBolt(d);
+    send(d, pi);
+  } else if (d.t === 'mod') emit('mod:asked', d.i | 0, d.who | 0, pi);
+  else if (d.t === 'vote') vote(pi, d.k);
+  else if (d.t === 'door') buyDoor(pi);
+  else if (d.t === 'truck') rideTruck(pi);
+  else if (d.t === 'perk') buyPerk(pi);
   else if (d.t === 'throw') {
-    d.by = 1;
+    d.by = pi;
     launch(d);
-  } else if (d.t === 'wall') buyWall(1, !!d.half);
-  else if (d.t === 'link') rideLink(1);
-  else if (d.t === 'part') takePart(1);
-  else if (d.t === 'rig') manNear(P[1]) ? useMan(1) : useRig(1);
-  else if (d.t === 'quest') useQuest(1);
-  else if (d.t === 'slam') slamBlast(1);
-  else if (d.t === 'build') useBuild(1);
-  else if (d.t === 'oak') useOak(1);
-  else if (d.t === 'jar') useJar(1);
-  else if (d.t === 'snare') useSnare(1);
+    send(d, pi);
+  } else if (d.t === 'wall') buyWall(pi, !!d.half);
+  else if (d.t === 'link') rideLink(pi);
+  else if (d.t === 'part') takePart(pi);
+  else if (d.t === 'rig') manNear(p) ? useMan(pi) : useRig(pi);
+  else if (d.t === 'quest') useQuest(pi);
+  else if (d.t === 'slam') slamBlast(pi);
+  else if (d.t === 'build') useBuild(pi);
+  else if (d.t === 'oak') useOak(pi);
+  else if (d.t === 'jar') useJar(pi);
+  else if (d.t === 'snare') useSnare(pi);
   else if (d.t === 'bank') {
-    if (bankMove(1, d.d > 0 ? 1 : -1) && d.d > 0) send({ t: 'banked' });
-  } else if (d.t === 'ping') showPing(1, d);
-  else if (d.t === 'deep') useDeep(1);
-  else if (d.t === 'fun') useFun(1);
-  else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
-  else if (d.t === 'duck') hitDuck(d.i | 0, 1);
-  else if (d.t === 'pied') hurt(1, clamp(+d.k || blow(18), 0, 700));
-  else if (d.t === 'fair') useFair(1, d.k);
-  else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, 1);
-  else if (d.t === 'up') workshopPay(1, !!d.re);
-  else if (d.t === 'shock') shock(1, clamp(+d.k || 0, 0, 1));
-  else if (d.t === 'name') P[1].name = cleanName(d.n);
-  else if (d.t === 'box') {
-    const id = buyBox(1, Array.isArray(d.held) ? d.held : []);
+    if (bankMove(pi, d.d > 0 ? 1 : -1) && d.d > 0) sendTo(pi, { t: 'banked' });
+  } else if (d.t === 'ping') {
+    showPing(pi, d);
+    send({ ...d, i: pi }, pi);
+  } else if (d.t === 'deep') useDeep(pi);
+  else if (d.t === 'fun') useFun(pi);
+  else if (d.t === 'ticket') takeTicket(d.i | 0, pi);
+  else if (d.t === 'duck') hitDuck(d.i | 0, pi);
+  else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
+  else if (d.t === 'fair') useFair(pi, d.k);
+  else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, pi);
+  else if (d.t === 'up') workshopPay(pi, !!d.re);
+  else if (d.t === 'shock') shock(pi, clamp(+d.k || 0, 0, 1));
+  else if (d.t === 'name') {
+    p.name = cleanName(d.n);
+    p.who = CAST[d.c] ? d.c : 0;
+    p.hp = maxHp(p);
+  } else if (d.t === 'box') {
+    const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
     if (id) {
-      startRoll(id, 1);
-      send({ t: 'roll', gun: id, by: 1 });
+      startRoll(id, pi);
+      send({ t: 'roll', gun: id, by: pi });
     }
   } else if (d.t === 'took') {
-    if (roll.by === 1) roll.gun = null;
-  } else if (d.t === 'bump') bump(1, d.id, d.kind);
+    if (roll.by !== pi) return;
+    roll.gun = null;
+    send({ t: 'took' }, pi);
+  } else if (d.t === 'bump') bump(pi, d.id, d.kind);
   else if (d.t === 'fall') {
-    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 1000));
+    if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
-    if (buyAmmo(1)) send({ t: 'ammo' });
+    if (buyAmmo(pi)) sendTo(pi, { t: 'ammo' });
   }
 }
 export function guestMessage(d) {
+  if (d.t === 'you' || d.t === 'full') return emit('host:seat', d.t === 'you' ? d.i | 0 : 0);
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo();
-  if (d.t === 'ping') return showPing(0, d);
+  if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
   if (d.t === 'banked') return banked();
   if (d.t === 'roll') return shown[d.gun] && startRoll(d.gun, d.by | 0);
@@ -237,13 +252,13 @@ export function guestMessage(d) {
     roll.gun = null;
     return;
   }
-  if (d.t === 'shot') return shotFx(0, d.gun);
+  if (d.t === 'shot') return shotFx(d.i | 0, d.gun);
   if (d.t === 'respawn') return respawn();
   if (d.t === 'power') return POWERS[d.k] && gotPower(d.k);
   if (d.t !== 's') return;
   if (d.v !== VERSION && !guestMessage.old) {
     guestMessage.old = true;
-    msg('You and your friend have different versions. Both press Ctrl+Shift+R', 9000);
+    msg('Not everybody has the same version. All press Ctrl+Shift+R', 9000);
   }
   if (VIA[d.via]) setTripVia(d.via);
   setDraft(d.draft | 0);
@@ -297,6 +312,7 @@ export function guestMessage(d) {
   if (Array.isArray(d.doors)) d.doors.forEach((o, i) => o && openDoor(i));
   d.p.forEach((s, i) => {
     const p = P[i];
+    if (!p) return;
     if (i === me) {
       const { x, y, z, yaw, pose, rd, sh, gun, gunUp, ...rest } = s;
       Object.assign(p, rest);
@@ -346,6 +362,7 @@ function heardBolt(d) {
 }
 function shotFx(i, id) {
   const p = P[i];
+  if (!p) return;
   if (id === 'cinder' || id === 'frost') {
     const a = p.yaw;
     (id === 'frost' ? frostAt : flameAt)(

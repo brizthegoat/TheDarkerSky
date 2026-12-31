@@ -1,4 +1,5 @@
 /* One step of your own player: input to movement to trigger */
+import { SCOUT } from '../data/people.js';
 import { knifeTick, melee } from './melee.js';
 import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
@@ -7,7 +8,7 @@ import { clamp } from '../core/math.js';
 import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw } from '../core/state.js';
 import { VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { W } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
@@ -24,10 +25,12 @@ export function update(dt) {
     p.respawn = false;
     respawn();
   }
-  if (isHost && P[1].respawn) {
-    P[1].respawn = false;
-    send({ t: 'respawn' });
-  }
+  if (isHost)
+    for (let i = 1; i < P.length; i++)
+      if (P[i].respawn) {
+        P[i].respawn = false;
+        sendTo(i, { t: 'respawn' });
+      }
   const g_ = pad(dt);
   const up = !p.down && !p.dead;
   let mx = 0,
@@ -48,7 +51,7 @@ export function update(dt) {
   mv.sprint = wantRun && !mv.tired;
   if (mv.sprint && mv.dive <= 0 && mv.slide <= 0) {
     if (mv.cool <= 0) mv.stance = 0;
-    if (!(pw.rush > 0)) spend((has(VAPE) ? 5 : 14) * dt);
+    if (!(pw.rush > 0)) spend((has(VAPE) ? 5 : 14) * (p.who === SCOUT ? 0.5 : 1) * dt);
   }
   mv.rest -= dt;
   if (mv.rest <= 0) mv.stam = Math.min(100, mv.stam + (has(VAPE) ? 55 : 30) * dt);
@@ -66,7 +69,7 @@ export function update(dt) {
       : p.dead
         ? 9
         : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : 4.8 + 2.4 * mv.rush) *
-          (p.down || p.dead ? 1 : (mv.blade ? 1.06 : W().move) * (has(VAPE) ? 1.09 : 1)),
+          (p.down || p.dead ? 1 : (mv.blade ? 1.06 : W().move) * (has(VAPE) ? 1.09 : 1) * (p.who === SCOUT ? 1.08 : 1)),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
   let tx = (mx * c + mz * s) * sp,

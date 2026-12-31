@@ -1,4 +1,5 @@
 /* Everything that hurts a zombie ends up here */
+import { BRUISER, SCOUT } from '../data/people.js';
 import { share, maxHp } from '../economy/rules.js';
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
@@ -13,7 +14,7 @@ import { BRANDY, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
 import { cripple, removeZombie } from './zombies.js';
 
@@ -84,7 +85,7 @@ export function hitZ(z, dmg, p, reward, head, how) {
     if (p.perks & BRANDY) p.hp = Math.min(maxHp(p), p.hp + share(14));
     if (p.perks & CHEW && Math.random() < 0.16) {
       const i = P.indexOf(p);
-      i === me ? scav() : send({ t: 'scav' });
+      i === me ? scav() : sendTo(i, { t: 'scav' });
     }
     if (head) p.heads = (p.heads | 0) + 1;
     if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e9 : p.hp + share(25));
@@ -108,7 +109,7 @@ export function bump(pi, id, kind) {
     if (!(p.shield > 0)) return;
     p.shield = Math.max(0, p.shield - 2.5);
     if (z.kind < BRUTE) z.knock = 1.3;
-    hitZ(z, 240 + round * 30, p, 90);
+    hitZ(z, (240 + round * 30) * (p.who === BRUISER ? 2 : 1), p, 90);
     return;
   }
   if (kind === 'derby') {
@@ -129,7 +130,14 @@ export function bump(pi, id, kind) {
   }
   if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
   const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
-  hitZ(z, pw.insta > 0 || fists ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120, false, fists ? 'fists' : '');
+  hitZ(
+    z,
+    pw.insta > 0 || fists ? 1e6 : (kind === 'stab' ? 230 : 150) * (p.who === BRUISER ? 2 : 1),
+    p,
+    kind === 'dive' ? 80 : 120,
+    false,
+    fists ? 'fists' : '',
+  );
   if (!Z.has(z.id)) {
     if (kind === 'stab') {
       z.knifed = true;
@@ -170,6 +178,11 @@ function slain(z) {
     const p = P.find(q => q.on && !q.dead) || P[0];
     if (!addDrop(z.x, z.z, 'ammo', z.y)) addDrop(p.x, p.z, 'ammo');
   }
-  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023)) addDrop(z.x, z.z, '', z.y);
+  if (
+    dropLeft > 0 &&
+    !z.st &&
+    Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023) * (P.some(p => p.on && p.who === SCOUT) ? 1.35 : 1)
+  )
+    addDrop(z.x, z.z, '', z.y);
   removeZombie(z.id);
 }

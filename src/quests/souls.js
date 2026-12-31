@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
-import { AREAS, P, area, builds, extra, fun, quest, worldT } from '../core/state.js';
+import { AREAS, P, area, builds, extra, fun, quest, worldT, forCrew } from '../core/state.js';
 import { JARR, JARS } from '../data/extras.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
@@ -55,7 +55,7 @@ export function useJar(pi) {
   if (s.p === 0 && carried(i)) {
     s.p = 1;
     s.n = 0;
-    s.m = Math.round(j.need * (P.filter(q => q.on).length > 1 ? 1.4 : 1));
+    s.m = Math.round(j.need * forCrew(0.4));
     both('stone', p.x, p.z);
     tellAll('It wants ' + s.m + ' souls. ' + rule(j));
   } else if (s.p === 2) {

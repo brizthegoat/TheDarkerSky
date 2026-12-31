@@ -1,4 +1,5 @@
 /* The bodies you see for players, and the gun in their hands */
+import { CAST } from '../data/people.js';
 import { on } from '../core/events.js';
 import { knife } from './viewmodel.js';
 import { THREE } from '../core/lib.js';
@@ -51,12 +52,23 @@ export function holdGun(a, q) {
   g.position.copy(holdA).add(holdB);
 }
 
+/* somebody picked another character: a new body for them */
+export function dress(i, who) {
+  const a = avatars[i];
+  if (a.who === who || !CAST[who]) return a;
+  a.root.parent && a.root.parent.remove(a.root);
+  const b = person(CAST[who].color);
+  b.who = who;
+  return (avatars[i] = b);
+}
+
 /* filled in by bootAvatars */
 export let avatars;
 
 export function bootAvatars() {
   /* id -> zombie */
-  avatars = [person(0xffffff), person(0xd9a48c)];
+  avatars = CAST.map(q => person(q.color));
+  avatars.forEach((a, i) => (a.who = i));
   on('area:slip', (dx, dz) => {
     for (const a of avatars) {
       a.root.position.x += dx;

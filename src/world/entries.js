@@ -1,4 +1,5 @@
 /* Windows and holes zombies come through, and their boards */
+import { MECHANIC } from '../data/people.js';
 import { rock } from '../render/models.js';
 import { S } from '../audio/sounds.js';
 import { TAU } from '../core/math.js';
@@ -93,7 +94,7 @@ export function boardUp(p, dt) {
     p.nail = 0.45;
     return;
   }
-  p.nail = (p.nail === undefined ? 0.45 : p.nail) - dt;
+  p.nail = (p.nail === undefined ? 0.45 : p.nail) - dt * (p.who === MECHANIC ? 2 : 1);
   if (p.nail <= 0) {
     p.nail = 0.75;
     e.boards++;

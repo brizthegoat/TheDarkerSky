@@ -1,4 +1,5 @@
 /* Everything on screen while you play */
+import { mates } from './mates.js';
 import { share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
@@ -88,8 +89,7 @@ function readAhead() {
   if (n > 0 && !maps[n]) takeMap(n);
 }
 export function hudTick(dt) {
-  const p = my(),
-    o = P[1 - me];
+  const p = my();
   if (!maps[area] && (mapWait += dt) > 0.4) {
     mapWait = 0;
     takeMap(area);
@@ -125,14 +125,7 @@ export function hudTick(dt) {
     while ($('pops').children.length > 6) $('pops').firstChild.remove();
   }
   hudTick.pts = p.points;
-  const m = $('mates');
-  m.hidden = !o.on;
-  if (o.on) {
-    $('matename').textContent = o.name || (me ? 'Host' : 'Friend');
-    $('matehp').style.width = (Math.max(0, o.hp) / maxHp(o)) * 100 + '%';
-    $('matehp').style.background = o.down ? '#d4402c' : '#8fb3c0';
-    $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.hold && me === 0 ? 'Paused' : o.points;
-  }
+  mates();
   markers();
 }
 /* ---------- round counter: scratched in blood, tallies up to ten and then numbers ---------- */
@@ -266,8 +259,7 @@ export function hud() {
   $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;
   $('stam').style.width = mv.stam + '%';
   $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
-  const p = my(),
-    o = P[1 - me];
+  const p = my();
   tally(round, dt_());
   $('points').textContent = p.points;
   {
@@ -303,6 +295,8 @@ export function hud() {
     .join('   ');
   $('goal').textContent = goalText(p);
   bagIcons(p);
+  /* a friend on the floor within reach */
+  const o = P.find((q, i) => i !== me && q.on && q.down && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
   let t = '';
   if (over) t = 'Everyone went down. Restarting at round ' + Math.max(1, round) + '...';
   else if (p.dead) t = 'You bled out. You come back next round.';
@@ -313,7 +307,7 @@ export function hud() {
         : p.revive > 0
           ? 'Being revived ' + Math.round(p.revive * 100) + '%'
           : 'You are down: ' + Math.ceil(p.bleed) + 's';
-  else if (o.on && o.down && Math.hypot(o.x - p.x, o.z - p.z) < 2.2)
+  else if (o)
     t =
       o.revive > 0
         ? 'Reviving ' + Math.round(o.revive * 100) + '%'
@@ -401,8 +395,8 @@ export function hud() {
         : roll.gun
           ? roll.by !== me
             ? roll.t <= STAY
-              ? (P[1 - me].name || 'Your friend') + ' got the ' + boxName(roll.gun)
-              : (P[1 - me].name || 'Your friend') + ' is using the box'
+              ? (P[roll.by].name || 'Your friend') + ' got the ' + boxName(roll.gun)
+              : (P[roll.by].name || 'Your friend') + ' is using the box'
             : roll.t <= STAY
               ? 'Press ' +
                 keyName(cfg.key.use) +

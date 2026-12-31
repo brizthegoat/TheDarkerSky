@@ -1,4 +1,5 @@
 /* Controls and game settings screens */
+import { bootCast } from './session.js';
 import { bootTune, newDifficulty } from './tune.js';
 import { MODIFIERS, TOGETHER } from '../data/extras.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
@@ -194,6 +195,7 @@ function bootModifiers() {
 }
 export function bootSettings() {
   bootModifiers();
+  bootCast();
   addEventListener('keydown', e => capture(e, e.code), true);
   addEventListener(
     'mousedown',

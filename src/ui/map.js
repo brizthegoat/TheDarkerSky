@@ -300,7 +300,7 @@ function arrow(g, x, y, yaw, color, r) {
   g.stroke();
   g.restore();
 }
-export const PCOL = ['#ffd36a', '#7fd0ff'];
+export const PCOL = ['#ffd36a', '#7fd0ff', '#9be08a', '#e79bff'];
 export const seenAt = i => {
   if (i === me) return my();
   const q = glide(track[i]);

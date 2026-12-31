@@ -18,7 +18,6 @@ export const roll = { at: [0, 0, 0, 0], uses: 0, fly: 0, t: 0, gun: null, show: 
 export const P = [];
 export let me = 0;
 export let isHost = true;
-export let conn = null;
 export let running = false;
 export let paused = true;
 export let third = false;
@@ -131,7 +130,13 @@ export const hasMod = k => extra.m.includes(k);
 export const both_ = (a, b) => hasMod(a) && hasMod(b);
 export let ride = null;
 export let mapOpen = false;
-export const track = [[], []];
+/* the most there can be in one game */
+export const SEATS = 4;
+export const others = i => P.filter((p, k) => k !== i && p.on);
+export const crew = () => P.reduce((n, p) => n + (p.on ? 1 : 0), 0);
+/* 1 alone, and share more for everybody who is with you */
+export const forCrew = more => 1 + more * Math.max(0, crew() - 1);
+export const track = [[], [], [], []];
 export let modOpen = false;
 /* ---------- input ---------- */
 export const keys = {};
@@ -227,7 +232,6 @@ export const setDeep = v => (deep = v);
 export const setRunId = v => (runId = v);
 export const setUse_ = v => (use_ = v);
 export const setSlots = v => (slots = v);
-export const setConn = v => (conn = v);
 export const setIsHost = v => (isHost = v);
 export const setRunning = v => (running = v);
 export const setMe = v => (me = v);

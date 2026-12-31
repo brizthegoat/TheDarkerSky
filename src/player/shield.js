@@ -1,4 +1,5 @@
 /* The barricade shield */
+import { MECHANIC } from '../data/people.js';
 import { S } from '../audio/sounds.js';
 import { P, Z, fx, mv, my, paused, third } from '../core/state.js';
 import { msg } from '../core/events.js';
@@ -18,7 +19,7 @@ export function shieldStops(t, z) {
     d = Math.hypot(dx, dz) || 1,
     f = (-Math.sin(t.yaw) * dx - Math.cos(t.yaw) * dz) / d;
   if (t.sh ? f < 0.25 : f > -0.35) return false;
-  t.shield = Math.max(0, t.shield - (z.kind >= BRUTE ? 16 : 6));
+  t.shield = Math.max(0, t.shield - (z.kind >= BRUTE ? 16 : 6) * (t.who === MECHANIC ? 0.5 : 1));
   both('clang', t.x, t.z);
   if (!t.shield) {
     say(P.indexOf(t), 'Your shield fell apart. Get another at the bench');

@@ -2,14 +2,16 @@
 import { chosen } from '../ui/settings.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
-import { P, conn, draft, isHost, running, setConn, setIsHost, extra, hasMod } from '../core/state.js';
+import { P, draft, isHost, running, setIsHost, extra, hasMod, track } from '../core/state.js';
 import { msg, on } from '../core/events.js';
 import { guestMessage, hostMessage } from './messages.js';
-import { send } from './send.js';
+import { lines, send, sendTo } from './send.js';
+import { maxHp } from '../economy/rules.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
-import { begin, comeBack, myName, plan, status } from '../ui/session.js';
+import { begin, comeBack, myName, myself, plan, status } from '../ui/session.js';
 
+let seated = () => {};
 let peer = null,
   room = '',
   /* seconds without a word from the host */
@@ -32,26 +34,36 @@ export function host(old, tries = 0) {
     $('code').textContent = 'Room code: ' + room;
     status(
       old
-        ? 'A fresh game in the same room. Your friend comes back by themselves. Click Resume to play.'
-        : 'Send your friend the code, then click Resume to play. They can join any time.',
+        ? 'A fresh game in the same room. Your friends come back by themselves. Click Resume to play.'
+        : 'Send your friends the code, then click Resume to play. Up to three can join, at any time.',
     );
   });
   peer.on('connection', c => {
-    if (conn && conn.open) {
-      c.on('open', () => c.close());
+    /* the first free place, or a kind word */
+    const i = P.findIndex((p, k) => k > 0 && !p.on && !(lines[k] && lines[k].open));
+    if (i < 0) {
+      c.on('open', () => {
+        c.send({ t: 'full' });
+        setTimeout(() => c.close(), 500);
+      });
       return;
     }
-    setConn(c);
-    c.on('data', hostMessage);
+    lines[i] = c;
+    c.on('data', d => lines[i] === c && hostMessage(d, i));
     c.on('open', () => {
-      Object.assign(P[1], newPlayer(1), { on: true, safe: 3 });
-      msg('Your friend joined', 4000);
-      if (draft === 1) enlist(1);
+      track[i].length = 0;
+      Object.assign(P[i], newPlayer(i), { on: true, safe: 3, left: 0 });
+      P[i].hp = maxHp(P[i]);
+      sendTo(i, { t: 'you', i });
+      msg('A friend joined', 4000);
+      if (draft === 1) enlist(i);
     });
     c.on('close', () => {
-      if (conn !== c) return;
-      P[1].on = P[1].hold = false;
-      msg('Your friend left', 4000);
+      if (lines[i] !== c) return;
+      lines[i] = null;
+      P[i].on = P[i].hold = false;
+      P[i].rd = 0;
+      msg((P[i].name || 'Your friend') + ' left', 4000);
     });
   });
   peer.on('error', e => {
@@ -85,22 +97,28 @@ export function join(back) {
   const timer = setTimeout(() => fail('Could not connect. Check the code. Your network may also be blocking it.'), until - Date.now());
   const call = () => {
     const c = peer.connect(PREFIX + code, { serialization: 'json' });
-    setConn(c);
+    lines[0] = c;
     c.on('data', d => {
       quiet = 0;
       guestMessage(d);
     });
-    c.on('open', () => {
+    /* the host says which of the four you are */
+    seated = i => {
+      if (running) return;
+      if (!(i > 0 && i < P.length)) {
+        clearTimeout(timer);
+        return fail('That game already has four players.');
+      }
       clearTimeout(timer);
       setIsHost(false);
-      P[0].on = P[1].on = true;
-      begin(1);
-      send({ t: 'name', n: myName() });
+      P[0].on = P[i].on = true;
+      begin(i);
+      send({ t: 'name', n: myName(), c: myself() });
       $('code').textContent = 'Joined room ' + code;
       status('Connected. Click Resume to play.');
       /* a host who is gone without a word: the line may never say so itself */
       setInterval(() => ++quiet > 15 && lost(), 1000);
-    });
+    };
     c.on('close', () => running && lost());
   };
   peer.on('open', call);
@@ -128,6 +146,7 @@ export const leaveGame = () => close(false, { say: isHost ? 'You ended the game.
 
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
+  on('host:seat', i => seated(i));
   on('host:gone', again => comeBack(again ? { join: room } : { say: 'The host ended the game.' }));
   const p = plan();
   if (p.say) status(p.say);

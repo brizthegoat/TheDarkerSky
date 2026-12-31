@@ -1,4 +1,5 @@
 /* The host's step: rounds, chasing, hitting, reviving */
+import { MEDIC } from '../data/people.js';
 import { RULES, share, maxHp } from '../economy/rules.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
@@ -37,6 +38,7 @@ import {
   toSpawn,
   trip,
   tripTo,
+  crew,
 } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
 import { BEER } from '../data/perks.js';
@@ -102,7 +104,7 @@ export function hostStep(dt) {
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(24 + 4 * crew(), 8 + round * 2) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
@@ -284,7 +286,8 @@ export function hostStep(dt) {
     p.hurtT -= dt;
     p.hitT -= dt;
     if (p.hitT < -1) p.hitT = 0;
-    if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + RULES.regen * dt);
+    if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech'))
+      p.hp = Math.min(maxHp(p), p.hp + RULES.regen * (p.who === MEDIC ? 1.5 : 1) * dt);
     if (p.down && p.selfUp > 0) {
       p.selfUp -= dt;
       p.revive = 1 - p.selfUp / 6;
@@ -299,14 +302,13 @@ export function hostStep(dt) {
     }
     boardUp(p, dt);
     if (p.down) {
-      const o = P[1 - i];
-      const helping = o.on && !o.down && !o.dead && o.using && Math.hypot(o.x - p.x, o.z - p.z) < 2.2;
-      if (helping) {
-        p.revive += dt / (o.perks & BEER ? 1.5 : 3);
+      const o = P.find((q, k) => k !== i && q.on && !q.down && !q.dead && q.using && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
+      if (o) {
+        p.revive += (dt / (o.perks & BEER ? 1.5 : 3)) * (o.who === MEDIC ? 2 : 1);
         if (p.revive >= 1) {
           o.revs = (o.revs | 0) + 1;
           p.down = false;
-          p.hp = share(60);
+          p.hp = o.who === MEDIC ? maxHp(p) : share(60);
           p.safe = 2;
           gain(o, 50);
         }

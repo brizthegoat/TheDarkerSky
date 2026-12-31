@@ -18,15 +18,16 @@ import {
   setUse_,
   slots,
   hasMod,
+  SEATS,
 } from '../core/state.js';
 import { BEER, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
-import { place } from '../world/arrive.js';
+import { place, STAND } from '../world/arrive.js';
 
 /* ---------- state ---------- */
-export const newPlayer = x => ({
-  x: AREAS[area].spawn[0] + x * 0.8,
+export const newPlayer = i => ({
+  x: AREAS[area].spawn[0] + STAND[i][0],
   y: 0,
   z: AREAS[area].spawn[1],
   yaw: AREAS[area].spawn[2],
@@ -49,6 +50,8 @@ export const newPlayer = x => ({
   downs: 0,
   revs: 0,
   name: '',
+  /* which of the four characters */
+  who: 0,
   perks: 0,
   order: [],
   hitT: 0,
@@ -97,7 +100,7 @@ export function respawn() {
 }
 
 export function bootPlayers() {
-  P.push(newPlayer(-1), newPlayer(1));
+  for (let i = 0; i < SEATS; i++) P.push(newPlayer(i));
   P[0].on = true;
 }
 

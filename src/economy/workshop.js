@@ -6,7 +6,7 @@ import { THREE } from '../core/lib.js';
 import { P, area, fx, gunS, isHost, me, mv, my, setUpT, slots, upT, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { REFILL, UPCOST } from '../data/upgrades.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { W, ammo, equip } from '../player/inventory.js';
 import { spray } from '../render/effects.js';
@@ -42,7 +42,7 @@ export function workshopPay(pi, re) {
     c = re ? REFILL : UPCOST;
   if (p.down || p.dead || !upNear(p) || p.points < c) return;
   p.points -= c;
-  pi === me ? workshopGo(re) : send({ t: 'up', re });
+  pi === me ? workshopGo(re) : sendTo(pi, { t: 'up', re });
 }
 /* a different special ammo than the one it has. Wonder weapons bring their own */
 const another = el => {

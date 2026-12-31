@@ -155,7 +155,6 @@ In `src/core/state.js`:
 | `runId` | `setRunId` | `net/messages.js`, `ui/leaderboard.js` |
 | `use_` | `setUse_` | `player/perkitems.js`, `player/players.js` |
 | `slots` | `setSlots` | `player/inventory.js`, `player/players.js` |
-| `conn` | `setConn` | `net/connection.js` |
 | `isHost` | `setIsHost` | `net/connection.js` |
 | `running` | `setRunning` | `ui/session.js` |
 | `me` | `setMe` | `ui/session.js` |
@@ -239,6 +238,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:slip` | Everybody walked through a passage: things in it move over by this much | `player/avatars.js` |
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
+| `host:seat` | Friend: the host says which of the four you are | `net/connection.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
@@ -247,9 +247,10 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 57 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 59 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
+- **Host to one guest:** `you` (which of the four you are) · `full`
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 

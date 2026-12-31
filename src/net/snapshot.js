@@ -1,4 +1,4 @@
-/* What the host tells the friend thirty times a second */
+/* What the host tells the others thirty times a second */
 import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';
@@ -94,6 +94,7 @@ export function snapshot() {
       downs: p.downs | 0,
       revs: p.revs | 0,
       name: p.name,
+      who: p.who | 0,
       shield: Math.ceil(p.shield || 0),
       sh: p.sh ? 1 : 0,
       gun: p === P[me] ? inHand() : p.gun,

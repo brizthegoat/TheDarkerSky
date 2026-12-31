@@ -27,13 +27,14 @@ import {
   slots,
   toSpawn,
   worldT,
+  forCrew,
 } from '../core/state.js';
 import { RULES } from '../economy/rules.js';
 import { PERKS } from '../data/perks.js';
 import { KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { W, gunCap, takeGun } from '../player/inventory.js';
@@ -264,7 +265,7 @@ export function useQuest(pi) {
       tellAll('The Lamplighter is finished. Everyone can take one from the bench');
       return;
     }
-    pi === me ? takeGun('lamp') : send({ t: 'gift', gun: 'lamp' });
+    pi === me ? takeGun('lamp') : sendTo(pi, { t: 'gift', gun: 'lamp' });
     return;
   }
   i = lanNear(p);
@@ -336,7 +337,7 @@ function callKeeper() {
   z.x = z.tx = GRAVE[0];
   z.z = z.tz = GRAVE[1];
   z.rise = 2.4;
-  z.max = z.hp = (7000 + round * 800) * RULES.hp * RULES.boss * (P.filter(p => p.on).length > 1 ? 1.5 : 1);
+  z.max = z.hp = (7000 + round * 800) * RULES.hp * RULES.boss * forCrew(0.5);
   z.arm = z.armMax = z.max * 0.55;
   quest.ar = 1;
   z.speed = 1.9 * RULES.speed;

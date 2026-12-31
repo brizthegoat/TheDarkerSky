@@ -44,7 +44,7 @@ import { BRUTE, CRAWLER } from '../data/zombies.js';
 import { dropTick } from '../economy/powerups.js';
 import { workshopTick } from '../economy/workshop.js';
 import { glide } from '../net/smoothing.js';
-import { avatars, holdGun } from '../player/avatars.js';
+import { avatars, holdGun, dress } from '../player/avatars.js';
 import { MODELS } from '../player/gunmodels.js';
 import { W, inHand } from '../player/inventory.js';
 import { useTick } from '../player/perkitems.js';
@@ -84,10 +84,7 @@ function effects(dt) {
 }
 /* how high the hips are on somebody who stands, less what is under them when they sit */
 const HIPS = 0.86;
-const prevPos = [
-  { x: 0, z: 0 },
-  { x: 0, z: 0 },
-];
+const prevPos = [0, 1, 2, 3].map(() => ({ x: 0, z: 0 }));
 let zf = 0;
 export let shN = 0;
 export function render(dt) {
@@ -321,8 +318,9 @@ export function render(dt) {
   torch.position.set(p.x, eye, p.z);
   torch.target.position.copy(torch.position).add(v2);
   torch.position.addScaledVector(v2, -0.7);
-  avatars.forEach((a, i) => {
-    const q = P[i];
+  avatars.forEach((a_, i) => {
+    const q = P[i],
+      a = q.on ? dress(i, q.who | 0) : a_;
     a.root.visible = q.on && !q.dead && (i !== me || third);
     const seat = q.down || q.dead ? null : seatNow(i);
     let s = seat || (i === me ? q : glide(track[i]) || q),

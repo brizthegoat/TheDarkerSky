@@ -15,7 +15,7 @@ import { hillAt } from '../world/hills.js';
 const KINDS = { zombie: 'Zombie', spot: 'Here', help: 'Help me' };
 export const PINGTIME = 8;
 /* the newest from each player: x y z, what, who is followed, seconds left */
-export const pings = [null, null];
+export const pings = [null, null, null, null];
 const o = new THREE.Vector3(),
   d = new THREE.Vector3();
 /* what stands close to a spot */

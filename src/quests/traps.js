@@ -1,4 +1,5 @@
 /* Levers on every map that turn a way through into a killing ground for a while */
+import { MECHANIC } from '../data/people.js';
 import { share } from '../economy/rules.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
@@ -15,6 +16,7 @@ import { bake, box, cyl, orb, rod } from '../world/kit.js';
 import { sign } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
 
+const priceOf = (p, i) => TRAPS[i].cost * (p.who === MECHANIC ? 0.5 : 1);
 export const snareNear = p => TRAPS.findIndex(t => t.area === area && Math.hypot(p.x - t.lever[0], p.z - t.lever[1]) < 1.7);
 export function snarePrompt(p) {
   const i = snareNear(p),
@@ -30,7 +32,7 @@ export function snarePrompt(p) {
         ') to switch on the ' +
         TRAPS[i].name +
         ': ' +
-        TRAPS[i].cost +
+        priceOf(p, i) +
         ' points';
 }
 export function useSnare(pi) {
@@ -38,8 +40,8 @@ export function useSnare(pi) {
     i = snareNear(p);
   if (i < 0 || p.down || p.dead) return;
   const s = extra.tr[i];
-  if (s.t > 0 || s.c > 0 || p.points < TRAPS[i].cost) return;
-  p.points -= TRAPS[i].cost;
+  if (s.t > 0 || s.c > 0 || p.points < priceOf(p, i)) return;
+  p.points -= priceOf(p, i);
   s.t = TRAPTIME;
   s.c = TRAPWAIT;
   s.by = pi;

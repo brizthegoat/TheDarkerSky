@@ -2,7 +2,7 @@
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
-import { P, area, mapOpen, me } from '../core/state.js';
+import { P, SEATS, area, mapOpen, me } from '../core/state.js';
 import { pings } from '../player/ping.js';
 import { cam } from '../render/renderer.js';
 import { PCOL, seenAt } from './map.js';
@@ -42,24 +42,24 @@ function pin(e, x, y, z) {
 }
 const put_ = (e, text) => e.text.textContent !== text && (e.text.textContent = text);
 export function markers() {
-  const o = P[1 - me],
-    f = marks[0];
-  f.hidden = !o.on || o.dead || mapOpen;
-  if (!f.hidden) {
-    const s = seenAt(1 - me),
+  P.forEach((o, i) => {
+    const f = marks[i];
+    f.hidden = i === me || !o.on || o.dead || mapOpen;
+    if (f.hidden) return;
+    const s = seenAt(i),
       far = pin(f, s.x, (s.y || 0) + (o.down ? 1.1 : 2.25), s.z);
-    f.style.color = o.down ? '#ff6a4a' : PCOL[1 - me];
+    f.style.color = o.down ? '#ff6a4a' : PCOL[i];
     f.style.opacity = o.down ? 1 : clamp(1.2 - far / 90, 0.5, 1);
     f.className = 'mark' + (o.down ? ' down' : '');
     put_(
       f,
-      (o.name || (me ? 'Host' : 'Friend')) +
+      (o.name || (i ? 'Friend' : 'Host')) +
         (o.down ? '  DOWN ' + Math.ceil(o.bleed) + 's' : '') +
         (far > 8 ? '  ' + Math.round(far) + ' m' : ''),
     );
-  }
+  });
   pings.forEach((q, i) => {
-    const e = marks[1 + i];
+    const e = marks[P.length + i];
     e.hidden = !q || q.area !== area || mapOpen;
     if (e.hidden) return;
     const far = pin(e, q.x, q.y, q.z);
@@ -74,7 +74,7 @@ export function markers() {
 let marks;
 
 export function bootMarkers() {
-  marks = [0, 1, 2].map(() => {
+  marks = Array.from({ length: SEATS * 2 }).map(() => {
     const e = document.createElement('div');
     e.className = 'mark';
     e.hidden = true;

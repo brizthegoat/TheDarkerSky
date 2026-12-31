@@ -1,4 +1,5 @@
 /* How hard the game is, as plain numbers. A difficulty fills them in, the host can turn every one of them by hand */
+import { BRUISER } from '../data/people.js';
 import { hasMod } from '../core/state.js';
 import { WHISKEY } from '../data/perks.js';
 import { DIFF, TUNE } from '../data/difficulty.js';
@@ -24,4 +25,4 @@ export function rulesIn(l) {
 export const share = n => (n * RULES.body) / 100;
 /* the same for blows that are not a plain zombie's: 18 is what one of those does on normal */
 export const blow = n => (n * RULES.hit) / 18;
-export const maxHp = p => RULES.body * (p.perks & WHISKEY ? 2 : 1) * (hasMod('glass') ? 0.5 : 1);
+export const maxHp = p => RULES.body * (p.perks & WHISKEY ? 2 : 1) * (p.who === BRUISER ? 1.25 : 1) * (hasMod('glass') ? 0.5 : 1);

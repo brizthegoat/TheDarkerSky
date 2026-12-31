@@ -8,7 +8,8 @@ const EVENTS = {
   'bodies:ready': [] /* () every body, cloth and face has been painted */,
   'pie:face': [] /* () a pie landed on you */,
   'host:gone': [] /* (again) friend: the host ended the game, or starts it over */,
-  'mod:asked': [] /* (button, for whom) host: the friend pressed something in the mod menu */,
+  'host:seat': [] /* (place) friend: which of the four you are. 0: the game is full */,
+  'mod:asked': [] /* (button, for whom, who asks) host: the friend pressed something in the mod menu */,
   ticket: [] /* (which, who) host: somebody earned one of the seven tickets */,
 };
 export function on(name, fn) {

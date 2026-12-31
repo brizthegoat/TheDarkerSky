@@ -20,6 +20,7 @@ import {
   tripVia,
   use_,
   voteT,
+  others,
 } from '../core/state.js';
 import { MODELS } from '../player/gunmodels.js';
 import { W } from '../player/inventory.js';
@@ -58,7 +59,7 @@ export function drawDraftLetter(a, b) {
   $('draftnote').textContent =
     voteT > 0
       ? Math.ceil(voteT) + ' seconds to vote. Most votes win, a tie is a coin toss. You can still change yours.'
-      : P[1].on
+      : others(0).length
         ? 'Everybody votes. The first vote starts a 30 second clock.'
         : '';
   $('drafta').style.width = Math.min(1, a) * 100 + '%';
