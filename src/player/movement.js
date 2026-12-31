@@ -2,7 +2,7 @@
 import { push } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { clamp } from '../core/math.js';
-import { Z, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls, hasMod } from '../core/state.js';
+import { Z, area, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls, hasMod } from '../core/state.js';
 import { BLAST } from '../data/perks.js';
 import { BRUTE, CRAWLER } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -68,7 +68,7 @@ export function crouch() {
     mv.queued = true;
     return;
   } /* slide the moment we land */
-  if (mv.sprint && p.y === 0 && Math.hypot(mv.vx, mv.vz) >= 5) return startMove('slide');
+  if (mv.sprint && Math.hypot(mv.vx, mv.vz) >= 5) return startMove('slide');
   mv.stance = mv.stance === 1 ? 0 : 1;
 }
 export function diveDown() {
@@ -242,7 +242,7 @@ export function climb(p, dt, up, mz, len) {
     }
     return;
   }
-  const lad = up && !paused && LADDERS.find(l => Math.hypot(p.x - l.x, p.z - l.z) < 0.75 && p.y < l.top);
+  const lad = up && !paused && LADDERS.find(l => l.area === area && Math.hypot(p.x - l.x, p.z - l.z) < 0.75 && p.y < l.top);
   if (lad && jumpV <= 0) {
     const facing = Math.sin(p.yaw) * lad.nx + Math.cos(p.yaw) * lad.nz > 0.3;
     if (facing && (mz < -0.3 || (p.y > 0.05 && len < 0.2) || (p.y > 0.05 && mz > 0.3))) {

@@ -55,6 +55,10 @@ export function goalText(p) {
   if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
   if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
   if (!jarDone(2)) return 'Take the Stone of Iron to the pedestal in the ruined chapel';
+  if (!quest.clear && builds && !builds[2].d && !builds[2].g[2] && builds[2].g[0] && builds[2].g[1])
+    return deep.p
+      ? 'Take the pressure valve from the vault in the armory of Station Nine'
+      : 'The Gale Horn needs a valve from Station Nine. Take a bunker lift down and find fuses for the engine: ' + fusesGot() + ' of 3';
   if (!quest.clear)
     return 'Blow the ash out of the gate at the dig with the Gale Horn. Its parts are around the front, the bench is in camp';
   return 'Set the three stones in the gate at the dig';
@@ -152,8 +156,8 @@ export function guideSteps() {
       '',
     ],
     [
-      'Side job: Station Nine',
-      'Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',
+      'Power up Station Nine',
+      'The Gale Horn needs a pressure valve, and it lies in a vault under the front. Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses stand on desks, benches and crates below. Put them in the panel in the engine room, then open the vault in the armory. It pays 2000 points and holds a Storm coil too.',
       !!deep.p,
       deep.p ? '' : fusesGot() + ' of 3',
     ],
@@ -164,7 +168,7 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      "Three parts around the front, each in one of two places: a brass horn (tank works or ruined chapel), a bellows (ruined village or west field) and a pressure valve (no man's land or the field workshop). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.",
+      'Three parts around the front: a brass horn (the bench in the tank works, or the altar of the ruined chapel), a bellows (the bar of the inn in the village, or the field kitchen) and a pressure valve (the vault of Station Nine). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.',
       !!(builds && builds[2] && builds[2].d),
       builds && builds[2] && !builds[2].d ? builds[2].g.filter(q => q === 1).length + ' of 3' : '',
     ],

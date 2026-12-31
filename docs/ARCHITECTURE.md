@@ -186,7 +186,7 @@ Kept by their own module, changed from outside through a setter:
 | `bodyImg` | `setBodyImg` | `render/people/person.js` |
 | `bodyNor` | `setBodyNor` | `render/people/person.js` |
 | `shN` | `setShN` | `core/loop.js` |
-| `root` | `setRoot` | `world/doors.js` |
+| `root` | `setRoot` | `world/doors.js`, `world/maps/upstairs.js` |
 
 `nextId` changes only through `newId()`.
 

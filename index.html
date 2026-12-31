@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.32';
+window.GAME_VERSION = '0.33';
 (() => {
 const FILES = {
   '.': 'main',
@@ -21,8 +21,8 @@ const FILES = {
   'render': 'perkart contact effects explosions gore lighting plants lightning materials models pool post power quality renderer surface textures view',
   'render/people': 'dead animate body motion person',
   'ui': 'compass perklist gunart hud leaderboard map menus modmenu overlay layout scoreboard session settings markers',
-  'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys',
-  'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods woods-kit ruin woods-places',
+  'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys hills',
+  'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
@@ -44,7 +44,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div class="a" id="corner">
 <div id="weapon"><img id="gunpic" alt=""><div id="ammonums"><span id="mag"></span><span id="res"></span></div><div id="gunline"><span id="gunname"></span><span id="gunslots"></span></div><div id="bag"></div></div>
 </div>
-<div class="a" id="minibox"><div id="mapped"><canvas id="mini" width="190" height="190"></canvas><div id="place"></div><div id="leftover" hidden></div></div><canvas id="tally" width="420" height="150"></canvas></div>
+<div class="a" id="minibox"><div id="mapped"><canvas id="mini" width="190" height="190"></canvas><div id="place"></div><div id="why" hidden></div><div id="leftover" hidden></div></div><canvas id="tally" width="420" height="150"></canvas></div>
 <div class="a" id="marks"></div>
 <div id="fallen" hidden><div id="fallenhead"></div><div id="fallensub"></div><div id="fallenruns" class="runs"></div></div>
 <div id="mapbox" hidden><div id="maptitle"></div><canvas id="bigmap"></canvas><div id="mapkey">? mystery box &nbsp; S soul pedestal &nbsp; ! trap &nbsp; $ bank and locker &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>

@@ -93,7 +93,7 @@ export function hitZ(z, dmg, p, reward, head, how) {
     gain(p, z.kind === BRUTE ? reward + 400 : reward);
     if (z.kind === BRUTE) {
       setDropLeft(dropLeft + 1);
-      addDrop(z.x, z.z);
+      addDrop(z.x, z.z, '', z.y);
     }
     soulFrom(z, head);
     slain(z);
@@ -168,8 +168,8 @@ function slain(z) {
     extra.sp = 0;
     haze.on = 0;
     const p = P.find(q => q.on && !q.dead) || P[0];
-    if (!addDrop(z.x, z.z, 'ammo')) addDrop(p.x, p.z, 'ammo');
+    if (!addDrop(z.x, z.z, 'ammo', z.y)) addDrop(p.x, p.z, 'ammo');
   }
-  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023)) addDrop(z.x, z.z);
+  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023)) addDrop(z.x, z.z, '', z.y);
   removeZombie(z.id);
 }

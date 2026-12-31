@@ -830,7 +830,13 @@ const wonder = await R(() => {
       s = builds[i];
     for (let k = 0; k < 3; k++) {
       [P[0].x, P[0].z] = b.parts[k].s[s.s[k]];
-      useBuild(0);
+      if (b.parts[k].vault) {
+        /* Station Nine hands this one out */
+        deep.p = 1;
+        [P[0].x, P[0].z] = VAULT;
+        useDeep(0);
+        deep.p = 0;
+      } else useBuild(0);
     }
     /* what drinks souls is tested on its own */
     for (let k = 0; k < 3; k++) if (s.g[k] === 2) s.g[k] = 1;
@@ -1086,6 +1092,113 @@ t.ok(
   teeth,
 );
 
+/* 0.33: upper floors, the tower, hills, Station Nine's vault, the radio */
+const high = await R(() => {
+  const o = {},
+    p = my(),
+    bad = [];
+  draft = 2;
+  between = 1e9;
+  toSpawn = 0;
+  const clean = () => {
+    for (const k of [...Z.keys()]) dropZombie(k);
+  };
+  const stand = (x, z, y) => {
+    clean();
+    Object.assign(p, {
+      x,
+      z,
+      y,
+      hp: 100,
+      safe: 0,
+      hurtT: 0,
+      god: false,
+      down: false,
+      dead: false,
+      on: true,
+      hold: false,
+      perks: 0,
+      shield: 0,
+    });
+    mv.air = false;
+    mv.mantle = null;
+    mv.vx = mv.vz = 0;
+    mv.stance = 0;
+  };
+  AREAS.forEach((A, a) => {
+    if (!A.storeys) return;
+    setArea(a);
+    DOORS.forEach((d, i) => d.area === a && openDoor(i));
+    buildGrid();
+    A.storeys.forEach((s, n) => {
+      /* up on foot, or by the ladder */
+      stand(s.foot[0], s.foot[1], 0);
+      p.god = true;
+      p.yaw = Math.atan2(-(s.head[0] - s.foot[0]), -(s.head[1] - s.foot[1]));
+      keys.forward = true;
+      for (let i = 0; i < 600 && p.y < s.y - 0.05; i++) update(1 / 60);
+      for (let i = 0; i < 12; i++) update(1 / 60);
+      keys.forward = false;
+      if (p.y < s.y - 0.05) bad.push(['no way up', a, n, p.x, p.y, p.z]);
+      /* and he comes after you */
+      const q = { x: s.x0 + (s.x1 - s.x0) * 0.8, z: s.z0 + (s.z1 - s.z0) * 0.25, y: s.y };
+      for (let i = 0; i < 4; i++) collide(q, 0.4);
+      stand(q.x, q.z, s.y);
+      const z = addZombie(9100, 0);
+      Object.assign(z, { x: s.foot[0], z: s.foot[1], y: 0, rise: 0, hp: 1e6, speed: 2 });
+      for (let i = 0; i < 1600 && p.hp >= 100; i++) {
+        Object.assign(p, q);
+        hostStep(0.02);
+      }
+      if (p.hp >= 100) bad.push(['never came', a, n, z.x, z.y, z.z]);
+    });
+  });
+  clean();
+  o.floors = !bad.length;
+  o.bad = bad;
+  setArea(2);
+  const h = AREAS[2].hills[0],
+    from = y => ({ x: h.x - 12, y, z: h.z }),
+    east = { x: 1, y: 0, z: 0 };
+  o.hill = groundAt({ x: h.x, z: h.z, y: h.h }, 0.3) > h.h - 0.1;
+  o.shot = hillStop(from(1), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
+  /* the valve is only there once the engine runs */
+  setArea(1);
+  if (!builds) rollBuilds();
+  const kept = [...builds[2].g],
+    was = deep.p;
+  builds[2].g.fill(0);
+  deep.p = 0;
+  stand(VAULT[0], VAULT[1], 0);
+  useDeep(0);
+  o.locked = !builds[2].g[2];
+  deep.p = 1;
+  useDeep(0);
+  o.valve = builds[2].g[2] > 0;
+  builds[2].g = kept;
+  /* the radio */
+  stand(...RADIO, UP);
+  p.points = 2000;
+  drops.length = 0;
+  flow([{ x: -96, z: -20 }]);
+  useDeep(0);
+  useDeep(0);
+  o.radio = drops.length === 1 && p.points === 500;
+  drops.length = 0;
+  deep.p = was;
+  takeMap(1);
+  o.map = maps[1].c.width > 1000;
+  Object.assign(p, { god: true, hp: 100 });
+  setArea(0);
+  place();
+  return o;
+});
+t.ok(
+  'upper floors, the tower, hills, the vault, the radio, the drawn map',
+  Object.entries(high).every(([k, v]) => k === 'bad' || v),
+  high,
+);
+
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
   const out = [],
@@ -1095,7 +1208,7 @@ const clash = await R(() => {
   BUILDS.forEach((b, i) => {
     setArea(b.area);
     p.y = 0;
-    for (const [n, x, z] of [['bench', ...b.bench], ...b.parts.flatMap(q => q.s.map(s => [q.n, ...s]))])
+    for (const [n, x, z] of [['bench', ...b.bench], ...b.parts.filter(q => !q.vault).flatMap(q => q.s.map(s => [q.n, ...s]))])
       for (let a = 0; a < 8; a++) {
         p.x = x + Math.cos(a * 0.785) * (i ? 1 : 0.5);
         p.z = z + Math.sin(a * 0.785) * (i ? 1 : 0.5);

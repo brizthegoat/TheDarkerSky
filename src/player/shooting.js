@@ -20,6 +20,7 @@ import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { cam } from '../render/renderer.js';
+import { hillStop } from '../world/hills.js';
 import { shotHit } from '../zombies/elements.js';
 
 /* ---------- shooting ---------- */
@@ -109,6 +110,7 @@ export function shoot() {
       if (Math.abs(hx * e.nz - hz * e.nx) < e.w / 2 && hy > e.y0 - 0.1 && hy < e.y1 + 0.1) wall = Math.max(wall, q + 2);
     }
     if (ray.direction.y < 0) wall = Math.min(wall, -ray.origin.y / ray.direction.y);
+    wall = Math.min(wall, hillStop(ray.origin, ray.direction, wall));
     const hits = [];
     for (const z of Z.values()) {
       if (z.gone > 0) continue;

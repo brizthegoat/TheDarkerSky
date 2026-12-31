@@ -24,6 +24,7 @@ import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
 import { hud } from '../ui/hud.js';
 import { arranging } from '../ui/layout.js';
+import { readyMaps } from '../ui/map.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
@@ -38,6 +39,7 @@ let simT = 0;
 export let frames = 0;
 let fpsT = 0;
 let groanT = 3;
+let idle = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -82,6 +84,8 @@ function frame(now) {
       if (round) S.round();
     }
   } else {
+    /* the menu stands first, then one map at a time */
+    if (++idle > 90 && idle % 12 === 0 && !document.hidden) readyMaps();
     cam.position.set(4 + Math.sin(now / 9000) * 9, 3.6, -29);
     cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
     ambience(dt, cam.position);

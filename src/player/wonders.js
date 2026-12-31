@@ -1,5 +1,6 @@
 /* What the wonder weapons let loose: the gale, the hollow, the plague and the thorns.
    Everybody draws them, the host decides who dies */
+import { hillAt } from '../world/hills.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
@@ -76,7 +77,7 @@ export function wonderModel(k) {
   return g;
 }
 const blocked = p =>
-  p.y < 0.05 ||
+  p.y < 0.05 + hillAt(p.x, p.z) ||
   walls.some(w => p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1 && p.y > w.y0 && p.y < (w.shot === undefined ? w.h : w.shot));
 const touching = p => {
   for (const z of Z.values()) if (Math.hypot(z.x - p.x, z.z - p.z) < 0.75 * zWide(z) && p.y < z.y + 2 * zScale(z)) return true;

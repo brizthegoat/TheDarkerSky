@@ -10,6 +10,7 @@ import { cam } from '../render/renderer.js';
 import { BOX, CRATE } from '../world/areas.js';
 import { wallsNear } from '../world/collision.js';
 import { DOORS } from '../world/doors.js';
+import { hillAt } from '../world/hills.js';
 
 const KINDS = { zombie: 'Zombie', spot: 'Here', help: 'Help me' };
 export const PINGTIME = 8;
@@ -72,7 +73,7 @@ export function ping() {
     const x = o.x + d.x * t,
       y = o.y + d.y * t,
       z = o.z + d.z * t;
-    if (y <= 0.05) break;
+    if (y <= 0.05 + hillAt(x, z)) break;
     /* looking just over something still means that thing */
     if (k % 4 === 0 && y < 2.4 && t > 1) n = thing(x, z, 0.9);
     if (wallsNear(x, z).some(w => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && y > w.y0 && y < (w.shot === undefined ? w.h : w.shot)))

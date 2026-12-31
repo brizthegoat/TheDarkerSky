@@ -138,7 +138,7 @@ Each machine stands in one place in the whole game.
 7. **Stone of Iron (front).** An explosion next to the fallen bell in the chapel.
 8. **Stone of Hearth (home).** Once the Stone of Iron is in hand, search the fireplace, then pick it up.
 9. **The gate (front).** Set three stones, then hold out 75 seconds. It counts only while someone stands near. It pays 5,000. Everyone has to be there to leave.
-10. **Station Nine (front).** Three fuses, then the engine: 2,000 points, a Storm coil from the vault, and the trap in the great hall.
+10. **Station Nine (front).** Three fuses, then the engine: 2,000 points, the pressure valve for the Gale Horn, a Storm coil from the vault, and the trap in the great hall.
 11. **Seven tickets (Funland).** Three on rides, three hidden, one for shooting all ten ducks. Two buy everyone a perk.
 12. **The show (Funland).** All seven tickets, then the drum: three acts, then Mister Grin and his pies. The Jester cannon for everyone, 5,000 points, max ammo.
 
@@ -201,3 +201,11 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Funland is overgrown (`world/maps/overgrown.js`): grass, weeds, ivy, trees. Paths, rides and everything you can use stay clear
 - Wall guns hang on wooden racks with a small price tag, no chalk rings. Guns in the box, on walls and on other players are life size
 - No big writing on fences: the owner found it out of place
+
+## Added on the owner's list (0.33)
+- Upper floors you walk up to: five houses on the street, the signal house, the lookout and the inn at the front, the ranger tower by ladder. Zombies follow up the stairs and round the hole in the floor (`world/storeys.js`)
+- Hills on every map (`world/hills.js`). They carry whatever stands on them and stop bullets
+- Station Nine gives the pressure valve: three fuses, the engine, then the vault. The valve comes out before the Storm coil
+- The radio upstairs in the signal house: a power up for 1500, once a round
+- The front has a drawn map on two sheets. `WHY` in `data/places.js`: one line for each place, once per game
+- The other maps are drawn once while the menu is open (`readyMaps` in `ui/map.js`)

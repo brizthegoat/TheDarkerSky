@@ -2,9 +2,7 @@
 
 Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C, 0.31 is D1 to D3, A3, A5, C8 and F, 0.32 is G. The owner said on December 30: finish everything up to and including D well, the buried town (E) waits until all of it is perfect.
 
-Not ticked yet: A13, A14, D4 to D9, then E.
-
-Plan for upper floors (D2, D5): a `world/floors.js` with a list per map of {rect, height, foot of the stairs, head of the stairs}. Zombies on another floor than their target walk to the stairs and climb them; players upstairs count as standing at the foot for `flow()`. A `deck` flag on a wall lets players stand on a slab higher than TOO_HIGH.
+0.33 is A13, A14 and D4 to D9. Everything up to G is ticked. Next: the owner plays 0.33, his notes on it are fixed, and only when he says all of it is right comes E.
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
@@ -21,8 +19,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] A10 Guns block the view when aiming: fix the sights
 - [x] A11 Easy ramps up too quickly. Today's easy becomes normal, easy gets easier
 - [x] A12 Scroll and switch weapons with the mod menu open
-- [ ] A13 Station Nine's parts lie about at the front: put them on shelves among things that belong. Front map picture and mini map look awful
-- [ ] A14 First walk through a passage is a little choppy
+- [x] A13 Station Nine's parts lie about at the front: put them on shelves among things that belong. Front map picture and mini map look awful
+- [x] A14 First walk through a passage is a little choppy
 
 ## B. Screens and controls
 - [x] B1 Tab screen smaller, only the parts of the map you are on
@@ -57,12 +55,12 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] D1 Funland: ticket booths, queues, platforms for the carousel, wheel and coaster (fenced, bought). Riders stay on a horse or in a car
 - [x] D2 Haunted house much larger: props, jump scares, knife all five for 5,000 points
 - [x] D3 Tickets from challenges, not only rides. No prizes to buy. More food and game stands
-- [ ] D4 Station Nine is a small easter egg needed for one part
-- [ ] D5 Hills and upper floors on every map
-- [ ] D6 Woods around the other houses, upstairs in the larger ones, denser woods map
-- [ ] D7 More buildings with a purpose at the front, use the empty space
-- [ ] D8 Thicker fog and trees outside the maps
-- [ ] D9 Story: why each part of the front is there
+- [x] D4 Station Nine is a small easter egg needed for one part
+- [x] D5 Hills and upper floors on every map
+- [x] D6 Woods around the other houses, upstairs in the larger ones, denser woods map
+- [x] D7 More buildings with a purpose at the front, use the empty space
+- [x] D8 Thicker fog and trees outside the maps
+- [x] D9 Story: why each part of the front is there
 
 ## F. Asked on December 30, 19:44
 - [x] F1 When the host ends the game the friend hangs in the menu: put them back properly
@@ -94,6 +92,13 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] G15 Front and bunker: floating guns, lockers in the open, fuse box half in a wall. Better war models, tanks first
 - [x] G16 At the dig they stand inside the teleporter: they should hit it, and it should show
 - [x] G17 The host can switch on the mod menu for the others
+
+## H. Asked on December 30, 22:30 (while 0.33 was being built)
+- [ ] H1 Bumper cars: collision does not work, and driving feels very strange
+- [ ] H2 All rides: the character does not stay in the seat
+- [ ] H3 The trampoline at home: you bounce when you jump on it
+- [ ] H4 More difficulty settings: zombie speed, how hard they hit and so on. Health as a number (base hit points for players), zombie hits as a number, both can be set
+- [ ] H5 A small pop up for people who are playing when a new version is live: refresh to get it
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

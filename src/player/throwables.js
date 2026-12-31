@@ -1,4 +1,5 @@
 /* Grenades, monkey bombs, shells, rockets and pies in flight */
+import { hillAt } from '../world/hills.js';
 import { give, take } from '../render/pool.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
@@ -277,7 +278,7 @@ export function thrownTick(dt) {
       for (let q = 0; q < n && t.fuse > 0; q++) {
         t.p.addScaledVector(t.v, dt / n);
         if (
-          t.p.y < 0.05 ||
+          t.p.y < 0.05 + hillAt(t.p.x, t.p.z) ||
           walls.some(
             w =>
               t.p.x > w.x0 && t.p.x < w.x1 && t.p.z > w.z0 && t.p.z < w.z1 && t.p.y > w.y0 && t.p.y < (w.shot === undefined ? w.h : w.shot),
@@ -298,7 +299,7 @@ export function thrownTick(dt) {
       for (let q = 0; q < n && t.fuse > 0; q++) {
         t.p.addScaledVector(t.v, dt / n);
         if (
-          t.p.y < 0.05 ||
+          t.p.y < 0.05 + hillAt(t.p.x, t.p.z) ||
           walls.some(
             w =>
               t.p.x > w.x0 && t.p.x < w.x1 && t.p.z > w.z0 && t.p.z < w.z1 && t.p.y > w.y0 && t.p.y < (w.shot === undefined ? w.h : w.shot),

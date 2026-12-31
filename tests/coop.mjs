@@ -312,9 +312,11 @@ const box_ = await H(() => FUSEBOX);
 await use(H, box_[0], box_[1]);
 const vault = await H(() => VAULT);
 await use(G, vault[0], vault[1]);
+const valve = await until(H, () => builds[2].g[2] > 0);
+await use(G, vault[0], vault[1]);
 t.ok(
-  'three fuses, the engine, a Storm coil from the vault',
-  (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil'))),
+  'three fuses, the engine, the valve and a Storm coil from the vault',
+  valve && (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil'))),
 );
 await quiet();
 await H(() => (P[0].points = 5000));
