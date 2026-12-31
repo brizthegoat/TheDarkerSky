@@ -145,4 +145,13 @@ t.ok(
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
     'dn-back,dn-bank,dn-controls,dn-diff,dn-gfx,dn-last,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen',
 );
+/* a gun handed out by a chest, a wall or a quest has to be a real one */
+const { GUNS } = await import('../src/data/guns.js'),
+  { PITGUNS } = await import('../src/data/finds.js'),
+  given = [...PITGUNS, ...[...all.matchAll(/(?:wallGun|takeGun)\('(\w+)'/g)].map(m => m[1])];
+t.ok(
+  'every gun that is handed out exists',
+  given.every(g => GUNS[g] || g === 'monkey'),
+  given.filter(g => !GUNS[g] && g !== 'monkey'),
+);
 t.end();

@@ -25,6 +25,7 @@ export const NOTES = [
       'Zombies keep getting tougher after round 20: more health, harder hits and more sprinters, a little every round',
       'Rounds with the gas mask soldiers have thicker, darker fog, on every map',
       'Nine new modifiers: lights out, quick hands, one life, no breaks, open bar, bomb squad, mixed company, molasses and sharpshooters',
+      'Guns: sights no longer hover above the barrel, magazines sit straight in the grip, and loose shells only show while you load',
       'New menu. Enter starts the game, and pages open wider',
       'Report a bug while you play: F8, type a few words, and the game writes down the rest',
     ],
