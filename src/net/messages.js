@@ -85,6 +85,7 @@ import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { camoAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
 import { cleanLook } from '../ui/looks.js';
+import { cleanMods, heardMods } from '../ui/modifiers.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
@@ -183,7 +184,10 @@ export function hostMessage(d, pi = 1) {
     }
     p.hp = maxHp(p);
   } else if (d.t === 'look') p.look = cleanLook(d.l);
-  else if (d.t === 'box') {
+  else if (d.t === 'want') {
+    p.wants = cleanMods(d.m);
+    heardMods();
+  } else if (d.t === 'box') {
     const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
     if (id) {
       startRoll(id, pi);

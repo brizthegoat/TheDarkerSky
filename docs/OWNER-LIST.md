@@ -174,8 +174,10 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] P13 Pictures of a few other looks for the menu and HUD. Only pictures, no change in the game
 
 ## Q. Asked on December 31, 14:20
-- [ ] Q1 New look for all menus after his two pictures (`docs/ui-plan/his-*.jpg`, December 31, 14:46): Host and Join as folder tabs, Modifiers, Difficulty and Best runs as closed boxes that open over the street, icons, name top right. The prototype he was shown is `docs/ui-plan/new.css` and `new.js`, laid over the real menus by `shots.mjs`. **Not in the game: build it after his yes**
-- [ ] Q2 When building it: the camo page has the heading "This gun" twice
+- [x] Q1 New look for all menus after his two pictures (`docs/ui-plan/his-*.jpg`, December 31, 14:46): Host and Join as folder tabs, Modifiers, Difficulty and Best runs as closed boxes that open over the street, icons, name top right. He said yes at 14:57 (0.45)
+- [x] Q2 The camo page has the heading "This gun" twice
+- [x] Q3 Left side a bit thinner, settings longer and not so wide, guide about as wide as the mod menu (0.45)
+- [x] Q4 Friends in the lobby open the modifiers and vote, the host has the say (0.45)
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it

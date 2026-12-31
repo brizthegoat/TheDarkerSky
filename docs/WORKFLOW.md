@@ -2,9 +2,9 @@
 
 **Now (December 31, 2026, evening):** section P of `docs/OWNER-LIST.md` is done (0.44). Open: O8, O9 and E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.44** (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name). All work is on branch `phase-7-list`
-- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. He turned down four pictures of other looks for the menu and HUD (December 31, 14:20): **keep the UI he has**, only make it flow better, and show a picture before changing anything on it
-- **Waiting for the owner:** he plays 0.41 to 0.44, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Live game (`main`): 0.34.** Behind the Test button: **0.45** (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
+- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. The menus follow his two pictures in `docs/ui-plan`, the look is in `styles/glass.css`. Show him a picture before changing the UI again. The HUD in the game is unchanged
+- **Waiting for the owner:** he plays 0.41 to 0.45, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)

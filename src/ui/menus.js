@@ -173,6 +173,14 @@ function sure(id, go) {
     }, 3000);
   };
 }
+/* the front page has two folders: make a room, or go into one */
+function showWay(k) {
+  $('front').dataset.way = k;
+  for (const b of $('waytabs').children) {
+    b.className = b.dataset.way === k ? 'on' : '';
+    b.setAttribute('aria-selected', String(b.dataset.way === k));
+  }
+}
 export function bootMenus() {
   bootSwitch();
   bootUpdate();
@@ -192,15 +200,32 @@ export function bootMenus() {
     true,
   );
   /* somebody with a link or a code to go back to: their way is the marked one */
-  on('menu:join', () => ($('wayjoin').className = 'way asked'));
+  on('menu:join', () => {
+    $('wayjoin').className = 'way asked';
+    showWay('join');
+  });
+  for (const b of $('waytabs').children) b.onclick = () => showWay(b.dataset.way);
   for (const b of $('paneltabs').children)
     b.onclick = () => {
-      for (const q of $('paneltabs').children) q.className = q === b ? 'on' : '';
-      for (const q of $('panel').querySelectorAll('section')) q.hidden = q.dataset.panel !== b.dataset.panel;
+      /* one at a time, and a click on the open one closes it */
+      const open = b.className !== 'on';
+      for (const q of $('paneltabs').children) {
+        q.className = open && q === b ? 'on' : '';
+        q.setAttribute('aria-expanded', String(open && q === b));
+      }
+      $('panel').className = open ? 'open' : '';
+      for (const q of $('panel').querySelectorAll('section')) q.hidden = !open || q.dataset.panel !== b.dataset.panel;
     };
+  const line = () => {
+    $('online').textContent = navigator.onLine === false ? 'Offline' : 'Online';
+    $('online').className = navigator.onLine === false ? 'off' : '';
+  };
+  addEventListener('online', line);
+  addEventListener('offline', line);
+  line();
   /* Enter does what the big button does */
   for (const [box, go] of [
-    ['pname', () => $($('wayjoin').classList.contains('asked') ? 'join' : 'host').click()],
+    ['pname', () => $($('front').dataset.way).click()],
     ['roomcode', () => $('host').click()],
     ['joincode', () => $('join').click()],
   ])

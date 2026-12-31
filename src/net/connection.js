@@ -1,17 +1,17 @@
 /* Room codes and the connection itself, restarting and leaving */
-import { chosen } from '../ui/settings.js';
+import { chosen, cleanMods, heardMods, wanted } from '../ui/modifiers.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
 import { purse } from '../economy/points.js';
 import { P, draft, diff, isHost, running, setIsHost, extra, track, perkRule } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { page, showCrew, showPage, showPicks } from '../ui/lobby.js';
-import { tuned } from '../ui/tune.js';
+import { heardRules, tuned } from '../ui/tune.js';
 import { remember } from './regulars.js';
 import { emit, msg, on } from '../core/events.js';
 import { cleanName, guestMessage, hostMessage } from './messages.js';
 import { lines, send, sendTo } from './send.js';
-import { maxHp } from '../economy/rules.js';
+import { maxHp, rulesOut } from '../economy/rules.js';
 import { kit } from '../player/inventory.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
@@ -130,7 +130,9 @@ function tellLobby(now) {
       df: diff,
       pr: perkRule,
       n: tuned(),
+      ru: rulesOut(),
       m: chosen(),
+      w: P.map(p => p.wants || []),
     },
     k = JSON.stringify(o);
   if (!now && k === told && ++since < 6) return;
@@ -177,7 +179,7 @@ export function host(old, tries = 0) {
     lines[i] = c;
     /* in the lobby there is nothing to say yet but your name */
     c.on('data', d => {
-      if (lines[i] !== c || !d || !(running || d.t === 'name' || d.t === 'look')) return;
+      if (lines[i] !== c || !d || !(running || d.t === 'name' || d.t === 'look' || d.t === 'want')) return;
       heardAt[i] = performance.now();
       if (d.t === 'name') meet(i, d);
       hostMessage(d, i);
@@ -265,9 +267,12 @@ export function join(back) {
         p.on = !!d.p[k];
         p.name = cleanName(d.p[k]);
         p.look = Array.isArray(d.l) ? cleanLook(d.l[k]) : -1;
+        p.wants = Array.isArray(d.w) ? cleanMods(d.w[k]) : [];
       });
       if (myLook() < 0) showLooks(d.i | 0);
       showPicks(d);
+      heardRules(d.ru);
+      heardMods(d.m);
     };
     seated = i => {
       if (running) return;
@@ -320,6 +325,7 @@ export const leaveGame = () =>
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
   /* another soldier: the host tells everybody */
+  on('mods:wanted', () => page === 'lobby' && !isHost && send({ t: 'want', m: wanted() }));
   on('look:picked', i => {
     if (page === 'front') return;
     if (isHost) P[0].look = i;

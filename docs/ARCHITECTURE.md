@@ -255,6 +255,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
 | `camo:changed` | You put another camo on | `player/feats.js` |
 | `look:picked` | You picked another soldier | `ui/looks.js` |
+| `mods:wanted` | A friend: you voted for a modifier in the lobby | `ui/modifiers.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
@@ -269,7 +270,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 - **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
@@ -449,6 +450,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `gunart.js` The picture of your gun by the ammo: the real model seen from the side, drawn once and kept
 - `hud.js` Everything on screen while you play
+- `modifiers.js` The lobby's modifiers: the host picks, friends vote
 - `leaderboard.js` Best runs, saved in this browser
 - `stopwatch.js` The timer on the screen
 - `armory.js` The page with your guns, camos and achievements, and the note when you earn one

@@ -100,7 +100,8 @@ const page = async who => {
   await p.addInitScript('if (location.protocol !== "about:") (' + fake + ')()');
   return { p, errors };
 };
-const ready = p => p.waitForFunction(() => window.__t && !document.querySelector('#load:not(.gone)'), null, { timeout: 90000, polling: 200 });
+const ready = p =>
+  p.waitForFunction(() => window.__t && !document.querySelector('#load:not(.gone)'), null, { timeout: 90000, polling: 200 });
 const sees = (p, sel) => p.locator(sel).isVisible();
 const until = async (f, ms = 15000) => {
   for (const e = Date.now() + ms; Date.now() < e;) {
@@ -125,27 +126,77 @@ await shot(h, 'front');
 await shot(g, 'invited');
 t.ok(
   'the front page has both ways in, and none of the rules',
-  (await sees(h, '#host')) && (await sees(h, '#join')) && !(await sees(h, '#panel')) && !(await sees(h, '#rules')) && !(await sees(h, '#resume')),
+  (await sees(h, '#host')) &&
+    !(await sees(h, '#join')) &&
+    (await sees(h, '#waytabs')) &&
+    (await sees(g, '#join')) &&
+    !(await sees(g, '#host')) &&
+    !(await sees(h, '#panel')) &&
+    !(await sees(h, '#rules')) &&
+    !(await sees(h, '#resume')),
 );
-t.ok('behind it runs the film, not the game', (await sees(h, '#backdrop')) && (await h.evaluate(() => document.getElementById('backdrop').readyState > 1)));
-t.ok('a link marks the way in and fills the code', (await g.locator('#wayjoin.asked').count()) === 1 && (await g.inputValue('#joincode')) === 'PARTY');
+t.ok(
+  'behind it runs the film, not the game',
+  (await sees(h, '#backdrop')) && (await h.evaluate(() => document.getElementById('backdrop').readyState > 1)),
+);
+t.ok(
+  'a link marks the way in and fills the code',
+  (await g.locator('#wayjoin.asked').count()) === 1 && (await g.inputValue('#joincode')) === 'PARTY',
+);
 
 await h.fill('#pname', 'Hosty');
 await h.fill('#roomcode', 'party');
 await h.click('#host');
-t.ok('hosting opens the lobby, the game does not run yet', (await until(() => sees(h, '#panel'))) && (await sees(h, '#launch')) && !(await h.evaluate(() => window.__t.state().running)));
+t.ok(
+  'hosting opens the lobby, the game does not run yet',
+  (await until(() => sees(h, '#panel'))) && (await sees(h, '#launch')) && !(await h.evaluate(() => window.__t.state().running)),
+);
 t.ok('the room code is there', (await text(h, '#code')) === 'PARTY');
 await g.fill('#pname', 'Buddy');
 await g.click('#join');
-t.ok('a friend gets into the lobby', (await until(() => sees(g, '#hostpick'))) && !(await sees(g, '#launch')) && !(await sees(g, '#panel')));
+t.ok(
+  'a friend gets into the lobby',
+  (await until(() => sees(g, '#pickrules'))) && !(await sees(g, '#launch')) && !(await sees(g, '#rules')),
+);
 t.ok(
   'both see who is there',
-  (await until(async () => (await text(h, '#crew')).includes('Buddy'))) && (await until(async () => (await text(g, '#crew')).includes('Hosty (host)'))),
+  (await until(async () => (await text(h, '#crew')).includes('Buddy'))) &&
+    (await until(async () => (await text(g, '#crew')).includes('Hosty (host)'))),
 );
 await h.selectOption('#diff', 'hard');
+t.ok('the three boxes are closed until you click one', !(await sees(h, '#modpick')) && !(await sees(g, '#modpick')));
+await h.click('[data-panel=mods]');
+await g.click('[data-panel=mods]');
 await h.click('#modpick button >> nth=0');
 const mod = await text(h, '#modpick button >> nth=0 >> b');
-t.ok('the friend sees what the host picks', await until(async () => (await text(g, '#hostpick')).includes('Hard') && (await text(g, '#hostpick')).includes(mod)));
+t.ok(
+  'the friend sees what the host picks',
+  await until(
+    async () =>
+      (await text(g, '#pickrules')).includes('Hard') &&
+      mod.length > 2 &&
+      (await g.getAttribute('#modpick button >> nth=0', 'aria-pressed')) === 'true',
+  ),
+);
+/* a friend votes. It shows on both sides, and changes nothing until the host picks it */
+await g.click('#modpick button >> nth=1');
+const second = (p, k) => p.getAttribute('#modpick button >> nth=1', k);
+t.ok(
+  'a friend votes for a modifier, the host sees who',
+  (await until(async () => (await text(h, '#modpick button >> nth=1 >> em')).includes('Buddy'))) &&
+    (await until(async () => (await text(g, '#modpick button >> nth=1 >> em')).includes('Buddy'))) &&
+    (await second(h, 'aria-pressed')) === 'false' &&
+    (await second(g, 'aria-pressed')) === 'false' &&
+    (await text(h, '#modvotes')) === '1 vote',
+);
+await h.click('#modpick button >> nth=1');
+t.ok('the host decides, and the friend sees it', await until(async () => (await second(g, 'aria-pressed')) === 'true'));
+await h.click('#modpick button >> nth=1');
+await g.click('#modpick button >> nth=1');
+t.ok('a vote can be taken back', await until(async () => (await text(h, '#modvotes')) === ''));
+t.ok('only the host can clear or draw lots', !(await sees(g, '#modclear')) && !(await sees(g, '#modluck')) && (await sees(h, '#modluck')));
+await h.click('[data-panel=mods]');
+t.ok('a second click closes the box', !(await sees(h, '#modpick')));
 await g.click('#looks button >> nth=2');
 await h.click('#looks button >> nth=3');
 t.ok(
@@ -157,15 +208,24 @@ t.ok(
 await shot(h, 'lobby-host');
 await shot(g, 'lobby-friend');
 await h.click('#launch');
-t.ok('start: the host is in the game at once', await until(() => h.evaluate(() => window.__t.state().running && document.getElementById('menu').hidden)));
-t.ok('and the friend can jump in', (await until(() => sees(g, '#resume'))) && (await text(g, '#resume')) === 'Jump in' && (await g.evaluate(() => window.__t.state().me === 1)));
+t.ok(
+  'start: the host is in the game at once',
+  await until(() => h.evaluate(() => window.__t.state().running && document.getElementById('menu').hidden)),
+);
+t.ok(
+  'and the friend can jump in',
+  (await until(() => sees(g, '#resume'))) &&
+    (await g.textContent('#resume')) === 'Jump in' &&
+    (await g.evaluate(() => window.__t.state().me === 1)),
+);
 const now = await g.evaluate(() => 0).then(() => until(() => h.evaluate(() => window.__t.P[1].on && window.__t.P[1].name === 'Buddy')));
 t.ok('the host has them in the game, by name', now);
 t.ok('and as the soldier they picked', await until(() => h.evaluate(() => window.__t.P[0].look === 3 && window.__t.P[1].look === 2)));
 t.ok('the film stops while you play', !(await sees(h, '#backdrop')));
 
 /* a friend drops out and comes back into the running game */
-const mine = () => g.evaluate(() => JSON.stringify([__t.slots.map(q => [q.id, q.up, q.el, q.mag, q.res]), __t.P[1].points, __t.P[1].perks]));
+const mine = () =>
+  g.evaluate(() => JSON.stringify([__t.slots.map(q => [q.id, q.up, q.el, q.mag, q.res]), __t.P[1].points, __t.P[1].perks]));
 /* the perk with three guns first */
 await h.evaluate(() => Object.assign(__t.P[1], { points: 4321, perks: 256 | 1, order: [8, 0] }));
 await until(() => g.evaluate(() => __t.P[1].points === 4321));
@@ -213,10 +273,20 @@ const twice = (p, id) => p.evaluate(id => (document.getElementById(id).click(), 
 await twice(h, 'restart');
 await h.waitForTimeout(1500);
 await ready(h);
-t.ok('restart: back in the lobby with the same code', (await until(() => sees(h, '#launch'), 40000)) && (await text(h, '#code')) === 'PARTY', await text(h, '#main'));
-t.ok('and the friend comes along', await until(async () => !(await text(h, '#crew li >> nth=1')).includes('Open') && (await sees(g, '#hostpick')), 60000));
+t.ok(
+  'restart: back in the lobby with the same code',
+  (await until(() => sees(h, '#launch'), 40000)) && (await text(h, '#code')) === 'PARTY',
+  await text(h, '#main'),
+);
+t.ok(
+  'and the friend comes along',
+  await until(async () => !(await text(h, '#crew li >> nth=1')).includes('Open') && (await sees(g, '#pickrules')), 60000),
+);
 await twice(h, 'leave');
-t.ok('closing the lobby tells the friend', await until(async () => (await text(g, '#status')).includes('closed the lobby') && (await sees(g, '#join')), 40000));
+t.ok(
+  'closing the lobby tells the friend',
+  await until(async () => (await text(g, '#status')).includes('closed the lobby') && (await sees(g, '#join')), 40000),
+);
 const errors = [...H.errors, ...G.errors];
 t.ok('clean console', !errors.length, errors.slice(0, 5));
 t.end();
