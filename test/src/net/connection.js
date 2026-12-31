@@ -3,17 +3,21 @@ import { chosen } from '../ui/settings.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
 import { purse } from '../economy/points.js';
-import { P, draft, isHost, running, setIsHost, extra, track } from '../core/state.js';
+import { P, draft, diff, isHost, running, setIsHost, extra, track, perkRule } from '../core/state.js';
+import { VERSION } from '../core/version.js';
+import { page, showCrew, showPage, showPicks } from '../ui/lobby.js';
+import { tuned } from '../ui/tune.js';
 import { remember } from './regulars.js';
 import { emit, msg, on } from '../core/events.js';
-import { guestMessage, hostMessage } from './messages.js';
+import { cleanName, guestMessage, hostMessage } from './messages.js';
 import { lines, send, sendTo } from './send.js';
 import { maxHp } from '../economy/rules.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
 import { begin, comeBack, myName, plan, status } from '../ui/session.js';
 
-let seated = () => {};
+let seated = () => {},
+  waiting = () => {};
 let peer = null,
   room = '',
   /* seconds without a word from the host */
@@ -39,32 +43,38 @@ const kept = k => {
   }
 };
 const linkTo = code => location.origin + location.pathname + '?join=' + code;
-function showRoom(text) {
-  $('roombox').hidden = false;
-  $('code').textContent = text;
-}
-/* everybody in the room, on the menu */
-function showCrew() {
-  if (!running) return;
-  const l = P.map((p, i) => [p, i]).filter(([p]) => p.on),
-    now = l.map(([p, i]) => i + p.name).join();
-  if (showCrew.was === now) return;
-  showCrew.was = now;
-  $('crew').textContent = '';
-  for (const [p, i] of l) {
-    const e = document.createElement('li');
-    e.textContent = (p.name || (i ? 'Friend' : 'Host')) + (i ? '' : ' (host)');
-    $('crew').appendChild(e);
-  }
-  for (let i = l.length; i < P.length; i++) {
-    const e = document.createElement('li');
-    e.className = 'open';
-    e.textContent = 'Open seat';
-    $('crew').appendChild(e);
-  }
-}
+const showRoom = text => ($('code').textContent = text);
 const busy = on => ($('host').disabled = $('join').disabled = on);
 
+/* host: a friend gets a place in the running game */
+function seat(i, name = '') {
+  track[i].length = 0;
+  Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
+  if (name) P[i].name = name;
+  P[i].hp = maxHp(P[i]);
+  sendTo(i, { t: 'you', i });
+}
+/* host: out of the lobby and into the game, with everybody who is there */
+export function launch() {
+  if (running || page !== 'lobby' || !isHost) return;
+  extra.m = chosen();
+  P[0].points = purse();
+  begin(0);
+  P.forEach((p, i) => i && p.on && seat(i, p.name));
+  status('Friends can still join, at any time.');
+}
+/* host: who is in the lobby and what is picked. When something changes, and now and then so they know you are there */
+let told = '',
+  since = 0;
+function tellLobby(now) {
+  if (running || page !== 'lobby' || !isHost) return;
+  const o = { t: 'lobby', v: VERSION, p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')), df: diff, pr: perkRule, n: tuned(), m: chosen() },
+    k = JSON.stringify(o);
+  if (!now && k === told && ++since < 6) return;
+  told = k;
+  since = 0;
+  for (let i = 1; i < P.length; i++) if (P[i].on) sendTo(i, { ...o, i });
+}
 /* old: the code of the room that is starting over. The exchange needs a moment to let go of it, so it is asked again */
 export function host(old, tries = 0) {
   const own = clean($('roomcode').value);
@@ -75,15 +85,14 @@ export function host(old, tries = 0) {
   busy(true);
   peer = new Peer(PREFIX + room, PEER_OPTS());
   peer.on('open', () => {
-    if (running) return;
-    extra.m = chosen();
-    P[0].points = purse();
-    begin(0);
+    if (running || page === 'lobby') return;
+    P[0].name = myName();
     showRoom(room);
+    showPage('lobby');
     status(
       old
-        ? 'A fresh game in the same room. Your friends come back by themselves. Click Resume to play.'
-        : 'Send your friends the code, then click Resume to play. Up to three can join, at any time.',
+        ? 'Same room, new game. Your friends come back by themselves.'
+        : 'Send your friends the code. They can come in now, or later while you play.',
     );
   });
   peer.on('connection', c => {
@@ -97,19 +106,21 @@ export function host(old, tries = 0) {
       return;
     }
     lines[i] = c;
-    c.on('data', d => lines[i] === c && hostMessage(d, i));
+    /* in the lobby there is nothing to say yet but your name */
+    c.on('data', d => lines[i] === c && d && (running || d.t === 'name') && hostMessage(d, i));
     c.on('open', () => {
-      track[i].length = 0;
-      Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
-      P[i].hp = maxHp(P[i]);
-      sendTo(i, { t: 'you', i });
+      if (!running) {
+        Object.assign(P[i], newPlayer(i), { on: true });
+        return tellLobby(true);
+      }
+      seat(i);
       msg('A friend joined', 4000);
       if (draft === 1) enlist(i);
     });
     c.on('close', () => {
       if (lines[i] !== c) return;
       lines[i] = null;
-      remember(P[i]);
+      if (running) remember(P[i]);
       P[i].on = P[i].hold = false;
       P[i].rd = 0;
       msg((P[i].name || 'Your friend') + ' left', 4000);
@@ -159,6 +170,30 @@ export function join(back) {
       guestMessage(d);
     });
     /* the host says which of the four you are */
+    let watch = 0;
+    /* a host who is gone without a word: the line may never say so itself */
+    const listen = () => (watch = watch || setInterval(() => ++quiet > 15 && lost(), 1000));
+    waiting = d => {
+      if (running || !Array.isArray(d.p)) return;
+      if (page !== 'lobby') {
+        clearTimeout(timer);
+        setIsHost(false);
+        send({ t: 'name', n: myName() });
+        showRoom(code);
+        showPage('lobby');
+        listen();
+        status(
+          d.v === VERSION
+            ? 'You are in. The host starts the game.'
+            : 'You are in, but the host has version ' + String(d.v).slice(0, 8) + ' and you have ' + VERSION + '. Pick the same build at the top.',
+        );
+      }
+      P.forEach((p, k) => {
+        p.on = !!d.p[k];
+        p.name = cleanName(d.p[k]);
+      });
+      showPicks(d);
+    };
     seated = i => {
       if (running) return;
       if (!(i > 0 && i < P.length)) {
@@ -171,11 +206,11 @@ export function join(back) {
       begin(i);
       send({ t: 'name', n: myName() });
       showRoom(code);
-      status('Connected. Click Resume to play.');
-      /* a host who is gone without a word: the line may never say so itself */
-      setInterval(() => ++quiet > 15 && lost(), 1000);
+      $('resume').textContent = 'Jump in';
+      status('The game is running. Click Jump in. Nothing can hurt you until you do.');
+      listen();
     };
-    c.on('close', () => running && lost());
+    c.on('close', () => lost());
   };
   peer.on('open', call);
   peer.on('error', e => {
@@ -188,7 +223,7 @@ export function join(back) {
     fail('No room with that code. Check it and try again.');
   });
 }
-const lost = () => running && comeBack({ join: room });
+const lost = () => page !== 'front' && comeBack({ join: room });
 /* tell the friend first, and give the message a moment to get out */
 function close(again, then) {
   if (isHost) send(again ? { t: 'again' } : { t: 'end' });
@@ -198,12 +233,13 @@ function close(again, then) {
   }, 250);
 }
 export const restartGame = () => close(true, { host: room });
-export const leaveGame = () => close(false, { say: isHost ? 'You ended the game.' : 'You left the game.', code: isHost ? '' : room });
+export const leaveGame = () => close(false, { say: page === 'lobby' ? (isHost ? 'You closed the lobby.' : 'You left the lobby.') : isHost ? 'You ended the game.' : 'You left the game.', code: isHost ? '' : room });
 
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
   on('host:seat', i => seated(i));
-  on('host:gone', again => comeBack(again ? { join: room } : { say: 'The host ended the game.' }));
+  on('host:lobby', d => waiting(d));
+  on('host:gone', again => comeBack(again ? { join: room } : { say: page === 'lobby' ? 'The host closed the lobby.' : 'The host ended the game.' }));
   const p = plan();
   if (p.say) status(p.say);
   let link = '';
@@ -213,7 +249,7 @@ export function bootConnection() {
   $('roomcode').value = kept('dn-room');
   $('joincode').value = p.join || p.code || link || kept('dn-last');
   if (link || p.join || p.code) emit('menu:join');
-  if (link && !p.join && !p.host) status('You are invited to room ' + link + '. Type your name and press Join.');
+  if (link && !p.join && !p.host && !p.say) status('You are invited to room ' + link + '. Type your name and press Join game.');
   for (const id of ['roomcode', 'joincode']) $(id).onchange = e => (e.target.value = clean(e.target.value));
   $('copylink').onclick = async () => {
     const b = $('copylink');
@@ -225,8 +261,8 @@ export function bootConnection() {
     }
     setTimeout(() => (b.textContent = 'Copy join link'), 2500);
   };
-  setInterval(showCrew, 500);
+  setInterval(() => (showCrew(), tellLobby()), 500);
   if (p.host) host(p.host);
   else if (p.join) join(true);
-  addEventListener('pagehide', () => running && isHost && send({ t: 'end' }));
+  addEventListener('pagehide', () => page !== 'front' && isHost && send({ t: 'end' }));
 }

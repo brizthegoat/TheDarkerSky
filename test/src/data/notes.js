@@ -3,6 +3,19 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.38',
+    'Meet me in the lobby',
+    'December 31, 2026',
+    [
+      'Hosting opens a lobby first: pick the difficulty, the perk rule and the modifiers, see who comes in, then press Start game',
+      'Friends in the lobby see who is there and what the host picks, while he picks it',
+      'Restart game brings everybody back to the lobby, so you can change the rules in between',
+      'Host a game and Join a friend sit side by side and look the same: orange is host, white is join',
+      'The street is back behind the main menu. It is a short film now, so your PC has nothing to draw while you are in the menu',
+      'Loads much faster. The load bar was turning every texture of every gun into a picture that nobody used',
+    ],
+  ],
+  [
     '0.37',
     'Hands off my helmet',
     'December 31, 2026',

@@ -7,7 +7,7 @@ import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me
 import { on } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
-import { host, join, leaveGame, restartGame } from '../net/connection.js';
+import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
 import { arrange, arranging } from './layout.js';
@@ -58,6 +58,7 @@ export function resume() {
   if (!ac) audioStart();
   ac.resume();
   setPaused(false);
+  $('resume').textContent = 'Resume';
   $('menu').hidden = true;
   const el_ = renderer.domElement;
   let r;
@@ -188,14 +189,8 @@ export function bootMenus() {
     },
     true,
   );
-  const way = k => {
-    for (const q of $('ways').children) q.className = q.dataset.way === k ? 'on' : '';
-    for (const q of document.querySelectorAll('.way')) q.hidden = q.dataset.way !== k;
-    /* somebody who joins gets the host's game: nothing to choose */
-    $('panel').hidden = k !== 'host';
-  };
-  for (const q of $('ways').children) q.onclick = () => way(q.dataset.way);
-  on('menu:join', () => way('join'));
+  /* somebody with a link or a code to go back to: their way is the marked one */
+  on('menu:join', () => ($('wayjoin').className = 'way asked'));
   for (const b of $('paneltabs').children)
     b.onclick = () => {
       for (const q of $('paneltabs').children) q.className = q === b ? 'on' : '';
@@ -203,13 +198,17 @@ export function bootMenus() {
     };
   /* Enter does what the big button does */
   for (const [box, go] of [
-    ['pname', () => $(document.querySelector('.way[data-way=join]').hidden ? 'host' : 'join').click()],
+    ['pname', () => $($('wayjoin').classList.contains('asked') ? 'join' : 'host').click()],
     ['roomcode', () => $('host').click()],
     ['joincode', () => $('join').click()],
   ])
     $(box).addEventListener('keyup', e => e.key === 'Enter' && go());
   $('host').onclick = () => host();
   $('join').onclick = () => join();
+  $('launch').onclick = () => {
+    launch();
+    resume();
+  };
   sure('restart', restartGame);
   sure('leave', leaveGame);
   $('resume').onclick = resume;

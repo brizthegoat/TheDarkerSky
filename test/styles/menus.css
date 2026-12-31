@@ -72,6 +72,15 @@ p {
   margin: 8px 0;
   color: var(--fog);
 }
+/* the film of the street behind the menu */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 /* the menu lies on the left, the street stays in view on the right */
 #menu {
   position: fixed;
@@ -195,35 +204,73 @@ button.big:hover {
 #roomcode::placeholder {
   text-transform: none;
 }
-/* two ways into a game, one at a time */
+/* two ways into a game, side by side and built the same */
 #ways {
   display: grid;
   grid-template-columns: 1fr 1fr;
-}
-#ways button {
-  padding: 11px 14px;
-  background: rgba(26, 35, 39, 0.55);
-  border-bottom: 3px solid var(--line);
-  color: var(--fog);
-  font-size: 22px;
-  text-align: left;
-}
-#ways button.on {
-  background: rgba(26, 35, 39, 0.95);
-  border-bottom-color: var(--ember);
-  color: var(--bone);
+  gap: 14px;
 }
 .way {
-  padding: 18px 18px 20px;
-  background: rgba(26, 35, 39, 0.5);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+  background: rgba(26, 35, 39, 0.72);
+  border-top: 4px solid var(--ember);
 }
-.way .fields {
-  grid-template-columns: 130px minmax(0, 1fr);
+#wayjoin {
+  border-color: var(--bone);
 }
-.way .big {
+.way h2 {
+  margin: 0;
+  font-size: 32px;
+}
+.way p {
+  flex: 1;
+  margin: 6px 0 14px;
+  font-size: 16px;
+}
+.way label {
+  margin-bottom: 4px;
+  font-size: 16px;
+  color: var(--fog);
+}
+.way .big,
+#launch {
   width: 100%;
-  margin-top: 16px;
+  margin-top: 14px;
   text-align: left;
+}
+#join {
+  background: var(--bone);
+}
+#join:hover {
+  background: #fff;
+}
+.way.asked {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}
+#rules {
+  margin: 14px 0;
+}
+#rules .fields {
+  grid-template-columns: 140px minmax(0, 1fr);
+}
+#card:has(#main[data-page='front']:not([hidden])) {
+  width: min(800px, 100vw);
+}
+@media (max-width: 1330px) {
+  #main[data-page='front'] {
+    max-width: 800px;
+  }
+  #menu:has(#main[data-page='front']) #runcard {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  #ways {
+    grid-template-columns: 1fr;
+  }
 }
 .hint {
   margin: 8px 0;
@@ -340,6 +387,10 @@ kbd {
   background: #cfd6d4;
   border-radius: 3px;
   box-shadow: 0 2px 0 #7d898b;
+}
+#main[data-page='lobby'] #start .keys {
+  line-height: 1.9;
+  white-space: normal;
 }
 #start .keys {
   font-size: 14px;
@@ -782,19 +833,19 @@ body:has(#menu:not([hidden])) #hud {
 }
 
 /* ---------- the lobby: what you need on the left, what you can play with on the right, and no scrolling ---------- */
-#card:has(#panel:not([hidden])):has(#main:not([hidden])) {
+#card:has(#main[data-page='lobby']:not([hidden])) {
   display: flex;
   width: 100vw;
   padding: 3.5vh 3vw 0;
   overflow: hidden;
 }
-#main:has(#panel:not([hidden])) {
+#main[data-page='lobby'] {
   display: flex;
   flex-direction: column;
   width: min(1480px, 100%);
   min-height: 0;
 }
-#main:has(#panel:not([hidden])) #cols {
+#main[data-page='lobby'] #cols {
   display: grid;
   grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -805,35 +856,80 @@ body:has(#menu:not([hidden])) #hud {
 #start {
   min-width: 0;
 }
-#main:has(#panel:not([hidden])) #start {
+#main[data-page='lobby'] #start {
   overflow: auto;
   padding: 3px 3px 20px;
   scrollbar-width: thin;
   scrollbar-color: #45545a transparent;
 }
-#lobby > .fields {
+#front > .fields {
   grid-template-columns: 130px minmax(0, 1fr);
   margin-bottom: 14px;
 }
-#main:has(#panel:not([hidden])) .navgrid button {
+#main[data-page='lobby'] .navgrid button {
   padding: 7px 12px 8px;
 }
-#main:has(#panel:not([hidden])) .navgrid b {
+#main[data-page='lobby'] .navgrid b {
   font-size: 18px;
 }
-#main:has(#panel:not([hidden])) .navgrid button > span {
+#main[data-page='lobby'] .navgrid button > span {
   display: none;
 }
-#menu:has(#main:not([hidden]) #panel:not([hidden])) {
-  background: linear-gradient(90deg, rgba(8, 12, 14, 0.95), rgba(8, 12, 14, 0.8));
+#menu:has(#main[data-page='lobby']:not([hidden])) {
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.8), rgba(8, 12, 14, 0.35));
 }
-#menu:has(#panel:not([hidden])) #runcard {
+#menu:has(#main[data-page='lobby']) #runcard {
   display: none;
 }
-#panel {
+#panel,
+#hostpick {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  margin-bottom: 3.5vh;
+  padding: 12px 18px 0;
+  background: rgba(11, 16, 19, 0.86);
+}
+/* a friend in the lobby: what the host picked */
+#hostpick {
+  overflow: auto;
+  padding: 18px 22px;
+}
+#hostpick h2 {
+  margin-top: 0;
+}
+#pickrules {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+}
+#pickrules dt {
+  color: var(--fog);
+}
+#pickrules dd {
+  margin: 0;
+}
+#pickmods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#pickmods li:not(.none) {
+  padding: 6px 10px 8px;
+  border: 1px solid var(--ember);
+  background: #3a2417;
+}
+#pickmods b {
+  display: block;
+  color: #ffab70;
+}
+#pickmods span {
+  font-size: 15px;
+  color: #e3c4ab;
 }
 .tabs {
   display: flex;
@@ -1003,12 +1099,12 @@ body:has(#menu:not([hidden])) #hud {
   }
 }
 @media (max-width: 900px) {
-  #card:has(#panel:not([hidden])):has(#main:not([hidden])) {
+  #card:has(#main[data-page='lobby']:not([hidden])) {
     display: block;
     padding: 4vh 18px 30px;
     overflow: auto;
   }
-  #main:has(#panel:not([hidden])) #cols {
+  #main[data-page='lobby'] #cols {
     display: block;
   }
   #tune {

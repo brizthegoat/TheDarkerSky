@@ -23,6 +23,7 @@ import { frameEnds, frameStarts, heldBack } from '../render/meter.js';
 import { autoQuality, showCost } from '../render/quality.js';
 import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
+import { backdrop, streetShows } from '../ui/backdrop.js';
 import { hud } from '../ui/hud.js';
 import { arranging } from '../ui/layout.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
@@ -85,7 +86,7 @@ function frame(now) {
       frame.round = round;
       if (round) S.round();
     }
-  } else {
+  } else if (streetShows()) {
     cam.position.set(4 + Math.sin(now / 9000) * 9, 3.6, -29);
     cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
     ambience(dt, cam.position);
@@ -96,6 +97,7 @@ function frame(now) {
     setShN(shN + 1);
     draw();
   }
+  backdrop(!running && !streetShows());
   frameEnds(began);
 }
 

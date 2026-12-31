@@ -18,6 +18,8 @@ export async function stage(percent, text) {
   bar().set(percent, text);
   await breathe();
 }
+/* true once the bar is gone */
+export let opened = false;
 let painted = false;
 export function bootLoading() {
   on('bodies:ready', () => (painted = true));
@@ -39,4 +41,5 @@ export async function prepare(from, to) {
 export async function loaded() {
   if (!quick()) for (let i = 0; i < 3; i++) await stage(99, 'Opening the street');
   bar().done();
+  opened = true;
 }
