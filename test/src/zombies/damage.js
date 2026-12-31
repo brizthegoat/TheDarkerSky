@@ -1,6 +1,7 @@
 /* Everything that hurts a zombie ends up here */
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
+import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
@@ -113,6 +114,12 @@ export function bump(pi, id, kind) {
     /* run over by a bumper car */
     hitZ(z, pw.insta > 0 ? 1e6 : 260 + round * 42, p, 90, false, 'blast');
     if (Z.has(z.id)) z.knock = 1.6;
+    else {
+      /* eight of them in one minute */
+      const now = performance.now();
+      if (!p.ran || now - p.ran.t > 60000) p.ran = { t: now, n: 0 };
+      if (++p.ran.n === 8) emit('ticket', 5, pi);
+    }
     return;
   }
   if (kind === 'slide') {
@@ -122,7 +129,13 @@ export function bump(pi, id, kind) {
   if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
   const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
   hitZ(z, pw.insta > 0 || fists ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120, false, fists ? 'fists' : '');
-  if (!Z.has(z.id)) return;
+  if (!Z.has(z.id)) {
+    if (kind === 'stab') {
+      z.knifed = true;
+      z.by_ = pi;
+    }
+    return;
+  }
   if (kind === 'dive') z.knock = 1.8;
   /* the butt of a gun sends them reeling */ else if (kind === 'melee' && z.kind < BRUTE) z.stag = 0.7;
 }

@@ -2,7 +2,7 @@
    The host keeps the state in fun.g, fun.p and fun.w8, which go to everybody with the rest of the park */
 import { luckyPerk } from '../player/players.js';
 import { cfg, keyName, padName } from '../core/config.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import { AREAS, P, area, fun, isHost, me, my, setToSpawn, toSpawn, worldT } from '../core/state.js';
@@ -102,6 +102,7 @@ export function useFair(pi, k) {
   if (v > 0.94) {
     gain(p, 900);
     say(pi, 'It rings! 900 points');
+    emit('ticket', 1, pi);
   } else say(pi, v > 0.75 ? 'So close' : v > 0.4 ? 'My grandmother hits harder' : 'Was that a sneeze?');
 }
 /* does this shot hit something in a stall */
@@ -133,6 +134,7 @@ export function hitTarget(i, k, pi) {
     s.t = 0;
     gain(P[s.by], 1200);
     addDrop(g.at[0], g.at[1] + 0.6);
+    if (i === 0) emit('ticket', 4, s.by);
     both('bell', g.at[0], g.at[1]);
     tellAll((P[s.by].name || 'Somebody') + ' cleared the ' + g.name + '. 1,200 points and a power up');
   }

@@ -32,6 +32,7 @@ import {
   tripVia,
   tunnelOpen,
   extra,
+  voteT,
 } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { goalText } from '../quests/guide.js';
@@ -48,6 +49,7 @@ export function snapshot() {
     trip: r2(trip),
     via: tripVia,
     draft,
+    vt: r2(voteT),
     parts: parts.map(q => [q.i, q.s, q.got]),
     rig: rigDone ? 1 : 0,
     sr: stashRoll,
@@ -76,6 +78,7 @@ export function snapshot() {
       bleed: p.bleed | 0,
       on: p.on,
       pose: p.pose,
+      vote: p.vote | 0,
       hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),

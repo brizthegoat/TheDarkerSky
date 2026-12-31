@@ -10,6 +10,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
+  torchOn,
   P,
   Z,
   area,
@@ -296,6 +297,7 @@ export function render(dt) {
   powerTick(dt, M.tube, POOL);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
+  torch.intensity = torchOn ? 1.1 : 0;
   torch.position.set(p.x, eye, p.z);
   torch.target.position.copy(torch.position).add(v2);
   torch.position.addScaledVector(v2, -0.7);
@@ -372,7 +374,7 @@ export function render(dt) {
         dx = z.x - p.x,
         dz = z.z - p.z,
         d = Math.sqrt(dx * dx + dz * dz);
-      let every = d > 45 ? 3 : d > 24 || (GFX.view <= 100 && d >= 14) ? 2 : 1;
+      let every = d > 45 ? 3 : d > 24 || (!GFX.fine && d >= 14) ? 2 : 1;
       const rested = c.asleep;
       if (q) {
         q.castShadow = d < GFX.far;

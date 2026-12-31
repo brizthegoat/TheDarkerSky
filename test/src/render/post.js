@@ -98,7 +98,7 @@ export function bootPost() {
       opt = { type: THREE.HalfFloatType, depthBuffer: false };
     function size() {
       renderer.getDrawingBufferSize(sz);
-      const s = GFX.view < 100 ? 2 : 4;
+      const s = GFX.fine ? 4 : 2;
       if (A && sz.x === w && sz.y === h && s === sm) return;
       w = sz.x;
       h = sz.y;
@@ -126,7 +126,7 @@ export function bootPost() {
         const sh = renderer.shadowMap.needsUpdate;
         renderer.shadowMap.needsUpdate = false;
         {
-          const f = GFX.view >= 100;
+          const f = GFX.fine;
           if (f) {
             const u = shade_.uniforms,
               t = Math.tan((cam.fov * Math.PI) / 360);

@@ -1,6 +1,6 @@
 /* S: every sound in the game by name */
 import { ALIEN, DRAWN, PEW, PLANK, STEP_, STONES } from './effects.js';
-import { N, ac, bank, blast_, clack, crush, dry, env, from, play, quiet, thump, wet } from './engine.js';
+import { N, ac, bank, blast_, clack, crush, dry, env, from, play, quiet, through, thump, wet } from './engine.js';
 import { gunshot } from './gunfire.js';
 import { throat } from './voices.js';
 import { jit } from '../core/math.js';
@@ -11,6 +11,14 @@ import { surfaceAt } from '../world/ground.js';
 /* filled in by bootSounds */
 export let S;
 
+/* which volume slider a sound listens to. Everything not named here belongs to the world */
+const LANE = {
+  steps: 'step jump land slam slide',
+  guns: 'shot dry magOut magIn rack shell lid equip swing butt unsheathe stab flesh thunder',
+  blasts: 'blast pop roots freeze hollow guns',
+  zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp',
+  voices: 'giggle',
+};
 export function bootSounds() {
   S = {
     shot: quiet((id, to) => {
@@ -497,6 +505,11 @@ export function bootSounds() {
           thump(0, 1.2, 0.6, 60, 30, to))
         : throat({ dur: 1.3, f: [260, jit(430, 0.1), 210], vol: 0.85, breath: 1.1, rough: 44, growl: 0.22, size: 1.18, att: 0.1 }, to);
     }),
+    scare: quiet((x, z) => {
+      const to = from(x, z, 16);
+      throat({ dur: 0.8, f: [720, 1180, 430], vol: 1.1, breath: 1.1, rough: 58, growl: 0.2, size: 1.24, att: 0.015 }, to);
+      thump(0, 0.6, 1, 74, 30, to);
+    }),
     zap: quiet(() => {
       thump(0, 2.6, 0.5, 40, 120);
       N(0, 2.8, 0.2, 'bandpass', 300, 4200, 3, null, 1.6);
@@ -515,4 +528,9 @@ export function bootSounds() {
       N(0, 0.8, 0.1, 'lowpass', 300, 70, 1, wet);
     }),
   };
+  for (const [kind, l] of Object.entries(LANE))
+    for (const k of l.split(' ')) {
+      const f = S[k];
+      S[k] = (...a) => through(kind, () => f(...a));
+    }
 }

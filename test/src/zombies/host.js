@@ -52,6 +52,8 @@ import { deepTick } from '../quests/station9.js';
 import { STEP, collide, groundAt, topAt } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
+import { hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
+import { scareTick } from '../quests/scares.js';
 import { arrive, passTick } from '../world/travel.js';
 import { crowd, strike } from './attack.js';
 import { hitZ, kegTick } from './damage.js';
@@ -73,6 +75,7 @@ export function hostStep(dt) {
   jarTick(dt);
   snareTick(dt);
   showTick(dt);
+  scareTick(dt);
   if (trip > 0) {
     setTrip(trip - dt);
     if (trip <= 0) arrive(tripTo);
@@ -103,7 +106,7 @@ export function hostStep(dt) {
     }
   }
   up.length = 0;
-  for (const p of P) if (p.on && !p.dead && !p.down && !cheat.ghost) up.push(p);
+  for (const p of P) if (p.on && !p.dead && !p.down && !p.hold && !cheat.ghost) up.push(p);
   const l_ = lures(),
     waking = quest.wake > 0 && area === 1 && !quest.open,
     /* while the gate wakes up they want it to stop more than they want you */
@@ -193,6 +196,17 @@ export function hostStep(dt) {
       atEntry(z, dt, up);
       continue;
     }
+    /* another floor: to the stairs first, then up or down them */
+    let level = false;
+    if (hasStoreys()) {
+      const s = stairsFor(z, t, dt);
+      if (s === true) continue;
+      if (s) {
+        t = s;
+        best = Math.hypot(s.x - z.x, s.z - z.z);
+      }
+      level = !!storeyOf(z);
+    }
     const dx = t.x - z.x,
       dz = t.z - z.z;
     z.yaw = Math.atan2(-dx, -dz);
@@ -211,10 +225,10 @@ export function hostStep(dt) {
     }
     const gz = groundAt(z, 0.3);
     z.y = z.y > gz ? Math.max(gz, z.y - 8 * dt) : gz;
-    const stop = t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
+    const stop = t.stairs ? 0.3 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
-      sees = think ? (z.sees = clearLine(z, t)) : z.sees,
+      sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),
       reach = z.kind >= KEEPER ? 2.5 : z.kind === BRUTE ? 1.7 : 1.2;
     if (best > stop || !sees) {
       const ox = z.x,
@@ -280,7 +294,7 @@ export function hostStep(dt) {
         }
       } else {
         p.revive = 0;
-        p.bleed -= dt;
+        if (!p.hold) p.bleed -= dt;
         if (p.bleed <= 0) {
           p.down = false;
           p.dead = true;

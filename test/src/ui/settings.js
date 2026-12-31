@@ -1,12 +1,13 @@
 /* Controls and game settings screens */
 import { MODIFIERS, TOGETHER } from '../data/extras.js';
-import { ACTIONS, binding, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
+import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
+import { KINDS } from '../audio/engine.js';
 import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
+import { arrange } from './layout.js';
 import { diff, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
-const LOUD = ['loud', 'loudGuns', 'loudWorld'];
 function drawSettings() {
   const list = $('binds');
   list.textContent = '';
@@ -28,7 +29,8 @@ function drawSettings() {
         all = [cfg[kind][act], ...(cfg.more[kind][act] || [])],
         ask = slot => {
           setBinding({ act, kind, slot });
-          $('note').textContent = 'Esc cancels.';
+          $('note').textContent =
+            'Esc cancels.' + (kind === 'pad' ? ' For two buttons together, hold the first and press the second.' : '');
           drawSettings();
           if (kind === 'pad') waitPad(binding);
         },
@@ -63,7 +65,8 @@ function drawSettings() {
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
-  for (const k of LOUD) $(k).value = cfg[k];
+  $('loud').value = cfg.loud;
+  for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
 }
 const none = kind => (kind === 'key' ? '' : -1);
@@ -112,22 +115,25 @@ export function drawCross() {
   $('xgap').value = x.gap;
   $('xdot').checked = x.dot;
 }
+/* one button, or a second one while the first is held. It counts when you let go */
 function waitPad(job) {
-  const held = new Set();
-  let first = true;
+  let old = null,
+    first = -1;
   (function poll() {
     if (binding !== job) return;
     const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
     if (gp) {
-      const i = gp.buttons.findIndex((x, i) => x.pressed && !held.has(i));
-      if (first) gp.buttons.forEach((x, i) => x.pressed && held.add(i));
-      else {
-        if (i >= 0) return assign('pad', job.act, i, job.slot);
-        held.forEach(i => {
-          if (!gp.buttons[i].pressed) held.delete(i);
-        });
+      const on = gp.buttons.map((x, i) => (x.pressed ? i : -1)).filter(i => i >= 0);
+      if (!old) old = new Set(on);
+      for (const i of [...old]) if (!on.includes(i)) old.delete(i);
+      const fresh = on.filter(i => !old.has(i));
+      if (first < 0) {
+        if (fresh.length) first = fresh[0];
+      } else {
+        const second = fresh.find(i => i !== first);
+        if (second !== undefined) return assign('pad', job.act, pair(first, second), job.slot);
+        if (!fresh.includes(first)) return assign('pad', job.act, first, job.slot);
       }
-      first = false;
     }
     requestAnimationFrame(poll);
   })();
@@ -253,12 +259,16 @@ export function bootSettings() {
     cfg.stick = +e.target.value;
     saveCfg();
   };
-  for (const k of LOUD)
-    $(k).oninput = e => {
-      cfg[k] = +e.target.value;
+  live('loud', v => {
+    cfg.loud = v;
+    mix();
+  });
+  for (const k of KINDS)
+    live('vol-' + k, v => {
+      cfg.vol[k] = v;
       mix();
-      saveCfg();
-    };
+    });
+  $('hudmove').onclick = () => arrange(true);
   $('invert').onchange = e => {
     cfg.invert = e.target.checked;
     saveCfg();

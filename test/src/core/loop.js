@@ -4,8 +4,9 @@ import { S } from '../audio/sounds.js';
 import { cfg } from './config.js';
 import { $ } from './dom.js';
 import { r2, rnd } from './math.js';
-import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, roll, round, running, slots } from './state.js';
+import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, ride, roll, round, running, slots } from './state.js';
 import { msg } from './events.js';
+import { padMenu } from './input.js';
 import { VERSION } from './version.js';
 import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
@@ -22,13 +23,14 @@ import { autoQuality } from '../render/quality.js';
 import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
 import { hud } from '../ui/hud.js';
+import { arranging } from '../ui/layout.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
 import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
-import { mine, stopped, stopper } from './hold.js';
+import { away, mine, stopped } from './hold.js';
 import { hostStep } from '../zombies/host.js';
 
 let netT = 0;
@@ -49,16 +51,17 @@ function frame(now) {
     fpsT = 0;
   }
   if (running) {
+    padMenu();
     const still = stopped();
     if (still + 2 * paused !== frame.still) {
       frame.still = still + 2 * paused;
       $('held').hidden = !still || paused;
-      $('held').textContent = still ? (stopper().name || 'Your friend') + ' paused the game' : '';
+      $('held').textContent = still ? (P[0].name || 'The host') + ' paused the game' : '';
       if (ac) still ? ac.suspend() : ac.resume();
     }
-    if (!still) update(dt);
+    if (!still && (!away() || ride)) update(dt);
     render(still ? 0 : dt);
-    hud();
+    if (!arranging()) hud();
     if (!still) groanT -= dt;
     if (groanT < 0 && Z.size) {
       groanT = rnd(0.5, 2.2) / Math.min(2, 0.6 + Z.size / 12);

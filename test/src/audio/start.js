@@ -1,6 +1,9 @@
 /* Turns the sound on after the first click */
 import { wind } from './effects.js';
 import {
+  KINDS,
+  lanes,
+  openLanes,
   ac,
   bank,
   blast_,
@@ -21,13 +24,11 @@ import { gunshot } from './gunfire.js';
 import { cfg } from '../core/config.js';
 import { GUNFIRE } from '../data/gunfire.js';
 
-/* the balance between guns and everything else, times what the player picked in the settings */
+/* how loud each kind is, as picked in the settings */
 export function mix() {
   if (!ac) return;
   master.gain.value = cfg.loud;
-  blast_.gain.value = 0.74 * cfg.loudGuns;
-  dry.gain.value = 1.55 * cfg.loudWorld;
-  wet.gain.value = 0.62 * (cfg.loudGuns + cfg.loudWorld) * 0.5;
+  for (const k of KINDS) for (const g of lanes[k]) g.gain.value = cfg.vol[k];
 }
 export function audioStart(ctx) {
   setAc(ctx || new AudioContext());
@@ -76,6 +77,11 @@ export function audioStart(ctx) {
   setBlast_(ac.createGain());
   blast_.connect(lim);
   lim.connect(master);
+  /* the balance between guns and everything else */
+  blast_.gain.value = 0.74;
+  dry.gain.value = 1.55;
+  wet.gain.value = 0.62;
+  openLanes();
   mix();
   if (!ctx) {
     wind();

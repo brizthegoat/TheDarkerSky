@@ -780,6 +780,87 @@ body::after {
   display: none;
 }
 
+.gone {
+  display: none !important;
+}
+#mapped {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* moving the pieces around */
+#arrange {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(6, 10, 12, 0.35);
+}
+.piece {
+  position: absolute;
+  border: 1px dashed rgba(230, 232, 225, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+.piece::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding: 0 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--fog);
+  background: rgba(11, 16, 19, 0.7);
+}
+.piece:hover::after,
+.piece.on::after {
+  color: var(--ember);
+}
+.piece.on {
+  border: 2px solid var(--ember);
+}
+.piece.off {
+  background: rgba(11, 16, 19, 0.8);
+}
+#arrpanel {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  width: 430px;
+  padding: 14px 20px 18px;
+  background: rgba(11, 16, 19, 0.92);
+  border-top: 2px solid var(--ember);
+}
+#arrpanel h2 {
+  margin-top: 0;
+}
+#arrsets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#arrsets button {
+  padding: 4px 10px;
+  font-size: 16px;
+}
+#arrwho {
+  color: var(--ember);
+  font-size: 20px;
+  font-weight: 600;
+}
+#arrpanel > button {
+  margin: 12px 8px 0 0;
+}
+.draftrow em {
+  position: relative;
+  float: right;
+  font-style: normal;
+  font-weight: 700;
+  color: #8a1f18;
+}
+
 /* top middle: compass, and what to do under it */
 #top {
   left: 50%;

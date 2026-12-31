@@ -22,6 +22,8 @@ export let conn = null;
 export let running = false;
 export let paused = true;
 export let third = false;
+/* your own flashlight */
+export let torchOn = true;
 export let brutes = 0;
 export let round = 0;
 export let toSpawn = 0;
@@ -56,6 +58,8 @@ export let shade = 0;
 export let shadeT = 0;
 /* ---------- the draft: 0 not decided, 1 accepted, 2 dodged ---------- */
 export let draft = 0;
+/* seconds left to vote on it, 0 while nobody has */
+export let voteT = 0;
 export let tunnelOpen = false;
 export let lastWar = 2;
 export let tripVia = 'truck';
@@ -101,6 +105,8 @@ export const showNow = {};
 /* g: the three shooting stalls. p: the hammer's last swing. w8: the prize wheel, s the slice it lands on */
 export let fun = {
   t: [0, 0, 0, 0, 0, 0, 0],
+  /* the five frights in the haunted house */
+  sc: [0, 0, 0, 0, 0],
   n: 0,
   d: Array(10).fill(1),
   s: 0,
@@ -194,6 +200,7 @@ export const setOver = v => (over = v);
 export const setDrops = v => (drops = v);
 export const setFlashT = v => (flashT = v);
 export const setDraft = v => (draft = v);
+export const setVoteT = v => (voteT = v);
 export const setTripTo = v => (tripTo = v);
 export const setTripVia = v => (tripVia = v);
 export const setLastWar = v => (lastWar = v);
@@ -226,6 +233,7 @@ export const setPaused = v => (paused = v);
 export const setMPrev = v => (mPrev = v);
 export const setModOpen = v => (modOpen = v);
 export const setPerkRule = v => (perkRule = v);
+export const setTorchOn = v => (torchOn = v);
 export const setThird = v => (third = v);
 export const setHadPerks = v => (hadPerks = v);
 /* what the mod menu has switched on */
