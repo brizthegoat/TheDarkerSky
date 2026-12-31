@@ -1,10 +1,10 @@
 # Workflow
 
-**Now (December 31, 2026, 12:30):** everything on `docs/OWNER-LIST.md` is done except O4 to O10 and E (the buried town).
+**Now (December 31, 2026, 14:00):** everything on `docs/OWNER-LIST.md` is done except O7 to O10 and E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.41** (new soldiers to pick from, Gatekeeper's armor, recoil, guns with a purpose, flat hills). All work is on branch `phase-7-list`
-- **Next:** 0.42 is O4, O5 and O6: achievements, camos and the page to put them on guns. Then O7, then O8
-- **Waiting for the owner:** he plays 0.41, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Live game (`main`): 0.34.** Behind the Test button: **0.42** (0.41: soldiers, Gatekeeper's armor, recoil, guns with a purpose, flat hills. 0.42: achievements, camos, the page Your guns, better gun models). All work is on branch `phase-7-list`
+- **Next:** O7 (frying pan and trench shovel), then O8 (polish the four maps)
+- **Waiting for the owner:** he plays 0.41 and 0.42, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
@@ -23,6 +23,7 @@ Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `00
 - Text at a step of the easter egg goes through `clue(quiet, plain)`: quiet is what everybody reads, plain is for Settings, Screen, Easter egg help. What to do belongs in `quests/guide.js`
 - Never copy the camera with what hangs on it (`cam.clone()`): three.js writes every texture out as a PNG. That was half of the loading time in 0.36
 - The menu shows `assets/menu.webm`. When the street in front of the house changes, film it again: `tools/backdrop.mjs` (12 minutes)
+- Achievement and camo ids are saved in people's browsers, and friends send camos by number: never rename one, add new ones at the end
 - Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
 - `tools/checks.sh solo coop four finds fresh lobby` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
 - `node tools/ask.mjs '() => ...'` runs code inside the game: the quickest way to find out why something happens

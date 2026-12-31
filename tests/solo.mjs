@@ -741,6 +741,54 @@ const hands = await R(() => {
 });
 t.ok('butt, knife, freezing, recoil, boards, tunnel in two presses', Object.values(hands).every(Boolean), hands);
 
+/* achievements and camos */
+const feat = await R(() => {
+  const o = {},
+    b = feats();
+  Object.assign(b, { s: {}, g: {}, got: {}, w: {} });
+  extra.h = 0;
+  Object.assign(P[0], { down: false, dead: false });
+  slots = [ammo('smg')];
+  equip(0);
+  const kill = (n, head) => {
+    for (let i = 0; i < n; i++) {
+      const z = addZombie(74e4 + i, 0);
+      Object.assign(z, { x: 6, z: -12, hp: 1, full: 100 });
+      damage(0, z.id, 900, head, 'smg');
+    }
+  };
+  kill(24, false);
+  o.notYet = with_('smg')[0] === 24 && camoShare('smg', 1) < 1;
+  wearCamo(['smg'], 1);
+  o.locked = camoOf('smg') === 0;
+  kill(1, true);
+  o.earned = camoShare('smg', 1) === 1 && camoShare('rifle', 1) === 0 && b.s.kills === 25 && b.s.heads === 1;
+  wearCamo(['smg'], 1);
+  render(0.001);
+  let painted = 0;
+  MODELS.smg.traverse(q => q.isMesh && q.material.customProgramCacheKey() === 'camo' && painted++);
+  o.painted = painted > 0;
+  extra.h = 1;
+  kill(5, false);
+  o.modMenu = with_('smg')[0] === 25;
+  extra.h = 0;
+  wearCamo(['smg'], 0);
+  painted = 0;
+  MODELS.smg.traverse(q => q.isMesh && q.material.customProgramCacheKey() === 'camo' && painted++);
+  o.offAgain = painted === 0;
+  o.saved = JSON.parse(localStorage.getItem('dn-feats')).g.smg[0] === 25;
+  /* every achievement can be reached, and every camo hangs on one that exists */
+  o.real = CAMOS.every(q => !q.feat || REAL.some(f => f.id === q.feat)) && REAL.every(f => f.goal > 0 && f.of({}) === 0);
+  o.all = new Set(REAL.map(f => f.id)).size === REAL.length;
+  showArmory(true);
+  o.page = $('armguns').children.length === Object.keys(GUNS).length && $('armcamos').querySelectorAll('button').length === CAMOS.length;
+  showArmory(false);
+  Object.assign(b, { s: {}, g: {}, got: {}, w: {} });
+  for (const k of [...Z.keys()]) dropZombie(k);
+  return o;
+});
+t.ok('achievements and camos: counted, locked, worn, not with the mod menu', Object.values(feat).every(Boolean), feat);
+
 /* 0.19 */
 const look = await R(() => {
   const o = {},

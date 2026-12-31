@@ -68,6 +68,7 @@ export function shoot() {
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
   fx.recoil = 1;
+  emit('gun:fired');
   fx.roll = rnd(0, 6);
   shellOut();
   S.shot(gunS.id);

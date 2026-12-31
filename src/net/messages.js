@@ -82,6 +82,8 @@ import { BUILDS, useBuild } from '../quests/builds.js';
 import { manNear, useMan } from '../quests/hideout.js';
 import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
+import { camoAt } from '../data/camos.js';
+import { counted } from '../player/feats.js';
 import { cleanLook } from '../ui/looks.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
@@ -123,6 +125,7 @@ export function hostMessage(d, pi = 1) {
       p.sh = !!d.sh;
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
+      p.camo = camoAt(d.c);
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
       heard(track[pi], sentAt(d.n, pi), d.x, d.y, d.z, d.yaw);
@@ -216,6 +219,7 @@ export function guestMessage(d) {
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
   if (d.t === 'pied') return pied();
+  if (d.t === 'slew') return counted(d.q);
   if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);
   if (d.t === 'gib') {
     const z = Z.get(d.id);
@@ -340,7 +344,7 @@ export function guestMessage(d) {
     const p = P[i];
     if (!p) return;
     if (i === me) {
-      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);

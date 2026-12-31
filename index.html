@@ -7,20 +7,20 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.41';
+window.GAME_VERSION = '0.42';
 (() => {
 const FILES = {
   '.': 'main',
   'audio': 'effects engine gunfire organ sounds start tune voices',
   'core': 'config dom events hold input lib loop math rng state version',
-  'data': 'finds soldiers story solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'data': 'camos feats finds soldiers story solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
   'economy': 'rules box perks points powerups wallguns workshop bank',
   'net': 'connection messages send regulars smoothing snapshot tell',
-  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
+  'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping feats',
   'quests': 'bears biggun bleeding digging finds lockin marks mine pipes pit valves voice keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
-  'render': 'perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
+  'render': 'camo gunstage perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
   'render/people': 'dead animate body motion person soldiers',
-  'ui': 'backdrop compass perklist gunart hud leaderboard loading lobby looks map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
+  'ui': 'armory backdrop compass perklist gunart hud leaderboard loading lobby looks map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys hills',
   'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
   'zombies': 'attack damage entry host plates spawner zombies elements'
@@ -101,9 +101,10 @@ addEventListener('unhandledrejection', () => __load.fail());
 <div class="a" id="shade"><div id="shadetext"></div></div>
 <div class="a" id="fps"></div>
 <div id="held" hidden></div>
+<div id="earned" role="status" hidden></div>
 <div id="songbox" hidden><div id="songframe"></div><div class="songline"><span id="songname"></span><button id="songoff">Stop</button></div></div>
 <div id="news" role="status" hidden><b id="newsver"></b><span>Press Esc when it suits you, then refresh</span><button id="newsgo">Refresh now</button><button id="newslater">Later</button></div>
-<div id="mods" hidden><div class="modhead"><h2>Mod menu</h2><button id="modclose">Back to game</button></div><p>Click: only for you. Double-click: only for your friends.</p><p hidden><label for="modwho">Double-click gives to</label> <select id="modwho"></select></p>
+<div id="mods" hidden><div class="modhead"><h2>Mod menu</h2><button id="modclose">Back to game</button></div><p>Click: only for you. Double-click: only for your friends. Achievements and gun camos do not count in a game where somebody used this.</p><p hidden><label for="modwho">Double-click gives to</label> <select id="modwho"></select></p>
 <div class="fields"><label for="diff2">Difficulty</label><select id="diff2"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule2">Perks when down</label><select id="perkrule2"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
 <details class="tuning"><summary>Fine tune the game<span class="tunecount"></span></summary><div class="tunes" id="tune2"></div><p class="tunesum"></p><button id="tune2back" type="button">Reset the sliders</button></details>
 <input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><p id="modnote" aria-live="polite"></p><div id="modlist"></div></div>
@@ -117,7 +118,7 @@ addEventListener('unhandledrejection', () => __load.fail());
 <div id="roombox" hidden><p class="hint">Room code</p><div id="code"></div><button id="copylink">Copy join link</button><ul id="crew"></ul><p class="hint" id="lookhint">Your soldier</p><div id="looks" role="group" aria-labelledby="lookhint"></div></div>
 <div id="rules" hidden><div class="fields"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div><button id="launch" class="big">Start game</button></div>
 <p id="whohold" hidden></p><p id="status" aria-live="polite"></p>
-<div class="nav"><button id="resume" class="big" hidden>Resume</button><div class="navgrid"><button id="gear"><b>Settings</b><span>Controls, graphics, sound</span></button><button id="guidebtn"><b>Guide</b><span>The easter egg, step by step</span></button><button id="perksbtn"><b>Perks</b><span>What they do and where</span></button><button id="notesbtn"><b>Patch notes<span id="newdot" hidden>New</span></b><span>What changed</span></button><button id="reportbtn"><b>Report a bug</b><span>Or press <i id="repkey"></i> while you play</span></button></div><div class="ends"><span id="hosting" hidden><button id="restart">Restart game</button></span><button id="leave" hidden>End game</button></div></div>
+<div class="nav"><button id="resume" class="big" hidden>Resume</button><div class="navgrid"><button id="gear"><b>Settings</b><span>Controls, graphics, sound</span></button><button id="armbtn"><b>Your guns</b><span>Camos and achievements</span></button><button id="guidebtn"><b>Guide</b><span>The easter egg, step by step</span></button><button id="perksbtn"><b>Perks</b><span>What they do and where</span></button><button id="notesbtn"><b>Patch notes<span id="newdot" hidden>New</span></b><span>What changed</span></button><button id="reportbtn"><b>Report a bug</b><span>Or press <i id="repkey"></i> while you play</span></button></div><div class="ends"><span id="hosting" hidden><button id="restart">Restart game</button></span><button id="leave" hidden>End game</button></div></div>
 <p class="keys"><kbd>Esc</kbd> menu <kbd>M</kbd> map <kbd>Tab</kbd> scores <kbd>L</kbd> flashlight <kbd>N</kbd> host mod menu</p><p class="keys">On a controller, click Resume with the mouse first. <span id="ver"></span></p></div>
 <div id="panel" hidden><div id="paneltabs" class="tabs" role="tablist"><button data-panel="mods" class="on" role="tab">Modifiers<span id="modcount"></span></button><button data-panel="tune" role="tab">Difficulty<span class="tunecount"></span></button><button data-panel="runs" role="tab">Best runs</button></div>
 <section data-panel="mods"><div class="paneltop"><div id="modgroups"></div><button id="modluck" type="button">Surprise me</button><button id="modclear" type="button">Clear</button></div><div id="modpick"></div><p id="modboth"></p></section>
@@ -126,6 +127,9 @@ addEventListener('unhandledrejection', () => __load.fail());
 <div id="hostpick" hidden><h2>What the host picked</h2><dl id="pickrules"></dl><h3>Modifiers</h3><ul id="pickmods"></ul></div></div></div>
 <div id="reportpage" hidden><h1>Report a bug</h1><button id="reportdone" class="back">Back</button><p>What went wrong, or what looks strange? A few words are enough.</p><textarea id="reptext" rows="5" maxlength="1500" aria-label="What went wrong"></textarea><div class="linkrow"><button id="repadd">Save report</button><button id="repsend">Send to GitHub</button><button id="repfile">Save as a file</button></div><p id="repnote" aria-live="polite"></p><p id="repfacts" class="hint"></p><ul id="replist"></ul></div>
 <div id="guide" hidden><h1>Easter egg guide</h1><p>Spoilers. The steps in order, with your progress when a game is running.</p><button id="guidedone" class="back">Back</button><div id="guidelist"></div></div>
+<div id="armory" hidden><h1>Your guns</h1><button id="armclose" class="back">Back</button><nav id="armtabs" class="tabs"><button data-arm="see" class="on">Guns and camos</button><button data-arm="feats">Achievements</button></nav>
+<section id="armsee"><div id="armguns" role="group" aria-label="Guns"></div><div><canvas id="armview" width="840" height="330" aria-label="The gun, drag to turn it"></canvas><div class="armline"><h2 id="armname"></h2><span id="armstats"></span><label><input type="checkbox" id="armup"> Upgraded</label></div><p id="armsay" aria-live="polite"></p><button id="armall">Put it on every gun</button><div id="armcamos" role="group" aria-label="Camos"></div></div></section>
+<section id="armfeatpage" hidden><p><b id="armdone"></b>. Kept in this browser. A game where somebody used the mod menu does not count.</p><div id="armfeats"></div></section></div>
 <div id="perkpage" hidden><h1>Perks</h1><p>What they do and where the machines stand. Some machines stand on more than one map.</p><button id="perksdone" class="back">Back</button><div id="perklist"></div></div>
 <div id="notes" hidden><h1>Patch notes</h1><button id="notesdone" class="back">Back</button><div id="notelist"></div></div>
 <div id="settings" hidden><h1>Settings</h1><button id="done" class="back">Back</button>

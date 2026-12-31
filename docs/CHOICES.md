@@ -8,6 +8,8 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
 | Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
 | Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |
+| Achievements | 50, 13 secret. Not in a game where anybody touched the mod menu, and you must have been there for at least half of the rounds | `data/feats.js`, `fair` in `player/feats.js` |
+| Camos | 7 per gun (25, 75, 150, 250 kills, 40 and 100 headshots, gold at 400 and 150), 17 from achievements | `data/camos.js`, the paint in `render/camo.js` |
 | Recoil | One and a half times what it was, about half settles by itself | `KICK`, `SETTLES` in `player/feel.js`, `sway` in `ROLES`, `data/guns.js` |
 | What guns are for | Small ones weaker far away, heavy bullets stop, machine guns go through two | `ROLES` in `data/guns.js` |
 | What the workshop changes | 21 guns get something of their own | `TRICKS` in `data/upgrades.js` |

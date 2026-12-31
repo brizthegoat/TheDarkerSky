@@ -236,6 +236,27 @@ t.ok(
     return rings && off && k.hp < h - 100;
   }),
 );
+/* a friend's kill counts in the friend's own browser, with the right gun, and the host sees the camo */
+await G(() => {
+  tryOut.on = true;
+  wearCamo([gunS.id], 4);
+});
+const had_ = await G(() => with_('smg')[0]);
+t.ok('the mod menu was used, and the friend knows that nothing counts', await G(() => extra.h === 1));
+await H(() => (extra.h = 0));
+await until(G, () => !extra.h);
+await H(() => {
+  const z = addZombie(newId(), 0);
+  Object.assign(z, { x: P[1].x + 3, z: P[1].z, hp: 10, full: 10 });
+  damage(1, z.id, 500, true, 'smg');
+});
+t.ok(
+  'achievements: the friend gets the kill, with the gun and the headshot',
+  await until(G, n => with_('smg')[0] === n + 1 && with_('smg')[1] > 0, had_),
+  [had_, await G(() => [with_('smg'), extra.h])],
+);
+t.ok('camos: the host sees what the friend put on', await until(H, () => P[1].camo === 4));
+await G(() => (tryOut.on = false));
 await H(() => {
   questReset();
   for (const k of [...Z.keys()]) dropZombie(k);

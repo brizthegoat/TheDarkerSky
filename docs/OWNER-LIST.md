@@ -148,9 +148,9 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] O1 Everybody picks a soldier in the lobby (0.41)
 - [x] O2 Recoil a bit stronger, climbing and with its patterns (0.41)
 - [x] O3 Guns feel different, each has a reason. Workshop changes what some do: more bullets per burst, tighter or wider shot (0.41)
-- [ ] O4 Achievements you unlock over time, some of them secret, saved in the browser. They unlock gun camos
-- [ ] O5 A page in the menu to customize every gun: camos unlocked for each gun separately
-- [ ] O6 A bit of design work on how the guns look (goes with O5)
+- [x] O4 Achievements you unlock over time, some of them secret, saved in the browser. They unlock gun camos (0.42)
+- [x] O5 A page in the menu to customize every gun: camos unlocked for each gun separately
+- [x] O6 A bit of design work on how the guns look (goes with O5)
 - [ ] O7 Melee weapons: frying pan and trench shovel
 - [ ] O8 Next big thing before the town: polish the four maps we have
 - [ ] O9 For the town (E): strongman you free from jail, hedge maze, mine maze, saloon with a piano that plays, bank you blow open, ghost that steals points

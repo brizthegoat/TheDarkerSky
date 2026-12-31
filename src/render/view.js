@@ -76,6 +76,8 @@ import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
+import { camoTick } from './camo.js';
+import { camoOf } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
@@ -267,6 +269,7 @@ export function render(dt) {
   }
   thrownTick(dt);
   wonderTick(dt);
+  camoTick(worldT);
   oakDraw();
   bitsTick(dt);
   storyTick(dt);
@@ -387,6 +390,7 @@ export function render(dt) {
     if (i === me) {
       q.gun = inHand();
       q.gunUp = gunS.up;
+      q.camo = camoOf(gunS.id);
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);

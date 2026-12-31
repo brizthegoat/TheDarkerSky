@@ -1141,3 +1141,202 @@ body:has(#menu:not([hidden])) #hud {
     grid-template-columns: 1fr;
   }
 }
+/* your guns and achievements */
+#armory h1 {
+  margin-bottom: 8px;
+}
+#armtabs {
+  margin: 12px 0 16px;
+}
+#armsee {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 22px;
+}
+#armsee[hidden] {
+  display: none;
+}
+#armguns {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: calc(100vh - 235px);
+  min-height: 380px;
+  overflow: auto;
+  scrollbar-color: #45545a transparent;
+}
+#armguns button {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  text-align: left;
+  font-size: 17px;
+  border: 0;
+  border-left: 3px solid transparent;
+}
+#armguns b {
+  font-weight: 600;
+}
+#armguns small {
+  color: var(--fog);
+  font-size: 14px;
+}
+#armguns i {
+  width: 26px;
+  height: 26px;
+  background: #2a3236 center / cover;
+}
+#armguns button[aria-pressed='true'] {
+  background: rgba(232, 130, 63, 0.18);
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#armview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 840 / 330;
+  background: radial-gradient(ellipse at 50% 62%, rgba(92, 112, 120, 0.42), rgba(16, 22, 25, 0.5) 70%);
+  cursor: grab;
+  touch-action: none;
+}
+#armview:active {
+  cursor: grabbing;
+}
+.armline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 10px 0 2px;
+}
+.armline h2 {
+  margin: 0;
+}
+.armline span,
+#armsay {
+  color: var(--fog);
+}
+.armline label {
+  margin-left: auto;
+}
+#armsay {
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+}
+#armcamos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 6px;
+}
+#armcamos h3,
+#armfeats h3 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+#armcamos button {
+  position: relative;
+  padding: 3px 3px 5px;
+  font-size: 14px;
+  line-height: 1.15;
+  border: 2px solid transparent;
+}
+#armcamos button[aria-pressed='true'] {
+  background: #2a363b;
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#armcamos i {
+  display: block;
+  height: 50px;
+  margin-bottom: 4px;
+  background: #33393c center / cover;
+}
+#armcamos .locked i {
+  filter: grayscale(0.75) brightness(0.45);
+}
+#armcamos .locked span {
+  color: var(--fog);
+}
+#armcamos em {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 6px;
+  font-style: normal;
+  background: var(--ember);
+  color: #1a0d04;
+}
+#armcamos u {
+  position: absolute;
+  left: 3px;
+  top: 50px;
+  height: 3px;
+  max-width: calc(100% - 6px);
+  background: var(--ember);
+}
+#armfeats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px;
+}
+.feat {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 9px 12px 11px;
+  background: rgba(26, 35, 39, 0.6);
+  color: var(--fog);
+}
+.feat.have {
+  color: var(--bone);
+  border-left: 3px solid var(--ember);
+}
+.feat i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #20292d center / cover;
+  font: 800 22px var(--crate);
+}
+.feat:not(.have) i[style] {
+  filter: grayscale(0.75) brightness(0.55);
+}
+.feat b,
+.feat span,
+.feat small {
+  display: block;
+}
+.feat b {
+  font-size: 18px;
+}
+.feat small {
+  margin-top: 2px;
+  color: #ffab70;
+}
+.feat em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.feat u {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ember);
+}
+@media (max-width: 900px) {
+  #armsee {
+    grid-template-columns: 1fr;
+  }
+  #armguns {
+    height: 190px;
+    min-height: 0;
+  }
+}

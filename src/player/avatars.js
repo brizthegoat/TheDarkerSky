@@ -2,8 +2,8 @@
 import { on } from '../core/events.js';
 import { knife } from './viewmodel.js';
 import { THREE } from '../core/lib.js';
-import { MODELS, cloneGun, metal } from './gunmodels.js';
-import { SKIN, upM } from './gunskin.js';
+import { MODELS, cloneGun } from './gunmodels.js';
+import { dressGun } from './gunskin.js';
 import { person } from '../render/people/person.js';
 
 /* what a player really carries, in their hands, pointing where their hands point */
@@ -15,18 +15,15 @@ const holdO = new THREE.Vector3();
 const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife']);
 export function holdGun(a, q) {
   const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
-    k = id + (q.gunUp ? 1 : 0);
+    k = id + (q.gunUp ? 1 : 0) + 'c' + (q.camo | 0);
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
     const g = cloneGun(id === 'knife' ? knife : MODELS[id]);
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
-      if (o.isMesh) {
-        o.castShadow = true;
-        if (q.gunUp && SKIN.has(o.material)) o.material = upM;
-        else if (!q.gunUp && o.material === upM) o.material = metal;
-      }
+      if (o.isMesh) o.castShadow = true;
     });
+    if (id !== 'knife') dressGun(g, !!q.gunUp, q.camo, MODELS[id]);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
     g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
     a.root.add(g);

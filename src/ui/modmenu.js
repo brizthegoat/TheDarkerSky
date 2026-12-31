@@ -41,6 +41,7 @@ import { PERKS } from '../data/perks.js';
 import { POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
+import { tryOut } from '../player/feats.js';
 import { gotAmmo, takeGun } from '../player/inventory.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
@@ -74,6 +75,7 @@ let actor = 0;
 const run = (i, who) => {
   const q = does[i];
   actor = who === undefined ? me : who;
+  if (q.fn !== share.does) extra.h = 1;
   q.fn(actor);
   actor = me;
 };
@@ -353,6 +355,13 @@ export function bootModmenu() {
   for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
   mod('Nutcase bombs', i => giveGun(i, 'monkey'));
   mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
+  flip(
+    'Try every camo, until you refresh. You put them on in the menu, Your guns',
+    () => tryOut.on,
+    () => (tryOut.on = !tryOut.on),
+    false,
+    true,
+  );
   section('Maps and doors');
   all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
   all('Go home', () => startTrip(0, 'tunnel'));

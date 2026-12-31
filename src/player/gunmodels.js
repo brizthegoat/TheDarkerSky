@@ -193,6 +193,26 @@ export function slab3(pts, w, m, parent, b) {
   parent.add(o);
   return o;
 }
+/* a bent magazine in one piece: down along a curve, with pressed ribs and a floor plate. z: its middle at the top */
+function bentMag(parent, B, w, deep, y, z, len, bend) {
+  const at = t => [-z + bend * t * t, y - len * t],
+    side = (t, o) => {
+      const [f, u] = at(t),
+        a = Math.atan2(2 * bend * t, len);
+      return [f + Math.cos(a) * o, u + Math.sin(a) * o];
+    },
+    n = 6,
+    pts = [];
+  for (let i = 0; i <= n; i++) pts.push(side(i / n, -deep / 2));
+  for (let i = n; i >= 0; i--) pts.push(side(i / n, deep / 2));
+  slab3(pts, w, worn, parent, 0.005);
+  for (const t of [0.24, 0.42, 0.6, 0.78]) {
+    const [f, u] = at(t);
+    B(w + 0.003, 0.006, deep * 0.72, dark, 0, u, -f, parent).rotation.x = Math.atan2(2 * bend * t, len);
+  }
+  const [f, u] = at(1);
+  B(w + 0.005, 0.012, deep + 0.008, dark, 0, u, -f, parent).rotation.x = Math.atan2(2 * bend, len);
+}
 function buildSpec(s, g, u, K) {
   const { B, tube, bore, guard, screw, irons, mag, slide, pump, cover } = K,
     MT = { metal, dark, steel, worn, olive, brass, grip },
@@ -203,19 +223,54 @@ function buildSpec(s, g, u, K) {
     b = s.b,
     top = h * 0.55,
     end = f + s.hg;
-  slab3(
-    [
-      [-b, -h * 0.45],
-      [-b, h * 0.35],
-      [-b + 0.025, top],
-      [f - 0.025, top],
-      [f, h * 0.36],
-      [f, -h * 0.42],
-    ],
-    w,
-    m,
-    g,
-  );
+  if (s.auto) {
+    /* a big pistol: a slim frame with a spur over the hand, and a slide with grooves front and back that moves */
+    slab3(
+      [
+        [-b - 0.022, h * 0.02],
+        [-b - 0.03, -h * 0.12],
+        [-b + 0.01, -h * 0.5],
+        [f * 0.5, -h * 0.46],
+        [f * 0.62, -h * 0.26],
+        [f, -h * 0.22],
+        [f, h * 0.02],
+      ],
+      w * 0.8,
+      dark,
+      g,
+    );
+    slab3(
+      [
+        [-b, -h * 0.02],
+        [-b - 0.012, h * 0.4],
+        [-b, top],
+        [f - 0.02, top],
+        [f + 0.008, h * 0.3],
+        [f + 0.008, -h * 0.02],
+      ],
+      w,
+      m,
+      slide,
+    );
+    for (let i = 0; i < 6; i++) B(w * 1.02, h * 0.42, 0.0035, M.black, 0, h * 0.25, b - 0.006 - i * 0.0085, slide);
+    for (let i = 0; i < 4; i++) B(w * 1.02, h * 0.36, 0.0035, M.black, 0, h * 0.24, -f + 0.012 + i * 0.0085, slide);
+    B(0.009, 0.026, 0.014, steel, 0, h * 0.42, b + 0.016).rotation.x = -0.5;
+  } else
+    slab3(
+      [
+        [-b, -h * 0.45],
+        [-b, h * 0.22],
+        [-b + 0.03, h * 0.46],
+        [-b + 0.075, top],
+        [f - 0.035, top],
+        [f, h * 0.34],
+        [f, -h * 0.3],
+        [f - 0.03, -h * 0.45],
+      ],
+      w,
+      m,
+      g,
+    );
   B(w * 1.04, 0.006, (f + b) * 0.8, dark, 0, -h * 0.1, (b - f) / 2);
   for (const z of [-f * 0.6, b * 0.5]) screw(w / 2 + 0.002, -h * 0.28, z);
   B(0.004, h * 0.34, 0.07, s.m === 'steel' ? dark : steel, w / 2 + 0.001, h * 0.18, -0.02, slide);
@@ -642,11 +697,7 @@ function buildSpec(s, g, u, K) {
   if (s.mag === 'stick') {
     B(0.026, s.ml, 0.034, metal, 0, y - s.ml / 2 + 0.01, z, mag);
     B(0.03, 0.012, 0.04, dark, 0, y - s.ml, z, mag);
-  } else if (s.mag === 'curve')
-    for (let i = 0; i < 4; i++) {
-      const q = B(0.027, 0.055, 0.058, worn, 0, y - 0.02 - i * 0.044, z - i * i * 0.007, mag);
-      q.rotation.x = 0.08 + i * 0.1;
-    }
+  } else if (s.mag === 'curve') bentMag(mag, B, 0.027, 0.055, y + 0.012, z, 0.185, 0.07);
   else if (s.mag === 'box') {
     B(0.036, 0.13, 0.075, worn, 0, y - 0.05, z, mag);
     for (let i = 0; i < 3; i++) B(0.039, 0.005, 0.06, dark, 0, y - 0.03 - i * 0.03, z, mag);
@@ -1035,10 +1086,7 @@ function makeGun(id) {
     tube(0.018, 0.06, worn, 0.008, -0.63);
     bore(0.008, 0.008, -0.661);
     B(0.012, 0.05, 0.03, metal, 0, 0.036, -0.55);
-    for (let i = 0; i < 4; i++) {
-      const m = B(0.03, 0.062, 0.066, worn, 0, -0.065 - i * 0.05, -0.055 - i * i * 0.009, mag);
-      m.rotation.x = 0.1 + i * 0.13;
-    }
+    bentMag(mag, B, 0.03, 0.062, -0.03, -0.052, 0.215, 0.09);
     slab3(
       [
         [-0.1, -0.03],
@@ -1391,6 +1439,8 @@ function makeGun(id) {
   g.add(f);
   u.flash = f;
   Object.assign(u, { mag, slide, pump, cover, rh, lh, rh0: rh.position.clone(), cover0: cover.position.clone() });
+  /* what the big pieces are made of: a camo has to cover that, also when it is bright steel or brass */
+  u.body = id === 'revolver' ? steel : id === 'ray' ? red : { steel, brass }[SPECS[id] && SPECS[id].m] || metal;
   const h_ = g.children.filter(c => c === rh || c === lh);
   bake(g);
   g.userData = u;
@@ -1432,6 +1482,16 @@ let hornM;
 export let arcM;
 let flashTex;
 export let MODELS;
+/* what grips and stocks are made of */
+export let woods;
+const TREES_ = Object.fromEntries(
+  [
+    [1, 'shotgun ballista double garrison lmg hunter whitlock revolver cattleman lamp gale'],
+    [2, 'pistol hornet nightjar bulldog triad thumper rivet sweeper buzzcut viper tallow mauler boneyard slugger ripsaw frost cinder hollow bantam'],
+    [3, 'stub longfellow testament harrow'],
+    [4, 'paymaster'],
+  ].flatMap(([n, l]) => l.split(' ').map(k => [k, n])),
+);
 
 export function bootGunmodels() {
   /* ---------- first person models ---------- */
@@ -1530,5 +1590,13 @@ export function bootGunmodels() {
       g.fill();
     }
   });
-  MODELS = Object.fromEntries(Object.keys(GUNS).map(k => [k, makeGun(k)]));
+  /* not every stock comes from the same tree. 0 plain, 1 walnut, 2 black, 3 pale, 4 bone */
+  const wood = c => std({ map: plank, color: c, roughness: 0.55, envMap: envTex, envMapIntensity: 0.15 });
+  woods = [grip, wood(0x6a4027), gm(0x17191b, 0.1, 0.78), wood(0xd0a878), gm(0xc9bfa4, 0.05, 0.5)];
+  MODELS = {};
+  for (const k of Object.keys(GUNS)) {
+    grip = woods[TREES_[k] || 0];
+    MODELS[k] = makeGun(k);
+  }
+  grip = woods[0];
 }

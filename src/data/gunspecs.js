@@ -590,6 +590,7 @@ from_('bantam', 'hornet', {
   fore: 0,
   stock: 'none',
   nose: 0.02,
+  auto: true,
 });
 from_('nightjar', 'hornet', {
   f: 0.15,
@@ -648,4 +649,5 @@ from_('paymaster', 'hornet', {
   grip: -0.045,
   fore: 0,
   stock: 'none',
+  auto: true,
 });

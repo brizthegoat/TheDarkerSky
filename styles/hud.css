@@ -945,3 +945,51 @@ body.bare :is(#cross, #hit, #minibox, #compass, #ammonums) {
 body.film > canvas {
   filter: grayscale(1) sepia(0.22) contrast(1.18) brightness(1.06) !important;
 }
+/* something earned: an achievement, or a camo */
+#earned {
+  position: fixed;
+  top: 64px;
+  right: 24px;
+  z-index: 6;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  max-width: 380px;
+  padding: 10px 18px 10px 12px;
+  background: rgba(11, 16, 19, 0.88);
+  border-left: 3px solid var(--ember);
+  animation: earned 0.35s ease-out;
+  pointer-events: none;
+}
+#earned[hidden] {
+  display: none;
+}
+#earned i {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background-size: cover;
+}
+#earned small,
+#earned b,
+#earned span {
+  display: block;
+  line-height: 1.2;
+}
+#earned small {
+  color: var(--ember);
+}
+#earned b {
+  font-size: 22px;
+}
+@keyframes earned {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #earned {
+    animation: none;
+  }
+}

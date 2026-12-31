@@ -57,32 +57,34 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 30. `bootMainquest` (`quests/mainquest.js`)
 31. `bootMenus` (`ui/menus.js`)
 32. `bootLooks` (`ui/looks.js`)
-33. `bootGunskin` (`player/gunskin.js`)
-34. `bootWorkshop` (`economy/workshop.js`)
-35. `bootLeaderboard` (`ui/leaderboard.js`)
-36. `bootOak` (`quests/oldoak.js`)
-37. `bootBuilds` (`quests/builds.js`)
-38. `bootShield` (`player/shield.js`)
-39. `bootSouls` (`quests/souls.js`)
-40. `bootTraps` (`quests/traps.js`)
-41. `bootBank` (`economy/bank.js`)
-42. `bootStation9` (`quests/station9.js`)
-43. `bootFunland` (`quests/funland.js`)
-44. `bootFair` (`quests/fair.js`)
-45. `bootShow` (`quests/show.js`)
-46. `bootRinger` (`quests/ringer.js`)
-47. `bootHud` (`ui/hud.js`)
-48. `bootMarkers` (`ui/markers.js`)
-49. `bootSettings` (`ui/settings.js`)
-50. `bootModmenu` (`ui/modmenu.js`)
-51. `bootConfig` (`core/config.js`)
-52. `bootInput` (`core/input.js`)
-53. `bootPerkitems` (`player/perkitems.js`)
-54. `bootContact` (`render/contact.js`)
-55. `bootPost` (`render/post.js`)
-56. `bootQuality` (`render/quality.js`)
-57. `bootLoop` (`core/loop.js`)
-58. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+33. `bootArmory` (`ui/armory.js`)
+34. `bootFeats` (`player/feats.js`)
+35. `bootGunskin` (`player/gunskin.js`)
+36. `bootWorkshop` (`economy/workshop.js`)
+37. `bootLeaderboard` (`ui/leaderboard.js`)
+38. `bootOak` (`quests/oldoak.js`)
+39. `bootBuilds` (`quests/builds.js`)
+40. `bootShield` (`player/shield.js`)
+41. `bootSouls` (`quests/souls.js`)
+42. `bootTraps` (`quests/traps.js`)
+43. `bootBank` (`economy/bank.js`)
+44. `bootStation9` (`quests/station9.js`)
+45. `bootFunland` (`quests/funland.js`)
+46. `bootFair` (`quests/fair.js`)
+47. `bootShow` (`quests/show.js`)
+48. `bootRinger` (`quests/ringer.js`)
+49. `bootHud` (`ui/hud.js`)
+50. `bootMarkers` (`ui/markers.js`)
+51. `bootSettings` (`ui/settings.js`)
+52. `bootModmenu` (`ui/modmenu.js`)
+53. `bootConfig` (`core/config.js`)
+54. `bootInput` (`core/input.js`)
+55. `bootPerkitems` (`player/perkitems.js`)
+56. `bootContact` (`render/contact.js`)
+57. `bootPost` (`render/post.js`)
+58. `bootQuality` (`render/quality.js`)
+59. `bootLoop` (`core/loop.js`)
+60. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -246,6 +248,9 @@ In `src/core/events.js`. An unknown name is an error.
 | `song` | The three bears were found | `quests/bears.js` |
 | `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
 | `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
+| `gun:fired` | You pulled the trigger and it went off | `player/shooting.js` |
+| `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
+| `camo:changed` | You put another camo on | `player/feats.js` |
 | `look:picked` | You picked another soldier | `ui/looks.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
@@ -258,7 +263,7 @@ In `src/core/events.js`. An unknown name is an error.
 Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 65 types and the snapshot:
 
 - **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Host to one guest:** `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
@@ -353,6 +358,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/player/`**
 
+- `feats.js` What you did, kept in this browser: kills by gun, achievements, camos
 - `avatars.js` The bodies you see for players, and the gun in their hands
 - `camera.js` Keeps the camera and the gun out of the walls
 - `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
@@ -397,6 +403,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/render/`**
 
+- `camo.js` Paint for guns
+- `gunstage.js` A gun on a turntable in the menu
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
 - `explosions.js` Fireballs, energy bursts and the smoke after them
@@ -428,6 +436,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `gunart.js` The picture of your gun by the ammo: the real model seen from the side, drawn once and kept
 - `hud.js` Everything on screen while you play
 - `leaderboard.js` Best runs, saved in this browser
+- `armory.js` The page with your guns, camos and achievements, and the note when you earn one
 - `looks.js` Which of the four soldiers you are. The pictures come from `tools/looks.mjs`
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens

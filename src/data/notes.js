@@ -3,6 +3,20 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.42',
+    'Dressed to kill',
+    'December 31, 2026',
+    [
+      'New in the menu: Your guns. Turn any gun around, see your kills with it, and put a camo on it',
+      '24 camos. Seven you earn on each gun by itself, with kills and headshots, up to Golden Boy. The others come with achievements and fit every gun. Five of them glow',
+      '50 achievements, 13 of them secret. Everything is kept in your browser and grows from game to game',
+      'Your friends see your camo in your hands. An upgraded gun keeps its fire under it',
+      'A game where somebody used the mod menu does not count. To try every camo without earning it: mod menu, Guns, the last button',
+      'Guns look better: bent magazines are one smooth piece, the Bantam and the Paymaster are real pistols with a slide, and grips and stocks come in walnut, pale wood, black and bone',
+      'Fixed a hitch when you upgrade a gun that is upgraded already',
+    ],
+  ],
+  [
     '0.41',
     'Pick a soldier',
     'December 31, 2026',
