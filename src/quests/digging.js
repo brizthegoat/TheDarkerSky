@@ -152,7 +152,16 @@ export const DIGGING = {
       b.rotation.set(i, i * 2, 0);
       b.scale.y = 0.5;
     }
-    cyl(0.5, 0.62, 0.03, heap, 0, 0.01, 0, g, 14);
+    /* turned earth: a flat lump with a ragged edge */
+    const l = new THREE.SphereGeometry(0.62, 18, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+      v = l.attributes.position;
+    for (let i = 0; i < v.count; i++) {
+      const a = Math.atan2(v.getZ(i), v.getX(i)),
+        k = 0.82 + 0.13 * Math.sin(a * 3 + 1) + 0.09 * Math.sin(a * 7);
+      v.setXYZ(i, v.getX(i) * k, v.getY(i) * 0.2 * (1 + 0.3 * Math.sin(a * 5 + v.getY(i) * 9)) - 0.015, v.getZ(i) * k);
+    }
+    l.computeVertexNormals();
+    put(l, heap, 0, 0, 0, g);
     const s = new THREE.Group();
     rod(0.22, 0, 0.1, 0.3, 0.5, 0.06, 0.016, M.linen, s);
     rod(0.17, 0.36, 0.08, 0.41, 0.4, 0.08, 0.012, M.linen, s);

@@ -54,7 +54,7 @@ export function buildPit() {
         const along = r === 39;
         for (const s of [-1, 1]) along ? box(0.2, 3, 0.2, M.dark, X, 1.5, Z + s * 1.5) : box(0.2, 3, 0.2, M.dark, X + s * 1.5, 1.5, Z);
         along ? box(0.24, 0.24, 3.6, M.dark, X, 3, Z) : box(3.6, 0.24, 0.24, M.dark, X, 3, Z);
-        if (c % 2) lantern(along ? X + 0.2 : X + 1.3, 2.45, along ? Z + 1.25 : Z, 0.7, 7);
+        if (c % 2) lantern(along ? X + 0.2 : X + 1.3, 2.45, along ? Z + 1.25 : Z, 1.1, 9);
       }
     }
   /* where the light falls in, and what broke your fall */
@@ -64,7 +64,9 @@ export function buildPit() {
   const ray = put(new THREE.ConeGeometry(1.7, 4.3, 24, 1, true), beam(0xd8b890, 0.3), lx, 2.2, lz);
   ray.castShadow = ray.receiveShadow = false;
   ray.userData.live = true;
-  glowAt(lx, 3.2, lz, 0xe8c090, 1.2, 9);
+  glowAt(lx, 3.2, lz, 0xe8c090, 2.4, 13);
+  glowAt(-60.6, 1.7, 93.8, 0xffb060, 1.8, 11, 0.12);
+  glowAt(-51, 2.4, 96, 0xffb060, 1.4, 10, 0.1);
   for (let i = 0; i < 16; i++) {
     const a = i * 2.4,
       d = 0.2 + (i % 5) * 0.2;
