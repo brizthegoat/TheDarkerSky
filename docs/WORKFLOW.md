@@ -2,16 +2,16 @@
 
 **Now (December 31, 2026, evening):** section P of `docs/OWNER-LIST.md` is done (0.44). Open: O8, O9 and E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.45** (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
+- **Live game (`main`): 0.45**, promoted by the owner on December 31, 15:36 (it was 0.34 before). No test build right now. In it since 0.34: (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
 - **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. The menus follow his two pictures in `docs/ui-plan`, the look is in `styles/glass.css`. Show him a picture before changing the UI again. The HUD in the game is unchanged
-- **Waiting for the owner:** he plays 0.41 to 0.45, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Waiting for the owner:** he plays 0.45 and says what to fix. **He asked for a refresher of what is left and wants to confirm before the next work starts**
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
 - **Solved:** the co-op check "monkey bombs: three parts" failed now and then because a dig spot lay on Nutcase's helmet and took the use key. `tests/finds.mjs` now measures that no find lies on a part, bench, wall gun or perk
 - Decisions made for him, and how to swap each one: `docs/CHOICES.md`
 
-Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+Commits to go back to: `668f681` (`main` before 0.45 went live), `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 ### How he likes to work
 - Short replies: what changed, what was tested, what he has to check. No code in the chat, no pictures as proof of a fix
