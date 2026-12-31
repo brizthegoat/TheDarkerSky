@@ -88,6 +88,7 @@ export function snapshot() {
       god: !!p.god,
       free: !!p.free,
       spade: p.spade | 0,
+      pan: p.pan | 0,
       hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),

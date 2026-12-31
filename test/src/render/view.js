@@ -52,7 +52,9 @@ import { W, inHand } from '../player/inventory.js';
 import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
-import { animGun, casingTick, gunLight, knife } from '../player/viewmodel.js';
+import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
+import { inFist } from '../player/bladework.js';
+import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
 import { wonderTick } from '../player/wonders.js';
@@ -163,30 +165,36 @@ export function render(dt) {
   const quick = gun.userData.small && !mv.blade && mv.melee > 0 && !fx.reload;
   gun.visible = !third && !p.dead && !mv.blade;
   if (gun.userData.lh) gun.userData.lh.visible = !quick;
-  knife.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0);
-  knife.scale.x = quick ? -1 : 1;
+  for (const k in inFist) inFist[k].visible = false;
+  const tool = quick ? 'knife' : mv.tool,
+    fist = inFist[tool];
+  fist.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0) && !(mv.digT > 0);
+  fist.scale.x = quick ? -1 : 1;
   if (quick) {
     const k = clamp((0.55 - mv.melee) / 0.5, 0, 1),
       up = Math.min(1, k / 0.22) * Math.min(1, (1 - k) / 0.3),
       jab = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI);
-    knife.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
-    knife.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
-  } else if (knife.visible) {
-    /* held low and ready, then a slash: one way, and back the other */
-    const k = mv.melee > 0 ? clamp((0.42 - mv.melee) / 0.34, 0, 1) : 0,
+    fist.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
+    fist.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
+  } else if (fist.visible) {
+    /* held low and ready, then a slash: one way, and back the other. The heavy ones swing wider */
+    const time = BLADES[tool].time,
+      k = mv.melee > 0 ? clamp((time - mv.melee) / (time * 0.81), 0, 1) : 0,
       cut = Math.sin(k * Math.PI),
       w = k * k * (3 - 2 * k),
       way = mv.strikes % 2 ? 1 : -1,
-      out = mv.swapT / 0.35;
-    knife.position.set(
-      0.27 + bobX * 0.6 + mv.swayX - cut * (way > 0 ? 0.42 * w + 0.1 : 0.16) - mv.leanX * 0.004,
-      -0.2 - bobY * 0.4 + mv.swayY + cut * 0.13 - out * 0.35 + feel.up - (mv.air ? 0.02 : 0),
-      -0.42 - cut * 0.24,
+      out = mv.swapT / 0.35,
+      wide = tool === 'knife' ? 1 : 1.35,
+      up = tool === 'knife' ? 0 : 1;
+    fist.position.set(
+      0.27 + bobX * 0.6 + mv.swayX - cut * (way > 0 ? 0.42 * w + 0.1 : 0.16) * wide - mv.leanX * 0.004,
+      -0.2 - up * 0.05 - bobY * 0.4 + mv.swayY + cut * (0.13 + up * 0.06) - out * 0.35 + feel.up - (mv.air ? 0.02 : 0),
+      -0.42 - up * 0.04 - cut * 0.24,
     );
-    knife.rotation.set(
-      0.35 + cut * 0.2 - mv.run * 0.25,
-      0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) + mv.run * 0.35,
-      -0.5 + way * cut * 0.9 + mv.bob * 0,
+    fist.rotation.set(
+      0.35 + up * 0.4 + cut * (0.2 - up * 0.55) - mv.run * 0.25,
+      0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) * wide + mv.run * 0.35,
+      (-0.5 + up * 0.35 + way * cut * 0.9) * (tool === 'pan' ? 0.55 : 1),
     );
   }
   const hip = 1 - mv.ads,

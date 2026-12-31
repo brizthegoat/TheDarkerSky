@@ -1,7 +1,7 @@
 /* Who dropped out of this game. Somebody who comes back gets back what they had: known by their browser, or by their name
    when they sit at another PC. The host keeps this for as long as the game runs */
 const kept = new Map();
-const KEEP = ['points', 'kills', 'heads', 'downs', 'revs', 'perks', 'order', 'spade', 'shield', 'enlisted', 'kit'];
+const KEEP = ['points', 'kills', 'heads', 'downs', 'revs', 'perks', 'order', 'spade', 'pan', 'shield', 'enlisted', 'kit'];
 const keys = p => [p.id && 'id ' + p.id.split('.')[0], p.name && 'name ' + p.name.toLowerCase()].filter(Boolean);
 export function remember(p) {
   const it = Object.fromEntries(KEEP.map(k => [k, p[k]]));

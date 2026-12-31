@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.43',
+    'Breakfast is served',
+    'December 31, 2026',
+    [
+      'Frying pan: there is one on every map, in a place where people cook or eat. Take it once and it is yours for the whole game. It rings, whoever gets it reels for a while, and one in four goes over backwards',
+      'Trench shovel: the shovel you dig with is a weapon too. A slow, wide swing that hits up to three at once',
+      'Hold melee to take one out, hold it again for the next one. Switching weapons puts it away',
+      'Your friends see what you swing, and you get both back when you drop out and come back',
+      'A new achievement for the pan. Kills with the shovel and the pan count as kills by hand',
+    ],
+  ],
+  [
     '0.42',
     'Dressed to kill',
     'December 31, 2026',

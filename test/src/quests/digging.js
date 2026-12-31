@@ -79,7 +79,7 @@ export const DIGGING = {
   use(p, pi) {
     if (shovelNear(p)) {
       p.spade = 1;
-      return say(pi, 'You have a shovel, for good. Look for patches of loose earth');
+      return say(pi, 'You have a shovel, for good. Look for patches of loose earth, or hold melee and hit somebody with it');
     }
     const i = patchNear(p);
     if (i === undefined || !p.spade || p.digging) return;

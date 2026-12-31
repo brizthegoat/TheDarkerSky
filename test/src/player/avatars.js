@@ -1,6 +1,6 @@
 /* The bodies you see for players, and the gun in their hands */
 import { on } from '../core/events.js';
-import { knife } from './viewmodel.js';
+import { inFist } from './bladework.js';
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from './gunmodels.js';
 import { dressGun } from './gunskin.js';
@@ -12,18 +12,18 @@ const holdB = new THREE.Vector3();
 const holdM = new THREE.Matrix4();
 const holdU = new THREE.Vector3(0, 1, 0);
 const holdO = new THREE.Vector3();
-const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife']);
+const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife', 'spade', 'pan']);
 export function holdGun(a, q) {
-  const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
+  const id = MODELS[q.gun] || inFist[q.gun] ? q.gun : 'pistol',
     k = id + (q.gunUp ? 1 : 0) + 'c' + (q.camo | 0);
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
-    const g = cloneGun(id === 'knife' ? knife : MODELS[id]);
+    const g = cloneGun(inFist[id] || MODELS[id]);
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
       if (o.isMesh) o.castShadow = true;
     });
-    if (id !== 'knife') dressGun(g, !!q.gunUp, q.camo, MODELS[id]);
+    if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id]);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
     g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
     a.root.add(g);
@@ -48,7 +48,8 @@ export function holdGun(a, q) {
   holdU.set(0, 1 - f, f);
   holdM.lookAt(holdB.set(0, 0, 0), holdO, holdU);
   g.quaternion.setFromRotationMatrix(holdM);
-  holdB.set(0, 0.085, -0.1).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
+  /* a gun hangs from its grip, a blade is held by the handle */
+  (inFist[id] ? holdB.set(0, 0, -0.06) : holdB.set(0, 0.085, -0.1)).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
 }
 

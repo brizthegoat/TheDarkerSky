@@ -7,6 +7,7 @@ import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
 import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
+import { BLADES } from '../data/blades.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, GIN, SCHNAPPS, SNUFF, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
@@ -148,7 +149,9 @@ export function bump(pi, id, kind) {
   const z = Z.get(id),
     p = P[pi];
   if (!z || !p.on || p.down || p.dead || Math.hypot(p.x - z.x, p.z - z.z) > 4) return;
-  if (z.kind >= BRUTE && kind !== 'melee' && kind !== 'stab') return;
+  /* the knife says stab, the others their name */
+  const tool = BLADES[kind === 'stab' ? 'knife' : kind];
+  if (z.kind >= BRUTE && kind !== 'melee' && !tool) return;
   if (kind === 'bash') {
     if (!(p.shield > 0)) return;
     p.shield = Math.max(0, p.shield - 2.5);
@@ -172,12 +175,12 @@ export function bump(pi, id, kind) {
     z.knock = 1.6;
     return;
   }
-  if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
+  if (kind !== 'melee' && !tool && kind !== 'dive') return;
   const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
   by = kind;
   hitZ(
     z,
-    pw.insta > 0 || fists ? 1e6 : (kind === 'stab' ? 230 : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
+    pw.insta > 0 || fists ? 1e6 : (tool ? tool.dmg + tool.grow * round : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
     p,
     kind === 'dive' ? 80 : 120,
     false,
@@ -186,11 +189,15 @@ export function bump(pi, id, kind) {
   by = '';
   if (!Z.has(z.id)) {
     if (p.perks & GIN && kind !== 'dive') p.hp = Math.min(maxHp(p), p.hp + share(35));
-    if (kind === 'stab') {
+    if (tool) {
       z.knifed = true;
       z.by_ = pi;
     }
     return;
+  }
+  if (tool && z.kind < BRUTE) {
+    if (Math.random() < tool.flat) z.knock = 1.5;
+    if (tool.stag) z.stag = Math.max(z.stag || 0, tool.stag);
   }
   if (kind === 'dive') z.knock = 1.8;
   /* the butt of a gun sends them reeling */ else if (kind === 'melee' && z.kind < BRUTE) z.stag = 0.7;
