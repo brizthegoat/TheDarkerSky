@@ -34,7 +34,6 @@ const shot = i =>
       cam.lookAt(2 + Math.sin(a) * 0.9, 2.2, 0);
       ambience(1 / FPS, cam.position);
       for (const k in MODELS) MODELS[k].visible = false;
-      knife.visible = false;
       avatars.forEach(q => (q.root.visible = false));
       renderer.shadowMap.needsUpdate = true;
       draw();

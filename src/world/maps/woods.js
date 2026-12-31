@@ -609,7 +609,14 @@ export function buildWoods() {
     floor(14.4, 9, tint(M.wood, 0x8a7a64), x, z, 0.022, 2.4);
     box(5, 0.1, 1.3, M.wood, x - 1.5, 0.9, z);
     for (const s of [-2.2, 2.2]) for (const t of [-0.5, 0.5]) box(0.14, 0.9, 0.14, M.dark, x - 1.5 + s, 0.45, z + t);
-    const bl = cyl(0.75, 0.75, 0.03, M.chrome, x - 1.5, 1, z, null, 28);
+    /* a saw blade with hooked teeth, flat like the cylinder it used to be */
+    const sh = new THREE.Shape();
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * TAU;
+      sh.lineTo(Math.cos(a) * 0.68, Math.sin(a) * 0.68);
+      sh.lineTo(Math.cos(a + 0.03) * 0.77, Math.sin(a + 0.03) * 0.77);
+    }
+    const bl = put(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false }).rotateX(Math.PI / 2), M.metal, x - 1.5, 1, z);
     bl.rotation.x = Math.PI / 2;
     const lg = cyl(0.28, 0.3, 2.6, M.bark, x - 3.4, 1.2, z, null, 10);
     lg.rotation.z = Math.PI / 2;

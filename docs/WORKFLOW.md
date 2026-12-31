@@ -3,7 +3,7 @@
 **Now (December 31, 2026, evening):** section P of `docs/OWNER-LIST.md` is done (0.44). Open: O8, O9 and E (the buried town).
 
 - **Live game (`main`): 0.34.** Behind the Test button: **0.44** (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name). All work is on branch `phase-7-list`
-- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. He also got four pictures of other looks for the menu and HUD and may pick one: nothing of that is built
+- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. He turned down four pictures of other looks for the menu and HUD (December 31, 14:20): **keep the UI he has**, only make it flow better, and show a picture before changing anything on it
 - **Waiting for the owner:** he plays 0.41 to 0.44, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
