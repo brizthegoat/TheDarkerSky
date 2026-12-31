@@ -271,9 +271,13 @@ export function buildWoods() {
     fog: 0x33403f,
     density: 0.026,
     hills: [
-      { x: -25, z: 17, rx: 9, rz: 7, h: 2.3 },
-      { x: 22, z: 14, rx: 8, rz: 7, h: 2 },
-      { x: 8, z: -24, rx: 9, rz: 7, h: 2.5 },
+      /* wide and low, a few that run into each other: land that rolls, not heaps. Nothing you use may lie on one */
+      { x: -24, z: 17.5, rx: 11, rz: 11, h: 0.85 },
+      { x: -17, z: 23.5, rx: 8, rz: 8, h: 0.4 },
+      { x: 21, z: 16, rx: 11, rz: 9, h: 0.8 },
+      { x: 5, z: 21, rx: 9, rz: 7.5, h: 0.45 },
+      { x: 10, z: -24, rx: 12, rz: 9.5, h: 0.85 },
+      { x: 0, z: -27, rx: 8, rz: 7, h: 0.35 },
     ],
     hemi: [0x9db0ac, 0x2a2e24, 1.25],
     sun: [0xb4c8c4, 0.8, -22, 34, -20],

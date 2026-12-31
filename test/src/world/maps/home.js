@@ -12,7 +12,7 @@ import { mv, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, std } from '../../render/textures.js';
-import { door } from '../doors.js';
+import { LADDERS, door } from '../doors.js';
 import { entry } from '../entries.js';
 import {
   TALL,
@@ -504,22 +504,79 @@ const bball = (x, z, ry) => {
 /* machines that were added later go in last, so nothing that looks for free space has to move */
 const LATE = [];
 const HOUSES = [];
-/* the stairs start here and end there, counted from the middle of the house towards the back */
-const STAIRS = 1.2,
-  HEAD = 3.4;
-/* the upper floor of the larger houses: a landing at the back, a big bedroom to the street, a corner for whoever lived there */
+/* The way up in the larger houses, all in the room between the two at the back. a: across, b: from the street to the back.
+   Most have stairs with a turn: along the left wall to a landing at the back, then along the right wall to the hall upstairs.
+   The others have a hatch and a ladder in the front room, and a loft that is one room */
+const BACK = 4.5,
+  LOW = 1.25,
+  TURN = 3.45,
+  LEFT = -0.53,
+  RIGHT = 0.93,
+  HALF = UP / 2,
+  HATCH = [-1.1, -0.2, -0.35, 1.0],
+  RUNG = [-0.65, 0.42];
+function stairwell(X, Y) {
+  const w = 1.3,
+    n = 7;
+  flight('z', Y(LOW), Y(TURN), X(LEFT), w, M.floor, M.floor, 0, HALF - HALF / n, n - 1);
+  flight('z', Y(TURN), Y(LOW), X(RIGHT), w, M.floor, M.floor, HALF, UP, n);
+  const dz = Math.abs(Y(BACK) - Y(TURN));
+  box(2.76, HALF, dz, M.floor, X(0.2), HALF / 2, (Y(TURN) + Y(BACK)) / 2);
+  collider(2.8, 0, HALF, dz, X(0.2), (Y(TURN) + Y(BACK)) / 2);
+  /* a runner on the treads, and dark edges so you can tell them apart */
+  const tread = (a, b, h) => {
+    box(0.78, 0.014, 0.33, M.rug, X(a), h + 0.008, Y(b));
+    box(w, 0.035, 0.035, M.dark, X(a), h - 0.012, Y(b + (a < 0 ? -1 : 1) * 0.175));
+  };
+  const s = (TURN - LOW) / (n - 1),
+    s2 = (TURN - LOW) / n;
+  for (let i = 0; i < n - 1; i++) tread(LEFT, LOW + (i + 0.5) * s, ((i + 1) / n) * HALF);
+  for (let i = 0; i < n; i++) tread(RIGHT, TURN - (i + 0.5) * s2, HALF + ((i + 1) / n) * HALF);
+  box(2.2, 0.014, 0.6, M.rug, X(0.2), HALF + 0.008, Y((TURN + BACK) / 2));
+  /* the banister between the two, and nobody falls through it */
+  const c = (LEFT + RIGHT) / 2 + 0.0;
+  for (let i = 0; i < n; i++) {
+    const h = HALF + ((i + 1) / n) * HALF,
+      b = TURN - (i + 0.5) * s2;
+    cyl(0.022, 0.022, 0.9, M.dark, X(c), h + 0.45, Y(b), null, 8);
+    collider(0.08, 0, h + 0.95, s2, X(c), Y(b), { noClimb: true });
+  }
+  rod(X(c), HALF + 0.95, Y(TURN), X(c), UP + 0.95, Y(LOW), 0.035, M.dark);
+  for (const [b, h] of [
+    [TURN + 0.04, HALF],
+    [LOW - 0.02, UP],
+  ])
+    cyl(0.05, 0.05, 1.05, M.dark, X(c), h + 0.52, Y(b), null, 10);
+}
+function loftLadder(X, Y, f) {
+  const [a, b] = RUNG;
+  for (const s of [-1, 1]) rod(X(a + s * 0.24), 0, Y(b + 0.05), X(a + s * 0.24), UP + 0.75, Y(b + 0.44), 0.03, M.wood);
+  for (let i = 1; i < 12; i++) {
+    const y = i * 0.29,
+      z = Y(b + 0.05 + (y / (UP + 0.75)) * 0.39);
+    rod(X(a - 0.24), y, z, X(a + 0.24), y, z, 0.02, M.wood);
+  }
+  /* the frame of the hatch, and its lid, thrown open */
+  const [a0, a1, b0, b1] = HATCH;
+  for (const q of [a0, a1]) box(0.08, 0.3, Math.abs(b1 - b0), M.white, X(q), UP - 0.12, Y((b0 + b1) / 2));
+  for (const q of [b0, b1]) box(Math.abs(a1 - a0), 0.3, 0.08, M.white, X((a0 + a1) / 2), UP - 0.12, Y(q));
+  LADDERS.push({ x: X(a), z: Y(b), nx: 0, nz: -f, top: UP, area: 0 });
+}
+/* the upper floor of the larger houses */
 function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
   const hw = W / 2,
     bk = D / 2,
     li = o.lit || [],
     paper = tint(M.paintA, [0xb8a890, 0x9aa8a0, 0xa89aa0][Math.abs(Math.round(x)) % 3]),
-    s = f * m;
+    s = f * m,
+    attic = !!o.attic,
+    [h0, h1, h2, h3] = attic ? HATCH : [-1.2, 1.6, LOW, bk];
   deck(
     [
-      [X(-hw), X(hw), Y(-bk), Y(1.75)],
-      [X(-hw), X(-1.2), Y(1.75), Y(bk)],
-      [X(1.6), X(hw), Y(1.75), Y(bk)],
-      [X(-1.2), X(1.6), Y(HEAD), Y(bk)],
+      [X(-hw), X(hw), Y(-bk), Y(h2)],
+      [X(-hw), X(h0), Y(h2), Y(h3)],
+      [X(h1), X(hw), Y(h2), Y(h3)],
+      ...(attic ? [[X(-hw), X(hw), Y(h3), Y(bk)]] : []),
     ],
     M.floor,
     M.plaster,
@@ -541,31 +598,68 @@ function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
   upperWall('z', X(-hw), Y(-bk), Y(bk), H, [], s, wallM, paper, trim);
   upperWall('z', X(hw), Y(-bk), Y(bk), H, [], -s, wallM, paper, trim);
   floor(W, D, M.plaster, x, z, H - 0.02, 3).rotation.x = Math.PI / 2;
-  rails(
-    [
-      [X(-1.2), Y(1.75), X(1.6), Y(1.75)],
-      [X(-1.2), Y(1.75), X(-1.2), Y(HEAD - 0.1)],
-      [X(1.6), Y(1.75), X(1.6), Y(HEAD - 0.1)],
-    ],
-    M.dark,
-  );
-  const lo = (a, b) => [Math.min(a, b), Math.max(a, b)];
-  storey({
-    x0: Math.min(X(-hw), X(hw)),
-    x1: Math.max(X(-hw), X(hw)),
-    z0: Math.min(Y(-bk), Y(bk)),
-    z1: Math.max(Y(-bk), Y(bk)),
-    foot: [X(0.5), Y(1.05)],
-    head: [X(0.2), Y(3.9)],
-    hole: [...lo(X(-1.2), X(1.6)), ...lo(Y(1.75), Y(HEAD))],
-  });
+  const lo = (a, b) => [Math.min(a, b), Math.max(a, b)],
+    all = {
+      x0: Math.min(X(-hw), X(hw)),
+      x1: Math.max(X(-hw), X(hw)),
+      z0: Math.min(Y(-bk), Y(bk)),
+      z1: Math.max(Y(-bk), Y(bk)),
+      hole: [...lo(X(h0), X(h1)), ...lo(Y(h2), Y(h3))],
+    },
+    /* the wall between the hall and the bedroom, and its two doorways */
+    WALL = -0.7,
+    WAYS = [-2.6, 3.2];
+  if (attic) {
+    loftLadder(X, Y, f);
+    rails(
+      [
+        [X(h0), Y(h2), X(h1), Y(h2)],
+        [X(h0), Y(h2), X(h0), Y(h3 - 0.05)],
+        [X(h1), Y(h2), X(h1), Y(h3 - 0.05)],
+      ],
+      M.dark,
+    );
+    const [a, b] = RUNG;
+    storey({
+      ...all,
+      ladder: true,
+      foot: [X(a), Y(-0.15)],
+      head: [X(a), Y(1.45)],
+      path: [
+        [X(a), Y(-0.15), 0],
+        [X(a), Y(b), 0],
+        [X(a), Y(b), UP],
+        [X(a), Y(1.45), UP],
+      ],
+    });
+  } else {
+    upperWall('x', Y(WALL), X(-hw), X(hw), H, WAYS.map(c => [X(c), 1.5, -0.03, 2.15, 0]), f, paper, paper, trim);
+    rails([[X(h0), Y(h2), X(0.2), Y(h2)], [X(h0), Y(h2), X(h0), Y(h3 - 0.15)], [X(h1), Y(h2), X(h1), Y(h3 - 0.15)]], M.dark);
+    storey({
+      ...all,
+      well: all.hole,
+      gates: [[Y(WALL), ...WAYS.map(X)]],
+      foot: [X(LEFT), Y(0.65)],
+      head: [X(RIGHT), Y(0.65)],
+      path: [
+        [X(LEFT), Y(0.65), 0],
+        [X(LEFT), Y(LOW), 0],
+        [X(LEFT), Y(TURN), HALF],
+        [X(LEFT), Y(TURN + 0.5), HALF],
+        [X(RIGHT), Y(TURN + 0.5), HALF],
+        [X(RIGHT), Y(TURN), HALF],
+        [X(RIGHT), Y(LOW), UP],
+        [X(RIGHT), Y(0.65), UP],
+      ],
+    });
+  }
   onFloor(UP, () => {
     flat(3.2, 2.4, M.rug, X(-1.6), Y(-2), 0.015);
     bed(X(-hw + 1), Y(-2.9), 1.5, 2.1, f > 0 ? Math.PI : 0, o.quilt || M.linen);
     model('classicnightstand_01', 0.5, 0.55, 0.4, X(-hw + 2.2), 0, Y(-bk + 0.45), f > 0 ? 0 : Math.PI);
     model('gothiccabinet_01', 1.2, 2.1, 0.55, X(-hw + 0.5), 0, Y(0.5), (s * Math.PI) / 2);
     collider(0.6, 0, 2.1, 1.2, X(-hw + 0.5), Y(0.5), TALL);
-    shelf(X(hw - 0.42), Y(-0.6), 1.2, (s * Math.PI) / 2, 5);
+    shelf(X(hw - 0.42), Y(attic ? -0.6 : 0.4), 1.2, (s * Math.PI) / 2, 5);
     model('armchair_01', 0.95, 0, 0, X(hw - 1.1), 0, Y(-3.3), f > 0 ? -0.7 : Math.PI - 0.7);
     collider(0.8, 0, 0.8, 0.8, X(hw - 1.1), Y(-3.3));
     model('vintage_suitcase', 0.7, 0, 0, X(2.6), 0, Y(1.1), 0.5);
@@ -577,7 +671,7 @@ function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
     for (let i = 0; i < 9; i++)
       cyl(0.008, 0.008, 0.04, M.yellow, X(-3.9 + sr() * 1.2), 0.01, Y(bk - 1.3 + sr() * 0.5)).rotation.set(1.57, 0, sr() * 6);
     for (let i = 0; i < 6; i++) flat(0.2, 0.28, M.paper, X(-2 + sr() * 5), Y(-3.6 + sr() * 4.6), 0.02 + i * 0.001, sr() * 6);
-    glowAt(X(0), 2.1, Y(-1), 0xffb870, 0.6, 10, 0.15);
+    glowAt(X(0), 2.1, Y(attic ? -1 : -2.6), 0xffb870, 0.6, 10, 0.15);
     glowAt(X(0.2), 2, Y(3.9), 0x9ab0c8, 0.5, 8);
   });
 }
@@ -645,25 +739,27 @@ function house(x, z, f, o) {
   run('x', -bk, -hw, 1.2, 1, paintL, [o.frontway ? way(-3.4, 1.5) : win(-3.4, 1.5, cur, dim ? 3 : 0), { c: 0, w: 1.4 }]);
   run('x', -bk, 1.2, hw, 1, paintK, [win(3.5, 1.5, cur, dim ? 3 : 0)]);
   run('x', bk, -hw, -1.2, -1, paintB, [way(-3.25, 1.4)]);
-  run('x', bk, -1.2, 1.6, -1, M.tileB, []);
+  /* tiles in the bathroom, paint where the stairs are */
+  const wet = o.two && !o.attic ? paintB : M.tileB;
+  run('x', bk, -1.2, 1.6, -1, wet, []);
   run('x', bk, 1.6, hw, -1, paintB, [way(3.7, 1.5)]);
   run('z', -hw, -bk, 0.9, 1, paintL, side === -1 ? [] : [win(-1.6, 1.3, cur)]);
   run('z', -hw, 0.9, bk, 1, paintB, side === -1 ? [] : [win(2.6, 1.1, cur)]);
   run('z', hw, -bk, 0.9, -1, paintK, side === 1 ? [] : [way(-1.7, 1.4)]);
   run('z', hw, 0.9, bk, -1, paintB, side === 1 ? [] : [win(2.6, 1.1, cur)]);
   part('x', 0.9, -hw, -1.2, paintL, paintB, [{ c: -3.4, w: 1.3 }]);
-  /* stairs need an archway as wide as they are, and high enough for somebody who is still three steps up */
-  part('x', 0.9, -1.2, 1.2, paintL, M.tileB, [o.two ? { c: 0.05, w: 2.2, y1: 2.95 } : { c: 0.5, w: 1.2 }]);
+  /* the doorway to the stairs, or to the bathroom */
+  part('x', 0.9, -1.2, 1.2, paintL, wet, [o.two && !o.attic ? { c: LEFT, w: 1.25, y1: 2.5 } : { c: 0.5, w: 1.2 }]);
   part('x', 0.9, 1.2, hw, paintK, paintB, [{ c: 3.6, w: 1.3 }]);
-  part('z', -1.2, 0.9, bk, paintB, M.tileB, []);
-  part('z', 1.6, 0.9, bk, M.tileB, paintB, []);
+  part('z', -1.2, 0.9, bk, paintB, wet, []);
+  part('z', 1.6, 0.9, bk, wet, paintB, []);
   part('z', 1.2, -bk, 0.9, paintL, paintK, [{ c: -1.9, w: 2.4, y1: 2.5 }]);
   const fl = (a, b, c, d, mt, rep) => floor(Math.abs(c - a), Math.abs(d - b), mt, X((a + c) / 2), Y((b + d) / 2), 0.03, rep);
   fl(-hw, -bk, 1.2, 0.9, o.wood ? M.floor : M.carpet, 2);
   fl(1.2, -bk, hw, 0.9, M.tileK, 2.4);
   fl(-hw, 0.9, -1.2, bk, M.carpet, 2);
   fl(1.6, 0.9, hw, bk, M.floor, 3);
-  fl(-1.2, 0.9, 1.6, bk, M.tileB, 1.6);
+  fl(-1.2, 0.9, 1.6, bk, wet === M.tileB ? M.tileB : M.floor, 1.6);
   if (o.two) aside(9100 + Math.round(x), () => aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }));
   else floor(W, D, M.plaster, x, z, 3.06, 3).rotation.x = Math.PI / 2;
   /* roof and trim */
@@ -808,11 +904,10 @@ function house(x, z, f, o) {
   prop(1.1, 1.9, 0.5, M.wood, X(-1.9), Y(4.0));
   collider(1.1, 0, 1.9, 0.5, X(-1.9), Y(4), TALL);
   /* bathroom, or the stairs with everything the owners could throw down them */
-  if (o.two) {
-    /* the barricade that used to lie on the stairs rolled this often */
-    for (let i = 0; i < 16; i++) sr();
-    flight('z', Y(STAIRS), Y(HEAD), X(0.2), 2.5, M.wood, M.dark);
-  } else {
+  /* the barricade that used to lie on the stairs rolled this often */
+  if (o.two) for (let i = 0; i < 16; i++) sr();
+  if (o.two && !o.attic) stairwell(X, Y);
+  else {
     soft(1.9, 0.5, 0.8, M.white2, X(0.2), 0.27, Y(4.0), null, 0.1);
     collider(1.9, 0, 0.52, 0.8, X(0.2), Y(4));
     soft(0.4, 0.4, 0.5, M.white2, X(-0.8), 0.22, Y(2.2), null, 0.1);
@@ -1051,8 +1146,8 @@ export function buildHome() {
     fog: 0x414e55,
     density: 0.0235,
     hills: [
-      { x: -18.5, z: 38, rx: 7, rz: 6.5, h: 1.9 },
-      { x: 9, z: 30, rx: 6.5, rz: 5.5, h: 1.4 },
+      { x: -18.5, z: 38, rx: 8.5, rz: 8.5, h: 0.75 },
+      { x: 9, z: 29.5, rx: 8.5, rz: 7.5, h: 0.6 },
     ],
     hemi: [0xa3b4be, 0x302e28, 0.72],
     sun: [0xb4c6d2, 0.85, -18, 38, -30],
@@ -1601,6 +1696,7 @@ export function buildHome() {
   house(50, FRONT - 4.6, -1, {
     kind: 'study',
     color: 0x8796a8,
+    attic: true,
     roof: 0x4a4e55,
     two: true,
     lit: [1],
@@ -1619,6 +1715,7 @@ export function buildHome() {
   house(-29, 6, 1, {
     kind: 'nursery',
     color: 0xc2b79a,
+    attic: true,
     roof: 0x6d5a4c,
     two: true,
     lit: [0, 2],
