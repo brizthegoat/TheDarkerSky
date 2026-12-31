@@ -61,13 +61,14 @@ export function drawBossBar(wakeTime) {
     wake = quest.wake > 0 && area === 1;
   $('boss').hidden = mapOpen || !(boss || wake || show);
   $('bossname').textContent = boss
-    ? 'The Gatekeeper'
+    ? 'The Gatekeeper' + (quest.ar > 0 ? ': armor. Fire only' : '')
     : show
-      ? fun.w > 3
+      ? fun.w > 5
         ? 'Mister Grin, the ringmaster'
-        : 'The show: act ' + fun.w + ' of 3'
+        : 'The show: act ' + fun.w + ' of 5'
       : 'The gate is waking';
   $('bosshp').style.width = (boss ? quest.hp : show ? fun.h : quest.wake / wakeTime) * 100 + '%';
+  $('bossar').style.width = (boss ? Math.max(0, quest.ar || 0) : 0) * 100 + '%';
   $('bosshp').style.background = boss || show ? '#b5301f' : '#4fa6c6';
 }
 export function bootOverlay() {

@@ -13,7 +13,8 @@ export let diff = 'normal';
 /* ---------- grenades and monkey bombs ---------- */
 export const bag = { nade: 2, monkey: 0 };
 export const thrown = [];
-export const roll = { t: 0, gun: null, show: null, wait: false };
+/* at: which of its places the mystery box is in, one for every map. uses: rolls since it last moved */
+export const roll = { at: [0, 0, 0, 0], uses: 0, fly: 0, t: 0, gun: null, show: null, wait: false };
 export const P = [];
 export let me = 0;
 export let isHost = true;
@@ -39,7 +40,7 @@ export let use_ = null;
 export let hadPerks = 0;
 export const my = () => P[me];
 export const has = b => !!(my().perks & b);
-export const pw = { double: 0, insta: 0, sale: 0 };
+export const pw = { double: 0, insta: 0, sale: 0, rush: 0, hot: 0, rage: 0, skin: 0 };
 export let drops = [];
 export let perkRule = 'last';
 export const corpses = [];
@@ -118,6 +119,8 @@ export const newExtra = () => ({
 });
 export let extra = newExtra();
 export const hasMod = k => extra.m.includes(k);
+/* two modifiers that do more together. The list is in data/extras.js */
+export const both_ = (a, b) => hasMod(a) && hasMod(b);
 export let ride = null;
 export let mapOpen = false;
 export const track = [[], []];

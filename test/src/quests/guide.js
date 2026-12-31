@@ -3,6 +3,7 @@ import { jarDone, jarGoal } from './souls.js';
 import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
 import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
+import { HIDEOUT } from './hideout.js';
 import { funGoal } from './funland.js';
 import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
 import { fusesGot } from './station9.js';
@@ -17,13 +18,20 @@ export function goalText(p) {
     if (hearthNear(p) || (quest.st[1] === 2 && !quest.st[2])) return 'Search behind the fireplace in your living room';
     if (draft === 2 && !goalText.away) {
       if (!rigDone)
-        return partsLeft() ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5' : 'Put the machine together in the backyard';
+        return partsLeft()
+          ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5'
+          : quest.bp
+            ? 'Put the machine together in the backyard'
+            : 'Take the parts to the man hiding in ' + HIDEOUT;
       return 'Step into the machine in the backyard';
     }
     return tunnelOpen ? 'Take the storm cellar beside your house back to the war' : 'Survive';
   }
   if (area === 2) {
-    if (quest.boss === 1) return 'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';
+    if (quest.boss === 1)
+      return quest.ar > 0
+        ? 'Burn the armor off the Gatekeeper with the Lamplighter'
+        : 'His armor is gone. Shoot the Gatekeeper with everything else';
     if (quest.st[0] === 1) return 'Take the stone in the graveyard';
     if (quest.boss === 2)
       return DOORS.some(d => d.way && !d.open)
@@ -71,6 +79,13 @@ export function guideSteps() {
       d === 2 && !goalText.away ? got + ' of 5' : '',
     ],
     [
+      'Dodge route: the man in the locked bedroom',
+      'With all five parts a bedroom door opens in ' +
+        HIDEOUT +
+        '. Show the man in there what you found. He gives you the drawing for the machine.',
+      d === 1 || !!quest.bp || rigDone || goalText.away,
+    ],
+    [
       'Dodge route: build the machine',
       'Go to the metal frame in your backyard. Press use once to put it together, then again to step in. Everyone travels together.',
       d === 1 || rigDone || goalText.away,
@@ -107,7 +122,7 @@ export function guideSteps() {
     ],
     [
       'Kill the Gatekeeper',
-      'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
+      'He climbs out in the graveyard. He wears armor that only fire gets through: burn it off with the Lamplighter, the steel bar shows how much is left. Then use normal guns, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
@@ -181,7 +196,7 @@ export function guideSteps() {
     ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
     [
       'See the show',
-      'With the heart beating, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
+      'With the heart beating, step up to the drum in the ring of the big top. The tent closes until it is over and the round waits outside. Five acts, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
       fun.s === 2,
     ],
     ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],

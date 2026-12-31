@@ -15,6 +15,7 @@ import {
   my,
   padHold,
   parts,
+  quest,
   paused,
   rigDone,
   running,
@@ -319,14 +320,20 @@ export const stashGun = i => LOOT[i][stashRoll[i] || 0];
 export function choose(n) {
   if (draft || !isHost) return;
   setDraft(n);
+  /* either way the machine can be built: whoever took the truck finds the parts when they come home */
+  setParts(PARTS.map((q, i) => ({ i, s: (Math.random() * q.spots.length) | 0, got: 0 })));
+  setStashRoll(LOOT.map(l => (Math.random() * l.length) | 0));
   setBetween(n === 1 ? 6 : 3);
   if (n === 1) {
     startTrip(2, 'truck');
     P.forEach((p, i) => p.on && enlist(i));
   } else {
-    setParts(PARTS.map((q, i) => ({ i, s: (Math.random() * q.spots.length) | 0, got: 0 })));
-    setStashRoll(LOOT.map(l => (Math.random() * l.length) | 0));
-    msg('You burn the letter. Find five parts and build a way out. Hold ' + keyName(cfg.key.score) + ' to see what is missing', 7000);
+    msg(
+      'You burn the letter. Find five parts and somebody who knows how to use them. Hold ' +
+        keyName(cfg.key.score) +
+        ' to see what is missing',
+      7000,
+    );
     send({ t: 'say', m: 'You dodged the draft. Find five parts and build a way out' });
   }
 }
@@ -347,12 +354,12 @@ export function enlist(i) {
   else send({ t: 'gift', gun: g });
 }
 export const partNear = p =>
-  area === 0 && draft === 2
+  area === 0 && draft > 0
     ? parts.find(q => !q.got && Math.hypot(p.x - PARTS[q.i].spots[q.s][0], p.z - PARTS[q.i].spots[q.s][1]) < 1.9)
     : null;
 export const stashNear = p =>
-  area === 0 && draft === 2 ? STASH.findIndex((s, i) => !stashTaken.has(i) && Math.hypot(p.x - s.x, p.z - s.z) < 1.5) : -1;
-export const rigNear = p => area === 0 && draft === 2 && Math.hypot(p.x - RIG.x, p.z - RIG.z) < 2;
+  area === 0 && draft > 0 ? STASH.findIndex((s, i) => !stashTaken.has(i) && Math.hypot(p.x - s.x, p.z - s.z) < 1.5) : -1;
+export const rigNear = p => area === 0 && draft > 0 && Math.hypot(p.x - RIG.x, p.z - RIG.z) < 2;
 export const partsLeft = () => parts.filter(q => !q.got).length;
 export function takePart(pi) {
   const q = partNear(P[pi]);
@@ -361,14 +368,18 @@ export function takePart(pi) {
   gain(P[pi], 250);
   const at_p = PARTS[q.i].spots[q.s];
   S.scrap(at_p[0], at_p[1]);
-  const t = 'You got the ' + PARTS[q.i].name + '. ' + (partsLeft() ? partsLeft() + ' left' : 'Take it all to the frame in the backyard');
+  const t =
+    'You got the ' +
+    PARTS[q.i].name +
+    '. ' +
+    (partsLeft() ? partsLeft() + ' left' : 'Across the street, a bolt slides back. Somebody is hiding in the tan house');
   msg(t, 4000);
   send({ t: 'say', m: t });
   send({ t: 'scrap', i: q.i });
 }
 export function useRig(pi) {
   const p = P[pi];
-  if (!rigNear(p) || p.down || p.dead || partsLeft()) return;
+  if (!rigNear(p) || p.down || p.dead || partsLeft() || !(quest.bp || rigDone)) return;
   if (!rigDone) {
     setRigDone(true);
     S.crash(RIG.x, RIG.z);
@@ -384,7 +395,7 @@ export function storyTick(dt) {
   parts.forEach(q => {
     const m = partM[q.i],
       s = PARTS[q.i].spots[q.s];
-    m.visible = draft === 2;
+    m.visible = draft > 0;
     m.position.set(s[0], 0, s[1]);
     m.rotation.y = s[2];
     m.getObjectByName('good').visible = !q.got;
@@ -398,9 +409,9 @@ export function storyTick(dt) {
     const g = stashM[i],
       open = stashOpen.has(i),
       l = g.getObjectByName('lid');
-    g.visible = draft === 2;
+    g.visible = draft > 0;
     l.rotation.x += ((open ? 1.9 : 0) - l.rotation.x) * Math.min(1, dt * 6);
-    if (open && !stashTaken.has(i) && area === 0 && draft === 2) {
+    if (open && !stashTaken.has(i) && area === 0 && draft > 0) {
       const m = lootModel(stashGun(i));
       s.up = Math.min(1, (s.up || 0) + dt * 1.4);
       m.visible = true;

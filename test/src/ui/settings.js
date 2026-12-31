@@ -1,5 +1,5 @@
 /* Controls and game settings screens */
-import { MODIFIERS } from '../data/extras.js';
+import { MODIFIERS, TOGETHER } from '../data/extras.js';
 import { ACTIONS, binding, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
@@ -158,7 +158,12 @@ function bootModifiers() {
   try {
     for (const k of JSON.parse(localStorage.getItem('dn-mods')) || []) if (MODIFIERS.some(q => q[0] === k)) picked.add(k);
   } catch (e) {}
-  const count = () => ($('modcount').textContent = picked.size ? picked.size + ' on' : '');
+  const count = () => {
+    $('modcount').textContent = picked.size ? picked.size + ' on' : '';
+    $('modboth').textContent = TOGETHER.filter(q => picked.has(q[0]) && picked.has(q[1]))
+      .map(q => q[2] + ': ' + q[3])
+      .join('. ');
+  };
   for (const [k, name, does] of MODIFIERS) {
     const b = document.createElement('button');
     b.type = 'button';

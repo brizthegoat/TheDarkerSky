@@ -7,7 +7,7 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.29';
+window.GAME_VERSION = '0.30';
 (() => {
 const FILES = {
   '.': 'main',
@@ -17,7 +17,7 @@ const FILES = {
   'economy': 'box perks points powerups wallguns workshop bank',
   'net': 'connection messages send smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
-  'quests': 'clown fair thrills oldoak builds draft funland guide mainquest pies rides ringer show station9 souls traps',
+  'quests': 'clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer show station9 souls traps',
   'render': 'perkart contact effects explosions gore lighting lightning materials models pool post power quality renderer surface textures view',
   'render/people': 'dead animate body motion person',
   'ui': 'compass perklist gunart hud leaderboard map menus modmenu overlay scoreboard session settings markers',
@@ -61,7 +61,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div class="a" id="pie" style="inset:0;opacity:0;background:radial-gradient(circle at 30% 30%,#fff3e2 0 16%,transparent 24%),radial-gradient(circle at 72% 26%,#ffe0ee 0 13%,transparent 21%),radial-gradient(circle at 54% 64%,#fff6ea 0 24%,transparent 33%),radial-gradient(circle at 16% 76%,#ffd6ea 0 12%,transparent 19%),radial-gradient(circle at 86% 78%,#fff3e2 0 14%,transparent 22%)"></div>
 <div class="a" id="flash"></div>
 <div id="scope" hidden></div>
-<div class="a" id="boss" hidden><span id="bossname"></span><div id="bossbar"><div id="bosshp"></div></div></div>
+<div class="a" id="boss" hidden><span id="bossname"></span><div id="bossbar"><div id="bossar"></div><div id="bosshp"></div></div></div>
 <div id="board" class="bt" hidden><div class="boardhead"><h2>Draft Night</h2><span id="boardinfo"></span></div><div id="boardtable"></div><div class="boardfoot"><div><h3>Objective</h3><div id="boardgoal"></div></div><div id="boardparts"></div></div></div>
 <div class="a" id="shade"><div id="shadetext"></div></div>
 <div class="a" id="fps"></div>
@@ -71,7 +71,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><p id="modnote" aria-live="polite"></p><div id="modlist"></div></div>
 <div id="menu"><div id="card"><div id="main"><div id="builds"><button id="blive">Live build</button><button id="btest" disabled>Test build</button></div><h1>Draft Night</h1>
 <div id="lobby"><div class="fields"><label for="pname">Your name</label><input id="pname" maxlength="16" placeholder="Name" autocomplete="off"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
-<details id="modrow"><summary>Modifiers<span id="modcount"></span></summary><div id="modpick"></div></details>
+<details id="modrow"><summary>Modifiers<span id="modcount"></span></summary><div id="modpick"></div><p id="modboth"></p></details>
 <button id="host" class="big">Host a game</button><div class="joinrow"><input id="joincode" maxlength="5" placeholder="Room code" aria-label="Room code"><button id="join">Join</button></div></div>
 <div id="code"></div><p id="status"></p>
 <div class="nav"><button id="resume" class="big" hidden>Resume</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="perksbtn">Perks</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button></div>

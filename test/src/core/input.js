@@ -17,6 +17,7 @@ import { throwIt } from '../player/throwables.js';
 import { fairNear } from '../quests/fair.js';
 import { oakNear } from '../quests/oldoak.js';
 import { buildNear } from '../quests/builds.js';
+import { manNear } from '../quests/hideout.js';
 import { partNear, rigNear, stashNear } from '../quests/draft.js';
 import { funNear } from '../quests/funland.js';
 import { questNear } from '../quests/mainquest.js';
@@ -114,6 +115,7 @@ export function pad(dt) {
         questNear(my()) ||
         stashNear(my()) >= 0 ||
         rigNear(my()) ||
+        manNear(my()) ||
         linkNear(my()) >= 0 ||
         wallNear(my()) >= 0 ||
         entryNear(my()) ||

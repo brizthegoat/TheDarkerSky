@@ -56,7 +56,7 @@ import { DIFF } from '../data/difficulty.js';
 import { GUNS } from '../data/guns.js';
 import { VIA } from '../data/places.js';
 import { POWERS } from '../data/powerups.js';
-import { buyBox, shown, startRoll } from '../economy/box.js';
+import { boxAt, buyBox, shown, startRoll } from '../economy/box.js';
 import { buyPerk } from '../economy/perks.js';
 import { gotPower } from '../economy/powerups.js';
 import { buyWall } from '../economy/wallguns.js';
@@ -70,6 +70,7 @@ import { launch } from '../player/throwables.js';
 import { hitTarget, useFair } from '../quests/fair.js';
 import { useOak } from '../quests/oldoak.js';
 import { BUILDS, useBuild } from '../quests/builds.js';
+import { manNear, useMan } from '../quests/hideout.js';
 import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { goalText } from '../quests/guide.js';
@@ -77,7 +78,7 @@ import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
 import { useDeep, warp } from '../quests/station9.js';
 import { flyBlade, sparkRing } from '../render/effects.js';
-import { fireball } from '../render/explosions.js';
+import { elBurst, fireball } from '../render/explosions.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { enterArea, slip } from '../world/arrive.js';
 import { buyDoor, openDoor } from '../world/doors.js';
@@ -125,7 +126,7 @@ export function hostMessage(d) {
   } else if (d.t === 'wall') buyWall(1, !!d.half);
   else if (d.t === 'link') rideLink(1);
   else if (d.t === 'part') takePart(1);
-  else if (d.t === 'rig') useRig(1);
+  else if (d.t === 'rig') manNear(P[1]) ? useMan(1) : useRig(1);
   else if (d.t === 'quest') useQuest(1);
   else if (d.t === 'slam') slamBlast(1);
   else if (d.t === 'build') useBuild(1);
@@ -192,6 +193,7 @@ export function guestMessage(d) {
     S.blast(+d.x || 0, +d.z || 0);
     return;
   }
+  if (d.t === 'spark' && d.c > 0 && d.c < 6) return elBurst(+d.x || 0, +d.y || 0, +d.z || 0, clamp(+d.r || 3, 0.5, 6), d.c | 0);
   if (d.t === 'spark') return sparkRing(+d.x || 0, +d.y || 0, +d.z || 0, clamp(+d.r || 3, 1, 6));
   if (d.t === 'scav') return scav();
   if (d.t === 'scrap') {
@@ -259,6 +261,7 @@ export function guestMessage(d) {
     if (round) msg('Round ' + round);
   }
   setToSpawn(d.ts | 0);
+  if (Array.isArray(d.bx) && d.bx.length === 4) boxAt(d.bx.map(n => n | 0));
   const when = sentAt(d.n);
   setOver(d.over);
   if (Array.isArray(d.doors)) d.doors.forEach((o, i) => o && openDoor(i));
@@ -278,7 +281,7 @@ export function guestMessage(d) {
       if (n >= 0) e.boards = n;
     });
   if (Array.isArray(d.dr)) setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4] })));
-  if (Array.isArray(d.pw)) [pw.double, pw.insta, pw.sale] = d.pw.map(Number);
+  if (Array.isArray(d.pw)) Object.keys(pw).forEach((k, i) => (pw[k] = +d.pw[i] || 0));
   const seen = new Set();
   for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {
     seen.add(id);

@@ -5,7 +5,7 @@ import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
-import { AREAS, Z, area, cheat, fx, gunS, has, isHost, me, mv, my, walls } from '../core/state.js';
+import { AREAS, Z, area, cheat, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
 import { CIGAR, SHINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -49,13 +49,13 @@ function lob() {
 }
 export function shoot() {
   const g_ = W();
-  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1);
+  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1) * (pw.rage > 0 ? 0.8 : 1);
   if (gunS.mag <= 0) {
     S.dry();
     if (gunS.res > 0) reload();
     return;
   }
-  if (!cheat.ammo) gunS.mag--;
+  if (!cheat.ammo && !(pw.rage > 0)) gunS.mag--;
   /* the first shot is true, holding the trigger opens the cone up */
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
@@ -118,7 +118,7 @@ export function shoot() {
         fx_ = -Math.sin(z.yaw),
         fz_ = -Math.cos(z.yaw);
       for (const [y0, r0, h] of [
-        [1.72, 0.27, true],
+        [1.72, hasMod('big') ? 0.46 : 0.27, true],
         [1.2, 0.42, false],
         [0.55, 0.34, false],
       ]) {

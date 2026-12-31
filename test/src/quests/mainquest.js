@@ -1,4 +1,5 @@
 /* The easter egg through the woods and the front, up to the gate */
+import { strip } from '../render/people/body.js';
 import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { level, onMains } from '../render/power.js';
@@ -59,7 +60,7 @@ export const STONE_AT = [
   [-7.4, 10],
 ];
 export const BELL = [-43.6, 6.6];
-const GATE = [0, -47.2];
+export const GATE = [0, -47.2];
 export const KEYSTONES = ['Stone of Ash', 'Stone of Iron', 'Stone of Hearth'];
 export const BENCH = [-51.4, -21.1];
 export const WAKETIME = 75;
@@ -215,7 +216,8 @@ export function questPrompt(p) {
             .map(q => WPARTS[q.i].name)
             .join(', ')
         : u + 'build the Lamplighter';
-  if ((i = lanNear(p)) >= 0) return quest.lan[i] > 0 ? 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left' : u + 'light the lantern';
+  if ((i = lanNear(p)) >= 0 && !quest.built) return 'Cold and rusted shut. The Lamplighter would know what to do. Build it first';
+  if (i >= 0) return quest.lan[i] > 0 ? 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left' : u + 'light the lantern';
   if (ropeNear(p)) return u + 'ring the chapel bell';
   if (genNear(p))
     return quest.lit && quest.bell
@@ -268,7 +270,7 @@ export function useQuest(pi) {
   }
   i = lanNear(p);
   if (i >= 0) {
-    if (quest.lan[i] > 0) return;
+    if (quest.lan[i] > 0 || !quest.built) return;
     quest.lan[i] = LANTIME;
     const n = quest.lan.filter(t => t > 0).length;
     both('lighter');
@@ -280,6 +282,7 @@ export function useQuest(pi) {
     return;
   }
   if (ropeNear(p)) {
+    if (!quest.lit) return;
     quest.bell = 1;
     both('bell', p.x, p.z);
     setToSpawn(toSpawn + 8);
@@ -287,7 +290,7 @@ export function useQuest(pi) {
     return;
   }
   if (genNear(p)) {
-    if (!quest.lit || !quest.bell) return;
+    if (!quest.lit || !quest.bell || !quest.built) return;
     return callOut();
   }
   i = stoneNear(p);
@@ -335,6 +338,8 @@ function callKeeper() {
   z.z = z.tz = GRAVE[1];
   z.rise = 2.4;
   z.max = z.hp = (7000 + round * 800) * DIFF[diff].hp * (P.filter(p => p.on).length > 1 ? 1.5 : 1);
+  z.arm = z.armMax = z.max * 0.55;
+  quest.ar = 1;
   z.speed = 1.9 * DIFF[diff].speed;
   spray(new THREE.Vector3(z.x, 0.2, z.z), dirt, 40, 4);
   S.roar(z.x, z.z, 3);
@@ -377,6 +382,7 @@ export function questTick(dt) {
     const k = [...Z.values()].find(z => z.kind === KEEPER);
     if (k) {
       quest.hp = Math.max(0, k.hp / k.max);
+      if (k.arm !== undefined) quest.ar = Math.max(0, k.arm / k.armMax);
       questTick.seen = true;
     } else if (questTick.seen) {
       questTick.seen = false;
@@ -385,7 +391,7 @@ export function questTick(dt) {
   } else questTick.seen = false;
   if (quest.wake > 0 && !quest.open) {
     const near_ = P.some(p => p.on && !p.down && !p.dead && near(p, GATE, 24));
-    if (near_) quest.wake += dt;
+    if (near_) quest.wake = Math.max(0.01, quest.wake + dt);
     if (toSpawn < 4) setToSpawn(toSpawn + 6);
     if (quest.wake >= WAKETIME) {
       quest.open = 1;
@@ -427,6 +433,7 @@ export function questBlast(at, r) {
   }
 }
 export function questDraw() {
+  if (quest.boss === 1 && quest.ar <= 0) for (const z of Z.values()) if (z.kind === KEEPER) strip(z.c);
   lanM.forEach((g, i) => {
     const on = quest.lan[i] > 0 || quest.lit > 0,
       k = quest.lit ? 1 : quest.lan[i] / LANTIME;

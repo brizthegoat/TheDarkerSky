@@ -2,23 +2,52 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
-import { AREAS, P, Z, area, diff, dropLeft, fun, newId, round, setDropLeft, showNow, worldT } from '../core/state.js';
+import { AREAS, P, Z, area, diff, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
-import { BRUTE, NORMAL, RINGER, SCREAMER } from '../data/zombies.js';
+import { BRUTE, NORMAL, RINGER, SCREAMER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { launch } from '../player/throwables.js';
+import { warp } from './station9.js';
 import { fairTick } from './fair.js';
 import { DRUM, parkDraw } from './funland.js';
 import { dirt, spray } from '../render/effects.js';
-import { flow } from '../world/pathfinding.js';
-import { addZombie } from '../zombies/zombies.js';
+import { M } from '../render/materials.js';
+import { soft } from '../world/kit.js';
+import { buildGrid, flow } from '../world/pathfinding.js';
+import { addZombie, removeZombie } from '../zombies/zombies.js';
 
 /* ---------- the show ---------- */
 const RING = [-44, 24];
+const ACTS = 5;
+/* the two ways into the tent. Shut from the drum until the last bow: nobody in, nobody out */
+const FLAPS = [
+  { x0: -31, x1: -30, z0: 18.4, z1: 29.6, y0: 0, h: 9, noClimb: true },
+  { x0: -49, x1: -39, z0: 37, z1: 38, y0: 0, h: 9, noClimb: true },
+];
+let shut = false;
+function flaps(on) {
+  if (on === shut) return;
+  shut = on;
+  const w = AREAS[3].walls;
+  if (on) w.push(...FLAPS);
+  else for (const f of FLAPS) w.splice(w.indexOf(f), 1);
+  curtains.visible = on;
+  if (area === 3) buildGrid();
+}
+const inTent = p => Math.hypot(p.x - RING[0], p.z - RING[1]) < 12.6;
+/* host: everybody on the drum. Those outside are pulled in, everything else that walks is sent away */
+function curtainUp() {
+  for (const id of [...Z.keys()]) removeZombie(id);
+  P.forEach((p, i) => {
+    if (!p.on || inTent(p)) return;
+    const g = [RING[0] + 3 + i, 0, RING[1] + 6];
+    i === me ? warp(g) : send({ t: 'warp', g });
+  });
+}
 /* one of his tricks after the other: pies, the mallet, balloons, a charge. part: how angry he is, 0 to 2 */
 function turn(boss, part, dt) {
   const live = P.filter(p => p.on && !p.down && !p.dead).sort(
@@ -108,17 +137,33 @@ function loose(m) {
 /* host: three acts, then the man himself */
 export function showTick(dt) {
   fairTick(dt);
-  if (fun.s !== 1 || area !== 3) return;
+  if (fun.s !== 1 || area !== 3) {
+    showNow.up = false;
+    return;
+  }
+  if (!showNow.up) {
+    showNow.up = true;
+    curtainUp();
+  }
   const mine = [...Z.values()].filter(z => z.show),
     boss = mine.find(z => z.kind === RINGER);
   if (showNow.t > 0) {
     showNow.t -= dt;
     if (showNow.t <= 0) {
       fun.w++;
-      if (fun.w <= 3) {
+      if (fun.w <= ACTS) {
         const n = Math.round((7 + fun.w * 3 + Math.min(round, 12) * 0.5) * (P.filter(p => p.on).length > 1 ? 1.35 : 1));
         showNow.n = showNow.m = n;
-        tellAll(['', 'Act one: the tumblers', 'Act two: the strongmen', 'Act three: everybody'][fun.w]);
+        tellAll(
+          [
+            '',
+            'Act one: the tumblers',
+            'Act two: the strongmen',
+            'Act three: the disappearing men',
+            'Act four: the sprinters',
+            'Act five: everybody',
+          ][fun.w],
+        );
       } else {
         const z = addZombie(newId(), RINGER);
         z.show = true;
@@ -135,20 +180,28 @@ export function showTick(dt) {
     }
     return;
   }
-  if (fun.w <= 3) {
+  if (fun.w <= ACTS) {
     showNow.d = (showNow.d || 0) - dt;
     if (showNow.n > 0 && showNow.d <= 0 && Z.size < 26) {
       showNow.d = 0.55;
       showNow.n--;
       const a = rnd(0, TAU),
-        k = fun.w === 2 && showNow.n % 7 === 3 ? BRUTE : fun.w === 3 && showNow.n % 4 === 1 ? SCREAMER : NORMAL,
+        n = showNow.n,
+        k =
+          (fun.w === 2 && n % 7 === 3) || (fun.w === 5 && n % 9 === 4)
+            ? BRUTE
+            : fun.w === 5 && n % 4 === 1
+              ? SCREAMER
+              : (fun.w === 3 && n % 3) || (fun.w === 5 && n % 5 === 2)
+                ? SMOKER
+                : NORMAL,
         z = addZombie(newId(), k);
       z.show = true;
       z.x = z.tx = RING[0] + Math.cos(a) * 7.4;
       z.z = z.tz = RING[1] + Math.sin(a) * 7.4;
       z.rise = 1.3;
       z.hp = (60 + round * 22) * DIFF[diff].hp * (k === BRUTE ? 7 : 1);
-      z.speed = (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : rnd(1.4, 3)) * DIFF[diff].speed;
+      z.speed = (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : fun.w === 4 ? rnd(4, 4.8) : rnd(1.4, 3)) * DIFF[diff].speed;
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 12, 1.6);
     }
     fun.h = (showNow.n + mine.length) / Math.max(1, showNow.m);
@@ -192,6 +245,7 @@ export function showTick(dt) {
 }
 export function funDraw(dt) {
   parkDraw(dt);
+  flaps(fun.s === 1);
   if (area !== 3) return;
   showG.visible = fun.s === 2;
   showG.rotation.y = worldT;
@@ -203,6 +257,7 @@ export function funDraw(dt) {
 }
 
 /* filled in by bootShow */
+let curtains;
 let showG;
 let spots3;
 
@@ -214,6 +269,25 @@ export function bootShow() {
   showG.position.set(DRUM[0], 1.25, DRUM[1]);
   showG.visible = false;
   AREAS[3].group.add(showG);
+  curtains = new THREE.Group();
+  for (const f of FLAPS)
+    for (let i = 0; i < 10; i++) {
+      const up = f.x1 - f.x0 < 2,
+        t = (i + 0.5) / 10;
+      soft(
+        up ? 0.14 : 1.05,
+        4.4,
+        up ? 1.16 : 0.14,
+        i % 2 ? M.linen : M.red,
+        up ? -30.5 : f.x0 + 10 * t,
+        2.2,
+        up ? f.z0 + 11.2 * t : 37.5,
+        curtains,
+        0.05,
+      );
+    }
+  curtains.visible = false;
+  AREAS[3].group.add(curtains);
   spots3 = [0, 1, 2].map(i => {
     const g = new THREE.Group();
     const c = new THREE.Mesh(

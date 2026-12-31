@@ -3,7 +3,7 @@ import { emit } from '../../core/events.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { area, running } from '../../core/state.js';
-import { BRUTE, KEEPER, RINGER } from '../../data/zombies.js';
+import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
@@ -97,7 +97,7 @@ function buildBody(kind, shape = -1) {
       }
       return w > 0.4;
     },
-    low = kind !== 'man',
+    low = kind !== 'man' && kind !== 'plain',
     S = man ? man.idx : low && lightIdx && lightIdx.body ? lightIdx.body : src.geometry.index.array,
     cl = [];
   for (let i = 0; i < S.length; i += 3) if (man || (!helm(S[i]) && !helm(S[i + 1]) && !helm(S[i + 2]))) idx.push(S[i], S[i + 1], S[i + 2]);
@@ -151,9 +151,19 @@ function buildBody(kind, shape = -1) {
     D = new THREE.SphereGeometry(1, 26, 12, 0, TAU, 0, 1.66),
     T = new THREE.TorusGeometry(1, 0.1, 8, 30),
     X = low ? new THREE.BoxGeometry(1, 1, 1) : new THREE.RoundedBoxGeometry(1, 1, 1, 3, 0.2);
-  if (kind === 'zed' || kind === 'zedh' || kind === 'clown' || kind === 'brute') {
+  if (kind === 'plain') {
+    /* a knitted hat, eyes, a scarf */
     mark(() => {
-      for (const s of [-1, 1]) add(U, at(mid, s * 0.0445, -0.006, -0.1005, 0.0135, 0.0095, 0.008), hi);
+      add(D, at(mid, 0, 0.03, 0.008, 0.112, 0.118, 0.134), hi);
+      add(T, at(mid, 0, 0.026, 0.006, 0.112, 0.134, 0.17, Math.PI / 2), hi);
+      add(T, at(hb, 0, -0.035, -0.012, 0.075, 0.08, 0.26, Math.PI / 2), pi);
+    });
+  } else if (kind === 'mask' || kind === 'zed' || kind === 'zedh' || kind === 'clown' || kind === 'brute') {
+    mark(() => {
+      for (const s of [-1, 1])
+        kind === 'mask'
+          ? add(U, at(mid, s * 0.036, 0, -0.114, 0.022, 0.022, 0.008), hi)
+          : add(U, at(mid, s * 0.0445, -0.006, -0.1005, 0.0135, 0.0095, 0.008), hi);
     });
     mark(() => {
       /* torn open: mouth, throat, chest */ add(U, at(mid, 0, -0.082, -0.1, 0.031, 0.016, 0.016), hi);
@@ -170,7 +180,15 @@ function buildBody(kind, shape = -1) {
       for (let i = 0; i < 6; i++) add(X, at(mid, -0.02 + i * 0.008, -0.078, -0.115, 0.0055, 0.011, 0.006), hi);
     });
     mark(() => {
-      if (kind === 'zedh') {
+      if (kind === 'mask') {
+        /* helmet, rubber face, a can to breathe through, straps */
+        add(D, at(mid, 0, 0.03, 0.006, 0.12, 0.12, 0.144), hi);
+        add(T, at(mid, 0, 0.022, 0.004, 0.128, 0.155, 0.09, Math.PI / 2), hi);
+        add(U, at(mid, 0, -0.025, -0.05, 0.084, 0.092, 0.07), hi);
+        add(new THREE.CylinderGeometry(0.036, 0.042, 0.07, 12), at(mid, 0, -0.075, -0.135, 1, 1, 1, 1.9), hi);
+        for (const s of [-1, 1]) add(T, at(mid, s * 0.036, 0.0, -0.115, 0.025, 0.025, 0.03), hi);
+        for (const s of [-1, 1]) add(X, at(cb, s * 0.1, 0.02, -0.12, 0.03, 0.34, 0.02, 0.08, 0, s * 0.1), pi);
+      } else if (kind === 'zedh') {
         add(D, at(mid, 0, 0.03, 0.006, 0.118, 0.118, 0.142), hi);
         add(T, at(mid, 0, 0.022, 0.004, 0.124, 0.15, 0.09, Math.PI / 2), hi);
       } else if (kind === 'clown') {
@@ -304,7 +322,13 @@ function buildBody(kind, shape = -1) {
       q = [
         [0.028, 0.004, 0.003],
         [0.16, 0.13, 0.07],
-        kind === 'clown' ? [0.2, 0.1, 0.02] : kind === 'brute' ? [0.03, 0.028, 0.026] : [0.1, 0.11, 0.06],
+        kind === 'mask'
+          ? [0.02, 0.022, 0.018]
+          : kind === 'clown'
+            ? [0.2, 0.1, 0.02]
+            : kind === 'brute'
+              ? [0.03, 0.028, 0.026]
+              : [0.1, 0.11, 0.06],
         kind === 'brute' ? [0.035, 0.03, 0.027] : [0.3, 0.02, 0.015],
       ];
     for (let k = 3; k < groups.length; k++) {
@@ -484,13 +508,17 @@ export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* what somebody wears: shape and cloth, picked at random for the dead */
 export function outfit(c, id) {
   let geo, mats;
-  if (c.zombie && c.kind === BRUTE) {
+  if (c.zombie === 'man') {
+    geo = buildBody('plain', 0);
+    mats = [rags(SUITS.alive[0], '#b58d70'), face('p0'), kitM];
+  } else if (c.zombie && c.kind === BRUTE) {
     geo = buildBody('brute', 1);
     mats = [rags(SUITS.war[2]), face('z1', ROT[1]), glowEye, extraM, fatM2(), apronM()];
   } else if (c.zombie && c.kind === KEEPER) {
-    geo = buildBody('zedh');
-    mats = [cloth('keep', '#6c7560', 26, 40), face('z1', ROT[1]), glowEye, extraM];
+    geo = buildBody('zed', 0);
+    mats = [rags(SUITS.war[1]), face('z1', ROT[1]), glowEye, extraM];
   } else if (c.zombie) {
+    if (c.kind === SMOKER) return [buildBody('mask', 0), [rags(SUITS.smoke[0], '#4a4d40'), face('z2', ROT[2]), glowEye, extraM]];
     const cl = c.kind === RINGER || (area === 3 && Math.random() < 0.6),
       h = area === 1 && Math.random() < 0.4,
       set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
@@ -503,6 +531,13 @@ export function outfit(c, id) {
     mats = [cloth('p' + id, id ? '#8f7a58' : '#6f7a5c', 8, 0), face('p' + id), helmM, kitM];
   }
   return [geo, mats];
+}
+/* the Gatekeeper without his armor: a man in rags, only much too big */
+export function strip(c) {
+  if (c.bare || !c.plates) return;
+  c.bare = true;
+  c.plates.visible = false;
+  wear(c, 0);
 }
 export function wear(c, id) {
   let o = null;
@@ -527,14 +562,13 @@ export function warmUp() {
   const jobs = [
     () => buildBody('man'),
     ...[0, 1, 2].flatMap(n => ['zed', 'zedh', 'clown'].map(k => () => buildBody(k, n))),
-    () => buildBody('zedh'),
     () => buildBody('brute', 1),
+    () => buildBody('mask', 0),
     fatM2,
     apronM,
     ...Object.values(SUITS).flatMap(l => l.map(q => () => rags(q))),
     ...ROT.map((r, i) => () => face('z' + i, r)),
     ...ROT.map((r, i) => () => face('c' + i, '#dcd8d0')),
-    () => cloth('keep', '#6c7560', 26, 40),
     () => face('cr', '#e8e4dc'),
   ];
   (function next() {

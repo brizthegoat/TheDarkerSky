@@ -498,8 +498,15 @@ export function ammoCrate(x, z) {
   collider(1.4, 0, 0.8, 0.8, x, z);
   building.crate = { x, z };
 }
+/* where the mystery box starts on this map: only what stands around it. The box itself moves, see economy/box.js */
 export function mysteryBox(x, z) {
-  const g = group(x, z, 0);
+  for (let i = 0; i < 5; i++) cyl(0.03, 0.035, 0.06 + sr() * 0.1, M.paper, x - 1.2 + sr() * 0.2, 0.05, z + 0.5 - i * 0.2, null, 8);
+  halo(x - 1.12, 0.2, z, 0.6, 0xffa850);
+  building.box = { x, z };
+}
+/* the box: a chest, a lid that comes off on its own, and its beam */
+export function boxModel() {
+  const g = new THREE.Group();
   /* a long iron bound chest: plank sides, rivets, chains, and something bright inside */
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) box(1.9, 0.2, 0.07, i % 2 ? M.dark : M.wood, 0, 0.17 + i * 0.215, s * 0.42, g);
@@ -549,20 +556,17 @@ export function mysteryBox(x, z) {
   }
   box(1.76, 0.02, 0.76, qGlow, 0, 0.5, 0, g).castShadow = false;
   const lid = new THREE.Group();
-  lid.userData.live = true;
-  lid.position.set(x, 0.75, z - 0.46);
-  root.add(lid);
+  g.add(lid);
   for (let i = 0; i < 4; i++)
-    box(1.94, 0.07, 0.245, i % 2 ? M.dark : M.wood, 0, 0.04 + (i === 1 || i === 2 ? 0.05 : 0), 0.12 + i * 0.235, lid);
+    box(1.94, 0.07, 0.245, i % 2 ? M.dark : M.wood, 0, 0.04 + (i === 1 || i === 2 ? 0.05 : 0), -0.34 + i * 0.235, lid);
   for (const t of [-0.75, 0, 0.75]) {
-    box(0.09, 0.1, 0.97, M.rust, t, 0.075, 0.46, lid);
-    for (const u of [0.12, 0.46, 0.8]) orb(0.022, M.metal, t, 0.13, u, lid);
+    box(0.09, 0.1, 0.97, M.rust, t, 0.075, 0, lid);
+    for (const u of [-0.34, 0, 0.34]) orb(0.022, M.metal, t, 0.13, u, lid);
   }
-  box(0.2, 0.2, 0.04, M.metal, 0, -0.02, 0.95, lid);
-  building.lid = lid;
-  /* light that spills out when it opens, and a faint beam so you can find it */
+  box(0.2, 0.2, 0.04, M.metal, 0, -0.02, 0.49, lid);
+  /* a beam into the sky, so you can find it from anywhere */
   const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.75, 0.45, 9, 18, 1, true),
+    new THREE.CylinderGeometry(1.1, 0.5, 70, 18, 1, true),
     new THREE.MeshBasicMaterial({
       map: beamTex,
       color: 0x58c8ff,
@@ -585,15 +589,17 @@ export function mysteryBox(x, z) {
     s.fragmentShader =
       'varying float vEdge;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= vEdge;');
   };
-  beam.position.set(x, 5.3, z);
-  beam.userData.live = true;
-  root.add(beam);
-  building.beam = beam;
-  collider(1.95, 0, 0.75, 0.95, x, z);
-  for (let i = 0; i < 5; i++) cyl(0.03, 0.035, 0.06 + sr() * 0.1, M.paper, x - 1.2 + sr() * 0.2, 0.05, z + 0.5 - i * 0.2, null, 8);
-  halo(x - 1.12, 0.2, z, 0.6, 0xffa850);
-  building.box = { x, z };
-  glowAt(x, 1.4, z + 0.2, 0x55c8ff, 1, 9, 0.1);
+  beam.position.y = 37.9;
+  g.add(beam);
+  return { g, lid, beam };
+}
+/* the pallet that marks a place it can move to */
+export function boxStand(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  for (let i = 0; i < 5; i++) box(2.1, 0.05, 0.17, i % 2 ? M.dark : M.wood, 0, 0.09, -0.42 + i * 0.21, g);
+  for (const s of [-0.9, 0, 0.9]) box(0.1, 0.07, 1, M.dark, s, 0.035, 0, g);
+  return g;
 }
 /* guns hung on a wall: chalk outline now, the gun itself is added once the models exist */
 export const wallBoard = (x, z, ry) => {

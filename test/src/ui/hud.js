@@ -37,6 +37,7 @@ import {
   trip,
 } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
+import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
 import { boxCost, boxName, nearBox } from '../economy/box.js';
@@ -52,6 +53,7 @@ import { fairNear, fairPrompt } from '../quests/fair.js';
 import { oakNear, oakPrompt } from '../quests/oldoak.js';
 import { buildNear, buildPrompt } from '../quests/builds.js';
 import { PARTS, partNear, partsLeft, rigNear, stashGun, stashNear } from '../quests/draft.js';
+import { manNear, manPrompt } from '../quests/hideout.js';
 import { funNear, funPrompt } from '../quests/funland.js';
 import { goalText } from '../quests/guide.js';
 import { questNear, questPrompt } from '../quests/mainquest.js';
@@ -295,13 +297,9 @@ export function hud() {
       p.perks & (1 << i) ? '<img alt="' + q.name.replace('"', '') + '" src="' + (q.icon = q.icon || perkIcon(i)) + '">' : '',
     ).join('');
   }
-  $('powers').textContent = [
-    ['double', '2x points'],
-    ['insta', 'One hit kills'],
-    ['sale', 'Free box'],
-  ]
-    .filter(q => pw[q[0]] > 0)
-    .map(q => q[1] + ' ' + Math.ceil(pw[q[0]]))
+  $('powers').textContent = Object.keys(RUNNING)
+    .filter(k => pw[k] > 0)
+    .map(k => RUNNING[k] + ' ' + Math.ceil(pw[k]))
     .join('   ');
   $('goal').textContent = goalText(p);
   bagIcons(p);
@@ -345,12 +343,15 @@ export function hud() {
   else if (snareNear(p) >= 0) t = snarePrompt(p);
   else if (bankNear(p) >= 0) t = bankPrompt(p);
   else if (questNear(p)) t = questPrompt(p);
+  else if (manNear(p)) t = manPrompt(p);
   else if (rigNear(p))
     t = partsLeft()
       ? 'A half built machine. ' + partsLeft() + ' parts missing'
-      : rigDone
-        ? 'Press ' + keyName(cfg.key.use) + ' to step in'
-        : 'Press ' + keyName(cfg.key.use) + ' to put it together';
+      : !quest.bp && !rigDone
+        ? 'All the parts, and no idea which goes where. The man in the tan house across the street might know'
+        : rigDone
+          ? 'Press ' + keyName(cfg.key.use) + ' to step in'
+          : 'Press ' + keyName(cfg.key.use) + ' to put it together';
   else if (linkNear(p) >= 0) {
     const l = AREAS[area].links[linkNear(p)];
     t = !tunnelOpen
@@ -394,15 +395,18 @@ export function hud() {
       (entryNear(p).look === 'rubble' ? 'pile rubble on the hole' : 'board it up') +
       ': 50 points each';
   else if (nearBox())
-    t = roll.gun
-      ? roll.by !== me
-        ? roll.t <= 8
-          ? (P[1 - me].name || 'Your friend') + ' got the ' + boxName(roll.gun)
-          : (P[1 - me].name || 'Your friend') + ' is using the box'
-        : roll.t <= 8
-          ? 'Press ' + keyName(cfg.key.use) + ' to take the ' + boxName(roll.gun)
-          : ''
-      : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
+    t =
+      roll.gun === 'doll' && roll.t <= 8
+        ? ''
+        : roll.gun
+          ? roll.by !== me
+            ? roll.t <= 8
+              ? (P[1 - me].name || 'Your friend') + ' got the ' + boxName(roll.gun)
+              : (P[1 - me].name || 'Your friend') + ' is using the box'
+            : roll.t <= 8
+              ? 'Press ' + keyName(cfg.key.use) + ' to take the ' + boxName(roll.gun)
+              : ''
+          : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
   else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';
   showPrompt(mapOpen || over ? '' : t);
 }

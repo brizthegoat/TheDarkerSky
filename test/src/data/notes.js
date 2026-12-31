@@ -3,6 +3,26 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.30',
+    'Smoke and Fire',
+    'December 30, 2026',
+    [
+      'Every sixth round belongs to the smoke soldiers: gas masks, gone in a puff, and behind you the next moment. The last one leaves a max ammo. After round 30 they walk among the others',
+      'One mystery box, with a beam into the sky. After a few rolls a clown doll laughs at you, you get your points back and the box flies off to another place. The lid floats up by itself',
+      'The Lamplighter throws lanterns that burst and set everybody around on fire',
+      'The Gatekeeper wears armor only fire gets through. Burn it off, then normal guns finish him, a bit faster than before',
+      'While the gate at the dig wakes up, the dead go for the gate and push it back. Keep them off it',
+      'The Thornwood Bow leaves a ball of thorns that hangs wherever it hits',
+      'Special ammo does something with every hit now, goes off twice as often, and hits twice as hard over a wider ring',
+      "Six new power ups: adrenaline, hot lead, dead man's trigger, iron skin, blood money and a free perk. They fall less often",
+      'The show in the big top: the round waits, the tent shuts with everybody inside, and there are five acts before Mister Grin',
+      'Seven new modifiers, and six pairs that do more together. The menu tells you when you have a pair',
+      'At home, all five parts open a locked bedroom in the tan house across the street. The man in there gives you the drawing for the machine',
+      'If you take the draft, you can still come home, find the parts and build the machine',
+      'Easter egg steps in the woods go in order: Lamplighter, lanterns, bell, generator',
+    ],
+  ],
+  [
     '0.29',
     'Your Way',
     'December 30, 2026',
