@@ -7,7 +7,7 @@ import { S } from '../audio/sounds.js';
 import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { PERKS } from '../data/perks.js';
-import { boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
+import { STAY, boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
 import { buyPerk, perkNear } from '../economy/perks.js';
 import { buyWall, wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, useWorkshop } from '../economy/workshop.js';
@@ -111,7 +111,7 @@ export function useOnce() {
   }
   if (nearBox()) {
     if (roll.gun) {
-      if (roll.by === me && roll.t <= 8 && roll.gun !== 'doll') {
+      if (roll.by === me && roll.t <= STAY && roll.gun !== 'doll') {
         takeGun(roll.gun);
         roll.gun = null;
         send({ t: 'took' });

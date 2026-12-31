@@ -1,4 +1,4 @@
-/* Shield and monkey bomb parts and benches */
+/* Shield and Nutcase parts and benches */
 import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { cfg, keyName, padName } from '../core/config.js';
@@ -11,14 +11,14 @@ import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { shieldModel } from '../player/shieldmodel.js';
-import { nadeModel } from '../player/throwables.js';
+import { nadeModel, nutcase } from '../player/throwables.js';
 import { M, tint } from '../render/materials.js';
 import { canvasTex, std } from '../render/textures.js';
-import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { buildGrid } from '../world/pathfinding.js';
-import { crate, haloMat } from '../world/props.js';
+import { haloMat } from '../world/props.js';
 
-/* ---------- things you build: the shield in your living room, the monkey bombs in the woods ---------- */
+/* ---------- things you build: the shield in your living room, Nutcase in the woods ---------- */
 export const BUILDS = [
   {
     area: 0,
@@ -51,19 +51,19 @@ export const BUILDS = [
   },
   {
     area: 2,
-    name: 'Monkey bombs',
+    name: 'Nutcase bombs',
     bench: [-37.4, 16.4, Math.PI],
     cost: 1500,
     parts: [
       {
-        n: 'wind-up monkey',
+        n: 'little steel helmet',
         s: [
           [-32, 2],
           [24, 6],
         ],
       },
       {
-        n: 'brass cymbals',
+        n: 'pair of tiny boots',
         s: [
           [-86, 8],
           [82, -17],
@@ -202,13 +202,16 @@ export function buildPrompt(p) {
     s = builds[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
-  if (!s.d) return missB(i).length ? b.name + '. Still missing: ' + missB(i).join(', ') : u + 'build the ' + b.name.toLowerCase();
+  if (!s.d)
+    return missB(i).length
+      ? (i === 1 ? 'A peanut with a bad temper. He wants his ' : b.name + '. Still missing: ') + missB(i).join(', ')
+      : u + (i === 1 ? 'dress Nutcase and arm him' : 'build the ' + b.name.toLowerCase());
   if (i === 0) return p.shield >= 100 ? 'Your shield is in one piece. ' + keyName(cfg.key.shield) + ' raises it' : u + 'take a shield';
   if (b.gun)
     return slots.some(q => q.id === b.gun)
       ? 'You already carry the ' + b.name
       : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
-  return u + 'take three monkey bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+  return u + 'take three Nutcase bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
 }
 export function useBuild(pi) {
   const p = P[pi],
@@ -246,7 +249,7 @@ export function useBuild(pi) {
       b.gun
         ? 'The ' + b.name + ' is finished. Everyone can take one from the bench'
         : n.i
-          ? 'The monkeys are wired to blow. Everyone can take some'
+          ? 'Nutcase is dressed, armed and very angry. Everyone can take some of him'
           : 'The shield is built. Everyone can take one. ' + 'Raise it with X',
     );
     return;
@@ -363,18 +366,13 @@ export function bootBuilds() {
           cyl(0.105, 0.105, 0.03, M.rust, 0, 0.26, 0, g, 18);
         }
       } else {
-        if (k === 0) {
-          const m = nadeModel('monkey');
-          m.scale.setScalar(1.9);
+        /* his things, big enough to find */
+        if (k < 2) {
+          const m = new THREE.Group();
+          nutcase(m, k ? 'boots' : 'helmet');
+          m.scale.setScalar(2.4);
+          m.position.y = k ? 0 : -0.72;
           g.add(m);
-          crate(0, 0, 0.001);
-        }
-        if (k === 1) {
-          for (const s of [-1, 1]) {
-            const c = cyl(0.2, 0.2, 0.012, brass, s * 0.16, 0.14 + (s > 0 ? 0.05 : 0), 0, g, 26);
-            c.rotation.z = s * 0.4;
-            orb(0.03, M.red, s * 0.16, 0.18 + (s > 0 ? 0.05 : 0), 0, g);
-          }
         }
         if (k === 2) {
           for (let n = 0; n < 7; n++)
@@ -422,6 +420,14 @@ export function bootBuilds() {
     } else {
       done.scale.setScalar(0.62);
       done.position.set(0, 0.9, 0.02);
+    }
+    if (i === 1) {
+      /* he sits there from the start, in nothing but his shell */
+      const n = new THREE.Group();
+      nutcase(n, 'body');
+      n.scale.setScalar(1.6);
+      n.position.set(0.05, 0.86, 0);
+      g.add(n);
     }
     done.visible = false;
     g.add(done);

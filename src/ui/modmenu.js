@@ -31,7 +31,8 @@ import {
   extra,
   gunS,
 } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { cfg, keyName } from '../core/config.js';
+import { msg, on } from '../core/events.js';
 import { GUNS } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
 import { POWERS } from '../data/powerups.js';
@@ -49,7 +50,7 @@ import { callOut } from '../quests/mainquest.js';
 import { removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
-  if (!isHost) return msg('Only the host has the mod menu');
+  if (!isHost && !extra.mo) return msg('The host has not switched on the mod menu for you');
   setModOpen(true);
   setPaused(true);
   for (const k in keys) keys[k] = false;
@@ -62,35 +63,48 @@ export function closeMods() {
   $('mods').hidden = true;
   resume();
 }
-/* one click acts on you, a double click on you and your friend. fn gets each player's number */
-export function mod(label, fn, shared) {
-  const b = document.createElement('button');
+/* one click acts on you, a double click only on the others. The friend's menu, once the host allows it, asks the host
+   to press the button for him. does: every button by number, so both sides mean the same one. actor: whose menu it is */
+const does = [];
+let actor = 0;
+const run = (i, who) => {
+  const q = does[i];
+  actor = who === undefined ? me : who;
+  q.fn(actor);
+  actor = me;
+};
+export function mod(label, fn, shared, own) {
+  const b = document.createElement('button'),
+    n = does.push({ fn, own }) - 1,
+    act = who => {
+      if (isHost || own) run(n, who);
+      else send({ t: 'mod', i: n, who });
+      if (isHost && who !== me && !shared) send({ t: 'say', m: (P[me].name || 'The host') + ' gave you: ' + label });
+      refresh();
+      setTimeout(refresh, 250);
+    },
+    note = t => ($('modnote').textContent = label + t);
   b.type = 'button';
+  b.does = fn;
   b.textContent = label;
   let t = null;
   b.onclick = () => {
-    if (shared) {
-      fn(0);
-      refresh();
-      $('modnote').textContent = label + ': done';
-      return;
+    if (shared || own) {
+      act(me);
+      return note(': done');
     }
     if (t) {
       clearTimeout(t);
       t = null;
-      fn(0);
-      if (P[1].on) {
-        fn(1);
-        send({ t: 'say', m: 'The host gave you: ' + label });
-      }
-      refresh();
-      $('modnote').textContent = label + (P[1].on ? ': done for both of you' : ': done for you. Nobody has joined yet');
+      const o = 1 - me;
+      if (!P[o].on) return note(': nobody else is here');
+      act(o);
+      note(': given to ' + (P[o].name || 'your friend'));
     } else
       t = setTimeout(() => {
         t = null;
-        fn(0);
-        refresh();
-        $('modnote').textContent = label + ': done for you';
+        act(me);
+        note(': done for you');
       }, 260);
   };
   into.appendChild(b);
@@ -110,7 +124,7 @@ function find() {
   for (const d of $('modlist').children) {
     let any = false;
     for (const b of d.lastChild.children) {
-      b.hidden = !!want && !b.textContent.toLowerCase().includes(want);
+      b.hidden = (b === share && !isHost) || (!!want && !b.textContent.toLowerCase().includes(want));
       any = any || !b.hidden;
     }
     if (want) d.open = any;
@@ -154,11 +168,19 @@ function refresh() {
     b.className = !ok && next ? 'on' : '';
     if (!ok) next = false;
   });
+  /* only the host hands it out */
+  share.hidden = !isHost;
   for (const [b, on] of lamps) b.className = on() ? 'on' : '';
 }
 /* buttons that stay lit while something is switched on */
 const lamps = [];
-const flip = (label, on, fn, shared) => lamps.push([mod(label, fn, shared), on]);
+const flip = (label, on, fn, shared, own) => {
+  const b = mod(label, fn, shared, own);
+  lamps.push([b, on]);
+  return b;
+};
+let share;
+const shareAt = () => does.findIndex(q => q.fn === share.does);
 const wipe = () => {
   for (const id of [...Z.keys()]) removeZombie(id);
 };
@@ -173,11 +195,13 @@ function givePerk(p, k, on) {
   if (on) p.order.push(k);
   else p.order = p.order.filter(q => q !== k);
 }
-const giveGun = (i, id) => (i ? send({ t: 'gift', gun: id }) : takeGun(id));
+/* host only: into your own hands, or over the wire */
+const giveGun = (i, id) => (i === me ? takeGun(id) : send({ t: 'gift', gun: id }));
 
 export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
-    me_ = () => P[me];
+    me_ = () => P[actor],
+    self = () => P[me];
   section('Easter egg steps, in order', true, 'steps');
   for (const [n, , go] of EGG) eggs.push(all(n, go));
   section('Perks');
@@ -186,25 +210,33 @@ export function bootModmenu() {
   PERKS.forEach((q, k) =>
     flip(
       q.name + ': ' + q.what,
-      () => me_().perks & (1 << k),
+      () => self().perks & (1 << k),
       i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
     ),
   );
   section('Players', true);
+  share = flip(
+    'The others may use this menu too',
+    () => extra.mo,
+    () => {
+      extra.mo = extra.mo ? 0 : 1;
+      if (extra.mo) send({ t: 'say', m: 'The host opened the mod menu for you: ' + keyName(cfg.key.mods) });
+    },
+    true,
+  );
   flip(
     'God mode',
-    () => me_().god,
+    () => self().god,
     i => (P[i].god = !P[i].god),
   );
   flip(
     'Endless ammo',
-    () => cheat.ammo,
-    () => (cheat.ammo = !cheat.ammo),
-    true,
+    () => self().free,
+    i => (P[i].free = !P[i].free),
   );
   mod('+1,000 points', i => (P[i].points += 1000));
   mod('+10,000 points', i => (P[i].points += 10000));
-  mod('Max ammo', i => (i ? send({ t: 'ammo' }) : gotAmmo()));
+  mod('Max ammo', i => (i === me ? gotAmmo() : send({ t: 'ammo' })));
   mod('Full health', i => (P[i].hp = maxHp(P[i])));
   mod('Get back up', i => {
     const p = P[i];
@@ -264,8 +296,8 @@ export function bootModmenu() {
     });
   section('Guns');
   for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
-  mod('Monkey bombs', i => giveGun(i, 'monkey'));
-  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1));
+  mod('Nutcase bombs', i => giveGun(i, 'monkey'));
+  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
   section('Maps and doors');
   all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
   all('Go home', () => startTrip(0, 'tunnel'));
@@ -275,7 +307,13 @@ export function bootModmenu() {
   all('Fog now', () => (haze.on = 40));
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
   all('Find all shield parts', () => builds && builds[0].g.fill(1));
-  all('Find all monkey and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
+  all('Find all Nutcase and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
+  on('mod:asked', (i, who) => {
+    const q = does[i];
+    if (!q || q.own || !extra.mo || (who !== 0 && who !== 1)) return;
+    if (i === shareAt()) return;
+    run(i, who);
+  });
   $('modfind').oninput = find;
   /* typing here is not playing */
   $('modfind').onkeydown = e => e.stopPropagation();

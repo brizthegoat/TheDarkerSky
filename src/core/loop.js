@@ -59,6 +59,14 @@ function frame(now) {
       $('held').textContent = still ? (P[0].name || 'The host') + ' paused the game' : '';
       if (ac) still ? ac.suspend() : ac.resume();
     }
+    const others = P.filter((p, i) => i !== me && p.on && p.hold)
+      .map(p => p.name || 'Your friend')
+      .join(' and ');
+    if (others !== frame.others) {
+      frame.others = others;
+      $('whohold').hidden = !others;
+      $('whohold').textContent = others ? others + ' paused the game too' : '';
+    }
     if (!still && (!away() || ride)) update(dt);
     render(still ? 0 : dt);
     if (!arranging()) hud();

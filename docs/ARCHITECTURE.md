@@ -33,56 +33,55 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 6. `bootKit` (`world/kit.js`)
 7. `bootProps` (`world/props.js`)
 8. `bootBoards` (`world/boards.js`)
-9. `bootPowerups` (`economy/powerups.js`)
-10. `buildHome` (`world/maps/home.js`)
-11. `buildFront` (`world/maps/front.js`)
-12. `buildWoods` (`world/maps/woods.js`)
-13. `buildFunland` (`world/maps/funland.js`)
-14. `bootLighting` (`render/lighting.js`)
-15. `bootAreas` (`world/areas.js`)
-16. `bootPerson` (`render/people/person.js`)
-17. `bootBody` (`render/people/body.js`)
-18. `bootEffects` (`render/effects.js`)
-19. `bootGore` (`render/gore.js`)
-20. `bootLightning` (`render/lightning.js`)
-21. `bootGunmodels` (`player/gunmodels.js`)
-22. `bootViewmodel` (`player/viewmodel.js`)
-23. `bootExplosions` (`render/explosions.js`)
-24. `bootWallguns` (`economy/wallguns.js`)
-25. `bootBox` (`economy/box.js`)
-26. `bootSounds` (`audio/sounds.js`)
-27. `bootPlayers` (`player/players.js`)
-28. `bootAvatars` (`player/avatars.js`)
-29. `bootInventory` (`player/inventory.js`)
-30. `bootDraft` (`quests/draft.js`)
-31. `bootMainquest` (`quests/mainquest.js`)
-32. `bootMenus` (`ui/menus.js`)
-33. `bootGunskin` (`player/gunskin.js`)
-34. `bootWorkshop` (`economy/workshop.js`)
-35. `bootLeaderboard` (`ui/leaderboard.js`)
-36. `bootOak` (`quests/oldoak.js`)
-37. `bootBuilds` (`quests/builds.js`)
-38. `bootShield` (`player/shield.js`)
-39. `bootSouls` (`quests/souls.js`)
-40. `bootTraps` (`quests/traps.js`)
-41. `bootBank` (`economy/bank.js`)
-42. `bootStation9` (`quests/station9.js`)
-43. `bootFunland` (`quests/funland.js`)
-44. `bootFair` (`quests/fair.js`)
-45. `bootShow` (`quests/show.js`)
-46. `bootRinger` (`quests/ringer.js`)
-47. `bootHud` (`ui/hud.js`)
-48. `bootMarkers` (`ui/markers.js`)
-49. `bootSettings` (`ui/settings.js`)
-50. `bootModmenu` (`ui/modmenu.js`)
-51. `bootConfig` (`core/config.js`)
-52. `bootInput` (`core/input.js`)
-53. `bootPerkitems` (`player/perkitems.js`)
-54. `bootContact` (`render/contact.js`)
-55. `bootPost` (`render/post.js`)
-56. `bootQuality` (`render/quality.js`)
-57. `bootLoop` (`core/loop.js`)
-58. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+9. `buildHome` (`world/maps/home.js`)
+10. `buildFront` (`world/maps/front.js`)
+11. `buildWoods` (`world/maps/woods.js`)
+12. `buildFunland` (`world/maps/funland.js`)
+13. `bootLighting` (`render/lighting.js`)
+14. `bootAreas` (`world/areas.js`)
+15. `bootPerson` (`render/people/person.js`)
+16. `bootBody` (`render/people/body.js`)
+17. `bootEffects` (`render/effects.js`)
+18. `bootGore` (`render/gore.js`)
+19. `bootLightning` (`render/lightning.js`)
+20. `bootGunmodels` (`player/gunmodels.js`)
+21. `bootViewmodel` (`player/viewmodel.js`)
+22. `bootExplosions` (`render/explosions.js`)
+23. `bootWallguns` (`economy/wallguns.js`)
+24. `bootBox` (`economy/box.js`)
+25. `bootSounds` (`audio/sounds.js`)
+26. `bootPlayers` (`player/players.js`)
+27. `bootAvatars` (`player/avatars.js`)
+28. `bootInventory` (`player/inventory.js`)
+29. `bootDraft` (`quests/draft.js`)
+30. `bootMainquest` (`quests/mainquest.js`)
+31. `bootMenus` (`ui/menus.js`)
+32. `bootGunskin` (`player/gunskin.js`)
+33. `bootWorkshop` (`economy/workshop.js`)
+34. `bootLeaderboard` (`ui/leaderboard.js`)
+35. `bootOak` (`quests/oldoak.js`)
+36. `bootBuilds` (`quests/builds.js`)
+37. `bootShield` (`player/shield.js`)
+38. `bootSouls` (`quests/souls.js`)
+39. `bootTraps` (`quests/traps.js`)
+40. `bootBank` (`economy/bank.js`)
+41. `bootStation9` (`quests/station9.js`)
+42. `bootFunland` (`quests/funland.js`)
+43. `bootFair` (`quests/fair.js`)
+44. `bootShow` (`quests/show.js`)
+45. `bootRinger` (`quests/ringer.js`)
+46. `bootHud` (`ui/hud.js`)
+47. `bootMarkers` (`ui/markers.js`)
+48. `bootSettings` (`ui/settings.js`)
+49. `bootModmenu` (`ui/modmenu.js`)
+50. `bootConfig` (`core/config.js`)
+51. `bootInput` (`core/input.js`)
+52. `bootPerkitems` (`player/perkitems.js`)
+53. `bootContact` (`render/contact.js`)
+54. `bootPost` (`render/post.js`)
+55. `bootQuality` (`render/quality.js`)
+56. `bootLoop` (`core/loop.js`)
+57. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -129,7 +128,7 @@ In `src/core/state.js`:
 | `flowT` | `setFlowT` | `zombies/host.js` |
 | `over` | `setOver` | `net/messages.js`, `zombies/host.js` |
 | `drops` | `setDrops` | `net/messages.js`, `world/travel.js`, `zombies/host.js` |
-| `flashT` | `setFlashT` | `economy/powerups.js`, `quests/scares.js`, `render/view.js` |
+| `flashT` | `setFlashT` | `economy/box.js`, `economy/powerups.js`, `quests/scares.js`, `render/view.js` |
 | `draft` | `setDraft` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js`, `world/travel.js` |
 | `tripTo` | `setTripTo` | `world/trips.js` |
 | `tripVia` | `setTripVia` | `net/messages.js`, `world/arrive.js`, `world/trips.js` |
@@ -241,16 +240,17 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
+| `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 56 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 57 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `vote` (accept or dodge the draft)
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
@@ -363,6 +363,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/quests/`**
 
 - `builds.js` Shield and monkey bomb parts and benches
+- `keeper.js` How the Gatekeeper and the brutes fight
 - `clown.js` What Mister Grin throws around besides pies: the shock of his mallet, and balloons that are not balloons
 - `draft.js` Accept or dodge, the five parts, the gun cases and the teleporter
 - `fair.js` Games you pay for: three shooting stalls, the strongman hammer and the prize wheel
@@ -439,6 +440,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/world/maps/`**
 
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
+- `front-war.js` Map 1: tanks, guns, and what stands in the bunkers
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig

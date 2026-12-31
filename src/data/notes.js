@@ -3,6 +3,26 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.32',
+    'Teeth',
+    'December 30, 2026',
+    [
+      'The mystery box: something much worse than a doll comes out when the box moves. Guns wait 20 seconds, and X (or D-pad right) lets one go so you can roll again',
+      'You can run past zombies. An arm goes back before it comes down, and it takes longer when you sprint',
+      'New power up models. Each one looks like what it does, and 2X reads 2X from both sides',
+      'Gas mask soldiers walk slowly, hit much harder, and keep vanishing in thick smoke. A moment later they breathe right behind you',
+      'Crawlers really crawl. They get faster until round 30',
+      'Hot lead sets zombies on fire now. The Lamplighter burns longer and hotter, on the ground too, and sounds like breaking glass and fire',
+      'Meet Nutcase, a peanut with a helmet, dynamite and a big mouth. He takes the place of the monkey, in the box and at the bench by the cabins: find his helmet, his boots and the dynamite. He makes a speech before he blows up, about 11 seconds after you throw him',
+      'The Gatekeeper fights back: shock waves, grave fire, a charge, roots from the ground, and he calls the dead. Mister Grin drops weights from the roof and spins with his mallet. Brutes shake the ground',
+      'The dead line up in front of the gate at the dig and beat on it, and you see and hear every blow',
+      'The hollow oak in the woods glows, and tells you what it needs: the Thornwood Bow, and which parts you still miss',
+      'The front has new tanks, howitzers and an armored car. The bunkers and Station Nine are furnished, and nothing floats or stands in a wall anymore',
+      'Mod menu: one click gives it to you alone, a double click only to your friend. The host can open the menu for the others',
+      'A setting to keep playing when you go to another window (Settings, Screen). You also see who paused while you are paused yourself',
+    ],
+  ],
+  [
     '0.31',
     'House of Sorrows',
     'December 30, 2026',

@@ -206,7 +206,7 @@ export function bootStation9() {
   });
   fuseIn = FUSES.map((_, i) => {
     const g = new THREE.Group();
-    g.position.set(FUSEBOX[0] - 0.55 + i * 0.55, 1.2, 130.78);
+    g.position.set(FUSEBOX[0] - 0.55 + i * 0.55, 1.2, FUSEBOX[2] + 0.1);
     cyl(0.07, 0.07, 0.36, M.lamp, 0, 0.2, 0, g, 14);
     for (const y of [0.02, 0.38]) cyl(0.085, 0.085, 0.08, brass_, 0, y, 0, g, 14);
     g.visible = false;

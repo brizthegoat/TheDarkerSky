@@ -22,8 +22,8 @@ export function damage(pi, id, dmg, head, gun) {
     p = P[pi];
   if (!z || p.down || p.dead) return;
   const G_ = GUNS[gun] || {};
-  if (G_.flame) {
-    z.burn = 4;
+  if (G_.flame || (pw.hot > 0 && !G_.frost)) {
+    z.burn = Math.max(z.burn || 0, 4);
     z.by = pi;
   }
   if (G_.frost && z.kind < KEEPER) {
@@ -39,7 +39,7 @@ export function damage(pi, id, dmg, head, gun) {
     p,
     head ? 90 : 50,
     head,
-    G_.flame ? 'fire' : G_.bolt || z.cold > 0 ? 'bolt' : G_.splash ? 'blast' : '',
+    G_.flame || pw.hot > 0 ? 'fire' : G_.bolt || z.cold > 0 ? 'bolt' : G_.splash ? 'blast' : '',
   );
 }
 /* all damage ends up here. Brutes always leave a power up */
@@ -52,7 +52,7 @@ function armorOff(z) {
   tellAll('His armor cracks and falls away. Now bullets hurt him');
 }
 export function hitZ(z, dmg, p, reward, head, how) {
-  if (!Z.has(z.id)) return;
+  if (!Z.has(z.id) || z.gone > 0) return;
   if (z.arm > 0) {
     /* the Gatekeeper's armor: only fire gets through it. Bullets ring off */
     if (how !== 'fire') return S.clang(z.x, z.z);
@@ -70,7 +70,8 @@ export function hitZ(z, dmg, p, reward, head, how) {
   if (how === 'blast' && z.kind === NORMAL && !z.st && !z.show && Math.random() < 0.15) {
     cripple(z);
     z.hp = z.full = (z.full || 100) / 2;
-    z.speed = rnd(1, 1.4) + Math.min(round * 0.05, 0.7);
+    /* half a body does not get far. In the late rounds it learns */
+    z.speed = rnd(0.4, 0.55) + Math.min(1, round / 30) ** 1.6 * 1.5;
     gain(p, 10);
     return;
   }

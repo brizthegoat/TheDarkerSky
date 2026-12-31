@@ -170,7 +170,7 @@ export function spawnZombie() {
     zb.rise = 1.3;
   }
   zb.hp = (60 + round * 22 * D.grow) * D.hp * (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
-  if (kind === SMOKER) zb.puff = rnd(3, 6);
+  if (kind === SMOKER) zb.puff = rnd(1.5, 4);
   zb.full = zb.hp;
   if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout')) spray(new THREE.Vector3(zb.x, 0.1, zb.z), dirt, 14, 1.6);
   /* the crowd is always mixed: shamblers, walkers, from round 5 some that run and from round 10 some that sprint */
@@ -186,8 +186,13 @@ export function spawnZombie() {
             ? rnd(0.65, 0.85)
             : rnd(0.9, 1.3) + Math.min(late * 0.045, 0.55);
   zb.speed =
-    (kind === BRUTE ? 1.05 + Math.min(round * 0.05, 1.1) : kind === SCREAMER ? rnd(4.7, 5.4) : kind === SMOKER ? rnd(2.5, 3.3) : pace) *
-    D.speed;
+    (kind === BRUTE
+      ? 1.05 + Math.min(round * 0.05, 1.1)
+      : kind === SCREAMER
+        ? rnd(4.7, 5.4)
+        : kind === SMOKER
+          ? rnd(1.15, 1.6) + Math.min(round * 0.012, 0.4)
+          : pace) * D.speed;
   if (kind === SCREAMER || kind === BRUTE) {
     const deep = kind === BRUTE ? 3 : 2;
     S.roar(zb.x, zb.z, deep);

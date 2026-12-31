@@ -1,7 +1,6 @@
 /* The host's step: rounds, chasing, hitting, reviving */
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
-import { S } from '../audio/sounds.js';
 import { r2, rnd } from '../core/math.js';
 import { send } from '../net/send.js';
 import { elBurst } from '../render/explosions.js';
@@ -38,9 +37,9 @@ import {
   trip,
   tripTo,
 } from '../core/state.js';
-import { both } from '../net/tell.js';
+import { both, tellAll } from '../net/tell.js';
 import { BEER } from '../data/perks.js';
-import { BRUTE, KEEPER, SMOKER } from '../data/zombies.js';
+import { BRUTE, CRAWLER, KEEPER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { dropsTick } from '../economy/powerups.js';
 import { maxHp } from '../player/players.js';
@@ -53,6 +52,7 @@ import { STEP, collide, groundAt, topAt } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
 import { hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
+import { bossTick } from '../quests/keeper.js';
 import { scareTick } from '../quests/scares.js';
 import { arrive, passTick } from '../world/travel.js';
 import { crowd, strike } from './attack.js';
@@ -64,7 +64,8 @@ import { dropCorpse, removeZombie } from './zombies.js';
 /* who can be chased right now, refilled every step */
 const up = [],
   NOBAIT = [],
-  GATEBAIT = [{ x: GATE[0], z: GATE[1] + 1.4, y: 0, lure: true, gate: true }];
+  /* side by side along the foot of the gate, facing it */
+  GATEBAIT = [-2.5, -1.25, 0, 1.25, 2.5].map(x => ({ x: GATE[0] + x, z: GATE[1] - 3.5, y: 0, lure: true, gate: true }));
 let steps = 0;
 export function hostStep(dt) {
   if (!draft) return;
@@ -76,6 +77,7 @@ export function hostStep(dt) {
   snareTick(dt);
   showTick(dt);
   scareTick(dt);
+  bossTick(dt);
   if (trip > 0) {
     setTrip(trip - dt);
     if (trip <= 0) arrive(tripTo);
@@ -112,6 +114,7 @@ export function hostStep(dt) {
     /* while the gate wakes up they want it to stop more than they want you */
     bait = l_.length ? l_.map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true })) : waking ? GATEBAIT : NOBAIT;
   steps++;
+  pace(dt);
   if (bait.length > 0 !== hostStep.bait) {
     hostStep.bait = bait.length > 0;
     setFlowT(0);
@@ -133,7 +136,11 @@ export function hostStep(dt) {
         t = p;
       }
     }
-    if (waking && t && t.gate && best > 3)
+    if (t && t.gate) {
+      t = GATEBAIT[z.id % 5];
+      best = Math.hypot(t.x - z.x, t.z - z.z);
+    }
+    if (waking && t && t.gate && best > 1.6)
       for (const p of up)
         if ((p.x - z.x) ** 2 + (p.z - z.z) ** 2 < 6) {
           t = p;
@@ -141,17 +148,18 @@ export function hostStep(dt) {
         }
     if (z.burn > 0) {
       z.burn -= dt;
+      if (z.burn <= 0) z.hot = 0;
       z.bt = (z.bt || 0) - dt;
       if (z.bt <= 0) {
         z.bt = 0.45;
-        hitZ(z, (26 + round * 9) * (z.kind === KEEPER ? 0.2 : 1), P[z.by | 0], 50, false, 'fire');
+        hitZ(z, (26 + round * 9) * (z.hot || 1) * (z.kind === KEEPER ? 0.2 : 1), P[z.by | 0], 50, false, 'fire');
         if (!Z.has(z.id)) continue;
       }
     }
     z.web = (z.web || 0) - dt;
     z.stag = Math.max(0, (z.stag || 0) - dt);
     z.cold = Math.max(0, (z.cold || 0) - dt);
-    if (z.kind === SMOKER && t && !z.st && !z.rise) vanish(z, t, best, dt);
+    if (z.kind === SMOKER && t && !z.st && !z.rise && vanish(z, t, best, dt)) continue;
     const wade = (z.web > 0 ? 0.22 : 1) * (z.cold > 0 ? 0.12 : z.stag > 0 ? 0.3 : 1) * (slowBurn > 0 && z.kind !== KEEPER ? 0.35 : 1);
     z.atk -= dt * (wade < 1 ? 0.45 : 1);
     z.act = 0;
@@ -229,6 +237,9 @@ export function hostStep(dt) {
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
       sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),
+      /* an arm goes back before it comes down. Running past, you are out of reach before it does */
+      slow_ = t.fast > 5.6 ? 1.5 : 1,
+      windup = (z.kind >= KEEPER ? 0.7 : z.kind === BRUTE ? 0.62 : z.kind === SMOKER ? 0.6 : z.kind === CRAWLER ? 0.7 : 0.5) * slow_,
       reach = z.kind >= KEEPER ? 2.5 : z.kind === BRUTE ? 1.7 : 1.2;
     if (best > stop || !sees) {
       const ox = z.x,
@@ -249,13 +260,15 @@ export function hostStep(dt) {
       crowd(z, t, dt);
       collide(z, 0.3);
     }
+    z.wind = best < reach && sees ? (z.wind || 0) + dt * (wade < 1 ? 0.5 : 1) : 0;
     if (best < reach && sees) {
       z.act = 1;
-      if (z.atk <= 0 && Math.abs(above) < 1.5) {
+      if (z.atk <= 0 && z.wind >= windup && Math.abs(above) < 1.5) {
         z.atk = z.kind >= BRUTE ? 1.9 : 1.3;
+        z.wind = 0;
         if (t.gate) {
-          quest.wake = Math.max(0.01, quest.wake - (z.kind >= BRUTE ? 3 : 1.3));
-          both('clang', z.x, z.z);
+          quest.wake = Math.max(0.01, quest.wake - (z.kind >= BRUTE ? 3.2 : 1.5));
+          gateHit(t, z);
         } else if (!t.lure) strike(t, z);
       }
     }
@@ -307,28 +320,68 @@ export function hostStep(dt) {
     setOverT(10);
   }
 }
-/* a smoke soldier who is getting nowhere is gone in a puff, and steps out of another one close behind you */
-function vanish(z, t, far, dt) {
-  z.puff = (z.puff === undefined ? 4 : z.puff) - dt;
-  if (z.puff > 0 || far < 3.5 || far > 34 || t.lure || t.yaw === undefined) return;
-  z.puff = rnd(1, 2);
-  for (let i = 0; i < 6; i++) {
-    const a = t.yaw + Math.PI + rnd(-0.9, 0.9),
-      r = rnd(3.4, 5.5),
-      q = { x: t.x - Math.sin(a) * r, z: t.z - Math.cos(a) * r, y: t.y };
-    if (pathAt(q.x, q.z) < 0 || !clearLine(q, t)) continue;
-    for (const s of [z, q]) {
-      elBurst(s.x, s.y || 0, s.z, 1.3, 5);
-      send({ t: 'spark', x: r2(s.x), y: r2(s.y || 0), z: r2(s.z), r: 1.3, c: 5 });
-    }
-    S.wisp(q.x, q.z);
-    z.x = z.tx = q.x;
-    z.z = z.tz = q.z;
-    z.y = q.y;
-    z.stag = 0.7;
-    z.puff = rnd(5, 9);
-    return;
+/* a blow against the gate: stone cracks, light spits out of it, and everybody hears it */
+function gateHit(t, z) {
+  const x = r2(t.x + rnd(-0.4, 0.4)),
+    y = r2(rnd(1, 2.3)),
+    q = GATE[1] - 4.1;
+  elBurst(x, y, q, z.kind >= BRUTE ? 1.6 : 0.8, 3);
+  send({ t: 'spark', x, y, z: q, r: z.kind >= BRUTE ? 1.6 : 0.8, c: 3 });
+  both('crack', x, q);
+  told -= 1;
+  if (told <= 0) {
+    told = 40;
+    tellAll('They are tearing the gate apart. Get them off it');
   }
+}
+let told = 0;
+/* how fast everybody is moving, smoothed. Zombies need longer to hit somebody who runs */
+function pace(dt) {
+  for (const p of P) {
+    const v = Math.hypot(p.x - (p.wasX ?? p.x), p.z - (p.wasZ ?? p.z)) / Math.max(dt, 0.001);
+    p.wasX = p.x;
+    p.wasZ = p.z;
+    p.fast = (p.fast || 0) + (Math.min(v, 12) - (p.fast || 0)) * Math.min(1, dt * 7);
+  }
+}
+/* a smoke soldier does not stay anywhere for long. He goes in a cloud, there is nothing for a moment, and then he
+   breathes right behind you. z.gone: seconds left in between, when nobody can see or hit him */
+function vanish(z, t, far, dt) {
+  if (z.gone > 0) {
+    z.gone -= dt;
+    if (z.gone > 0) return true;
+    const mark = t.yaw === undefined ? null : t;
+    let q = null;
+    for (let i = 0; mark && i < 10 && !q; i++) {
+      /* behind you first. If there is no room, to one side */
+      const a = mark.yaw + Math.PI + rnd(-0.5, 0.5) * (1 + i * 0.35),
+        r = rnd(2.1, 2.9) + i * 0.1,
+        c = { x: mark.x - Math.sin(a) * r, z: mark.z - Math.cos(a) * r, y: mark.y };
+      if (pathAt(c.x, c.z) >= 0 && clearLine(c, mark)) q = c;
+    }
+    if (q) {
+      z.x = z.tx = q.x;
+      z.z = z.tz = q.z;
+      z.y = q.y;
+      z.yaw = Math.atan2(z.x - mark.x, z.z - mark.z);
+    }
+    cloud(z, 1.7);
+    both('gasp', z.x, z.z);
+    z.stag = 0.85;
+    z.atk = 0.3;
+    z.puff = rnd(3, 5.5);
+    return false;
+  }
+  z.puff = (z.puff === undefined ? 2 : z.puff) - dt;
+  if (z.puff > 0 || far > 40 || t.lure || t.yaw === undefined) return false;
+  cloud(z, 2.2);
+  both('wisp', z.x, z.z);
+  z.gone = rnd(0.8, 1.7);
+  return true;
+}
+function cloud(z, r) {
+  elBurst(z.x, z.y || 0, z.z, r, 5);
+  send({ t: 'spark', x: r2(z.x), y: r2(z.y || 0), z: r2(z.z), r, c: 5 });
 }
 function restart() {
   /* checkpoint: replay the round the team died on */

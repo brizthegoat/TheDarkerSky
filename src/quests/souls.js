@@ -64,7 +64,15 @@ export function useJar(pi) {
     if (i === 1) builds[2].g[2] = 1;
     gain(p, 1000);
     both('stone', p.x, p.z);
-    tellAll('You have the ' + j.what + (i === 3 ? '. The drum in the big top is beating' : ', and it is alive'));
+    tellAll(
+      'You have the ' +
+        j.what +
+        (i === 3
+          ? '. The drum in the big top is beating'
+          : i === 0
+            ? ', and it is alive. With the yew limb and the cable it makes the Thornwood Bow, at the bench by the ranger station'
+            : ', and it is alive'),
+    );
   }
 }
 /* host: a zombie died at x, z */

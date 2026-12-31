@@ -40,7 +40,7 @@ export function takeGun(id) {
   if (id === 'monkey') {
     bag.monkey = 3;
     S.equip();
-    return msg('Monkey bombs: ' + keyName(cfg.key.monkey) + ' to throw', 4000);
+    return msg('Nutcase: ' + keyName(cfg.key.monkey) + ' to throw', 4000);
   }
   const have = slots.findIndex(g => g.id === id);
   if (have >= 0) {

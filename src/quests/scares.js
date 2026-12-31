@@ -23,7 +23,8 @@ const REACH = 3.3,
   AGAIN = 35;
 const rest = [0, 0, 0, 0, 0],
   who = [null, null, null, null, null];
-const near = (p, s) => p.on && !p.down && !p.dead && !p.hold && Math.abs(p.y - s.y) < 1.2 && Math.hypot(p.x - s.at[0], p.z - s.at[1]) < REACH;
+const near = (p, s) =>
+  p.on && !p.down && !p.dead && !p.hold && Math.abs(p.y - s.y) < 1.2 && Math.hypot(p.x - s.at[0], p.z - s.at[1]) < REACH;
 /* host */
 export function scareTick(dt) {
   if (area !== 3) return;

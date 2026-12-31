@@ -132,7 +132,7 @@ Each machine stands in one place in the whole game.
 1. **The draft.** A letter opens at the start; hold to choose. Accept: truck to the woods, a free gun and a perk. Dodge: stay home. The truck stays for sale until the teleporter is built.
 2. **Teleporter (home, dodge).** Five parts scrapped from real things, each in one of three places. Put together at the frame in the backyard, then step in. Three gun cases with random guns.
 3. **Barricade shield (home).** Car door, hand truck, window bars, then the bench in the living room.
-4. **Monkey bombs (woods).** Wind-up monkey, cymbals, dynamite, then the bench by the cabins. First set free, then 1,500.
+4. **Nutcase bombs (woods).** Helmet, boots, dynamite, then the bench by the cabins. First set free, then 1,500.
 5. **The Lamplighter (woods).** Lens, burner, coil, then the bench in the lumber yard office. Everyone can take one.
 6. **The Gatekeeper (woods).** Four lanterns burning at once (80 seconds each) and the chapel bell, then the generator. He is weak to the Lamplighter. His death leaves the Stone of Ash and max ammo, pays 3,000 and a perk, and opens the black roots.
 7. **Stone of Iron (front).** An explosion next to the fallen bell in the chapel.

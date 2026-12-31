@@ -32,6 +32,7 @@ import {
   setDeep,
   setDiff,
   setDraft,
+  cheat,
   setVoteT,
   setDrops,
   setFun,
@@ -120,6 +121,7 @@ export function hostMessage(d) {
     if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') shotFx(1, d.gun);
   else if (d.t === 'bolt') heardBolt(d);
+  else if (d.t === 'mod') emit('mod:asked', d.i | 0, d.who | 0);
   else if (d.t === 'vote') vote(1, d.k);
   else if (d.t === 'door') buyDoor(1);
   else if (d.t === 'truck') rideTruck(1);
@@ -190,8 +192,25 @@ export function guestMessage(d) {
   if (d.t === 'throw') return launch(d);
   if (d.t === 'sfx')
     return (
-      ['lighter', 'stone', 'bell', 'zap', 'scrap', 'clang', 'equip', 'zap', 'bell', 'pop', 'giggle', 'honk'].includes(d.k) &&
-      S[d.k](my().x + 1, my().z + 1)
+      [
+        'lighter',
+        'stone',
+        'bell',
+        'zap',
+        'scrap',
+        'clang',
+        'equip',
+        'zap',
+        'bell',
+        'pop',
+        'giggle',
+        'honk',
+        'wisp',
+        'gasp',
+        'crack',
+      ].includes(d.k) &&
+      /* no place given, or the middle of the map: it is for everybody, wherever they are */
+      (d.x || d.z ? S[d.k](+d.x || 0, +d.z || 0) : S[d.k](my().x + 1, my().z + 1))
     );
   if (d.t === 'boom') {
     fireball(new THREE.Vector3(+d.x || 0, +d.y || 0, +d.z || 0), 4);
@@ -234,6 +253,7 @@ export function guestMessage(d) {
     setQuest(d.q);
     setW(w);
   }
+  if (Array.isArray(d.ch)) [cheat.freeze, cheat.ghost, cheat.none] = d.ch.map(Boolean);
   haze.on = d.hz ? 1 : 0;
   goalText.away = !!d.aw;
   setRigDone(!!d.rig);
@@ -305,6 +325,7 @@ export function guestMessage(d) {
     zb.webbed = !!(dn & 8);
     zb.iced = !!(dn & 32);
     zb.ill = !!(dn & 64);
+    zb.gone = dn & 128 ? 1 : 0;
     zb.lit = !!(dn & 16);
     zb.ty = y;
     zb.tx = x;

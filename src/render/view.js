@@ -396,6 +396,7 @@ export function render(dt) {
     }
     const sway = Math.sin(z.c.phase * 0.5);
     z.rise = Math.max(0, (z.rise || 0) - dt);
+    z.c.root.visible = !(z.gone > 0);
     z.c.root.position.set(z.x, z.y + (isHost ? z.lift || 0 : 0) - z.rise * 1.3, z.z);
     z.climb = (z.climb || 0) + ((z.act === 2 ? 1 : 0) - (z.climb || 0)) * Math.min(1, dt * 9);
     z.kd += ((z.down ? 1 : 0) - z.kd) * Math.min(1, dt * 9);

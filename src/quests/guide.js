@@ -126,8 +126,13 @@ export function guideSteps() {
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
+      'Side job: build the Thornwood Bow',
+      'Three parts for the bench by the ranger station: a yew limb (farm), a steel cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: set it down on the pedestal at the crossroads, kill near it until it is full and take it back. Then build the bow at the bench. The first one is free.',
+      !!(builds && builds[3].d),
+    ],
+    [
       'Side job: the hollow oak',
-      'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: fill it on the pedestal at the crossroads by killing near it. Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
+      'Carry the Thornwood Bow to the dead oak that glows and hums by the drop point, step back and shoot the tree with it. It opens and gives everybody the Hollow Eye.',
       !!quest.oak,
     ],
     [

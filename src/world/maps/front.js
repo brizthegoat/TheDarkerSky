@@ -29,7 +29,8 @@ import {
   soft,
 } from '../kit.js';
 import { buildFrontHalls } from './front-halls.js';
-import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank, tent } from './front-kit.js';
+import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
+import { tank } from './front-war.js';
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
 import { trenchTraces } from './traces.js';

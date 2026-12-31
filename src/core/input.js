@@ -2,9 +2,10 @@
 import { ping } from '../player/ping.js';
 import { S } from '../audio/sounds.js';
 import { ACTIONS, bound, cfg, pairOf } from './config.js';
+import { msg } from './events.js';
 import { clamp } from './math.js';
 import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, setTorchOn, third, torchOn } from './state.js';
-import { nearBox } from '../economy/box.js';
+import { canDrop, letGo, nearBox } from '../economy/box.js';
 import { perkNear } from '../economy/perks.js';
 import { wallNear } from '../economy/wallguns.js';
 import { upNear } from '../economy/workshop.js';
@@ -25,7 +26,7 @@ import { questNear } from '../quests/mainquest.js';
 import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
 import { arranging } from '../ui/layout.js';
-import { pause, pauseKey, stepBack } from '../ui/menus.js';
+import { pause, pauseKey, resume, stepBack } from '../ui/menus.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
@@ -60,7 +61,7 @@ export function press(code, down, repeat) {
     else if (act === 'light') flashlight();
     else if (act === 'menu') pause();
     else if (act === 'map') toggleMap();
-    else if (act === 'shield') raiseShield();
+    else if (act === 'shield') canDrop() ? letGo() : raiseShield();
     else if (act === 'jump') mv.wantJump = true;
   }
   return used;
@@ -142,7 +143,7 @@ export function pad(dt) {
   padHold.melee = b('melee');
   if (once('map')) toggleMap();
   if (once('ping')) ping();
-  if (once('shield')) raiseShield();
+  if (once('shield')) canDrop() ? letGo() : raiseShield();
   if (once('nade')) throwIt('nade');
   if (once('monkey')) throwIt('monkey');
   if (once('melee')) melee();
@@ -182,6 +183,8 @@ export function pad(dt) {
   return out;
 }
 
+/* you went to another window and the game went on. The first click after coming back only takes the mouse again */
+let roam = false;
 export function bootInput() {
   addEventListener('keydown', e => {
     if (arranging()) return e.code === 'Escape' && stepBack();
@@ -195,11 +198,16 @@ export function bootInput() {
     if (press(e.code, true, e.repeat)) e.preventDefault();
   });
   addEventListener('keyup', e => press(e.code, false));
+  addEventListener('focus', () => roam && msg('Click to look around again', 4000));
   addEventListener('blur', () => {
     for (const k in keys) keys[k] = false;
   });
   addEventListener('mousedown', e => {
     if (paused || stopped()) return;
+    if (roam && !modOpen) {
+      roam = false;
+      return resume();
+    }
     e.preventDefault();
     press('Mouse' + e.button, true);
   });
@@ -230,6 +238,13 @@ export function bootInput() {
     mv.swayY = clamp(mv.swayY + e.movementY * 0.0004, -0.05, 0.05);
   });
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement) pause();
+    if (document.pointerLockElement || paused) return;
+    if (cfg.tabPause) return pause();
+    /* the mouse was let go. By Escape, or because you went to another window? The browser needs a moment to know */
+    setTimeout(() => {
+      if (document.pointerLockElement || paused) return;
+      if (document.hasFocus() && !document.hidden) pause();
+      else roam = true;
+    }, 80);
   });
 }

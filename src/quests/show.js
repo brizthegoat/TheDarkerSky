@@ -58,6 +58,23 @@ function turn(boss, part, dt) {
   boss.pace = boss.pace || boss.speed;
   boss.pie -= dt;
   const m = boss.move;
+  if (m && m.k === 'spin') {
+    /* the mallet goes round and round. Keep away until he is dizzy */
+    m.t -= dt;
+    boss.speed = boss.pace * 1.7;
+    m.beat = (m.beat || 0) - dt;
+    if (m.beat <= 0) {
+      m.beat = 0.62;
+      loose({ k: 'thump', x: boss.x, y: 0.05, z: boss.z, vx: 0, vy: 0, vz: 0 });
+      S.swing();
+    }
+    if (m.t > 0) return;
+    boss.move = null;
+    boss.stag = 1.6;
+    boss.speed = boss.pace * (1 + part * 0.18);
+    boss.pie = 2;
+    return;
+  }
   if (m) {
     m.t -= dt;
     if (m.k === 'mallet') {
@@ -93,7 +110,20 @@ function turn(boss, part, dt) {
     boss.move = { k: 'charge', t: 2.6 };
     S.roar(boss.x, boss.z, 3);
     send({ t: 'roar', x: boss.x, z: boss.z, k: 3 });
-  } else if (part && dice < 0.75) {
+  } else if (dice > 0.86 || (part > 1 && dice > 0.78)) {
+    boss.move = { k: 'spin', t: 3.2 };
+    both('giggle', boss.x, boss.z);
+  } else if (dice > 0.62) {
+    /* somebody up in the roof lets go of the weights */
+    boss.pie = 2.4;
+    both('honk', boss.x, boss.z);
+    for (const o of live)
+      for (let i = 0; i < 3 + part * 2; i++) {
+        const a = rnd(0, TAU),
+          r = i ? rnd(1.6, 5) : 0;
+        loose({ k: 'weight', x: o.x + Math.cos(a) * r, y: 0, z: o.z + Math.sin(a) * r, vx: 0, vy: 0, vz: 0 });
+      }
+  } else if (part && dice < 0.5) {
     boss.pie = 2.6;
     for (let i = 0; i < 3 + part; i++) {
       const o = live[i % live.length],
@@ -201,7 +231,9 @@ export function showTick(dt) {
       z.z = z.tz = RING[1] + Math.sin(a) * 7.4;
       z.rise = 1.3;
       z.hp = (60 + round * 22) * DIFF[diff].hp * (k === BRUTE ? 7 : 1);
-      z.speed = (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : fun.w === 4 ? rnd(4, 4.8) : rnd(1.4, 3)) * DIFF[diff].speed;
+      z.speed =
+        (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : k === SMOKER ? rnd(1.2, 1.7) : fun.w === 4 ? rnd(4, 4.8) : rnd(1.4, 3)) *
+        DIFF[diff].speed;
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 12, 1.6);
     }
     fun.h = (showNow.n + mine.length) / Math.max(1, showNow.m);

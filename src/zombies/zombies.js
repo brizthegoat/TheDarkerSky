@@ -4,7 +4,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import { Z, corpses } from '../core/state.js';
-import { BRUTE, CRAWLER, KEEPER, RINGER } from '../data/zombies.js';
+import { BRUTE, CRAWLER, KEEPER, RINGER, SMOKER } from '../data/zombies.js';
 import { dressRinger } from '../quests/ringer.js';
 import { gore } from '../render/gore.js';
 import { person, reuse } from '../render/people/person.js';
@@ -23,7 +23,12 @@ export function addZombie(id, kind) {
   c.lean = rnd(-0.1, 0.1);
   c.tilt_ = rnd(-0.3, 0.3);
   if (kind === BRUTE) c.root.scale.set(1.34, 1.13, 1.3);
-  else c.root.scale.setScalar(kind === RINGER ? 1.75 : kind === KEEPER ? 2.05 : rnd(0.94, 1.07));
+  else if (kind === SMOKER) {
+    /* too tall, too thin, head on one side */
+    c.root.scale.set(0.9, 1.15, 0.9);
+    c.lean = rnd(0, 1) < 0.5 ? -0.13 : 0.13;
+    c.tilt_ = c.lean * 4;
+  } else c.root.scale.setScalar(kind === RINGER ? 1.75 : kind === KEEPER ? 2.05 : rnd(0.94, 1.07));
   if (kind === RINGER) dressRinger(c);
   if (kind === BRUTE && !old)
     for (const s of [-1, 1]) {

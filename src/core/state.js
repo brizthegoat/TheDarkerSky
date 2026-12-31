@@ -120,6 +120,8 @@ export let fun = {
    tr: map traps, t seconds left, c seconds until it works again */
 export const newExtra = () => ({
   m: [],
+  /* the friend may use the mod menu */
+  mo: 0,
   j: [0, 1, 2, 3].map(() => ({ p: 0, n: 0, m: 0 })),
   tr: [0, 1, 2, 3].map(() => ({ t: 0, c: 0, by: 0 })),
 });
@@ -237,5 +239,5 @@ export const setTorchOn = v => (torchOn = v);
 export const setThird = v => (third = v);
 export const setHadPerks = v => (hadPerks = v);
 /* what the mod menu has switched on */
-export const cheat = { ammo: false, freeze: false, ghost: false, none: false };
+export const cheat = { freeze: false, ghost: false, none: false };
 export const setExtra = v => (extra = v);
