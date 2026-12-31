@@ -1,6 +1,6 @@
 /* Rotten boards in the mud at the front. Step on them and you are in somebody's dugout, with a way on to Station Nine */
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { press } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, me, mv, my, ride, setJumpV, setShade, setShadeT, shade } from '../core/state.js';
 import { PIT, PITGUNS, PITPAY } from '../data/finds.js';
@@ -23,7 +23,7 @@ export const PITFALL = {
   fresh: () => ({ o: 0, g: 0, t: 0, d: 0 }),
   near: p => by(p, PIT.chest) || (by(p, PIT.till) && !now().t),
   prompt(p) {
-    const u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+    const u = press();
     if (by(p, PIT.chest)) return now().g & (1 << me) ? 'You took yours' : u + 'open his locker';
     return u + 'empty the tin box';
   },

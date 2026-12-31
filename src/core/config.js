@@ -126,3 +126,6 @@ export function bootConfig() {
       if (k in m && typeof m[k] === typeof cfg[k]) typeof m[k] === 'object' ? Object.assign(cfg[k], m[k]) : (cfg[k] = m[k]);
   } catch (e) {}
 }
+
+/* how every line on the screen that wants the use key begins */
+export const press = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';

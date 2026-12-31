@@ -34,6 +34,7 @@ import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
 import { fairDraw, fairShot } from './fair.js';
 import { TICKETS, punched } from '../world/maps/funland-rides.js';
+import { pipeShot } from './pipes.js';
 import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
 import { ridingOf, seatOf, sit } from './seats.js';
@@ -68,8 +69,8 @@ export function funPrompt(p) {
       ? slots.some(s => s.id === 'jester')
         ? 'You already carry the Jester cannon'
         : u + 'take the Jester cannon'
-      : fun.t.every(Boolean) && !jarDone(3)
-        ? 'The drum does not answer. Its heart is missing: ' + JARS[3].where
+      : fun.t.every(Boolean) && !jarDone(0)
+        ? 'The drum does not answer. Its heart is missing: ' + JARS[0].where
         : fun.t.every(Boolean)
           ? u + 'start the show. There is no way to stop it'
           : 'The show starts when all seven tickets are found';
@@ -88,8 +89,8 @@ export const funGoal = () => {
         ? 'The show is over. Take a Jester cannon from the drum'
         : fun.s === 1
           ? 'Survive the show'
-          : !jarDone(3)
-            ? 'Wake the heart of the organ on ' + JARS[3].where
+          : !jarDone(0)
+            ? 'Wake the heart of the organ on ' + JARS[0].where
             : 'Start the show at the drum in the big top';
 };
 export function takeTicket(i, pi) {
@@ -109,7 +110,7 @@ export function useFun(pi) {
   }
   if (drumNear(p)) {
     if (fun.s === 2) return pi === me ? takeGun('jester') : sendTo(pi, { t: 'gift', gun: 'jester' });
-    if (fun.s || !fun.t.every(Boolean) || !jarDone(3)) return;
+    if (fun.s || !fun.t.every(Boolean) || !jarDone(0)) return;
     fun.s = 1;
     fun.w = 0;
     showNow.t = 3;
@@ -191,6 +192,7 @@ export const duckAt = i => [-18 - 1.4 + (i % 5) * 0.7, 1.52 + (i > 4 ? 0.55 : 0)
 export function duckShot(o, d) {
   if (area !== 3) return;
   fairShot(o, d);
+  pipeShot(o, d);
   if (fun.t[6]) return;
   for (let i = 0; i < 10; i++)
     if (fun.d[i]) {

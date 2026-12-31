@@ -112,12 +112,12 @@ In `src/core/state.js`:
 |---|---|---|
 | `walls` | `setWalls` | `world/areas.js`, `world/kit.js` |
 | `area` | `setAreaIndex` | `world/areas.js` |
-| `baseFog` | `setBaseFog` | `quests/station9.js`, `render/quality.js`, `world/areas.js` |
+| `baseFog` | `setBaseFog` | `quests/station9.js`, `render/quality.js`, `world/areas.js`, `quests/mine.js` |
 | `worldT` | `setWorldT` | `render/lighting.js` |
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
 | `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
@@ -238,6 +238,9 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:slip` | Everybody walked through a passage: things in it move over by this much | `player/avatars.js` |
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
+| `voice` | Somebody talks: a line at the bottom of the screen | `quests/voice.js` |
+| `melee:swing` | You swing the knife or a gun | `player/melee.js` |
+| `song` | The three bears were found | `quests/bears.js` |
 | `host:seat` | Friend: the host says which of the four you are | `net/connection.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |

@@ -1,6 +1,6 @@
 /* The host's step: rounds, chasing, hitting, reviving */
 import { RULES, share, maxHp } from '../economy/rules.js';
-import { findTick } from '../quests/finds.js';
+import { findReset, findTick } from '../quests/finds.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
 import { r2, rnd } from '../core/math.js';
@@ -394,6 +394,7 @@ function restart() {
   /* checkpoint: replay the round the team died on */
   setOver(false);
   questReset();
+  findReset();
   for (const id of [...Z.keys()]) removeZombie(id);
   P.forEach(p => {
     p.dead = p.down = false;

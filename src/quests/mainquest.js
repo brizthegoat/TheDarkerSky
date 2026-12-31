@@ -1,7 +1,7 @@
 /* The easter egg through the woods and the front, up to the gate */
 import { strip } from '../render/people/body.js';
-import { JARS } from '../data/extras.js';
-import { jarDone } from './souls.js';
+import { ironDone } from './biggun.js';
+import { lockDone } from './lockin.js';
 import { level, onMains } from '../render/power.js';
 import { beam } from '../render/surface.js';
 import { drawBossBar } from '../ui/overlay.js';
@@ -220,9 +220,11 @@ export function questPrompt(p) {
   if (i >= 0) return quest.lan[i] > 0 ? 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left' : u + 'light the lantern';
   if (ropeNear(p)) return u + 'ring the chapel bell';
   if (genNear(p))
-    return quest.lit && quest.bell
-      ? u + (quest.power ? 'call him out again' : 'light up the lumber yard')
-      : 'The generator is dead cold. ' +
+    return quest.lit && quest.bell && !lockDone()
+      ? 'The generator wants its crank. It lies in the cabin with the green lamp'
+      : quest.lit && quest.bell
+        ? u + (quest.power ? 'call him out again' : 'light up the lumber yard')
+        : 'The generator is dead cold. ' +
           (quest.lit ? 'Something in the chapel has to wake first' : 'Four lanterns and a bell have to wake first');
   if ((i = stoneNear(p)) >= 0) return u + 'take the ' + KEYSTONES[i];
   if (hearthNear(p)) return u + 'search behind the fireplace';
@@ -231,8 +233,8 @@ export function questPrompt(p) {
       ? ''
       : quest.placed
         ? u + 'wake the gate again'
-        : stonesHeld() === 3 && !jarDone(2)
-          ? 'The Stone of Iron is cold. It has to be fed first, at ' + JARS[2].where
+        : stonesHeld() === 3 && !ironDone()
+          ? 'The Stone of Iron is still shut. The big gun at the gun battery would crack it'
           : stonesHeld() === 3
             ? quest.clear
               ? u + 'set the three stones'
@@ -277,7 +279,7 @@ export function useQuest(pi) {
     if (n === 4) {
       quest.lit = 1;
       both('stone', p.x, p.z);
-      tellAll('All four lanterns burn blue, and stay lit' + (quest.bell ? '. The generator in the lumber yard is humming' : ''));
+      tellAll('All four lanterns burn blue, and stay lit' + (quest.bell ? '. A green lamp lights up over a cabin door' : ''));
     } else tellAll(n + ' of 4 lanterns lit. They will not burn for long');
     return;
   }
@@ -286,11 +288,11 @@ export function useQuest(pi) {
     quest.bell = 1;
     both('bell', p.x, p.z);
     setToSpawn(toSpawn + 8);
-    tellAll('The bell rolls over the woods. The dead heard it too' + (quest.lit ? '. The generator in the lumber yard is humming' : ''));
+    tellAll('The bell rolls over the woods. The dead heard it too' + (quest.lit ? '. A green lamp lights up over a cabin door' : ''));
     return;
   }
   if (genNear(p)) {
-    if (!quest.lit || !quest.bell || !quest.built) return;
+    if (!quest.lit || !quest.bell || !quest.built || !lockDone()) return;
     return callOut();
   }
   i = stoneNear(p);
@@ -298,8 +300,8 @@ export function useQuest(pi) {
     quest.st[i] = 2;
     both('stone', p.x, p.z);
     tellAll(
-      i === 1 && !jarDone(2)
-        ? 'You have the Stone of Iron, but it is cold. Feed it on ' + JARS[2].where
+      i === 1 && !ironDone()
+        ? 'You have the Stone of Iron, but it is shut tight. Somebody on the field radio outside the field kitchen may know what cracks it'
         : 'You have the ' + KEYSTONES[i] + '. ' + stonesHeld() + ' of 3',
     );
     return;
@@ -312,7 +314,7 @@ export function useQuest(pi) {
   }
   if (gateNear(p) && !quest.open && quest.wake <= 0) {
     if (!quest.placed) {
-      if (stonesHeld() < 3 || !quest.clear || !jarDone(2)) return;
+      if (stonesHeld() < 3 || !quest.clear || !ironDone()) return;
       quest.placed = 1;
     }
     quest.wake = 0.01;

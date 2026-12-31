@@ -119,7 +119,7 @@ function cart(x, z, ry, name, c, goods) {
 }
 /* one lamp for every ticket, on the board at the ticket office */
 export let punched;
-export const TICKETS = ['The carousel', 'The strongman bell', 'The Screamer', 'Five frights', 'The balloons', 'The derby', 'The ducks'];
+export const TICKETS = ['The organ pipes', 'The strongman bell', 'The Screamer', 'Five frights', 'The balloons', 'The derby', 'The ducks'];
 
 export function buildRides(bulbs, booth, CAR, FER) {
   /* ---- carousel: a ring of rails with a way on and a way off ---- */

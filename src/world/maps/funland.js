@@ -35,6 +35,7 @@ import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
 import { overgrow } from './overgrown.js';
 import { parkTraces } from './traces.js';
+import { buildMine } from './mine.js';
 import { buildPassages } from './passages.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
 
@@ -186,7 +187,7 @@ export function buildFunland() {
       ['Bumper cars', 34, -72],
       ['Shooting stalls', -25, -106],
     ],
-    bounds: [-70, 70, -116, 84],
+    bounds: [-70, 70, -116, 119],
     spawn: [0, 49, 0],
     fog: 0x322d38,
     density: 0.0155,
@@ -676,6 +677,7 @@ export function buildFunland() {
     skin(M.leaf, 9);
     settle();
   });
+  aside(7704, buildMine);
   buildPassages(3);
   endArea();
 }

@@ -918,3 +918,20 @@ body::after {
   font-size: 16px;
   font-weight: 600;
 }
+
+/* somebody on the radio */
+#talk {
+  left: 50%;
+  bottom: 17%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(640px, 80vw);
+  padding: 8px 16px 9px;
+  background: rgba(8, 11, 12, 0.72);
+  border-left: 3px solid var(--ember);
+  font: 500 20px/1.35 Typed, var(--ui);
+}
+#talk b {
+  margin-right: 10px;
+  color: var(--ember);
+}

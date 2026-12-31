@@ -2,11 +2,19 @@
    ask in one place. Each of them keeps its own state in extra.f, and the host decides */
 import { P, extra } from '../core/state.js';
 import { BEARHUNT } from './bears.js';
+import { BIGGUN } from './biggun.js';
+import { BLEEDING } from './bleeding.js';
 import { DIGGING } from './digging.js';
+import { LOCKIN } from './lockin.js';
+import { WALLMARKS } from './marks.js';
+import { MINEWAY } from './mine.js';
+import { ORGANPIPES } from './pipes.js';
 import { PITFALL } from './pit.js';
+import { VALVES } from './valves.js';
+import { VOICE } from './voice.js';
 
 /* key: where its state lives. fresh: that state at the start. near, prompt, use, tick, draw, boot: whatever it needs */
-const ALL = [DIGGING, BEARHUNT, PITFALL];
+const ALL = [LOCKIN, BIGGUN, VALVES, BLEEDING, ORGANPIPES, MINEWAY, DIGGING, PITFALL, WALLMARKS, VOICE, BEARHUNT];
 const at = p => ALL.find(q => q.near && q.near(p));
 export const findNear = p => !!at(p);
 export const findPrompt = p => {

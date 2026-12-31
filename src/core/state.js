@@ -123,7 +123,7 @@ export const newExtra = () => ({
   m: [],
   /* the friend may use the mod menu */
   mo: 0,
-  j: [0, 1, 2, 3].map(() => ({ p: 0, n: 0, m: 0 })),
+  j: [0].map(() => ({ p: 0, n: 0, m: 0 })),
   tr: [0, 1, 2, 3].map(() => ({ t: 0, c: 0, by: 0 })),
 });
 export let extra = newExtra();

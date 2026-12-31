@@ -1,6 +1,6 @@
 /* Lamps near you, sky, falling ash, fog and moonlight */
 import { THREE } from '../core/lib.js';
-import { AREAS, area, baseFog, haze, setWorldT, worldT, hasMod } from '../core/state.js';
+import { AREAS, Z, area, baseFog, extra, haze, setWorldT, toSpawn, worldT, hasMod } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { canvasTex } from './textures.js';
 import { hemi, moon, scene } from './renderer.js';
@@ -32,6 +32,21 @@ function underRoof(a, d) {
   hemi.intensity = a.hemi[2] + (DIM.hemi - a.hemi[2]) * d;
   moon.intensity = a.sun[1] * (1 - d);
   ash.visible = !!a.ash && d < 0.4;
+}
+/* the gas mask soldiers bring their own weather: for their round alone the fog is thicker and darker */
+let smoke = 0;
+const SOOT = new THREE.Color(0x0a0b0a);
+function smokeRound(a, at, dt) {
+  const under = (area === 1 && at.z > DEEP) || (area === 3 && at.z > 92),
+    want = extra.sp && !under && (toSpawn > 0 || Z.size > 0) ? 1 : 0;
+  if (!want && !smoke) return;
+  smoke = want > smoke ? Math.min(1, smoke + dt / 5) : Math.max(0, smoke - dt / 6);
+  if (under) return;
+  scene.fog.density *= 1 + smoke * 0.75;
+  scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.55);
+  scene.background.copy(scene.fog.color);
+  hemi.intensity = a.hemi[2] * (1 - smoke * 0.3);
+  moon.intensity = a.sun[1] * (1 - smoke * 0.45);
 }
 /* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
 export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);
@@ -75,13 +90,15 @@ export function ambience(dt, at) {
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
   underRoof(a, passDepth(at));
+  smokeRound(a, at, dt);
   poolT -= dt;
   if (poolT <= 0) {
     poolT = 0.2;
     for (const c of a.chunks)
       c.visible =
         Math.hypot(c.userData.cx - at.x, c.userData.cz - at.z) - c.userData.cr < GFX.view &&
-        (area !== 1 || c.userData.cz > 76 === at.z > DEEP);
+        (area !== 1 || c.userData.cz > 76 === at.z > DEEP) &&
+        (area !== 3 || at.z < 92 || c.userData.cz > 84);
     const near = a.lamps
       .map(l => [l, Math.hypot(l.x - at.x, l.z - at.z) - l.range * 0.6])
       .filter(q => q[1] < 34)

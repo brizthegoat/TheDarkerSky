@@ -18,6 +18,7 @@ export function melee() {
   mv.strikes = (mv.strikes || 0) + 1;
   fx.reload = 0;
   S.swing();
+  emit('melee:swing');
   if (!blade) push('viewZ', -0.5);
   const fx_ = -Math.sin(p.yaw),
     fz = -Math.cos(p.yaw);

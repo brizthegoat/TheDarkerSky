@@ -17,7 +17,6 @@ import {
   setToSpawn,
   extra,
   hasMod,
-  haze,
   me,
   quest,
   forCrew,
@@ -29,6 +28,7 @@ import { send, sendTo } from '../net/send.js';
 import { dirt, spray } from '../render/effects.js';
 import { GUNS } from '../data/guns.js';
 import { takeGun } from '../player/inventory.js';
+import { lockedIn } from '../quests/lockin.js';
 import { hillAt } from '../world/hills.js';
 import { pathAt } from '../world/pathfinding.js';
 import { addZombie } from './zombies.js';
@@ -60,7 +60,6 @@ export function startRound(n) {
   if (extra.sp) {
     setBrutes(0);
     setToSpawn(Math.round((6 + n * 0.7) * forCrew(0.55)));
-    haze.on = 60;
     tellAll('The air turns gray. They come with the smoke');
     both('stone', 0, 0);
   }
@@ -79,11 +78,14 @@ export function startRound(n) {
 function liveSpots(alive) {
   const a = AREAS[area],
     s = [],
+    only = lockedIn(),
     seen = (x, z) => alive.every(p => Math.hypot(p.x - x, p.z - z) > 6);
   a.entries.forEach((e, i) => {
+    if (only && !only(e)) return;
     const d = pathAt(e.x + e.nx * 0.95, e.z + e.nz * 0.95);
     if (d >= 0) s.push({ how: e.look === 'rubble' ? 'hole' : 'window', e, i, d: d * 0.85 });
   });
+  if (only) return s;
   for (const [x, z] of a.spawns) {
     const d = pathAt(x, z);
     if (d >= 0 && seen(x, z)) s.push({ how: 'ground', x, z, d: d + 6 });

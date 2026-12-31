@@ -38,12 +38,8 @@ export const ELEMENTS = [
 export const ELCHANCE = 0.26;
 export const ELWAIT = 1.8;
 
-/* pedestals that drink souls. rule: any kill counts, only headshots count, or it leaks when nobody is near.
-   need is for one player, two need more */
+/* the pedestal that drinks souls. It leaks when nobody is near. need is for one player, more need more */
 export const JARS = [
-  { area: 2, at: [6, 4], need: 12, rule: 'any', what: 'jar of sap', where: 'the pedestal at the crossroads in the woods', color: 0x3f9a0c },
-  { area: 1, at: [36, 20], need: 10, rule: 'head', what: 'pressure valve', where: 'the pedestal in the tank works', color: 0xd8480a },
-  { area: 1, at: [-38, 17], need: 18, rule: 'any', what: 'Stone of Iron', where: 'the pedestal in the ruined chapel', color: 0x0a78d8 },
   { area: 3, at: [14, 22], need: 24, rule: 'leak', what: 'heart of the organ', where: 'the pedestal beside the carousel', color: 0xc80c34 },
 ];
 export const JARR = 10;

@@ -7,6 +7,8 @@ const EVENTS = {
   'hit:landed': [] /* (head) your shot or knife hit a zombie */,
   'bodies:ready': [] /* () every body, cloth and face has been painted */,
   'pie:face': [] /* () a pie landed on you */,
+  voice: [] /* (who, words) somebody talks: a line at the bottom of the screen */,
+  'melee:swing': [] /* () you swing a knife or the butt of a gun, whether it hits or not */,
   song: [] /* (link) the three bears were found. No link: the built-in tune */,
   'host:gone': [] /* (again) friend: the host ended the game, or starts it over */,
   'host:seat': [] /* (place) friend: which of the four you are. 0: the game is full */,

@@ -6,6 +6,7 @@ import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
 import { showPing } from '../player/ping.js';
 import { digs } from '../quests/digging.js';
+import { pipeHit } from '../quests/pipes.js';
 import { useFind } from '../quests/finds.js';
 import { soulFly, useJar } from '../quests/souls.js';
 import { useSnare } from '../quests/traps.js';
@@ -179,7 +180,7 @@ export function hostMessage(d, pi = 1) {
     if (roll.by !== pi) return;
     roll.gun = null;
     send({ t: 'took' }, pi);
-  } else if (d.t === 'find') useFind(pi);
+  } else if (d.t === 'find') Number.isInteger(d.a) ? pipeHit(d.a, pi) : useFind(pi);
   else if (d.t === 'bump') bump(pi, d.id, d.kind);
   else if (d.t === 'fall') {
     if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));
@@ -234,7 +235,8 @@ export function guestMessage(d) {
         'steam',
         'valve',
         'cannon',
-        'note',
+        'radio',
+        'wood',
       ].includes(d.k) &&
       /* no place given, or the middle of the map: it is for everybody, wherever they are */
       (d.x || d.z ? S[d.k](+d.x || 0, +d.z || 0) : S[d.k](my().x + 1, my().z + 1))

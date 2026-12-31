@@ -1,6 +1,6 @@
 /* Two shovels on every map, and small patches of loose earth. One shovel is enough for the whole game */
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { press } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, me, mv, my, newId, round, third } from '../core/state.js';
 import { DIGNOW, DIGODDS, DIGS, DIGTIME, SHOVELS } from '../data/finds.js';
@@ -72,7 +72,7 @@ export const DIGGING = {
   fresh: () => ({ on: DIGS.map(l => shuffled(l.length).slice(0, DIGNOW)), sv: SHOVELS.map(l => shuffled(l.length).slice(0, 2)), r: 0 }),
   near: p => p.pose !== 4 && (shovelNear(p) || patchNear(p) !== undefined),
   prompt(p) {
-    const u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+    const u = press();
     if (shovelNear(p)) return u + 'take the shovel';
     return p.spade ? (mv.digT > 0 ? '' : u + 'dig') : 'Loose earth. You need a shovel. There are two on every map';
   },

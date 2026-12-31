@@ -1,6 +1,6 @@
 /* Shield and Nutcase parts and benches */
-import { JARS } from '../data/extras.js';
-import { jarDone } from './souls.js';
+import { BLEEDING } from './bleeding.js';
+import { VALVES } from './valves.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
@@ -102,7 +102,7 @@ export const BUILDS = [
       },
       {
         n: 'pressure valve',
-        soul: 1,
+        needs: VALVES,
         /* behind the vault door: Station Nine hands it out, see station9.js */
         vault: true,
         s: [[71.4, 122.55, 0.62]],
@@ -133,7 +133,7 @@ export const BUILDS = [
       },
       {
         n: 'jar of sap',
-        soul: 0,
+        needs: BLEEDING,
         s: [
           [76.1, -24.7],
           [41.4, -24.9],
@@ -190,11 +190,11 @@ export const buildNear = p => {
   }
   return null;
 };
-/* a part with a soul number is only half of it: it has to be filled at its pedestal first. 2 is carried and empty */
+/* a part that needs something is only half of it: 2 is carried, but not ready yet */
 const missB = i =>
   BUILDS[i].parts
     .filter((q, k) => builds[i].g[k] !== 1)
-    .map(q => q.n + (builds[i].g[BUILDS[i].parts.indexOf(q)] === 2 ? ' (fill it at ' + JARS[q.soul].where + ')' : ''));
+    .map(q => q.n + (builds[i].g[BUILDS[i].parts.indexOf(q)] === 2 ? ' (' + q.needs.short + ')' : ''));
 export function buildPrompt(p) {
   const { i, k } = buildNear(p),
     b = BUILDS[i],
@@ -217,11 +217,11 @@ export function takePart(pi, i, k) {
   const p = P[pi],
     b = BUILDS[i],
     s = builds[i];
-  const soul = b.parts[k].soul;
-  s.g[k] = soul === undefined || jarDone(soul) ? 1 : 2;
+  const needs = b.parts[k].needs;
+  s.g[k] = !needs || needs.done() ? 1 : 2;
   gain(p, 150);
   both('scrap', p.x, p.z);
-  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
+  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + needs.told);
   const l = missB(i).length;
   tellAll(
     'You found the ' +

@@ -13,16 +13,16 @@ const FILES = {
   '.': 'main',
   'audio': 'effects engine gunfire organ sounds start tune voices',
   'core': 'config dom events hold input lib loop math rng state version',
-  'data': 'finds solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'data': 'finds story solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
   'economy': 'rules box perks points powerups wallguns workshop bank',
   'net': 'connection messages send regulars smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
-  'quests': 'bears digging finds pit keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
+  'quests': 'bears biggun bleeding digging finds lockin marks mine pipes pit valves voice keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
   'render': 'perkart contact effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
   'render/people': 'dead animate body motion person',
   'ui': 'compass perklist gunart hud leaderboard map mates menus modmenu overlay layout scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys hills',
-  'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit pit ruin woods-places',
+  'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
@@ -56,6 +56,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div class="a" id="powers"></div>
 <div class="a" id="draft" hidden><div class="lettertop">ORDER TO REPORT</div><p>You have been selected for service. A truck is waiting at the end of your street. It leaves tonight.</p><div class="draftrow"><i id="drafta"></i><b>Hold <span id="dka"></span>: accept the draft</b> <em id="draftva"></em><br><span>Go straight to the war woods with a free gun and one perk.</span></div><div class="draftrow"><i id="draftb"></i><b>Hold <span id="dkb"></span>: dodge the draft</b> <em id="draftvb"></em><br><span>Stay home, find five parts and hidden guns, and build your own way there.</span></div><p id="draftnote"></p></div>
 <div class="a" id="msg"></div>
+<div class="a" id="talk" role="status" hidden></div>
 <div class="a" id="hurt"></div>
 </div>
 <div class="a" id="pie" style="inset:0;opacity:0;background:radial-gradient(circle at 30% 30%,#fff3e2 0 16%,transparent 24%),radial-gradient(circle at 72% 26%,#ffe0ee 0 13%,transparent 21%),radial-gradient(circle at 54% 64%,#fff6ea 0 24%,transparent 33%),radial-gradient(circle at 16% 76%,#ffd6ea 0 12%,transparent 19%),radial-gradient(circle at 86% 78%,#fff3e2 0 14%,transparent 22%)"></div>

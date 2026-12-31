@@ -85,6 +85,16 @@ export function drawBossBar(wakeTime) {
   $('bosshp').style.background = boss || show ? '#b5301f' : '#4fa6c6';
 }
 export function bootOverlay() {
+  /* a line somebody says: who, then the words, at the bottom until there was time to read it */
+  let quietAt = 0;
+  on('voice', (who, words) => {
+    $('talk').hidden = false;
+    $('talk').innerHTML = '<b></b><span></span>';
+    $('talk').firstChild.textContent = who;
+    $('talk').lastChild.textContent = words;
+    clearTimeout(quietAt);
+    quietAt = setTimeout(() => ($('talk').hidden = true), 2200 + words.length * 62);
+  });
   on('message', (text, ms) => {
     const e = $('msg');
     e.textContent = text;

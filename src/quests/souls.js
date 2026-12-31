@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
-import { AREAS, P, area, builds, extra, fun, quest, worldT, forCrew } from '../core/state.js';
+import { AREAS, P, area, extra, fun, worldT, forCrew } from '../core/state.js';
 import { JARR, JARS } from '../data/extras.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
@@ -14,14 +14,7 @@ import { buildGrid } from '../world/pathfinding.js';
 import { haloMat, mistTex } from '../world/props.js';
 
 /* do you carry the thing that goes on pedestal i? */
-const carried = i =>
-  i === 0
-    ? !!builds && builds[3].g[2] === 2
-    : i === 1
-      ? !!builds && builds[2].g[2] === 2
-      : i === 2
-        ? quest.st[1] === 2
-        : fun.t.every(Boolean);
+const carried = () => fun.t.every(Boolean);
 export const jarDone = i => extra.j[i].p === 3;
 export const jarNear = p => JARS.findIndex((j, i) => j.area === area && extra.j[i].p < 3 && Math.hypot(p.x - j.at[0], p.z - j.at[1]) < 2.1);
 const rule = j => (j.rule === 'head' ? 'Only headshots feed it' : j.rule === 'leak' ? 'It leaks when nobody stays close' : 'Kill near it');
@@ -32,11 +25,11 @@ export function jarPrompt(p) {
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (s.p === 2) return u + 'take the ' + j.what;
   if (s.p === 1) return rule(j);
-  return carried(i) ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
+  return carried() ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
 }
 /* for the line on screen: what is left to do here, or nothing */
 export function jarGoal() {
-  const i = JARS.findIndex((j, i) => j.area === area && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried(i))));
+  const i = JARS.findIndex((j, i) => j.area === area && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried())));
   if (i < 0) return '';
   const j = JARS[i],
     s = extra.j[i];
@@ -52,7 +45,7 @@ export function useJar(pi) {
   if (i < 0 || p.down || p.dead) return;
   const j = JARS[i],
     s = extra.j[i];
-  if (s.p === 0 && carried(i)) {
+  if (s.p === 0 && carried()) {
     s.p = 1;
     s.n = 0;
     s.m = Math.round(j.need * forCrew(0.4));
@@ -60,19 +53,9 @@ export function useJar(pi) {
     tellAll('It wants ' + s.m + ' souls. ' + rule(j));
   } else if (s.p === 2) {
     s.p = 3;
-    if (i === 0) builds[3].g[2] = 1;
-    if (i === 1) builds[2].g[2] = 1;
     gain(p, 1000);
     both('stone', p.x, p.z);
-    tellAll(
-      'You have the ' +
-        j.what +
-        (i === 3
-          ? '. The drum in the big top is beating'
-          : i === 0
-            ? ', and it is alive. With the yew limb and the cable it makes the Thornwood Bow, at the bench by the ranger station'
-            : ', and it is alive'),
-    );
+    tellAll('You have the ' + j.what + '. The drum in the big top is beating');
   }
 }
 /* host: a zombie died at x, z */
@@ -230,23 +213,9 @@ export function bootSouls() {
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.09;
     const item = new THREE.Group();
-    if (i === 0) {
-      cyl(0.13, 0.13, 0.3, M.glass, 0, 0, 0, item, 18);
-      cyl(0.11, 0.11, 0.2, tint(M.orange, 0xc8781c), 0, -0.03, 0, item, 18);
-      cyl(0.14, 0.14, 0.04, M.rust, 0, 0.17, 0, item, 18);
-    } else if (i === 1) {
-      put(new THREE.TorusGeometry(0.18, 0.028, 8, 24), M.red, 0, 0, 0, item).rotation.x = Math.PI / 2;
-      for (const a of [0, 1.05, 2.1]) box(0.34, 0.025, 0.025, M.red, 0, 0, 0, item).rotation.y = a;
-      cyl(0.07, 0.09, 0.26, M.rust, 0, -0.13, 0, item, 14);
-    } else if (i === 2) {
-      const o = put(new THREE.OctahedronGeometry(0.2, 0), M.stone, 0, 0, 0, item);
-      o.scale.y = 1.35;
-      box(0.05, 0.2, 0.3, glow, 0, 0, 0, item);
-    } else {
-      soft(0.26, 0.28, 0.2, tint(M.rust, 0xc08a4a), 0, 0, 0, item, 0.09);
-      for (const s of [-1, 1]) cyl(0.035, 0.045, 0.18, M.rust, s * 0.07, 0.2, 0, item, 12);
-      box(0.12, 0.03, 0.22, glow, 0, 0, 0, item);
-    }
+    soft(0.26, 0.28, 0.2, tint(M.rust, 0xc08a4a), 0, 0, 0, item, 0.09);
+    for (const s of [-1, 1]) cyl(0.035, 0.045, 0.18, M.rust, s * 0.07, 0.2, 0, item, 12);
+    box(0.12, 0.03, 0.22, glow, 0, 0, 0, item);
     const halo = new THREE.Sprite(haloMat(j.color).clone());
     halo.position.y = 1.35;
     live.add(pool, ring, item, halo);

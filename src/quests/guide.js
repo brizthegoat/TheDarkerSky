@@ -1,6 +1,11 @@
 /* What to do now, and the guide in the menu */
 import { jarDone, jarGoal } from './souls.js';
-import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { LOCKTIME, TREETIME } from '../data/finds.js';
+import { ironDone, ironGoal } from './biggun.js';
+import { findGoal } from './finds.js';
+import { lockDone } from './lockin.js';
+import { markNames, marksFound } from './marks.js';
 import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
 import { HIDEOUT } from './hideout.js';
@@ -11,8 +16,10 @@ import { fusesGot } from './station9.js';
 /* ---------- what to do now ---------- */
 export function goalText(p) {
   if (!draft) return '';
-  const jar = quest.boss !== 1 && fun.s !== 1 && jarGoal();
-  if (jar) return jar;
+  if (quest.boss !== 1 && fun.s !== 1) {
+    const t = jarGoal() || findGoal();
+    if (t) return t;
+  }
   if (area === 0) {
     if (quest.st[2] === 1) return 'Pick up the stone by the fireplace';
     if (hearthNear(p) || (quest.st[1] === 2 && !quest.st[2])) return 'Search behind the fireplace in your living room';
@@ -54,7 +61,7 @@ export function goalText(p) {
   if (quest.st[1] === 1) return 'Pick up the stone by the chapel bell';
   if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
   if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
-  if (!jarDone(2)) return 'Take the Stone of Iron to the pedestal in the ruined chapel';
+  if (!ironDone()) return ironGoal();
   if (!quest.clear && builds && !builds[2].d && !builds[2].g[2] && builds[2].g[0] && builds[2].g[1])
     return deep.p
       ? 'Take the pressure valve from the vault in the armory of Station Nine'
@@ -120,8 +127,15 @@ export function guideSteps() {
       !!quest.bell,
     ],
     [
+      'The lock-in: one night in a cabin',
+      'A green lamp lights up over a cabin north west of the drop point. The crank for the generator lies on the table in there. Board up the windows first, get everybody inside, then take it: the door slams shut, and the only way in for them is through the windows. Hold out for ' +
+        LOCKTIME +
+        ' seconds, until it gets light.',
+      lockDone(),
+    ],
+    [
       'Light up the lumber yard',
-      'With the lanterns lit and the bell rung, the big green generator next to the mill will start. The floodlights wake him up.',
+      'With the lanterns lit, the bell rung and the crank in hand, the big green generator next to the mill will start. The floodlights wake him up.',
       !!quest.power,
     ],
     [
@@ -131,7 +145,9 @@ export function guideSteps() {
     ],
     [
       'Side job: build the Thornwood Bow',
-      'Three parts for the bench by the ranger station: a yew limb (farm), a steel cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: set it down on the pedestal at the crossroads, kill near it until it is full and take it back. Then build the bow at the bench. The first one is free.',
+      'Three parts for the bench by the ranger station: a yew limb (farm), a steel cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is empty: three trees in the south of the woods bleed. Cut all three with the knife or the use key, within ' +
+        TREETIME +
+        ' seconds of the first cut. Then build the bow at the bench. The first one is free.',
       !!(builds && builds[3].d),
     ],
     [
@@ -150,9 +166,9 @@ export function guideSteps() {
       quest.st[1] === 2,
     ],
     [
-      'Feed the Stone of Iron',
-      'The stone is cold. Set it on the pedestal in the same chapel and kill inside the ring: every soul flies into the bowl. When the bowl is full, take the stone back.',
-      jarDone(2),
+      'Crack the Stone of Iron with the big gun',
+      "It is shut tight. Listen to the field radio outside the field kitchen in no man's land: it reads out three numbers. Find a shell in the tank works. At the gun battery in the west, turn the three wheels to those numbers and fire the stone from the breech. It lands on the dig and breaks open: pick it up there. Wrong numbers cost you the shell, and there is another one beside the gun.",
+      ironDone(),
       '',
     ],
     [
@@ -168,7 +184,7 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      'Three parts around the front: a brass horn (the bench in the tank works, or the altar of the ruined chapel), a bellows (the bar of the inn in the village, or the field kitchen) and a pressure valve (the vault of Station Nine). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.',
+      'Three parts around the front: a brass horn (the bench in the tank works, or the altar of the ruined chapel), a bellows (the bar of the inn in the village, or the field kitchen) and a pressure valve (the vault of Station Nine). The valve is jammed: turn the three steam wheels in the tank works in the order on the note on the wall there. A wrong one brings a crowd. The bench is in camp. The first one is free for everybody.',
       !!(builds && builds[2] && builds[2].d),
       builds && builds[2] && !builds[2].d ? builds[2].g.filter(q => q === 1).length + ' of 3' : '',
     ],
@@ -187,14 +203,14 @@ export function guideSteps() {
     ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
       'Earn the seven tickets',
-      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Set off all five frights in the House of Sorrows, one is upstairs: the ticket falls out where the last one was hiding. Each one you knife pays 1,000 points. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
+      'The ticket office at the north end of the midway shows what is left. Wind up the organ wagon near the main gate: it plays colored notes, then you shoot the pipes in the same order, three times and one note longer every time. Ride the Screamer: it stops once with a ticket in reach. Ring the strongman bell. Set off all five frights in the House of Sorrows, one is upstairs: the ticket falls out where the last one was hiding. Each one you knife pays 1,000 points. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],
     [
       'Wake the heart of the organ',
       'With all seven tickets, go to the pedestal beside the carousel and set the brass heart down. Fill it with souls. It leaks when nobody stays close, so hold the spot.',
-      jarDone(3),
+      jarDone(0),
       '',
     ],
     [
@@ -207,6 +223,32 @@ export function guideSteps() {
       'With the heart beating, step up to the drum in the ring of the big top. The tent closes until it is over and the round waits outside. Five acts, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
       fun.s === 2,
     ],
-    ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],
+    [
+      'Down the stairs',
+      'With Mister Grin gone, the ring in the big top opens. The stairs lead down to a mine station.',
+      extra.f.mine.in === 1,
+    ],
+    [
+      'The four marks',
+      'One mark is scratched into a wall on every map, and only your flashlight brings it out. Press use to remember it. Known so far: ' +
+        markNames().join(', ') +
+        '.',
+      marksFound() === 4,
+      marksFound() + ' of 4',
+    ],
+    ['Open the round door', 'Turn its four plates to the marks. Behind it runs the line to the town.', extra.f.mine.d === 1],
+    ['TO BE CONTINUED', 'Perdition, the first town he ever took. The next map is not built yet.', 0],
+    ['LITTLE THINGS', 'Not part of the story, on every map.', 0],
+    [
+      'Dig',
+      'Two shovels stand around on every map, in different places every game. One is enough for good. Then dig up the patches of loose earth: points, ammo, power ups, guns, and sometimes somebody.',
+      false,
+    ],
+    [
+      'Three bears',
+      'Three small bears with red eyes sit on every map, and they hum when you are close. Press use on all three and there is music. You can set your own song in Settings, Sound.',
+      false,
+    ],
+    ['A soft spot in the mud', "Rotten boards in no man's land, near the way to the chapel. Step on them.", !!extra.f.pit.o],
   ];
 }

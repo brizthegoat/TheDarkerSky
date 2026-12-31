@@ -68,7 +68,7 @@ export function rideTick(p, dt) {
   }
   p.rd = [r.k, r.s, Math.round((r.far || 0) * 1e4) / 1e4];
   if (r.k < 6) sit(p, r, worldT);
-  if (stop && (r.k === 0 || r.k === 2) && !fun.t[r.k]) {
+  if (stop && r.k === 2 && !fun.t[r.k]) {
     if (!r.told) {
       r.told = true;
       msg('A ticket. Press ' + keyName(cfg.key.use) + ' to grab it', 5000);

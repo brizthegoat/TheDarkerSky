@@ -324,6 +324,34 @@ export function bootSounds() {
       N(0.3, 0.35, 0.3, 'lowpass', 1500, 300, 0.8, to);
     }),
     /* old stone taking a blow, with something electric behind it */
+    /* an old set warming up: a click, hiss, and a whistle that slides */
+    radio: quiet((x, z) => {
+      const to = from(x, z, 12);
+      clack(0, 0.5, 1.4, to);
+      N(0.05, 1.3, 0.3, 'bandpass', 2400, 1700, 1.4, to, 0.05);
+      N(0.3, 0.5, 0.2, 'bandpass', 900, 3200, 14, to, 0.1);
+      N(1.2, 0.4, 0.25, 'bandpass', 3000, 1500, 2, to, 0.05);
+    }),
+    pipe: quiet((x, z, i) => {
+      const to = from(x, z, 26),
+        t = ac.currentTime,
+        f = [262, 330, 392, 523][i] || 262;
+      for (const [q, v] of [
+        [1, 0.3],
+        [2.003, 0.15],
+        [3.01, 0.07],
+      ]) {
+        const o = ac.createOscillator(),
+          g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.value = f * q;
+        env(g, t, v, 0.03, 0.5);
+        o.connect(g);
+        g.connect(to);
+        o.start(t);
+        o.stop(t + 0.6);
+      }
+    }),
     dig: quiet((x, z) => {
       const to = from(x, z, 9);
       N(0, 0.1, 0.55, 'bandpass', 2600, 900, 1.2, to);

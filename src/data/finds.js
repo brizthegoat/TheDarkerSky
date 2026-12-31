@@ -31,7 +31,6 @@ export const DIGS = [
   [
     [30.5, -21.3],
     [-84.1, 29.7],
-    [1.1, -41.5],
     [-9.9, -7.4],
     [95.5, -36.3],
     [-88.2, -25.7],
@@ -65,14 +64,11 @@ export const DIGS = [
     [22.9, -18.3],
     [73.1, -18.3],
     [-4.4, -19.2],
-    [10.8, 34.5],
     [71.9, 9.6],
     [-47.6, 19.2],
     [-71.6, -16.7],
     [-30.6, -31.5],
-    [34.4, 16],
     [90.3, 15.4],
-    [-10.7, 14.4],
     [45.7, 3.9],
     [59.8, 3.7],
     [78.7, -38.9],
@@ -84,7 +80,6 @@ export const DIGS = [
     [-15.7, -44.1],
   ],
   [
-    [8.1, 30.2],
     [9.2, -95],
     [61.6, -47.1],
     [-39.4, -6.7],
@@ -170,3 +165,82 @@ export const BEARS = [
 export const PIT = { at: [-22, -3.4], r: 0.95, land: [-58, 96, -1.57], chest: [-62.6, 94.2], till: [-56, 92.9] };
 export const PITGUNS = ['ray', 'widow', 'frost', 'cinder', 'triad', 'hammer', 'heavy'];
 export const PITPAY = 1500;
+
+/* ---------- easter egg steps ---------- */
+/* the war woods: three trees that bleed, and the seconds you have between the first cut and the last */
+export const TREES = [
+  [-10.7, 14.4],
+  [10.8, 34.5],
+  [34.4, 16],
+];
+export const TREETIME = 26;
+/* the cabin that locks itself: inside walls, the middle of the door, the table with the crank */
+export const CABIN = { box: [-49.4, -42.6, 0.3, 5.7], door: [-42.3, 3], crank: [-46, 5] };
+export const LOCKTIME = 60;
+/* the front, the big gun: the field radio, where the shell lies (first in the tank works, then beside the gun), the three
+   wheels, the breech, and where the stone comes down */
+export const GUN = {
+  radio: [-15.5, -15.1],
+  shells: [
+    [31.4, 22.8],
+    [-84, -41],
+  ],
+  wheels: [
+    [-81.8, -40.8],
+    [-79, -40.4],
+    [-76.2, -40.8],
+  ],
+  breech: [-79, -43],
+  lands: [1.1, -41.5],
+};
+/* the tank works: three steam wheels and the note that says in which order */
+export const STEAM = {
+  wheels: [
+    [34, 22.9],
+    [47, 17.8],
+    [47, 8.6],
+  ],
+  note: [28.9, 17.4],
+};
+export const STEAMCOLORS = [
+  ['red', 0xff3020],
+  ['blue', 0x40a0ff],
+  ['green', 0x50e060],
+];
+/* Funland: the organ wagon, which way it looks, and how many notes each time */
+export const PIPES = { at: [7.5, 27], ry: 0, long: [3, 4, 5] };
+export const PIPECOLORS = [0xff4030, 0xffc030, 0x50d860, 0x50a0ff];
+/* a mark on every map, on one of three walls. Only a flashlight shows it */
+export const MARKS = [
+  [
+    [-16.4, -12],
+    [9.6, 6],
+    [17, 43.6],
+  ],
+  [
+    [-47.4, 9.4],
+    [96, -41.4],
+    [-107, 12.4],
+  ],
+  [
+    [-41.6, 1.2],
+    [-76, -23.3],
+    [74.9, 15.6],
+  ],
+  [
+    [32.4, 24],
+    [-26.4, -30],
+    [12, -55.6],
+  ],
+];
+export const GLYPHS = ['an eye', 'a key', 'a hook', 'a sun', 'a tooth', 'a bell'];
+/* under the big top: where the ring opens, where the stairs come out below, the round door, the cart and the way back up */
+export const MINE = {
+  hole: [-42, 23.5],
+  r: 1.5,
+  lands: [-59, 107, -1.57],
+  up: [-61.4, 107],
+  back: [-39.6, 23.5, 1.57],
+  door: [-32, 107],
+  cart: [-46.5, 107],
+};

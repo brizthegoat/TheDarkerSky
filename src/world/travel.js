@@ -27,6 +27,7 @@ import {
 import { say } from '../net/tell.js';
 import { enlist } from '../quests/draft.js';
 import { goalText } from '../quests/guide.js';
+import { findReset } from '../quests/finds.js';
 import { questReset } from '../quests/mainquest.js';
 import { arrivalSpot, enterArea, slip, standAt } from './arrive.js';
 import { PASSES, deepIn, farIn, inPass, other } from './maps/passages.js';
@@ -49,6 +50,7 @@ export function arrive(n) {
   setTrip(0);
   setDrops([]);
   questReset();
+  findReset();
   if (n !== 0) goalText.away = true;
   setToSpawn(toSpawn + Z.size);
   for (const id of [...Z.keys()]) dropZombie(id);
@@ -103,6 +105,7 @@ function walkOver(q, n) {
   if (!slip(n)) return;
   setDrops([]);
   questReset();
+  findReset();
   goalText.away = true;
   setToSpawn(toSpawn + follows - Z.size);
   for (const t of thrown) t.fuse = 0;
