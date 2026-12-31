@@ -1,4 +1,5 @@
 /* Controls and game settings screens */
+import { showTimer } from './stopwatch.js';
 import { bootTune, newDifficulty } from './tune.js';
 import { MODGROUPS, MODIFIERS, TOGETHER } from '../data/extras.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
@@ -68,6 +69,8 @@ function drawSettings() {
   $('tapaim').checked = cfg.tapAim;
   $('taprun').checked = cfg.tapRun;
   $('fpson').checked = cfg.fps;
+  $('timeron').checked = cfg.timer;
+  showTimer(cfg.timer);
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
@@ -259,6 +262,7 @@ export function bootSettings() {
     });
   live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
   live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
+  live('timeron', showTimer);
   live('fpson', v => {
     cfg.fps = v;
     $('fps').hidden = !v;

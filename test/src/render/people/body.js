@@ -183,8 +183,7 @@ function buildBody(kind, shape = -1) {
     const bodyN = groups[0][1],
       skin = [],
       all = [];
-    for (let i = 0; i < bodyN; i += 3)
-      if (![0, 1, 2].every(k => gear.hidden.has(idx[i + k]))) skin.push(idx[i], idx[i + 1], idx[i + 2]);
+    for (let i = 0; i < bodyN; i += 3) if (![0, 1, 2].every(k => gear.hidden.has(idx[i + k]))) skin.push(idx[i], idx[i + 1], idx[i + 2]);
     all.push(...skin, ...lists[0], ...idx.slice(bodyN, headEnd), ...lists[1], ...lists[2]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

@@ -1,4 +1,5 @@
 /* The host's step: rounds, chasing, hitting, reviving */
+import { gravesTick, leaveGrave } from '../economy/graves.js';
 import { RULES, share, maxHp } from '../economy/rules.js';
 import { findReset, findTick } from '../quests/finds.js';
 import { jarTick } from '../quests/souls.js';
@@ -45,6 +46,7 @@ import { BEER } from '../data/perks.js';
 import { BRUTE, CRAWLER, KEEPER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { dropsTick } from '../economy/powerups.js';
+import { lost } from '../player/players.js';
 import { lures } from '../player/throwables.js';
 import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
@@ -123,6 +125,7 @@ export function hostStep(dt) {
     return;
   }
   dropsTick(dt);
+  gravesTick(dt);
   kegTick(dt);
   passTick();
   for (const e of AREAS[area].entries) e.climb -= dt;
@@ -357,6 +360,7 @@ export function hostStep(dt) {
         if (p.bleed <= 0) {
           p.down = false;
           p.dead = true;
+          lost(p);
         }
       }
     }
@@ -435,7 +439,9 @@ function restart() {
   questReset();
   findReset();
   for (const id of [...Z.keys()]) removeZombie(id);
-  P.forEach(p => {
+  setDrops([]);
+  P.forEach((p, i) => {
+    if (p.on && p.down) leaveGrave(i);
     p.dead = p.down = false;
     p.selfUp = 0;
     p.hp = maxHp(p);
@@ -443,7 +449,6 @@ function restart() {
     p.respawn = true;
     p.points = Math.max(p.points, 500);
   });
-  setDrops([]);
   for (const k in pw) pw[k] = 0;
   setBetween(4);
   setToSpawn(0);

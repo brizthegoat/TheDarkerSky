@@ -74,7 +74,11 @@ export const DIGGING = {
   prompt(p) {
     const u = pressTo();
     if (shovelNear(p)) return u + 'take the shovel';
-    return p.spade ? (mv.digT > 0 ? '' : u + 'dig') : clue('Loose earth. You would need a shovel', 'Loose earth. You need a shovel. There are two on every map');
+    return p.spade
+      ? mv.digT > 0
+        ? ''
+        : u + 'dig'
+      : clue('Loose earth. You would need a shovel', 'Loose earth. You need a shovel. There are two on every map');
   },
   use(p, pi) {
     if (shovelNear(p)) {

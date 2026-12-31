@@ -1,4 +1,6 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
+import { FURNITURE } from '../render/woods.js';
+import { olivePaint } from './paint.js';
 import { model } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
@@ -427,17 +429,34 @@ export const barrel = (x, z, m, lit) => {
   if (lit) fire(x, 0.85, z, 0.9, 1.5);
 };
 export const crate = (x, z, s, m, y) => {
-  const b = m || M.wood,
-    h = s || 1,
-    g = group(x, z, (sr() - 0.5) * 0.3, y);
-  const real = b === M.wood && model('wooden_crate_01', h, h, h, 0, 0, 0, Math.round(x + z) % 2 ? 0 : Math.PI / 2, g);
-  if (!real) box(h * 0.94, h * 0.94, h * 0.94, b, 0, h / 2, 0, g);
-  for (const a of real ? [] : [-1, 1])
-    for (const c of [-1, 1]) {
-      box(h * 0.1, h, h * 0.1, M.dark, a * h * 0.46, h / 2, c * h * 0.46, g);
-      box(h, h * 0.1, h * 0.1, M.dark, 0, h / 2 + a * h * 0.45, c * h * 0.46, g);
-      box(h * 0.1, h * 0.1, h, M.dark, a * h * 0.46, h / 2 + c * h * 0.45, 0, g);
+  const h = s || 1,
+    g = group(x, z, (sr() - 0.5) * 0.3, y),
+    /* army boxes are painted, the others are bare wood, not always the same one */
+    b = !m || m === M.wood ? FURNITURE[[0, 3, 1][Math.abs(Math.round(x * 3 + z)) % 3]] : m === M.army ? olivePaint() : m,
+    e = h * 0.44,
+    n = 5,
+    w = (h * 0.9) / n,
+    k = h * 0.11;
+  box(h * 0.86, h * 0.86, h * 0.86, M.black, 0, h / 2, 0, g);
+  for (let i = 0; i < n; i++) {
+    const u = -h * 0.45 + w * (i + 0.5);
+    for (const q of [-1, 1]) {
+      box(h * 0.9, w * 0.9, h * 0.03, b, 0, h / 2 + u, q * e, g);
+      box(h * 0.03, w * 0.9, h * 0.9, b, q * e, h / 2 + u, 0, g);
     }
+    box(h * 0.94, h * 0.03, w * 0.9, b, 0, h * 0.94, u, g);
+  }
+  for (const a of [-1, 1])
+    for (const c of [-1, 1]) {
+      box(k, h * 0.98, h * 0.035, b, a * (h * 0.47 - k / 2 + 0.005), h / 2, c * h * 0.47, g);
+      box(h * 0.035, h * 0.98, k, b, a * h * 0.47, h / 2, c * (h * 0.47 - k / 2 + 0.005), g);
+      box(h - k * 1.6, k, h * 0.034, b, 0, h / 2 + a * (h * 0.49 - k / 2), c * h * 0.47, g);
+      box(h * 0.034, k, h - k * 1.6, b, c * h * 0.47, h / 2 + a * (h * 0.49 - k / 2), 0, g);
+    }
+  for (const c of [-1, 1]) {
+    box(h * 1.02, k * 0.85, h * 0.026, b, 0, h / 2, c * h * 0.468, g).rotation.z = 0.79;
+    box(k, h * 0.03, h * 0.94, b, c * h * 0.3, h * 0.965, 0, g);
+  }
   if (!y) collider(h, 0, h, h, x, z);
 };
 export function sandbags(x, z, len, rows, ry, y, noCol) {

@@ -1,4 +1,5 @@
 /* What a player is, and getting hurt, going down and coming back */
+import { beforeDown, leaveGrave } from '../economy/graves.js';
 import { purse } from '../economy/points.js';
 import { RULES, maxHp } from '../economy/rules.js';
 import {
@@ -77,6 +78,7 @@ export function hurt(pi, d) {
 /* the host picks what happens to perks: lose all, lose the newest, or keep them */
 export function goDown(p) {
   p.downs = (p.downs | 0) + 1;
+  beforeDown(p);
   p.hp = 0;
   p.down = true;
   p.bleed = 30;
@@ -91,12 +93,21 @@ export function goDown(p) {
   if (hasMod('once') && !(p.selfUp > 0)) {
     p.down = false;
     p.dead = true;
+    lost(p);
+    return;
   }
   if (p.perks & MEAD) return dropPerk(p, 14);
   if (perkRule === 'all') {
     p.perks = 0;
     p.order = [];
   } else if (perkRule === 'last' && p.order.length) dropPerk(p, p.order[p.order.length - 1]);
+}
+/* bled out: what you carried stays there. Your perks go too, unless the host lets everybody keep them */
+export function lost(p) {
+  leaveGrave(P.indexOf(p));
+  if (perkRule === 'keep') return;
+  p.perks = 0;
+  p.order = [];
 }
 export function respawn() {
   setCameFrom(-9);

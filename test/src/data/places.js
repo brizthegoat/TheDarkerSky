@@ -42,6 +42,6 @@ export const WHY = {
   Workshops: 'Spare parts for a machine nobody fully understood',
   Laboratory: 'They gave the dead numbers, and then the numbers walked off',
   'The dugout': 'Corporal Reed, C Company, lived here for eight months. He heard them walk over his head',
-  'Mine station': 'The Silver Line to Perdition. Last cart left forty years ago, full',
+  'Mine station': 'The Silver Line to Hollow Creek. Last cart left forty years ago, full',
   'The cavern': 'The other half of the gate. This half is much older',
 };

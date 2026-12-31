@@ -39,6 +39,7 @@ import {
   shade,
   trip,
   hasMod,
+  extra,
 } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
 import { GUNS } from '../data/guns.js';
@@ -354,7 +355,12 @@ export function hud() {
           )
         : rigDone
           ? 'Press ' + keyName(cfg.key.use) + ' to step in'
-          : 'Press ' + keyName(cfg.key.use) + ' to put it together';
+          : extra.f.amp.m
+            ? clue(
+                'Everything is in its place. It still needs power',
+                'It still needs power. The lever is in your house, the circuit box across the street',
+              )
+            : 'Press ' + keyName(cfg.key.use) + ' to put it together';
   else if (linkNear(p) >= 0) {
     const l = AREAS[area].links[linkNear(p)];
     t = !tunnelOpen

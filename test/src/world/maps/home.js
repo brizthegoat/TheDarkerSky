@@ -1,4 +1,5 @@
 /* Map 0: your house, the street and the woods behind it */
+import { FLOORS } from '../../render/woods.js';
 import { settle, skin } from './land.js';
 import { thicken, roomFor, outside } from './thicker.js';
 import { model } from '../../render/models.js';
@@ -337,18 +338,137 @@ export function bed(x, z, w, l, ry, m, kid) {
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? w + 0.1 : l, 0, 0.66, a ? l : w + 0.1, x, z);
 }
+/* an iron bed: bent tube at both ends with bars in it, a mattress that sags, a blanket that hangs over the side */
+export function ironBed(g, w, l, m, y = 0.36, legs = true) {
+  const h = legs ? 1 : y + 0.28;
+  box(w, 0.05, l - 0.06, M.metal, 0, y - 0.06, 0, g);
+  for (const s of [-1, 1]) {
+    const top = s > 0 ? h : h * 0.78,
+      z = (s * l) / 2;
+    if (legs) {
+      for (const a of [-1, 1]) {
+        rod((a * w) / 2, 0, z, (a * w) / 2, top - 0.1, z, 0.022, M.black, g);
+        rod((a * w) / 2, top - 0.1, z, a * (w / 2 - 0.1), top, z, 0.022, M.black, g);
+        orb(0.03, M.black, (a * w) / 2, 0.02, z, g);
+      }
+      rod(-w / 2 + 0.1, top, z, w / 2 - 0.1, top, z, 0.022, M.black, g);
+      rod(-w / 2, y, z, w / 2, y, z, 0.018, M.black, g);
+      const n = Math.max(3, Math.round(w / 0.2));
+      for (let i = 1; i < n; i++) rod(-w / 2 + (w * i) / n, y, z, -w / 2 + (w * i) / n, top, z, 0.009, M.black, g);
+    }
+  }
+  soft(w - 0.04, 0.17, l - 0.1, M.linen, 0, y + 0.06, 0, g, 0.07);
+  const q = soft(w + 0.03, 0.1, l * 0.6, m, 0, y + 0.13, -l * 0.17, g, 0.045);
+  q.rotation.z = 0.012;
+  for (const s of [-1, 1]) soft(0.035, 0.2, l * 0.58, m, s * (w / 2 + 0.005), y + 0.05, -l * 0.17, g, 0.015);
+  soft(w - 0.06, 0.05, 0.22, M.linen, 0, y + 0.185, l * 0.15, g, 0.02);
+  const p = soft(Math.min(0.62, w * 0.8), 0.13, 0.36, M.linen, 0.02, y + 0.2, l / 2 - 0.3, g, 0.06);
+  p.rotation.set(-0.12, 0.08, 0);
+}
 function codeBed(g, w, l, m, kid) {
+  if (kid) return ironBed(g, w, l, m);
   box(w + 0.1, 0.3, l, M.wood, 0, 0.2, 0, g);
   soft(w, 0.24, l - 0.06, M.linen, 0, 0.45, 0, g, 0.08);
   const q = soft(w + 0.08, 0.14, l * 0.62, m, 0, 0.56, -l * 0.18, g, 0.06);
   q.rotation.z = 0.01;
   box(w + 0.16, 1.05, 0.09, M.wood, 0, 0.55, l / 2, g);
-  if (kid) soft(0.62, 0.13, 0.36, M.white2, 0, 0.63, l / 2 - 0.32, g, 0.06);
-  else
-    for (const s of [-1, 1]) {
-      const p = soft(0.7, 0.15, 0.42, M.linen, (s * w) / 4, 0.65, l / 2 - 0.35, g, 0.07);
-      p.rotation.y = s * 0.12;
-    }
+  for (const s of [-1, 1]) {
+    const p = soft(0.7, 0.15, 0.42, M.linen, (s * w) / 4, 0.65, l / 2 - 0.35, g, 0.07);
+    p.rotation.y = s * 0.12;
+  }
+}
+/* a refrigerator from when they still had shoulders: a big round door, a small one on top, chrome handles, a badge, feet */
+export function fridge(x, z, ry, m) {
+  const g = group(x, z, ry),
+    c = m || M.white2;
+  soft(0.88, 1.84, 0.62, c, 0, 0.98, -0.04, g, 0.11);
+  soft(0.86, 1.2, 0.12, c, 0, 0.68, 0.3, g, 0.055);
+  soft(0.86, 0.54, 0.12, c, 0, 1.58, 0.3, g, 0.055);
+  for (const [y, h] of [
+    [1.12, 0.26],
+    [1.44, 0.2],
+  ]) {
+    soft(0.045, h, 0.04, M.metal, 0.33, y, 0.41, g, 0.015);
+    for (const e of [-1, 1]) box(0.03, 0.03, 0.06, M.metal, 0.33, y + (e * h) / 2.6, 0.375, g);
+  }
+  soft(0.2, 0.05, 0.02, M.chrome, -0.22, 1.72, 0.362, g, 0.008);
+  box(0.8, 0.1, 0.5, M.black, 0, 0.05, -0.02, g);
+  for (let i = 0; i < 7; i++) box(0.7, 0.007, 0.01, M.metal, 0, 0.025 + i * 0.011, 0.235, g);
+  return g;
+}
+/* an iron tub on feet with a rolled edge, water gone brown, and taps */
+export function tub(x, z, ry) {
+  const g = group(x, z, ry || 0),
+    s = new THREE.Shape(),
+    a = 0.55,
+    r = 0.36;
+  s.moveTo(-a, -r);
+  s.lineTo(a, -r);
+  s.absarc(a, 0, r, -Math.PI / 2, Math.PI / 2, false);
+  s.lineTo(-a, r);
+  s.absarc(-a, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+  const lip = s.getPoints(14),
+    ring = k => lip.map(p => [p.x * k + (p.x > 0 ? -1 : 1) * 0.05 * (1 - k), p.y * k]),
+    rows = [
+      [0.1, 0.5],
+      [0.13, 0.78],
+      [0.3, 0.92],
+      [0.53, 1],
+      [0.56, 1.04],
+      [0.57, 1],
+      [0.54, 0.95],
+      [0.3, 0.86],
+      [0.17, 0.72],
+      [0.16, 0],
+    ],
+    pos = [],
+    uv = [],
+    ix = [],
+    n = lip.length;
+  rows.forEach(([y, k], j) =>
+    ring(k).forEach(([u, v], i) => {
+      pos.push(u, y, v);
+      uv.push(i / n, j / 9);
+      if (j && i) {
+        const q = j * n + i;
+        ix.push(q - n - 1, q - 1, q, q - n - 1, q, q - n);
+      }
+    }),
+  );
+  const o = new THREE.BufferGeometry();
+  o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  o.setIndex(ix);
+  o.computeVertexNormals();
+  const both = M.white2.clone();
+  both.side = THREE.DoubleSide;
+  put(o, both, 0, 0, 0, g);
+  const w = cyl(0.5, 0.5, 0.01, M.rust, 0, 0.27, 0, g, 28);
+  w.scale.set(1.5, 1, 0.6);
+  for (const e of [-1, 1]) for (const d of [-1, 1]) orb(0.05, M.chrome, e * 0.55, 0.06, d * 0.22, g);
+  for (const e of [-0.07, 0.07]) {
+    cyl(0.014, 0.014, 0.1, M.chrome, 0.8, 0.62, e, g, 10);
+    orb(0.024, M.chrome, 0.8, 0.68, e, g);
+  }
+  rod(0.8, 0.64, 0, 0.68, 0.64, 0, 0.014, M.chrome, g);
+}
+/* facing +z */
+export function toilet(x, z, ry) {
+  const g = group(x, z, ry);
+  const foot = cyl(0.13, 0.17, 0.26, M.white2, 0, 0.13, -0.02, g, 22);
+  foot.scale.z = 1.35;
+  const bowl = cyl(0.21, 0.13, 0.17, M.white2, 0, 0.32, 0.03, g, 26);
+  bowl.scale.z = 1.3;
+  const seat = put(new THREE.TorusGeometry(0.165, 0.032, 10, 28), M.wood, 0, 0.42, 0.04, g);
+  seat.rotation.x = Math.PI / 2;
+  seat.scale.set(1, 1.3, 0.7);
+  cyl(0.15, 0.15, 0.01, M.black, 0, 0.408, 0.04, g, 22).scale.z = 1.25;
+  const lid = cyl(0.19, 0.19, 0.022, M.wood, 0, 0.62, -0.2, g, 26);
+  lid.rotation.x = Math.PI / 2 - 0.1;
+  lid.scale.z = 1.2;
+  soft(0.44, 0.34, 0.17, M.white2, 0, 0.62, -0.31, g, 0.035);
+  soft(0.47, 0.035, 0.2, M.white2, 0, 0.805, -0.305, g, 0.014);
+  rod(-0.16, 0.72, -0.215, -0.09, 0.71, -0.2, 0.009, M.chrome, g);
 }
 const heap = (x, z, ms) =>
   ms.forEach(
@@ -417,19 +537,24 @@ function picket(x0, z0, x1, z1, block) {
 }
 const mailbox = (x, z, f, n) => {
   box(0.09, 1, 0.09, M.wood, x, 0.5, z);
+  box(0.24, 0.03, 0.46, M.wood, x, 1.0, z);
   const g = group(x, z, 0, 1.1);
-  soft(0.2, 0.2, 0.42, M.metal, 0, 0, 0, g, 0.05);
-  box(0.02, 0.14, 0.05, M.red, 0.12, 0.1, 0.1 * f, g);
-  sign([n], 0.17, 0.1, '#cfd2cf', '#222', 0, 0.0, f * 0.22, f > 0 ? 0 : Math.PI, g);
+  box(0.2, 0.12, 0.42, M.metal, 0, -0.03, 0, g);
+  const dome = cyl(0.1, 0.1, 0.42, M.metal, 0, 0.03, 0, g, 20);
+  dome.rotation.x = Math.PI / 2;
+  box(0.03, 0.02, 0.02, M.chrome, 0, 0.12, f * 0.215, g);
+  box(0.02, 0.14, 0.05, M.red, 0.115, 0.1, 0.1 * f, g);
+  sign([n], 0.14, 0.09, '#cfd2cf', '#222', 0, -0.03, f * 0.222, f > 0 ? 0 : Math.PI, g);
   collider(0.2, 0, 1.2, 0.4, x, z);
 };
 const bin = (x, z, m) => {
-  cyl(0.3, 0.26, 0.8, m || M.metal, x, 0.4, z, null, 14);
-  cyl(0.32, 0.32, 0.05, m || M.metal, x, 0.83, z, null, 14);
-  cyl(0.05, 0.05, 0.05, M.black, x, 0.87, z);
+  if (!model('metal_trash_can', 0, 0.9, 0, x, 0, z, x * 3 + z, null)) {
+    cyl(0.3, 0.26, 0.8, m || M.metal, x, 0.4, z, null, 14);
+    cyl(0.32, 0.32, 0.05, m || M.metal, x, 0.83, z, null, 14);
+  }
   collider(0.6, 0, 0.85, 0.6, x, z);
 };
-const bagTrash = (x, z) => orb(0.32, M.black, x, 0.24, z, null, 0.8);
+const bagTrash = (x, z) => model('trashbag', 0, 0.55, 0, x, 0, z, x * 2 + z) || orb(0.32, M.black, x, 0.24, z, null, 0.8);
 const bike = (x, z, ry, m, down) => {
   const g = group(x, z, ry);
   if (down) {
@@ -455,6 +580,7 @@ const bike = (x, z, ry, m, down) => {
   rod(0.27, 0.92, -0.22, 0.27, 0.92, 0.22, 0.014, M.chrome, g);
 };
 const gnome = (x, z) => {
+  if (model('garden_gnome', 0, 0.42, 0, x, 0, z, x + z)) return;
   cyl(0.07, 0.1, 0.2, M.blue, x, 0.1, z);
   orb(0.06, M.bread, x, 0.25, z);
   put(new THREE.ConeGeometry(0.07, 0.2, 10), M.red, x, 0.38, z);
@@ -463,6 +589,7 @@ const hedge = (x0, x1, z) => {
   for (let x = x0; x < x1; x += 0.75) bush(x + 0.3, z + (sr() - 0.5) * 0.2, 1.15);
 };
 const lawnChair = (x, z, ry, m) => {
+  if (model('plastic_monobloc_chair_01', 0, 0.85, 0, x, 0, z, ry + Math.PI)) return;
   const g = group(x, z, ry);
   box(0.5, 0.04, 0.5, m, 0, 0.4, 0, g);
   const b = box(0.5, 0.6, 0.04, m, 0, 0.7, 0.3, g);
@@ -633,8 +760,26 @@ function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
       ],
     });
   } else {
-    upperWall('x', Y(WALL), X(-hw), X(hw), H, WAYS.map(c => [X(c), 1.5, -0.03, 2.15, 0]), f, paper, paper, trim);
-    rails([[X(h0), Y(h2), X(0.2), Y(h2)], [X(h0), Y(h2), X(h0), Y(h3 - 0.15)], [X(h1), Y(h2), X(h1), Y(h3 - 0.15)]], M.dark);
+    upperWall(
+      'x',
+      Y(WALL),
+      X(-hw),
+      X(hw),
+      H,
+      WAYS.map(c => [X(c), 1.5, -0.03, 2.15, 0]),
+      f,
+      paper,
+      paper,
+      trim,
+    );
+    rails(
+      [
+        [X(h0), Y(h2), X(0.2), Y(h2)],
+        [X(h0), Y(h2), X(h0), Y(h3 - 0.15)],
+        [X(h1), Y(h2), X(h1), Y(h3 - 0.15)],
+      ],
+      M.dark,
+    );
     storey({
       ...all,
       well: all.hole,
@@ -755,10 +900,14 @@ function house(x, z, f, o) {
   part('z', 1.6, 0.9, bk, wet, paintB, []);
   part('z', 1.2, -bk, 0.9, paintL, paintK, [{ c: -1.9, w: 2.4, y1: 2.5 }]);
   const fl = (a, b, c, d, mt, rep) => floor(Math.abs(c - a), Math.abs(d - b), mt, X((a + c) / 2), Y((b + d) / 2), 0.03, rep);
-  fl(-hw, -bk, 1.2, 0.9, o.wood ? M.floor : M.carpet, 2);
-  fl(1.2, -bk, hw, 0.9, M.tileK, 2.4);
+  /* no two houses in a row have the same floors */
+  const nth = HOUSES.length,
+    hall = [FLOORS[0], M.floor, M.carpet][nth % 3],
+    den = [M.floor, FLOORS[2], FLOORS[0], M.carpet][nth % 4];
+  fl(-hw, -bk, 1.2, 0.9, o.wood ? M.floor : hall, 2);
+  fl(1.2, -bk, hw, 0.9, nth % 3 ? M.tileK : FLOORS[1], 2.4);
   fl(-hw, 0.9, -1.2, bk, M.carpet, 2);
-  fl(1.6, 0.9, hw, bk, M.floor, 3);
+  fl(1.6, 0.9, hw, bk, den, 3);
   fl(-1.2, 0.9, 1.6, bk, wet === M.tileB ? M.tileB : M.floor, 1.6);
   if (o.two) aside(9100 + Math.round(x), () => aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }));
   else floor(W, D, M.plaster, x, z, 3.06, 3).rotation.x = Math.PI / 2;
@@ -876,17 +1025,10 @@ function house(x, z, f, o) {
       soft(0.24, 0.1, 0.12, M.bread, a + 0.05, 0.84, b + 0.28, null, 0.04);
     } else for (let i = 0; i < 4; i++) orb(0.05, M.black, a - 0.4 + i * 0.25, 0.82, b);
   }
-  soft(0.75, 1.85, 0.8, dim ? M.rust : M.white2, X(1.75), 0.93, Y(0.35), null, 0.05);
+  fridge(X(1.75), Y(0.35), R(0), dim ? M.teal : M.white2).scale.set(0.86, 1, 1);
   collider(0.8, 0, 1.85, 0.85, X(1.75), Y(0.35), TALL);
-  /* freezer door on top, two handles, what is held up by magnets */
+  /* what is held up by magnets */
   {
-    const q = Y(0.35 - 0.41);
-    box(0.74, 0.02, 0.012, M.black, X(1.75), 1.32, q);
-    for (const [y, h] of [
-      [1.55, 0.26],
-      [1.02, 0.42],
-    ])
-      box(0.03, h, 0.04, M.chrome, X(1.5), y, Y(0.35 - 0.43));
     if (!dim) {
       for (const [a, y, r] of [
         [1.8, 1.08, 0.08],
@@ -908,10 +1050,9 @@ function house(x, z, f, o) {
   if (o.two) for (let i = 0; i < 16; i++) sr();
   if (o.two && !o.attic) stairwell(X, Y);
   else {
-    soft(1.9, 0.5, 0.8, M.white2, X(0.2), 0.27, Y(4.0), null, 0.1);
+    tub(X(0.2), Y(4.0));
     collider(1.9, 0, 0.52, 0.8, X(0.2), Y(4));
-    soft(0.4, 0.4, 0.5, M.white2, X(-0.8), 0.22, Y(2.2), null, 0.1);
-    soft(0.18, 0.42, 0.44, M.white2, X(-1), 0.65, Y(2.2), null, 0.05);
+    toilet(X(-0.86), Y(2.2), m > 0 ? Math.PI / 2 : -Math.PI / 2);
     collider(0.5, 0, 0.6, 0.5, X(-0.85), Y(2.2));
     box(0.02, 0.6, 0.5, M.chrome, X(1.46), 1.6, Y(2.7));
     prop(0.4, 0.8, 0.6, M.white, X(1.3), Y(2.7));
@@ -1247,7 +1388,7 @@ export function buildHome() {
   floor(10, 8, M.floor, -4, 10, 0.012);
   floor(8, 3.5, M.floor, 3, 7.75, 0.012, 3);
   floor(8.5, 6, M.tileK, -4.75, 3, 0.013, 2.4);
-  floor(5, 6, M.floor, 2, 3, 0.012);
+  floor(5, 6, FLOORS[0], 2, 3, 0.012);
   floor(4.5, 6, M.carpet, 6.75, 3, 0.013, 2);
   floor(4, 3.5, M.tileB, 7, 7.75, 0.014, 1.6);
   floor(8, 4.5, M.carpet, 5, 11.75, 0.013, 2);
@@ -1288,7 +1429,7 @@ export function buildHome() {
     for (let x = a + 0.2; x < b; x += 0.22) box(0.05, 0.85, 0.05, M.white, x, 0.5, -2.95);
     collider(b - a, 0, 1, 0.12, (a + b) / 2, -2.95);
   }
-  soft(1.5, 0.42, 0.55, M.white, 6, 0.45, -0.75, null, 0.06);
+  if (!model('painted_wooden_bench', 1.55, 0, 0, 6, 0, -0.72, Math.PI)) soft(1.5, 0.42, 0.55, M.white, 6, 0.45, -0.75, null, 0.06);
   soft(1.5, 0.6, 0.1, M.white, 6, 0.85, -0.5, null, 0.04);
   collider(1.5, 0, 0.7, 0.6, 6, -0.7);
   lamp(3, 2.68, -1.6, 0xffc27a, 1, 11);
@@ -1445,10 +1586,8 @@ export function buildHome() {
       for (const s of [-1, 1]) box(w / 2 - 0.04, 0.66, 0.02, tint(M.white, 0xb9b39f), x + (s * w) / 4, 2, 0.5);
     }
     /* fridge with notes on it */
-    soft(0.9, 1.9, 0.75, M.white2, -8.4, 0.95, 5.45, null, 0.06);
+    fridge(-8.4, 5.43, Math.PI);
     collider(0.95, 0, 1.9, 0.8, -8.4, 5.45, TALL);
-    box(0.9, 0.02, 0.02, M.black, -8.4, 1.3, 5.07);
-    for (const y of [1.55, 0.95]) box(0.03, 0.3, 0.04, M.chrome, -8.05, y, 5.05);
     for (let i = 0; i < 5; i++) {
       const p = box(0.12, 0.15, 0.005, [M.paper, M.yellow, M.linen][i % 3], -8.65 + (i % 3) * 0.18, 1.45 + (i > 1 ? 0.22 : 0), 5.068);
       p.rotation.z = (sr() - 0.5) * 0.3;
@@ -1608,15 +1747,11 @@ export function buildHome() {
   lamp(6.8, 3, 3, 0xffd9b0, 0.4, 7);
   /* bathroom */
   {
-    soft(0.95, 0.55, 2, M.white2, 8.35, 0.29, 7.6, null, 0.1);
-    soft(0.7, 0.06, 1.7, M.wet, 8.35, 0.53, 7.6, null, 0.02);
+    tub(8.35, 7.6, Math.PI / 2);
     collider(0.95, 0, 0.58, 2, 8.35, 7.6);
-    rod(8.35, 0.55, 6.45, 8.35, 0.85, 6.55, 0.025, M.chrome);
     rod(7.85, 2.1, 6.2, 7.85, 2.1, 8.9, 0.015, M.chrome);
     soft(0.06, 1.75, 0.75, M.linen, 7.85, 1.2, 8.5, null, 0.025);
-    soft(0.42, 0.4, 0.5, M.white2, 6.5, 0.22, 9, null, 0.1);
-    cyl(0.21, 0.17, 0.06, M.white2, 6.5, 0.44, 8.92, null, 16);
-    soft(0.46, 0.42, 0.18, M.white2, 6.5, 0.68, 9.27, null, 0.05);
+    toilet(6.5, 8.98, Math.PI);
     collider(0.46, 0, 0.6, 0.7, 6.5, 9.05);
     cyl(0.06, 0.06, 0.1, M.white2, 6.05, 0.75, 9.38, null, 12).rotation.x = Math.PI / 2;
     box(0.95, 0.8, 0.45, M.white, 6.2, 0.4, 6.38);
@@ -2289,10 +2424,11 @@ export function buildHome() {
   {
     const x = -9,
       z = 36;
-    for (let i = 0; i < 9; i++) {
-      const a = i * 0.7;
-      orb(0.18, M.stone, x + Math.cos(a) * 0.7, 0.1, z + Math.sin(a) * 0.7);
-    }
+    if (!model('stone_fire_pit', 1.7, 0, 1.7, x, 0, z, 1))
+      for (let i = 0; i < 9; i++) {
+        const a = i * 0.7;
+        orb(0.18, M.stone, x + Math.cos(a) * 0.7, 0.1, z + Math.sin(a) * 0.7);
+      }
     for (let i = 0; i < 4; i++) rod(x + Math.cos(i * 1.6) * 0.4, 0.05, z + Math.sin(i * 1.6) * 0.4, x, 0.45, z, 0.06, M.bark);
     fire(x, 0.1, z, 1.2, 1.7);
     collider(1, 0, 0.4, 1, x, z);
@@ -2337,7 +2473,7 @@ export function buildHome() {
     }
     box(1.9, 0.5, 0.3, M.wood, x, 2.3, z - d / 2);
     gable(x, z, w, d, 2.5, 1.5, M.shingle, M.dark, null, 0.6);
-    floor(w, d, M.wood, x, z, 0.02, 2.2);
+    floor(w, d, M.floor, x, z, 0.02, 2.2);
     bed(x - 1.9, z + 1.1, 0.9, 2, 0, M.army, true);
     soft(1.4, 0.06, 0.7, M.wood, x + 1.9, 0.76, z + 1.6, null, 0.02);
     for (const a of [-0.6, 0.6]) box(0.07, 0.74, 0.6, M.dark, x + 1.9 + a, 0.37, z + 1.6);

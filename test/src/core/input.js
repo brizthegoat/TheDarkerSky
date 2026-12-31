@@ -1,4 +1,6 @@
 /* Keyboard, mouse and controller */
+import { inspect } from '../player/inspect.js';
+import { flipTimer } from '../ui/stopwatch.js';
 import { ping } from '../player/ping.js';
 import { S } from '../audio/sounds.js';
 import { ACTIONS, bound, cfg, pairOf } from './config.js';
@@ -62,6 +64,8 @@ export function press(code, down, repeat) {
     else if (act === 'crouch') crouch();
     else if (act === 'swap') swapGun();
     else if (act === 'ping') ping();
+    else if (act === 'inspect') inspect();
+    else if (act === 'timer') flipTimer();
     else if (act === 'mods') openMods();
     else if (act === 'report') {
       pause();
@@ -151,6 +155,8 @@ export function pad(dt) {
   padHold.melee = b('melee');
   if (once('map')) toggleMap();
   if (once('ping')) ping();
+  if (once('inspect')) inspect();
+  if (once('timer')) flipTimer();
   if (once('shield')) canDrop() ? letGo() : raiseShield();
   if (once('nade')) throwIt('nade');
   if (once('monkey')) throwIt('monkey');

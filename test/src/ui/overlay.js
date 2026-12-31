@@ -1,4 +1,5 @@
 /* What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter */
+import { S } from '../audio/sounds.js';
 import { cfg, clue, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { on } from '../core/events.js';
@@ -22,6 +23,9 @@ import {
   voteT,
   others,
 } from '../core/state.js';
+import { bit } from '../data/fittings.js';
+import { CAMOS } from '../data/camos.js';
+import { camoOf, fitOf } from '../player/feats.js';
 import { MODELS } from '../player/gunmodels.js';
 import { W } from '../player/inventory.js';
 import { TITLES, VIA } from '../data/places.js';
@@ -35,13 +39,23 @@ export function drawScope(on) {
   $('scope').hidden = !on;
 }
 export function drawCrosshair() {
-  const dot = MODELS[gunS.id].userData.dot;
+  const dot = MODELS[gunS.id].userData.dot || MODELS[gunS.id].userData.sightUp > 0 || CAMOS[camoOf(gunS.id)].id === 'brick',
+    ring = fitOf(gunS.id) & bit(1);
   $('cross').style.opacity = use_ || mv.blade ? 0 : dot ? 1 : 1 - mv.ads;
   $('cross').className =
-    'a ' + cfg.cross.shape + (cfg.cross.dot || (dot && mv.ads > 0.6) ? ' dot' : '') + (dot && mv.ads > 0.6 ? ' only' : '');
+    'a ' +
+    cfg.cross.shape +
+    (cfg.cross.dot || (dot && mv.ads > 0.6) ? ' dot' : '') +
+    (dot && mv.ads > 0.6 ? ' only' + (ring ? ' halo' : '') + (MODELS[gunS.id].userData.sightUp > 0 ? ' lit' : '') : '');
   /* the cross opens up as you move, jump and keep firing */
   const wide = cfg.cross.gap - 1 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
   $('cross').style.setProperty('--gap', Math.min(28 + cfg.cross.gap, wide).toFixed(1) + 'px');
+}
+export function drawCharge() {
+  const k = fx.charge || 0;
+  $('charge').style.opacity = k > 0.01 && W().hold ? 1 : 0;
+  $('charge').style.setProperty('--k', k.toFixed(3));
+  $('charge').className = k >= 1 ? 'a full' : 'a';
 }
 export function drawFlash() {
   $('flash').style.opacity = Math.min(1, flashT * 1.6);
@@ -84,6 +98,17 @@ export function drawBossBar(wakeTime) {
   $('bossar').style.width = (boss ? Math.max(0, quest.ar || 0) : 0) * 100 + '%';
   $('bosshp').style.background = boss || show ? '#b5301f' : '#4fa6c6';
 }
+function mark(look, ms) {
+  const e = $('hit');
+  /* a kill is not painted over by the next hit */
+  if (performance.now() < (mark.till || 0) && !look.includes('kill')) return;
+  mark.till = look.includes('kill') ? performance.now() + 120 : 0;
+  e.className = '';
+  void e.offsetWidth;
+  e.className = look + ' pop';
+  clearTimeout(hitT);
+  hitT = setTimeout(() => (e.className = 'a'), ms);
+}
 export function bootOverlay() {
   /* a line somebody says: who, then the words, at the bottom until there was time to read it */
   let quietAt = 0;
@@ -102,10 +127,13 @@ export function bootOverlay() {
     messageT = setTimeout(() => (e.textContent = ''), ms || 2500);
   });
   on('hit:landed', head => {
-    $('hit').className = head ? 'a crit' : 'a';
-    $('hit').style.opacity = 1;
-    clearTimeout(hitT);
-    hitT = setTimeout(() => ($('hit').style.opacity = 0), 110);
+    mark(head ? 'a crit' : 'a', 130);
+    S.tick(head);
+  });
+  /* the one that finished it: bigger, red, and it stays a moment longer */
+  on('hit:killed', head => {
+    mark(head ? 'a kill crit' : 'a kill', 260);
+    S.killed(head);
   });
   on('pie:face', () => {
     const e = $('pie');

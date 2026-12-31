@@ -7,7 +7,8 @@ const list = () => AREAS[area].storeys || NONE,
   NONE = [];
 export const hasStoreys = () => list().length > 0;
 /* halfway up. The grid on the ground does not lead there */
-const onStairs = (s, p) => !!s.well && p.y > 0.7 && p.y < s.y - 0.3 && p.x > s.well[0] && p.x < s.well[1] && p.z > s.well[2] && p.z < s.well[3];
+const onStairs = (s, p) =>
+  !!s.well && p.y > 0.7 && p.y < s.y - 0.3 && p.x > s.well[0] && p.x < s.well[1] && p.z > s.well[2] && p.z < s.well[3];
 export const storeyOf = p => {
   const y = p.y || 0;
   if (y < 0.7) return null;
@@ -74,7 +75,12 @@ function past(s, z, t) {
   return best;
 }
 /* the way up as a line in the air, and how long it is */
-const line = s => s.path || (s.path = [[...s.foot, 0], [...s.head, s.y]]);
+const line = s =>
+  s.path ||
+  (s.path = [
+    [...s.foot, 0],
+    [...s.head, s.y],
+  ]);
 const span = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 function along(l, d) {
   for (let i = 1; i < l.length; i++) {

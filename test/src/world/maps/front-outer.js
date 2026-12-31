@@ -1,5 +1,6 @@
 /* Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms */
-import { rock } from '../../render/models.js';
+import { olivePaint } from '../paint.js';
+import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
@@ -9,8 +10,8 @@ import { entry } from '../entries.js';
 import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
-import { against, car, furnish, howitzer, olivePaint, tank } from './front-war.js';
-import { bed, bottle, flat, mug, plate, post, shelf, sofa } from './home.js';
+import { against, car, furnish, howitzer, steelLockers, tank } from './front-war.js';
+import { bed, bottle, flat, ironBed, mug, plate, post, shelf, sofa } from './home.js';
 import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
 /* ---- past the old lines ---- */
@@ -53,35 +54,42 @@ function ruin(x, z, w, d, o) {
 }
 /* ---- bunkers ---- */
 const bunk = (x, z, ry) => {
-  const g = group(x, z, ry);
-  for (const y of [0.45, 1.35]) {
-    box(2, 0.06, 0.8, M.metal, 0, y, 0, g);
-    soft(1.9, 0.14, 0.74, M.linen, 0, y + 0.1, 0, g, 0.05);
-    soft(1.2, 0.08, 0.76, M.army, 0.3, y + 0.19, 0, g, 0.04);
-    soft(0.4, 0.12, 0.55, M.white2, -0.72, y + 0.22, 0, g, 0.05);
+  const g = group(x, z, ry),
+    q = new THREE.Group();
+  q.rotation.y = -Math.PI / 2;
+  g.add(q);
+  for (const y of [0.45, 1.35]) ironBed(q, 0.8, 2, y < 1 ? M.green : M.blue, y, false);
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) {
+      rod(s, 0, t * 0.4, s, 1.82, t * 0.4, 0.024, M.black, g);
+      orb(0.032, M.black, s, 1.83, t * 0.4, g);
+    }
+    for (const y of [0.42, 0.85, 1.32, 1.75]) rod(s, y, -0.4, s, y, 0.4, 0.016, M.black, g);
   }
-  for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.06, 1.9, 0.06, M.black, s * 1, 0.95, t * 0.4, g);
+  for (const t of [-0.12, 0.12]) rod(0.62 + t, 0, -0.46, 0.62 + t, 1.4, -0.43, 0.013, M.black, g);
+  for (let i = 1; i < 5; i++) rod(0.5, i * 0.28, -0.45, 0.74, i * 0.28, -0.45, 0.011, M.black, g);
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? 2.1 : 0.85, 0, 1.9, a ? 0.85 : 2.1, x, z, TALL);
 };
 const locker = (x, z, ry, n) => {
   [x, z] = against(x, z, ry, 0.23);
   const g = group(x, z, ry);
-  for (let i = 0; i < n; i++) {
-    box(0.48, 1.9, 0.45, olivePaint(), i * 0.5 - (n - 1) * 0.25, 0.95, 0, g);
-    for (const y of [1.5, 1.58, 1.66]) box(0.26, 0.02, 0.01, M.black, i * 0.5 - (n - 1) * 0.25, y, 0.23, g);
-    box(0.03, 0.1, 0.02, M.chrome, i * 0.5 - (n - 1) * 0.25 + 0.16, 1.05, 0.235, g);
-  }
+  steelLockers(g, n, olivePaint());
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? n * 0.5 : 0.5, 0, 1.9, a ? 0.5 : n * 0.5, x, z, TALL);
 };
 const desk = (x, z, ry) => {
   const g = group(x, z, ry);
-  box(1.7, 0.07, 0.8, M.wood, 0, 0.78, 0, g);
-  for (const s of [-1, 1]) box(0.4, 0.74, 0.7, M.army, s * 0.6, 0.38, 0, g);
-  soft(0.4, 0.26, 0.3, M.black, -0.45, 0.94, -0.1, g, 0.03);
+  if (!model('metal_office_desk', 1.7, 0.8, 0.8, 0, 0, 0, 0, g)) {
+    box(1.7, 0.07, 0.8, M.wood, 0, 0.78, 0, g);
+    for (const s of [-1, 1]) box(0.4, 0.74, 0.7, olivePaint(), s * 0.6, 0.38, 0, g);
+  }
+  /* a field telephone, papers, a tin mug */
+  soft(0.3, 0.13, 0.2, M.dark, -0.5, 0.87, -0.1, g, 0.02);
+  rod(-0.64, 0.98, -0.1, -0.36, 0.98, -0.1, 0.018, M.black, g);
+  for (const s of [-1, 1]) orb(0.034, M.black, -0.5 + s * 0.14, 0.97, -0.1, g);
   for (let i = 0; i < 4; i++) box(0.24, 0.004, 0.32, M.paper, 0.1 + i * 0.14, 0.82 + i * 0.003, 0.08, g).rotation.y = sr() - 0.5;
-  cyl(0.03, 0.03, 0.08, M.metal, 0.7, 0.85, -0.2, g, 10);
+  cyl(0.03, 0.03, 0.08, M.metal, 0.7, 0.85, -0.2, g, 14);
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? 1.7 : 0.8, 0, 0.82, a ? 0.8 : 1.7, x, z);
 };

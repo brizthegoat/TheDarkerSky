@@ -40,7 +40,9 @@ function melt(z, share, stagger) {
     z.stag = 3;
     S.roar(z.x, z.z, 3);
     send({ t: 'roar', x: r2(z.x), z: r2(z.z), k: 3 });
-    tellAll(clue('The last of his armor falls away', 'The last of his armor falls away. The Lamplighter does nothing now. Use your other guns'));
+    tellAll(
+      clue('The last of his armor falls away', 'The last of his armor falls away. The Lamplighter does nothing now. Use your other guns'),
+    );
   } else if (stagger && STAGES.some(([at]) => was > at && now <= at)) z.stag = Math.max(z.stag || 0, 1.2);
 }
 /* a lamp broke on him or beside him. near: 1 on him, less further off */

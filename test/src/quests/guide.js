@@ -2,7 +2,7 @@
 import { cfg, keyName } from '../core/config.js';
 import { jarDone, jarGoal } from './souls.js';
 import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
-import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME } from '../data/finds.js';
+import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME, LEVERS } from '../data/finds.js';
 import { TITLES } from '../data/places.js';
 import { BUILDS } from './builds.js';
 import { OAK } from './oldoak.js';
@@ -62,7 +62,9 @@ export function goalText(p) {
         return partsLeft()
           ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5'
           : quest.bp
-            ? 'Put the machine together in the backyard'
+            ? extra.f.amp.m
+              ? 'The machine needs power'
+              : 'Put the machine together in the backyard'
             : 'Take the parts to the man hiding in ' + HIDEOUT;
       return 'Step into the machine in the backyard';
     }
@@ -169,12 +171,24 @@ export function guideSteps() {
     ],
     [
       'Dodge route: build the machine',
-      'Go to the metal frame in your backyard. Press use once to put it together, then again to step in. Everyone travels together.',
+      'Go to the metal frame in your backyard and put it together. Then it still needs power.',
+      d === 1 || rigDone || !!extra.f.amp.m || goalText.away,
+    ],
+    [
+      'Dodge route: give it power',
+      'The lever of the switch leans on a wall somewhere on the ground floor of your own house. It is in one of ' +
+        LEVERS.length +
+        ' places: ' +
+        spots(0, LEVERS) +
+        '. Take it to the circuit box on the front of the brick house across the street, right of the door, put it on and throw it. Then step into the machine. Everyone travels together.',
       d === 1 || rigDone || goalText.away,
     ],
     [
       'Side job: the barricade shield',
-      partList(0) + ' It stops hits from behind while it is on your back, and from the front when you raise it with ' + keyName(cfg.key.shield) + '. Everybody can take one, and a new one when it breaks.',
+      partList(0) +
+        ' It stops hits from behind while it is on your back, and from the front when you raise it with ' +
+        keyName(cfg.key.shield) +
+        '. Everybody can take one, and a new one when it breaks.',
       !!(builds && builds[0].d),
       has3(0),
     ],
@@ -228,7 +242,9 @@ export function guideSteps() {
     ],
     [
       'Side job: Nutcase',
-      'A peanut who runs into a crowd, swears at it and blows up after ten seconds. ' + partList(1) + ' The first three are free for everybody, after that 1,500 points.',
+      'A peanut who runs into a crowd, swears at it and blows up after ten seconds. ' +
+        partList(1) +
+        ' The first three are free for everybody, after that 1,500 points.',
       !!(builds && builds[1].d),
       has3(1),
     ],
@@ -336,7 +352,7 @@ export function guideSteps() {
       marksFound() + ' of 4',
     ],
     ['Open the round door', 'Turn its four plates to the marks. Behind it runs the line to the town.', extra.f.mine.d === 1],
-    ['TO BE CONTINUED', 'Perdition, the first town he ever took. The next map is not built yet.', 0],
+    ['TO BE CONTINUED', 'Hollow Creek, the first town he ever took. The next map is not built yet.', 0],
     ['LITTLE THINGS', 'Not part of the story, on every map.', 0],
     [
       'Dig',
@@ -352,6 +368,12 @@ export function guideSteps() {
         ' You can set your own song in Settings, Sound.',
       false,
     ],
-    ['A soft spot in the mud', "Rotten boards in no man's land, near the way to the chapel, " + spot(1, PIT.at) + '. Step on them. A gun for everybody, money, and a crawl to Station Nine.', !!extra.f.pit.o],
+    [
+      'A soft spot in the mud',
+      "Rotten boards in no man's land, near the way to the chapel, " +
+        spot(1, PIT.at) +
+        '. Step on them. A gun for everybody, money, and a crawl to Station Nine.',
+      !!extra.f.pit.o,
+    ],
   ];
 }

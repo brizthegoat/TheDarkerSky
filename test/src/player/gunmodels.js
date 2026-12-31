@@ -1440,6 +1440,7 @@ function makeGun(id) {
   u.flash = f;
   Object.assign(u, { mag, slide, pump, cover, rh, lh, rh0: rh.position.clone(), cover0: cover.position.clone() });
   /* what the big pieces are made of: a camo has to cover that, also when it is bright steel or brass */
+  u.id = id;
   u.body = id === 'revolver' ? steel : id === 'ray' ? red : { steel, brass }[SPECS[id] && SPECS[id].m] || metal;
   const h_ = g.children.filter(c => c === rh || c === lh);
   bake(g);
@@ -1487,7 +1488,10 @@ export let woods;
 const TREES_ = Object.fromEntries(
   [
     [1, 'shotgun ballista double garrison lmg hunter whitlock revolver cattleman lamp gale'],
-    [2, 'pistol hornet nightjar bulldog triad thumper rivet sweeper buzzcut viper tallow mauler boneyard slugger ripsaw frost cinder hollow bantam'],
+    [
+      2,
+      'pistol hornet nightjar bulldog triad thumper rivet sweeper buzzcut viper tallow mauler boneyard slugger ripsaw frost cinder hollow bantam',
+    ],
     [3, 'stub longfellow testament harrow'],
     [4, 'paymaster'],
   ].flatMap(([n, l]) => l.split(' ').map(k => [k, n])),

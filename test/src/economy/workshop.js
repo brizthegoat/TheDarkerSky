@@ -52,7 +52,11 @@ const another = el => {
   const l = [1, 2, 3, 4].filter(k => k !== el);
   return l[(Math.random() * l.length) | 0];
 };
-const tellEl = () => msg('The ' + W().name + ', loaded with ' + ELEMENTS[gunS.el].name + ': it ' + ELEMENTS[gunS.el].does + (W().says ? '. ' + W().says : ''), 6500);
+const tellEl = () =>
+  msg(
+    'The ' + W().name + ', loaded with ' + ELEMENTS[gunS.el].name + ': it ' + ELEMENTS[gunS.el].does + (W().says ? '. ' + W().says : ''),
+    6500,
+  );
 export function workshopGo(re) {
   S.pay();
   if (re) {

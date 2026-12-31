@@ -3,6 +3,7 @@ import { on } from '../core/events.js';
 import { inFist } from './bladework.js';
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from './gunmodels.js';
+import { dressFit } from './fittings.js';
 import { dressGun } from './gunskin.js';
 import { person } from '../render/people/person.js';
 
@@ -15,7 +16,7 @@ const holdO = new THREE.Vector3();
 const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife', 'spade', 'pan']);
 export function holdGun(a, q) {
   const id = MODELS[q.gun] || inFist[q.gun] ? q.gun : 'pistol',
-    k = id + (q.gunUp ? 1 : 0) + 'c' + (q.camo | 0);
+    k = id + (q.gunUp ? 1 : 0) + 'c' + (q.camo | 0) + 'f' + (q.fit | 0);
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
     const g = cloneGun(inFist[id] || MODELS[id]);
@@ -23,7 +24,8 @@ export function holdGun(a, q) {
     g.traverse(o => {
       if (o.isMesh) o.castShadow = true;
     });
-    if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id]);
+    if (MODELS[id]) dressFit(g, id, q.fit | 0);
+    if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id], q.fit | 0);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
     g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
     a.root.add(g);

@@ -25,13 +25,14 @@ import {
   setVoteT,
   voteT,
   setPartList,
-  setRigDone,
   setStashRoll,
   stashOpen,
   stashRoll,
   stashTaken,
   worldT,
+  extra,
 } from '../core/state.js';
+import { both, tellAll } from '../net/tell.js';
 import { msg } from '../core/events.js';
 import { stopped } from '../core/hold.js';
 import { PERKS } from '../data/perks.js';
@@ -363,7 +364,10 @@ export function choose(n) {
       ),
       7000,
     );
-    send({ t: 'say', m: clue('You burn the letter. There has to be another way out of here', 'You dodged the draft. Find five parts and build a way out') });
+    send({
+      t: 'say',
+      m: clue('You burn the letter. There has to be another way out of here', 'You dodged the draft. Find five parts and build a way out'),
+    });
   }
 }
 /* what the army gives you: a rifle or something like it, and one perk */
@@ -412,10 +416,18 @@ export function useRig(pi) {
   const p = P[pi];
   if (!rigNear(p) || p.down || p.dead || partsLeft() || !(quest.bp || rigDone)) return;
   if (!rigDone) {
-    setRigDone(true);
-    S.crash(RIG.x, RIG.z);
-    send({ t: 'say', m: 'The machine hums to life' });
-    msg('The machine hums to life', 5000);
+    /* put together it is only half the work: quests/mains.js gives it power */
+    const f = extra.f.amp;
+    if (f.m) return;
+    f.m = 1;
+    gain(p, 250);
+    both('crash', RIG.x, RIG.z);
+    tellAll(
+      clue(
+        'The machine is finished. Not a sound. It still needs power',
+        'The machine is finished, but it needs power. Find the lever in your house and take it to the circuit box across the street',
+      ),
+    );
     return;
   }
   startTrip(2, 'teleport');
@@ -433,7 +445,8 @@ export function storyTick(dt) {
     m.getObjectByName('bad').visible = !!q.got;
     const w = m.getObjectByName('swing');
     if (w) w.rotation.z = Math.sin(worldT * 3.1) * 0.16;
-    rigBits[q.i].visible = (!!q.got && rigDone) || (!!q.got && my().z > 10 && Math.hypot(my().x - RIG.x, my().z - RIG.z) < 14);
+    rigBits[q.i].visible =
+      (!!q.got && (rigDone || extra.f.amp.m)) || (!!q.got && my().z > 10 && Math.hypot(my().x - RIG.x, my().z - RIG.z) < 14);
   });
   for (const k in lootM) lootM[k].visible = false;
   STASH.forEach((s, i) => {

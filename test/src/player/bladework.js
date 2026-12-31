@@ -46,7 +46,10 @@ function spadeModel() {
     [-0.06, 0.17],
     [-0.082, 0.1],
   ].forEach((p, i) => (i ? s.lineTo(...p) : s.moveTo(...p)));
-  const b = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelSize: 0.004, bevelThickness: 0.0025, bevelSegments: 2 }), worn);
+  const b = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelSize: 0.004, bevelThickness: 0.0025, bevelSegments: 2 }),
+    worn,
+  );
   b.rotation.x = -Math.PI / 2;
   b.position.set(0, -0.002, -0.2);
   g.add(b);

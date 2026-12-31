@@ -4,6 +4,7 @@ import { AREAS, area, setWalls, walls } from '../core/state.js';
 import { M } from '../render/materials.js';
 import { scene, shadeM } from '../render/renderer.js';
 import { roundedBox } from '../render/rounded.js';
+import { carpenter } from '../render/woods.js';
 import { still } from '../render/surface.js';
 import { boardMesh } from './boards.js';
 
@@ -538,7 +539,9 @@ export const box = (w, h, d, m, x, y, z, parent) => {
   if (building && m.isMeshStandardMaterial && Math.max(w, h, d) <= 2.5 && Math.min(w, h, d) >= 0.025 && !square(m)) wear(geo, w, h, d);
   return put(geo, m, x, y, z, parent);
 };
-export const soft = (w, h, d, m, x, y, z, parent, r) => put(roundedBox(w, h, d, r || Math.min(w, h, d) * 0.22), m, x, y, z, parent);
+/* rounded: that is furniture, so it gets a wood of its own */
+export const soft = (w, h, d, m, x, y, z, parent, r) =>
+  put(roundedBox(w, h, d, r || Math.min(w, h, d) * 0.22), carpenter(m, x, z, parent), x, y, z, parent);
 export const cyl = (r0, r1, h, m, x, y, z, parent, seg) =>
   put(
     new THREE.CylinderGeometry(r0, r1, h, seg >= 8 && Math.max(r0, r1) > 0.12 && h < 2.5 ? Math.max(seg, 20) : seg || (h < 2.5 ? 16 : 12)),

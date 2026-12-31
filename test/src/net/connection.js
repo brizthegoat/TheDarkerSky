@@ -122,7 +122,16 @@ let told = '',
   since = 0;
 function tellLobby(now) {
   if (running || page !== 'lobby' || !isHost) return;
-  const o = { t: 'lobby', v: VERSION, p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')), l: P.map(p => p.look), df: diff, pr: perkRule, n: tuned(), m: chosen() },
+  const o = {
+      t: 'lobby',
+      v: VERSION,
+      p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')),
+      l: P.map(p => p.look),
+      df: diff,
+      pr: perkRule,
+      n: tuned(),
+      m: chosen(),
+    },
     k = JSON.stringify(o);
   if (!now && k === told && ++since < 6) return;
   told = k;
@@ -245,7 +254,11 @@ export function join(back) {
         status(
           d.v === VERSION
             ? 'You are in. The host starts the game.'
-            : 'You are in, but the host has version ' + String(d.v).slice(0, 8) + ' and you have ' + VERSION + '. Pick the same build at the top.',
+            : 'You are in, but the host has version ' +
+                String(d.v).slice(0, 8) +
+                ' and you have ' +
+                VERSION +
+                '. Pick the same build at the top.',
         );
       }
       P.forEach((p, k) => {
@@ -297,7 +310,12 @@ function close(again, then) {
   }, 250);
 }
 export const restartGame = () => close(true, { host: room });
-export const leaveGame = () => close(false, { say: page === 'lobby' ? (isHost ? 'You closed the lobby.' : 'You left the lobby.') : isHost ? 'You ended the game.' : 'You left the game.', code: isHost ? '' : room });
+export const leaveGame = () =>
+  close(false, {
+    say:
+      page === 'lobby' ? (isHost ? 'You closed the lobby.' : 'You left the lobby.') : isHost ? 'You ended the game.' : 'You left the game.',
+    code: isHost ? '' : room,
+  });
 
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
@@ -309,7 +327,9 @@ export function bootConnection() {
   });
   on('host:seat', i => seated(i));
   on('host:lobby', d => waiting(d));
-  on('host:gone', again => comeBack(again ? { join: room } : { say: page === 'lobby' ? 'The host closed the lobby.' : 'The host ended the game.' }));
+  on('host:gone', again =>
+    comeBack(again ? { join: room } : { say: page === 'lobby' ? 'The host closed the lobby.' : 'The host ended the game.' }),
+  );
   const p = plan();
   if (p.say) status(p.say);
   let link = '';

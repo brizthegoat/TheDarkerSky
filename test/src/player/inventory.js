@@ -1,20 +1,50 @@
 /* Guns you carry, ammo and reloading */
 import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
-import { P, bag, fx, gunS, has, hasMod, modOpen, mv, my, paused, setGunS, setHadPerks, setSlot, setSlots, slot, slots, stashOpen, stashTaken } from '../core/state.js';
+import {
+  P,
+  bag,
+  fx,
+  gunS,
+  has,
+  hasMod,
+  modOpen,
+  mv,
+  my,
+  paused,
+  setGunS,
+  setHadPerks,
+  setSlot,
+  setSlots,
+  slot,
+  slots,
+  stashOpen,
+  stashTaken,
+} from '../core/state.js';
 import { msg } from '../core/events.js';
 import { MULE } from '../data/perks.js';
 import { ELEMENTS } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
 import { LEVELS_, gunAt } from '../data/upgrades.js';
+import { fitted } from '../data/fittings.js';
+import { fitOf } from './feats.js';
 import { setSkin } from './gunskin.js';
 import { CRATE } from '../world/areas.js';
 
 export const ammo = (id, up) => {
-  const q = gunAt(id, up);
+  const q = mine(id, up);
   return { id, up: +up || 0, el: hasMod('loaded') ? 1 + ((Math.random() * 4) | 0) : 0, mag: q.mag, res: q.res };
 };
-export const W = () => gunAt(gunS.id, gunS.up);
+/* your own guns: with what you bolted on */
+const kept = new Map();
+export function mine(id, up) {
+  const bits = fitOf(id);
+  if (!bits) return gunAt(id, up);
+  const k = id + (up | 0) + '/' + bits;
+  if (!kept.has(k)) kept.set(k, fitted(gunAt(id, up), bits));
+  return kept.get(k);
+}
+export const W = () => mine(gunS.id, gunS.up);
 /* what others see in your hands */
 export const inHand = () => (mv.blade ? mv.tool : gunS.id);
 export function equip(i) {
@@ -71,7 +101,7 @@ export function gotAmmo(quiet_) {
   bag.nade = 4;
   if (bag.monkey) bag.monkey = 3;
   for (const g_ of slots) {
-    const q = gunAt(g_.id, g_.up);
+    const q = mine(g_.id, g_.up);
     g_.mag = q.mag;
     g_.res = q.res;
   }
@@ -100,7 +130,7 @@ export function wearKit(k, perks) {
     .slice(0, gunCap())
     .map(([id, up, el, mag, res]) => {
       const u = whole(up, LEVELS_.length),
-        q = gunAt(id, u);
+        q = mine(id, u);
       return { id, up: u, el: whole(el, ELEMENTS.length - 1), mag: whole(mag, q.mag), res: whole(res, q.res) };
     });
   if (!l.length) return;
@@ -108,7 +138,7 @@ export function wearKit(k, perks) {
   equip(whole(k.s, l.length - 1));
   bag.nade = whole(k.n, 4);
   bag.monkey = whole(k.m, 3);
-  if (Array.isArray(k.c)) for (const i of k.c) stashTaken.add(i | 0), stashOpen.add(i | 0);
+  if (Array.isArray(k.c)) for (const i of k.c) (stashTaken.add(i | 0), stashOpen.add(i | 0));
 }
 
 export function bootInventory() {

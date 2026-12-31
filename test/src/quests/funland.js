@@ -77,7 +77,10 @@ export function funPrompt(p) {
   const r = rideNear(p);
   if (r === 6) return u + 'drive a bumper car' + clue('', '. Run over eight of them for a ticket');
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
-  if (!cfg.clues) return missing().length ? 'Seven hooks for tickets. ' + missing().length + (missing().length === 1 ? ' is empty' : ' are empty') : 'All seven tickets are punched';
+  if (!cfg.clues)
+    return missing().length
+      ? 'Seven hooks for tickets. ' + missing().length + (missing().length === 1 ? ' is empty' : ' are empty')
+      : 'All seven tickets are punched';
   return missing().length ? 'Tickets still out there: ' + missing().join(', ') : 'All seven tickets are punched. The show can begin';
 }
 export const funGoal = () => {

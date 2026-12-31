@@ -4,7 +4,7 @@ import { VALVES } from './valves.js';
 import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, builds, deep, freeMonkey, me, setBuilds, slots } from '../core/state.js';
+import { AREAS, P, area, builds, deep, bag, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
 import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
@@ -56,7 +56,7 @@ export const BUILDS = [
     name: 'Nutcase bombs',
     tease: 'A peanut with a bad temper, and nothing to wear',
     bench: [-37.4, 16.4, Math.PI],
-    cost: 1500,
+    cost: 3000,
     parts: [
       {
         n: 'little steel helmet',
@@ -257,7 +257,8 @@ export function buildPrompt(p) {
     return slots.some(q => q.id === b.gun)
       ? 'You already carry the ' + b.name
       : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
-  return u + 'take three Nutcase bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+  if (bag.monkey >= 3) return 'You carry all the Nutcase you can';
+  return freeMonkey.has(P.indexOf(p)) ? u + 'fill up on Nutcase: ' + b.cost + ' points' : u + 'take three Nutcase bombs: first set free';
 }
 /* host */
 export function takePart(pi, i, k) {
@@ -317,6 +318,7 @@ export function useBuild(pi) {
     s.o |= bit;
     pi === me ? takeGun(b.gun) : sendTo(pi, { t: 'gift', gun: b.gun });
   } else {
+    if ((pi === me ? bag.monkey : p.kit ? p.kit.m : 0) >= 3) return;
     if (freeMonkey.has(pi)) {
       if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
       p.points -= b.cost;
@@ -497,7 +499,14 @@ export function bootBuilds() {
           rod(...u, x + Math.cos(a) * 0.14, y + 0.03, z + Math.sin(a) * 0.14, 0.005, M.bark, g);
         }
       for (let k = 0; k < 9; k++) {
-        const c = put(new THREE.TorusGeometry(0.025, 0.006, 5, 10, 4.4), M.wood, -0.1 + ((k * 37) % 50) / 100, 0.915, 0.05 + ((k * 23) % 20) / 100, g);
+        const c = put(
+          new THREE.TorusGeometry(0.025, 0.006, 5, 10, 4.4),
+          M.wood,
+          -0.1 + ((k * 37) % 50) / 100,
+          0.915,
+          0.05 + ((k * 23) % 20) / 100,
+          g,
+        );
         c.rotation.set(Math.PI / 2, 0, k);
       }
     }

@@ -49,7 +49,9 @@ export const VALVES = {
       f.n = 0;
       both('steam', p.x, p.z);
       setToSpawn(toSpawn + 6);
-      return tellAll(clue('The steam screams through the whole works', 'Wrong wheel. The steam screams through the whole works, and they heard it'));
+      return tellAll(
+        clue('The steam screams through the whole works', 'Wrong wheel. The steam screams through the whole works, and they heard it'),
+      );
     }
     if (++f.n < 3) return;
     f.d = 1;

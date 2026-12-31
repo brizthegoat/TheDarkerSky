@@ -212,14 +212,20 @@ function uniform(q) {
     mud.addColorStop(1, 'rgba(70,56,38,.55)');
     g.fillStyle = mud;
     box(-36, 36, 8, 50);
-    for (let i = 0; i < 60; i++) soft(R() * 130 - 65, 10 + R() * 150, 10 + R() * 44, i % 3 ? 'rgba(48,38,26,.16)' : 'rgba(190,176,146,.07)');
+    for (let i = 0; i < 60; i++)
+      soft(R() * 130 - 65, 10 + R() * 150, 10 + R() * 44, i % 3 ? 'rgba(48,38,26,.16)' : 'rgba(190,176,146,.07)');
     g.restore();
   }
   /* the swatch */
   g.save();
   g.translate(W * 0.25, 0);
   g.beginPath();
-  g.rect((SWATCH.x - SWATCH.w / 2 - 2) * k, py(SWATCH.y + SWATCH.h / 2 + 2), (SWATCH.w + 4) * k, py(SWATCH.y - SWATCH.h / 2 - 2) - py(SWATCH.y + SWATCH.h / 2 + 2));
+  g.rect(
+    (SWATCH.x - SWATCH.w / 2 - 2) * k,
+    py(SWATCH.y + SWATCH.h / 2 + 2),
+    (SWATCH.w + 4) * k,
+    py(SWATCH.y - SWATCH.h / 2 - 2) - py(SWATCH.y + SWATCH.h / 2 + 2),
+  );
   g.clip();
   g.fillStyle = q.top;
   g.fillRect(-W / 4, 0, W / 2, H);
@@ -287,8 +293,18 @@ const inside = (most, ...far) => Math.max(DIVE, Math.min(most, Math.min(...far) 
    toward -z, as body.js does for everybody. Gives back three lists of triangles: cut from the uniform, canvas, and hard */
 export function dressUp(n, body, bone) {
   const q = SOLDIERS[n],
-    out = { /* the cover of a helmet goes round twice, there and back, so no seam shows */
-      cut: (u, w) => swatch(1 - Math.abs(((u * 2) % 2) - 1), 0.4 + w * 0.3), pos: [], nor: [], uv: [], col: [], si: [], sw: [], idx: [[], [], []], hidden: new Set() },
+    out = {
+      /* the cover of a helmet goes round twice, there and back, so no seam shows */
+      cut: (u, w) => swatch(1 - Math.abs(((u * 2) % 2) - 1), 0.4 + w * 0.3),
+      pos: [],
+      nor: [],
+      uv: [],
+      col: [],
+      si: [],
+      sw: [],
+      idx: [[], [], []],
+      hidden: new Set(),
+    },
     c = new THREE.Color(),
     v = new THREE.Vector3(),
     count = body.pos.length / 3,
@@ -426,7 +442,7 @@ export function dressUp(n, body, bone) {
   for (let i = 0; i < 4; i++) piece(1, q.web, B(22, 1.7, 0.5, 0.2), 'Spine2', 0, 122.5 + i * 4.6, zf + 1.7 - i * 0.22);
   /* shoulder straps with a buckle */
   for (const s of [-1, 1]) {
-    shell(1, q.web, (x, y, z, b) => TRUNK.test(b) || /Shoulder/.test(b) ? inside(2.7, y - 138, x * s - 7, 13 - x * s) : undefined);
+    shell(1, q.web, (x, y, z, b) => (TRUNK.test(b) || /Shoulder/.test(b) ? inside(2.7, y - 138, x * s - 7, 13 - x * s) : undefined));
     piece(2, steel, B(4.4, 1.6, 0.6, 0.25), 'Spine2', s * 9.6, 141.5, Z(141, s * 9) + 2.7, 1, 1, 1, -0.35);
   }
   /* magazines across the belly */
@@ -461,7 +477,8 @@ export function dressUp(n, body, bone) {
     for (const s of [-1, 1]) {
       const on = (s < 0 ? 'Left' : 'Right') + 'Leg';
       shell(2, 0x24251f, (x, y, z, b) => (/Leg$/.test(b) && x * s > 0 ? inside(2, y - 46.5, 64.5 - y, z + 0.6) : undefined));
-      for (const y of [49.5, 60]) shell(1, dark, (x, yy, z, b) => (/Leg$/.test(b) && x * s > 0 ? inside(0.8, 1.9 - Math.abs(yy - y), 3 - z) : undefined));
+      for (const y of [49.5, 60])
+        shell(1, dark, (x, yy, z, b) => (/Leg$/.test(b) && x * s > 0 ? inside(0.8, 1.9 - Math.abs(yy - y), 3 - z) : undefined));
       piece(2, 0x33352c, new THREE.SphereGeometry(1, 14, 10), on, s * 10.6, 55.5, 7.6, 4.6, 5.4, 2.2);
     }
   if (has('holster')) {
@@ -539,7 +556,11 @@ export function headgear(n, add, neck) {
     T = (r, k = 40) => new THREE.TorusGeometry(1, r, 10, k),
     B = (w, h, d, r = 0.004) => new THREE.RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)),
     /* a shape turned on the wheel: [how wide, how high] */
-    L = l => new THREE.LatheGeometry(l.map(p => new THREE.Vector2(...p)), 40),
+    L = l =>
+      new THREE.LatheGeometry(
+        l.map(p => new THREE.Vector2(...p)),
+        40,
+      ),
     HALF = Math.PI / 2,
     dark = 0x15130f,
     strap = color => {
@@ -550,21 +571,23 @@ export function headgear(n, add, neck) {
       add(
         kind,
         color,
-        L([
-          [0.0, 1.0],
-          [0.25, 0.985],
-          [0.5, 0.9],
-          [0.72, 0.74],
-          [0.88, 0.5],
-          [0.965, 0.22],
-          [0.99, 0.0],
-          [1.01, -0.1],
-          [1.09, -0.17],
-          [1.1, -0.185],
-          [1.03, -0.175],
-          [0.95, -0.1],
-          [0.93, 0.0],
-        ].reverse()),
+        L(
+          [
+            [0.0, 1.0],
+            [0.25, 0.985],
+            [0.5, 0.9],
+            [0.72, 0.74],
+            [0.88, 0.5],
+            [0.965, 0.22],
+            [0.99, 0.0],
+            [1.01, -0.1],
+            [1.09, -0.17],
+            [1.1, -0.185],
+            [1.03, -0.175],
+            [0.95, -0.1],
+            [0.93, 0.0],
+          ].reverse(),
+        ),
         0,
         0.046,
         0.01,

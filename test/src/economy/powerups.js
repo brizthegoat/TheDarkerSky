@@ -5,7 +5,7 @@ import { TAU } from '../core/math.js';
 import { AREAS, P, Z, area, dropLeft, drops, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { BOARDS } from '../data/perks.js';
-import { ODDS, POWERS, TIMED } from '../data/powerups.js';
+import { ODDS, FALLS, POWERS, TIMED } from '../data/powerups.js';
 import { KEEPER } from '../data/zombies.js';
 import { luckyPerk } from '../player/players.js';
 import { gain } from './points.js';
@@ -76,6 +76,7 @@ const HALO = {
   skin: 0x8ac8ff,
   cash: 0x7ae060,
   perk: 0xc070ff,
+  mine: 0x9fd8ff,
   nuke: 0xffe040,
   carp: 0xffc080,
 };
@@ -248,6 +249,27 @@ const LOOK = {
     cyl(0.0925, 0.0925, 0.13, own(0xb8a988, 0.35, 0.9, 0), 0, -0.1, 0, g, 24);
     label(g, '\u2605', 0.15, 0.13, 0.095, '#8a1f18');
   },
+  mine(g) {
+    /* a rucksack with a gun strapped to it, and your tags hanging from it */
+    const cloth = own(0x4c4a34, 0.35, 0.95, 0),
+      strap = own(0x2a2218, 0.3, 0.8, 0),
+      steel = own(0xaab4bc, 0.4, 0.25, 0.85);
+    soft(0.34, 0.36, 0.2, cloth, 0, -0.06, 0, g, 0.05);
+    soft(0.36, 0.12, 0.22, cloth, 0, 0.12, 0, g, 0.04);
+    soft(0.2, 0.15, 0.07, cloth, 0, -0.1, 0.12, g, 0.03);
+    for (const x of [-0.1, 0.1]) {
+      box(0.025, 0.3, 0.215, strap, x, -0.02, 0, g);
+      box(0.035, 0.03, 0.01, steel, x, 0.04, 0.115, g);
+    }
+    const m = cloneGun(MODELS.rifle);
+    for (let i = m.children.length; i--;) if (m.children[i].name === 'arm' || m.children[i].isSprite) m.remove(m.children[i]);
+    m.visible = true;
+    m.scale.setScalar(0.62);
+    m.position.set(0.02, 0.24, 0);
+    m.rotation.set(0.1, Math.PI / 2, 0);
+    g.add(m);
+    for (const x of [-0.02, 0.03]) soft(0.045, 0.07, 0.006, steel, x, -0.03, 0.165 + x * 0.1, g, 0.015).rotation.z = x * 6;
+  },
   nuke(g) {
     const shell = own(0x3c4426, 0.3, 0.5, 0.4),
       steel = own(0x5a6064, 0.25, 0.4, 0.8),
@@ -282,7 +304,7 @@ export function addDrop(x, z, t, y) {
   if (dist[cellAt(x, z)] < 0) return false;
   setDropLeft(dropLeft - 1);
   if (!t) {
-    const k = Object.keys(POWERS),
+    const k = FALLS,
       odd = q => (ODDS[q] === undefined ? 1 : ODDS[q]);
     let r = Math.random() * k.reduce((n, q) => n + odd(q), 0);
     t = k.find(q => (r -= odd(q)) <= 0) || k[0];
@@ -294,6 +316,7 @@ export function dropsTick(dt) {
   for (const k in pw) pw[k] = Math.max(0, pw[k] - dt);
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
+    if (d.who !== undefined) continue;
     d.left -= dt;
     if (d.left <= 0) {
       drops.splice(i, 1);
