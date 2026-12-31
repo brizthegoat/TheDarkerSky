@@ -558,6 +558,7 @@ export function wear(c, id) {
   c.skin = m;
 }
 /* paint everybody's clothes and faces before anyone needs them, one at a time, so nothing stutters when they first show up */
+export let warmed = 0;
 export function warmUp() {
   const jobs = [
     () => buildBody('man'),
@@ -571,14 +572,16 @@ export function warmUp() {
     ...ROT.map((r, i) => () => face('c' + i, '#dcd8d0')),
     () => face('cr', '#e8e4dc'),
   ];
+  const all = jobs.length;
   (function next() {
+    warmed = 1 - jobs.length / all;
     const j = jobs.shift();
     if (!j) return emit('bodies:ready');
     try {
       const m = j();
       if (m && m.map && renderer.initTexture) renderer.initTexture(m.map);
     } catch (e) {}
-    setTimeout(next, running ? 90 : 25);
+    setTimeout(next, running ? 90 : 0);
   })();
 }
 

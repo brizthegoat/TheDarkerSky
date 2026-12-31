@@ -54,6 +54,8 @@ export function collide(p, size, tall) {
     /* a floor holds you up and never stands in your way. Upstairs, the walls below you are gone */
     if (w.slab || (up && w.h <= up.y + 0.05 && y >= w.h - STEP)) continue;
     if ((y >= w.h - STEP && !(tall && w.h > TOO_HIGH)) || y + 1.6 <= w.y0) continue;
+    /* walls and rails of an upper floor let you go once you are well down the stairs. They used to hold you by the head */
+    if (w.upper && y < w.y0 - 0.85) continue;
     const nx = clamp(p.x, w.x0, w.x1),
       nz = clamp(p.z, w.z0, w.z1),
       dx = p.x - nx,

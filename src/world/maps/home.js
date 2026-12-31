@@ -652,7 +652,8 @@ function house(x, z, f, o) {
   run('z', hw, -bk, 0.9, -1, paintK, side === 1 ? [] : [way(-1.7, 1.4)]);
   run('z', hw, 0.9, bk, -1, paintB, side === 1 ? [] : [win(2.6, 1.1, cur)]);
   part('x', 0.9, -hw, -1.2, paintL, paintB, [{ c: -3.4, w: 1.3 }]);
-  part('x', 0.9, -1.2, 1.2, paintL, M.tileB, [{ c: 0.5, w: 1.2 }]);
+  /* stairs need an archway as wide as they are, and high enough for somebody who is still three steps up */
+  part('x', 0.9, -1.2, 1.2, paintL, M.tileB, [o.two ? { c: 0.05, w: 2.2, y1: 2.95 } : { c: 0.5, w: 1.2 }]);
   part('x', 0.9, 1.2, hw, paintK, paintB, [{ c: 3.6, w: 1.3 }]);
   part('z', -1.2, 0.9, bk, paintB, M.tileB, []);
   part('z', 1.6, 0.9, bk, M.tileB, paintB, []);

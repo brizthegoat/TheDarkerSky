@@ -18,9 +18,9 @@ const FILES = {
   'net': 'connection messages send regulars smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
   'quests': 'bears biggun bleeding digging finds lockin marks mine pipes pit valves voice keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
-  'render': 'perkart contact effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
+  'render': 'perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
   'render/people': 'dead animate body motion person',
-  'ui': 'compass perklist gunart hud leaderboard map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
+  'ui': 'compass perklist gunart hud leaderboard loading map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys hills',
   'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies elements'
@@ -32,10 +32,44 @@ for (const s of ['menus', 'hud']) w('~link rel="stylesheet" href="styles/' + s +
 for (const u of urls) w('~link rel="modulepreload" href="' + u + q + '">');
 for (const s of ['three', 'peerjs']) w('~script defer src="vendor/' + s + '.js' + q + '">~/script>');
 w('~script type="module" src="./src/main.js' + q + '">~/script>');
+/* the load bar: the files are the first fifth. src/ui/loading.js does the rest */
+const E = i => document.getElementById(i), n = urls.length;
+let at = 0, seen = 0, up = true;
+window.__load = {
+  set(p, text) {
+    if (!up || !E('load')) return;
+    at = Math.max(at, Math.min(100, p));
+    E('loadfill').style.transform = 'scaleX(' + at / 100 + ')';
+    E('loadpct').textContent = Math.round(at) + '%';
+    if (text) E('loadwhat').textContent = text;
+    E('loadbar').setAttribute('aria-valuenow', Math.round(at));
+  },
+  done() {
+    if (!up || !E('load')) return;
+    this.set(100, 'Ready');
+    up = false;
+    E('load').className = 'gone';
+    setTimeout(() => E('load').remove(), 450);
+  },
+  fail() {
+    if (!up || !E('load')) return;
+    E('loadwhat').textContent = 'Something did not load. Refresh the page to try again.';
+    E('loadagain').hidden = false;
+  }
+};
+try {
+  new PerformanceObserver(l => {
+    for (const e of l.getEntries()) if (e.name.includes('/src/')) seen++;
+    __load.set(Math.min(19, seen / n * 19));
+  }).observe({ type: 'resource', buffered: true });
+} catch (e) {}
+addEventListener('error', e => (e.target.tagName === 'SCRIPT' || e.message) && __load.fail(), true);
+addEventListener('unhandledrejection', () => __load.fail());
 })();
 </script>
 </head>
 <body>
+<div id="load"><div id="loadin"><p id="loadname">Draft Night</p><div id="loadbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="loadfill"></div></div><p id="loadline"><span id="loadwhat">Getting the files</span><span id="loadpct">0%</span></p><button id="loadagain" onclick="location.reload()" hidden>Refresh</button></div></div>
 <div id="hud" hidden>
 <div class="a" id="left"><div id="perks"></div>
 <div class="plate mine" id="vitals"><div id="pops"></div><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><span id="hpnum"></span></div>

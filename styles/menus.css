@@ -681,7 +681,6 @@ input[type='color'] {
   padding: 5px 12px;
 }
 
-
 .linkrow {
   display: flex;
   gap: 8px;
@@ -811,4 +810,49 @@ body:has(#menu:not([hidden])) #hud {
 }
 .navgrid button:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+/* the load bar. It covers everything until nothing is left to load */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  transition: opacity 0.4s;
+}
+#load.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#loadin {
+  width: min(560px, 84vw);
+}
+#loadname {
+  margin: 0 0 22px;
+  font: 800 clamp(48px, 9vw, 84px) / 0.85 var(--crate);
+  color: var(--bone);
+}
+#loadbar {
+  height: 10px;
+  overflow: hidden;
+  background: var(--slate);
+}
+#loadfill {
+  height: 100%;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease-out;
+}
+#loadline {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  font-size: 19px;
+}
+#loadpct {
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
 }

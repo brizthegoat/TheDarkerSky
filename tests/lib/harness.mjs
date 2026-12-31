@@ -43,16 +43,18 @@ export async function browser(extra = []) {
 }
 
 /* opens the game and collects everything the console complains about */
-export async function open(b, url, { init, wait = 1500, size = { width: 960, height: 540 }, name = 'page' } = {}) {
+export async function open(b, url, { init, wait = 1500, size = { width: 960, height: 540 }, name = 'page', full = false } = {}) {
   const ctx = await b.newContext({ viewport: size }),
     p = await ctx.newPage(),
     errors = [];
   p.on('pageerror', e => errors.push(name + ': ' + e.message + ' ' + String(e.stack || '').split('\n')[1]));
   p.on('console', m => m.type() === 'error' && errors.push(name + ' console: ' + m.text().slice(0, 300)));
   p.on('response', r => r.status() >= 400 && !r.url().includes('favicon') && errors.push(name + ' ' + r.status() + ' ' + r.url()));
+  /* skips the long part of the load bar: see src/ui/loading.js */
+  if (!full) await p.addInitScript(() => (window.__quick = true));
   if (init) await p.addInitScript(init);
   await p.goto(url);
-  await p.waitForFunction(() => window.__t, null, { timeout: 90000, polling: 200 });
+  await p.waitForFunction(() => window.__t && !document.querySelector('#load:not(.gone)'), null, { timeout: 90000, polling: 200 });
   await p.evaluate(async () => {
     const m = document.querySelector('script[type=importmap]'),
       vals = {},

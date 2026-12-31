@@ -208,22 +208,24 @@ export function buildFront() {
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position,
       uv = g.attributes.uv,
+      /* how far each neighbour is, nearest first: the first open one is the answer */
+      around_ = [],
       open = (x, z) => z < 44 && mapAt(Math.floor((x - MX) / 4), Math.floor((z - MZ) / 4)) !== '#';
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) around_.push([a, b, Math.hypot(a, b)]);
+    around_.sort((a, b) => a[2] - b[2]);
     for (let i = 0; i < p.count; i++) {
       const x = Math.round(p.getX(i)),
         z = Math.round(p.getZ(i) + MZ + 52);
       let d = 9;
-      for (let a = -3; a <= 3; a++)
-        for (let b = -3; b <= 3; b++) {
-          const q = Math.hypot(a, b);
-          if (
-            q < d &&
-            (open(x + a + 0.01, z + b + 0.01) ||
-              open(x + a - 0.01, z + b - 0.01) ||
-              open(x + a + 0.01, z + b - 0.01) ||
-              open(x + a - 0.01, z + b + 0.01))
-          )
-            d = q;
+      for (const [a, b, q] of around_)
+        if (
+          open(x + a + 0.01, z + b + 0.01) ||
+          open(x + a - 0.01, z + b - 0.01) ||
+          open(x + a + 0.01, z + b - 0.01) ||
+          open(x + a - 0.01, z + b + 0.01)
+        ) {
+          d = q;
+          break;
         }
       const far = Math.max(0, Math.abs(x) - 136, Math.max(MZ - z, z - 44)),
         n = Math.sin(x * 0.7 + z * 0.3) * 0.18 + Math.sin(z * 0.9 - x * 0.4) * 0.16 + sr() * 0.22;

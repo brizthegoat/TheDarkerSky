@@ -3,6 +3,7 @@ import { THREE } from '../core/lib.js';
 import { AREAS, area, setWalls, walls } from '../core/state.js';
 import { M } from '../render/materials.js';
 import { scene, shadeM } from '../render/renderer.js';
+import { roundedBox } from '../render/rounded.js';
 import { still } from '../render/surface.js';
 import { boardMesh } from './boards.js';
 
@@ -13,6 +14,61 @@ export function beginArea(o) {
   root = building.group;
   setWalls(building.walls);
 }
+/* the ground of a whole map is one huge mesh. To look for something close by, cut out the part around a point first */
+const heavy = m => (m.geometry.index || m.geometry.attributes.position).count > 3000 && !m.geometry.groups.length;
+function piece(m, x, y, z) {
+  const g = new THREE.BufferGeometry(),
+    p = m.geometry.attributes.position,
+    ix = m.geometry.index,
+    n = ix ? ix.count : p.count,
+    keep = [],
+    c = new THREE.Vector3(x, y, z).applyMatrix4(new THREE.Matrix4().copy(m.matrixWorld).invert()),
+    s = new THREE.Vector3().setFromMatrixScale(m.matrixWorld),
+    r = 2.5 / Math.min(s.x, s.y, s.z);
+  for (let i = 0; i < n; i += 3) {
+    const a = ix ? ix.getX(i) : i,
+      b = ix ? ix.getX(i + 1) : i + 1,
+      d = ix ? ix.getX(i + 2) : i + 2,
+      ax = p.getX(a),
+      bx = p.getX(b),
+      dx = p.getX(d);
+    if (Math.min(ax, bx, dx) > c.x + r || Math.max(ax, bx, dx) < c.x - r) continue;
+    const az = p.getZ(a),
+      bz = p.getZ(b),
+      dz = p.getZ(d);
+    if (Math.min(az, bz, dz) > c.z + r || Math.max(az, bz, dz) < c.z - r) continue;
+    keep.push(a, b, d);
+  }
+  g.setAttribute('position', p);
+  g.setIndex(keep);
+  /* measuring looks at every corner, used or not: borrow what the whole one already knows */
+  g.boundingSphere = m.geometry.boundingSphere;
+  const q = new THREE.Mesh(g, m.material);
+  q.matrixWorld.copy(m.matrixWorld);
+  return q;
+}
+/* the corners of a mesh as a plain list, whichever way they are stored */
+function plain(a, size) {
+  if (!a.isInterleavedBufferAttribute && !a.normalized && a.itemSize === size) return a.array;
+  const l = new Float32Array(a.count * size);
+  for (let i = 0; i < a.count; i++) {
+    l[i * size] = a.getX(i);
+    l[i * size + 1] = a.getY(i);
+    if (size > 2) l[i * size + 2] = a.getZ(i);
+  }
+  return l;
+}
+/* all corners of a mesh, moved to where they stand in the world */
+function placed(l, e, out, at) {
+  for (let i = 0; i < l.length; i += 3) {
+    const x = l[i],
+      y = l[i + 1],
+      z = l[i + 2];
+    out[at++] = e[0] * x + e[4] * y + e[8] * z + e[12];
+    out[at++] = e[1] * x + e[5] * y + e[9] * z + e[13];
+    out[at++] = e[2] * x + e[6] * y + e[10] * z + e[14];
+  }
+}
 /* glue still pieces together by material and by 24 m tile, so a detailed map stays cheap to draw */
 /* nothing floats: a lantern either stands on something, hangs from what is above it, or gets a wall bracket or a pole */
 function hangLanterns(list, all) {
@@ -21,13 +77,15 @@ function hangLanterns(list, all) {
     o = new THREE.Vector3(),
     d = new THREE.Vector3(),
     c = new THREE.Vector3();
+  const spots = [];
+  for (const m of all) {
+    if (soft_.has(m.material) || m.material.transparent) continue;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
+    spots.push([m, c.x, c.y, c.z, (m.geometry.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() + 3) ** 2]);
+  }
   const near_ = (x, y, z) =>
-    all.filter(m => {
-      if (soft_.has(m.material) || m.material.transparent) return false;
-      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-      c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
-      return c.distanceTo(o.set(x, y, z)) < m.geometry.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() + 3;
-    });
+    spots.filter(q => (q[1] - x) ** 2 + (q[2] - y) ** 2 + (q[3] - z) ** 2 < q[4]).map(q => (heavy(q[0]) ? piece(q[0], x, y, z) : q[0]));
   const hit = (ms, x, y, z, a, b, e, far) => {
     rc.set(o.set(x, y, z), d.set(a, b, e));
     rc.near = 0;
@@ -85,30 +143,34 @@ export function bake(g) {
     nm = new THREE.Matrix3();
   for (const l of bins.values()) {
     if (l.length < 2) continue;
-    const P_ = [],
-      N_ = [],
-      U_ = [],
+    const nv = l.reduce((n, m) => n + m.geometry.attributes.position.count, 0),
+      P_ = new Float32Array(nv * 3),
+      N_ = new Float32Array(nv * 3),
+      U_ = new Float32Array(nv * 2),
       I_ = [];
+    let b = 0;
     for (const m of l) {
       m.updateMatrix();
       nm.getNormalMatrix(m.matrix);
       const a = m.geometry.attributes,
-        b = P_.length / 3;
-      for (let i = 0; i < a.position.count; i++) {
-        v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrix);
-        P_.push(v.x, v.y, v.z);
-        v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize();
-        N_.push(v.x, v.y, v.z);
-        U_.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0);
-      }
+        nl = plain(a.normal, 3),
+        n = a.position.count;
+      placed(plain(a.position, 3), m.matrix.elements, P_, b * 3);
+      for (let i = 0; i < n; i++)
+        v.fromArray(nl, i * 3)
+          .applyMatrix3(nm)
+          .normalize()
+          .toArray(N_, (b + i) * 3);
+      if (a.uv) U_.set(plain(a.uv, 2), b * 2);
       if (m.geometry.index) for (const i of m.geometry.index.array) I_.push(i + b);
-      else for (let i = 0; i < a.position.count; i++) I_.push(i + b);
+      else for (let i = 0; i < n; i++) I_.push(i + b);
+      b += n;
       g.remove(m);
     }
     const q = new THREE.BufferGeometry();
-    q.setAttribute('position', new THREE.Float32BufferAttribute(P_, 3));
-    q.setAttribute('normal', new THREE.Float32BufferAttribute(N_, 3));
-    q.setAttribute('uv', new THREE.Float32BufferAttribute(U_, 2));
+    q.setAttribute('position', new THREE.BufferAttribute(P_, 3));
+    q.setAttribute('normal', new THREE.BufferAttribute(N_, 3));
+    q.setAttribute('uv', new THREE.BufferAttribute(U_, 2));
     q.setIndex(I_);
     const o = new THREE.Mesh(q, l[0].material);
     o.castShadow = l[0].castShadow;
@@ -163,6 +225,7 @@ const UNDER = 76;
 /* a shadow only needs a shape. Everything solid that never moves is joined once more, by place alone, into pieces that
    are drawn for the shadows and for nothing else. The normal pieces then cast none: a few draws in place of hundreds */
 const SHADE = 24;
+const white = { r: 1, g: 1, b: 1 };
 function shades(g, found) {
   const cells = new Map(),
     v = new THREE.Vector3(),
@@ -196,10 +259,7 @@ function shades(g, found) {
         x = o.geometry.index,
         /* mirrored pieces face the other way round */
         flip = o.matrixWorld.determinant() < 0;
-      for (let i = 0; i < p.count; i++)
-        v.fromBufferAttribute(p, i)
-          .applyMatrix4(o.matrixWorld)
-          .toArray(pos, (pv + i) * 3);
+      placed(plain(p, 3), o.matrixWorld.elements, pos, pv * 3);
       const n = x ? x.count : p.count;
       for (let i = 0; i < n; i++) {
         const j = flip ? i - (i % 3) + (2 - (i % 3)) : i;
@@ -264,6 +324,10 @@ export function endArea() {
     if (!bins.has(k)) bins.set(k, []);
     bins.get(k).push(o);
   }
+  /* taken out all at once: one by one, every single one would search the whole list */
+  const gone = new Set(found);
+  for (const q of new Set(found.map(o => o.parent))) q.children = q.children.filter(o => !gone.has(o));
+  for (const o of found) o.parent = null;
   for (const list of bins.values()) {
     let nv = 0,
       ni = 0;
@@ -289,32 +353,32 @@ export function endArea() {
         p = a.attributes.position,
         n = a.attributes.normal,
         u = a.attributes.uv;
-      nm.getNormalMatrix(o.matrixWorld);
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i)
-          .applyMatrix4(o.matrixWorld)
-          .toArray(pos, (pv + i) * 3);
-        v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
-        const q = (pv + i) * 4;
-        nor[q] = Math.round(v.x * 127);
-        nor[q + 1] = Math.round(v.y * 127);
-        nor[q + 2] = Math.round(v.z * 127);
+      const e = nm.getNormalMatrix(o.matrixWorld).elements,
+        nl = plain(n, 3),
+        { r, g: gr, b } = o.material.color || white;
+      placed(plain(p, 3), o.matrixWorld.elements, pos, pv * 3);
+      if (u) uv.set(plain(u, 2), pv * 2);
+      for (let i = 0, j = 0, q = pv * 4; i < p.count; i++, j += 3, q += 4) {
+        const x = nl[j],
+          y = nl[j + 1],
+          z = nl[j + 2],
+          nx = e[0] * x + e[3] * y + e[6] * z,
+          ny = e[1] * x + e[4] * y + e[7] * z,
+          nz = e[2] * x + e[5] * y + e[8] * z,
+          s = 127 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+        nor[q] = Math.round(nx * s);
+        nor[q + 1] = Math.round(ny * s);
+        nor[q + 2] = Math.round(nz * s);
         if (mixed) {
-          const c = o.material.color;
-          col[q] = c.r * top;
-          col[q + 1] = c.g * top;
-          col[q + 2] = c.b * top;
+          col[q] = r * top;
+          col[q + 1] = gr * top;
+          col[q + 2] = b * top;
           col[q + 3] = top;
-        }
-        if (u) {
-          uv[(pv + i) * 2] = u.getX(i);
-          uv[(pv + i) * 2 + 1] = u.getY(i);
         }
       }
       if (a.index) for (let i = 0; i < a.index.count; i++) idx[pi++] = a.index.getX(i) + pv;
       else for (let i = 0; i < p.count; i++) idx[pi++] = i + pv;
       pv += p.count;
-      o.parent.remove(o);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -470,8 +534,7 @@ export const box = (w, h, d, m, x, y, z, parent) => {
   if (building && m.isMeshStandardMaterial && Math.max(w, h, d) <= 2.5 && Math.min(w, h, d) >= 0.025 && !square(m)) wear(geo, w, h, d);
   return put(geo, m, x, y, z, parent);
 };
-export const soft = (w, h, d, m, x, y, z, parent, r) =>
-  put(new THREE.RoundedBoxGeometry(w, h, d, 2, r || Math.min(w, h, d) * 0.22), m, x, y, z, parent);
+export const soft = (w, h, d, m, x, y, z, parent, r) => put(roundedBox(w, h, d, r || Math.min(w, h, d) * 0.22), m, x, y, z, parent);
 export const cyl = (r0, r1, h, m, x, y, z, parent, seg) =>
   put(
     new THREE.CylinderGeometry(r0, r1, h, seg >= 8 && Math.max(r0, r1) > 0.12 && h < 2.5 ? Math.max(seg, 20) : seg || (h < 2.5 ? 16 : 12)),
