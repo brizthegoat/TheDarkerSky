@@ -9,7 +9,7 @@ import { entry } from '../entries.js';
 import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
-import { against, furnish, howitzer, olivePaint, tank } from './front-war.js';
+import { against, car, furnish, howitzer, olivePaint, tank } from './front-war.js';
 import { bed, bottle, flat, mug, plate, post, shelf, sofa } from './home.js';
 import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
@@ -277,6 +277,8 @@ export function buildFrontOuter() {
   under(-104, -15, 0, 1, 2.7);
   fire(-105, 2.3, -15.3, 1.5, 2);
   tank(-72, -32.5, 0.2, true);
+  /* an armored car that never made it across */
+  car(-88, -14, 0.5);
   for (const [x, z, l, a] of [
     [-114, -20, 4, 0],
     [-90, -24, 4, 0],
