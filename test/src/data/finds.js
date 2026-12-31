@@ -163,7 +163,7 @@ export const BEARS = [
 ];
 /* the rotten boards at the front, the room under them and where you land: [x, z], and which way you look */
 export const PIT = { at: [-22, -3.4], r: 0.95, land: [-58, 96, -1.57], chest: [-62.6, 94.2], till: [-56, 92.9] };
-export const PITGUNS = ['ray', 'widow', 'frost', 'cinder', 'triad', 'hammer', 'heavy'];
+export const PITGUNS = ['ray', 'widow', 'frost', 'cinder', 'triad', 'hammer', 'buzzcut'];
 export const PITPAY = 1500;
 
 /* ---------- easter egg steps ---------- */

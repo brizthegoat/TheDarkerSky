@@ -1,4 +1,4 @@
-/* The war woods: three trees bleed black sap. The jar for the Thornwood Bow has to be filled from all three before the
+/* The war woods: three trees bleed orange sap. The jar for the Thornwood Bow has to be filled from all three before the
    first cut dries up. The knife does it, and so does the use key */
 import { S } from '../audio/sounds.js';
 import { pressTo } from '../core/config.js';
@@ -26,7 +26,7 @@ export const BLEEDING = {
   near: p => which(p) >= 0,
   prompt(p) {
     const i = which(p);
-    if (!jar()) return 'Black sap runs out of the bark. A jar would hold it';
+    if (!jar()) return 'Hot orange sap runs out of the bark. A jar would hold it';
     return now().c & (1 << i)
       ? 'Cut. ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' seconds left'
       : pressTo() + 'cut the tree, or use the knife';

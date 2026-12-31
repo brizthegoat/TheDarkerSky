@@ -73,6 +73,8 @@ const line = q =>
     .filter(([, v]) => v)
     .map(([k, v]) => '- ' + k + ': ' + v)
     .join('\n');
+/* a text cut in the middle of an emoji leaves half of it behind, and a link cannot hold that */
+const clean = t => t.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
 const whole = l => l.map(line).join('\n\n---\n\n');
 function show() {
   const l = $('replist'),
@@ -161,15 +163,19 @@ export function bootReport() {
   $('repsend').onclick = () => {
     const l = list.filter(q => !q.sent),
       title = l.length > 1 ? l.length + ' reports, ' + VERSION : l[0].text.split('\n')[0].slice(0, 80);
-    let body = whole(l);
+    let body = clean(whole(l));
     /* a link can only be so long */
     if (encodeURIComponent(body).length > 6500) {
       const full = body;
-      while (encodeURIComponent(body).length > 6000) body = body.slice(0, Math.floor(body.length * 0.9));
+      while (encodeURIComponent(body).length > 6000) body = clean(body.slice(0, Math.floor(body.length * 0.9)));
       body += '\n\n(cut here: paste the rest from the clipboard)';
       navigator.clipboard && navigator.clipboard.writeText(full).catch(() => {});
     }
-    window.open(PAGE + '?title=' + encodeURIComponent('[in game] ' + title) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+    window.open(
+      PAGE + '?title=' + encodeURIComponent('[in game] ' + clean(title)) + '&body=' + encodeURIComponent(body),
+      '_blank',
+      'noopener',
+    );
     l.forEach(q => (q.sent = true));
     keep();
     show();

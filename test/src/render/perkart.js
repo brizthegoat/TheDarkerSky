@@ -243,8 +243,11 @@ const SIGNS = {
   },
   /* a bullet that goes off */
   snuff(g) {
-    star(g, 0, 0, 9, 22, 10, '#ff8a2a');
-    star(g, 0, 0, 9, 14, 6, '#ffd86a');
+    g.fillStyle = '#ff8a2a';
+    star(g, 0, 0, 24, 11, 9);
+    g.fillStyle = '#ffd86a';
+    star(g, 0, 0, 15, 7, 9);
+    g.fillStyle = INK;
     bullet(g, 0, 0, 1.1);
   },
   /* a snowflake */

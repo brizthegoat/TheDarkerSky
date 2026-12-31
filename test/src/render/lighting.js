@@ -40,10 +40,10 @@ function smokeRound(a, at, dt) {
   const under = (area === 1 && at.z > DEEP) || (area === 3 && at.z > 92),
     want = extra.sp && !under && (toSpawn > 0 || Z.size > 0) ? 1 : 0;
   if (!want && !smoke) return;
-  smoke = want > smoke ? Math.min(1, smoke + dt / 5) : Math.max(0, smoke - dt / 6);
+  smoke = want ? Math.min(1, smoke + dt / 5) : Math.max(0, smoke - dt / 6);
   if (under) return;
   scene.fog.density *= 1 + smoke * 0.75;
-  scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.55);
+  scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.66);
   scene.background.copy(scene.fog.color);
   hemi.intensity = a.hemi[2] * (1 - smoke * 0.3);
   moon.intensity = a.sun[1] * (1 - smoke * 0.45);

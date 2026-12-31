@@ -567,6 +567,23 @@ function buildSpec(s, g, u, K) {
       g,
       0.01,
     );
+  else if (s.stock === 'sawn')
+    slab3(
+      [
+        [-b + 0.04, -h * 0.42],
+        [-b + 0.04, h * 0.12],
+        [-b, h * 0.2],
+        [-b - 0.05, -h * 0.02],
+        [-b - 0.115, -h * 0.55 - 0.045],
+        [-b - 0.09, -h * 0.55 - 0.068],
+        [-b - 0.045, -h * 0.55 - 0.04],
+        [-b, -h * 0.42 - 0.01],
+      ],
+      0.042,
+      grip,
+      g,
+      0.01,
+    );
   else if (s.stock === 'wood')
     slab3(
       [
@@ -600,7 +617,7 @@ function buildSpec(s, g, u, K) {
     B(0.046, 0.12, 0.014, M.rubber, 0, -0.03, b + 0.245);
   } else if (s.stock === 'wire') {
     for (const x of [-0.018, 0.018]) tube(0.0055, 0.2, steel, h * 0.1, b + 0.1, g, x);
-    B(0.044, 0.075, 0.012, steel, 0, -0.045, b + 0.2);
+    B(0.044, 0.095, 0.012, steel, 0, -0.035, b + 0.2);
   }
   if (s.fore)
     slab3(
@@ -659,8 +676,8 @@ function buildSpec(s, g, u, K) {
         -i * 0.628 + 1.57;
   } else if (s.mag === 'grip') {
     const q = B(0.028, 0.12, 0.04, steel, 0, -h * 0.4 - 0.06, -s.grip + 0.045, mag);
-    q.rotation.x = 0.24;
-    B(0.038, 0.012, 0.052, dark, 0, -h * 0.4 - 0.122, -s.grip + 0.06, mag).rotation.x = 0.24;
+    q.rotation.x = -0.24;
+    B(0.038, 0.012, 0.052, dark, 0, -h * 0.4 - 0.122, -s.grip + 0.058, mag).rotation.x = -0.24;
   } else if (s.mag === 'cell') {
     tube(0.024, 0.1, arcM, y - 0.03, z, mag);
     for (const q of [-0.045, 0, 0.045]) tube(0.029, 0.014, brass, y - 0.03, z + q, mag);
@@ -711,7 +728,11 @@ function buildSpec(s, g, u, K) {
     u.sight = sy;
   } else {
     const iy = top + (s.carry ? 0.058 : 0.018);
-    irons(-(s.twin ? tip - 0.03 : end - 0.01), b * 0.55, iy);
+    const front = -(s.twin ? tip - 0.03 : end - 0.01);
+    irons(front, b * 0.55, iy);
+    /* what the sights stand on: a post on the barrel, a block on the back */
+    B(0.007, iy - 0.013 - by, 0.012, metal, 0, (iy - 0.013 + by) / 2, front);
+    B(0.024, iy - 0.006 - top, 0.013, metal, 0, (iy - 0.014 + top - 0.008) / 2 + 0.004, b * 0.55);
     u.sight = iy + 0.007;
   }
   u.kind = s.kind || 'mag';
@@ -831,6 +852,8 @@ function makeGun(id) {
     for (const s of [-1, 1]) B(0.0045, 0.014, 0.008, metal, s * 0.0125, y - 0.003, back, p);
     B(0.0295, 0.006, 0.008, metal, 0, y - 0.011, back, p);
   };
+  /* what a sight stands on: from the gun at `low` up to the sight at `y` */
+  const post = (z, low, y, w) => B(w, y - low, 0.012, metal, 0, (y + low) / 2, z);
   const u = {
     kind: 'mag',
     sight: 0.062,
@@ -908,8 +931,8 @@ function makeGun(id) {
     h.rotation.x = -0.5;
     guard(-0.01, -0.012);
     const m = B(0.026, 0.125, 0.036, steel, 0, -0.075, 0.082, mag);
-    m.rotation.x = 0.24;
-    B(0.036, 0.012, 0.05, dark, 0, -0.14, 0.1, mag).rotation.x = 0.24;
+    m.rotation.x = -0.24;
+    B(0.036, 0.012, 0.05, dark, 0, -0.14, 0.1, mag).rotation.x = -0.24;
     u.sight = 0.069;
     u.muzzle = -0.19;
     u.rest.set(-0.022, -0.1, 0.06);
@@ -1160,6 +1183,8 @@ function makeGun(id) {
     B(0.012, 0.07, 0.004, steel, 0, 0.085, 0.0, mag);
     mag.visible = false;
     irons(-0.7, 0.0, 0.064);
+    post(-0.7, 0.014, 0.051, 0.007);
+    post(0.0, 0.028, 0.054, 0.024);
     u.sight = 0.07;
     u.muzzle = -0.77;
     u.magAt.set(-0.01, 0.09, -0.02);
@@ -1237,6 +1262,8 @@ function makeGun(id) {
     );
     B(0.03, 0.014, 0.03, steel, 0.048, 0, 0.02, slide);
     irons(-0.62, 0.16, 0.126);
+    post(-0.62, 0, 0.113, 0.007);
+    post(0.16, 0.02, 0.116, 0.02);
     u.kind = 'belt';
     u.sight = 0.132;
     u.muzzle = -0.71;
@@ -1298,6 +1325,8 @@ function makeGun(id) {
     tube(0.018, 0.012, steel, -0.045, -0.098, mag);
     B(0.03, 0.02, 0.03, dark, 0, 0.055, 0.07, slide);
     irons(-0.1, 0.08, 0.082);
+    post(-0.1, 0.015, 0.069, 0.007);
+    post(0.08, 0.03, 0.072, 0.02);
     u.sight = 0.088;
     u.muzzle = -0.31;
     u.magAt.set(0, -0.06, -0.06);
@@ -1315,7 +1344,9 @@ function makeGun(id) {
   }
   if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow', 'thorn', 'hollow'].includes(id)) {
     const q = id === 'pistol' || id === 'revolver',
-      w = q ? 0.026 : 0.029,
+      p = SPECS[id],
+      back = p ? Math.min(0.12, p.b - 0.02) : 0.12,
+      w = q ? 0.026 : p ? Math.max(p.w / 2, p.round ? p.h * 0.62 : 0) : 0.029,
       y = q ? 0.0 : 0.004;
     if (!q) {
       B(0.003, 0.02, 0.062, M.black, w, y + 0.008, -0.028);
@@ -1326,10 +1357,10 @@ function makeGun(id) {
       for (let i = 0; i < 5; i++) B(0.003, 0.002, 0.03, dark, -w - 0.001, -0.009 + i * 0.0028, 0.02);
       B(0.008, 0.014, 0.02, dark, -w, 0.004, 0.07);
       const loop = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.002, 6, 16), steel);
-      loop.position.set(-w - 0.004, -0.03, 0.12);
+      loop.position.set(-w - 0.004, -0.03, back);
       loop.rotation.y = 0.4;
       g.add(loop);
-      for (let i = 0; i < 6; i++) B(0.0012, 0.03, 0.0012, M.black, w - 0.0005, -0.002, 0.09 + i * 0.004);
+      for (let i = 0; i < 6; i++) B(0.0012, 0.03, 0.0012, M.black, w - 0.0005, -0.002, back - 0.03 + i * 0.004);
     } else
       for (const s of [-1, 1]) {
         screw(s * 0.0235, -0.05, 0.075);
@@ -1337,7 +1368,7 @@ function makeGun(id) {
       }
   }
   const gripZ = { pistol: 0.09, smg: 0.145, rifle: 0.135, shotgun: 0.16, ballista: 0.14, lmg: 0.165, ray: 0.08 }[id] || u.gz;
-  const small = ['pistol', 'revolver', 'mauler', 'ray'].includes(id),
+  const small = ['pistol', 'revolver', 'mauler', 'ray', 'bantam', 'paymaster'].includes(id),
     held = V3(0, -0.068, gripZ - 0.007),
     rh = small ? pistolHand(g, true, held, V3(0.2, -0.36, 0.5)) : hand(g, 0.008, -0.085, gripZ, 0.15, -0.32, gripZ + 0.36, 1),
     lh = small
@@ -1373,6 +1404,8 @@ export function cloneGun(m) {
   m.userData = {};
   const c = m.clone();
   m.userData = u;
+  /* loose shells and clips are only there while a hand is loading them */
+  if (u.kind === 'shell' || u.kind === 'bolt') c.remove(c.children[m.children.indexOf(u.mag)]);
   return c;
 }
 
