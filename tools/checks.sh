@@ -6,7 +6,7 @@ set -e
 cd "$(git rev-parse --show-toplevel)"
 out=/tmp/checks
 rm -rf "$out"; mkdir -p "$out/game"
-cp -r assets index.html src styles tests vendor "$out/game/"
+cp -r assets docs index.html src styles tests tools vendor "$out/game/"
 cd "$out/game"
 for t in "$@"; do
   node "tests/$t.mjs" > "$out/$t.log" 2>&1 || true
