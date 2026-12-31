@@ -501,6 +501,8 @@ const bball = (x, z, ry) => {
 };
 /* ---- the other houses, all open to go in. f = 1: front looks toward -z, f = -1: toward +z. m = -1 flips the floor plan ---- */
 /* where the neighbors live, for whoever furnishes the rooms afterwards */
+/* machines that were added later go in last, so nothing that looks for free space has to move */
+const LATE = [];
 const HOUSES = [];
 /* the stairs start here and end there, counted from the middle of the house towards the back */
 const STAIRS = 1.2,
@@ -750,7 +752,7 @@ function house(x, z, f, o) {
       if (lampOn) glowAt(a + f * m * 0.7, 0.9, b, 0x6f9ad8, 0.4, 4, 0.4);
     }
   }
-  if (o.bar) aside(9300 + o.bar, () => perkMachine(o.bar, X(-1.85), Y(0.4), f > 0 ? Math.PI : 0));
+  if (o.bar) LATE.push(() => perkMachine(o.bar, X(-1.85), Y(0.4), f > 0 ? Math.PI : 0));
   if (o.perk !== undefined) perkMachine(o.perk, X(-1.85), Y(0.4), f > 0 ? Math.PI : 0);
   picture(X(-hw + 0.2), 1.85, Y(-3.2), Math.PI / 2, 0.9, 0.6, '#54657a', '#2f3b2c');
   picture(X(-0.35), 1.8, Y(0.77), 0, 0.34, 0.44, '#8a7c62', '#3f3628');
@@ -1552,7 +1554,6 @@ export function buildHome() {
     perk: 3,
   });
   house(1, FRONT - 4.6, -1, {
-    bar: 18,
     kind: 'music',
     color: 0xb9a98c,
     roof: 0x8a6a58,
@@ -1644,7 +1645,16 @@ export function buildHome() {
     quilt: M.linen,
     frontway: true,
   });
-  house(-55, 5, 1, { kind: 'spare', color: 0x96584a, brick: true, roof: 0x5a5048, path: 17, paint: [M.paintB, M.paintD, M.paintA], m: -1 });
+  house(-55, 5, 1, {
+    bar: 18,
+    kind: 'spare',
+    color: 0x96584a,
+    brick: true,
+    roof: 0x5a5048,
+    path: 17,
+    paint: [M.paintB, M.paintD, M.paintA],
+    m: -1,
+  });
   house(55, 5, 1, {
     bar: 13,
     kind: 'kid',
@@ -2271,7 +2281,6 @@ export function buildHome() {
     mist(x, z, s, 0x8fa3c0, o);
   buildRuin();
   /* two ways round: between the houses, past the bins, into the woods */
-  aside(5152, () => wallGun('bantam', 17.5, 42.72, Math.PI, 900));
   aside(5151, () => {
     for (const k of [-1, 1]) {
       const a = Math.min(k * 16.3, k * 19),
@@ -2341,7 +2350,10 @@ export function buildHome() {
     /* and out onto the lawns */
     thicken(16, [-64, 64, -16.5, -2.5], (x, z) => Math.abs(x) > 17 && Math.abs(x) < 64 && z < -2, trees, 5);
     skin(M.grass, 6.5);
+    /* after the trees: they look for free space, and a new thing in their way would move all of them */
+    aside(5152, () => wallGun('bantam', 17.5, 42.72, Math.PI, 900));
     settle();
   });
+  aside(9318, () => LATE.forEach(f => f()));
   endArea();
 }

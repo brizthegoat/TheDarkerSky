@@ -94,7 +94,7 @@ function drive(r, p, dt) {
   if (r.st === undefined) {
     r.st = 0;
     c.x = DERBY.x - DERBY.w / 2 + 2.2;
-    c.z = DERBY.z - 6 + me * 4;
+    c.z = DERBY.z + [-3, 3, 0, 6][me];
     c.a = -Math.PI / 2;
     c.vx = c.vz = c.w = 0;
     p.yaw = c.a;
