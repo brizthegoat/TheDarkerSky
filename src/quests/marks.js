@@ -11,7 +11,7 @@ import { lean } from './digging.js';
 
 const now = () => extra.f.mark;
 const by = p =>
-  area < 4 && !now().g[area] && Math.hypot(p.x - spots[area][now().a[area]][0], p.z - spots[area][now().a[area]][1]) < 2.2 && p.y < 1.5;
+  area < 4 && !now().g[area] && Math.hypot(p.x - spots[area][now().a[area]][0], p.z - spots[area][now().a[area]][1]) < 1.7 && p.y < 1.5;
 export const marksFound = () => now().g.filter(Boolean).length;
 /* the four of them in the order of the maps. A mark nobody has seen is a question mark */
 export const markNames = () => now().k.map((k, i) => (now().g[i] ? GLYPHS[k] : '?'));

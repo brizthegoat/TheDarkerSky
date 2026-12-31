@@ -113,6 +113,8 @@ const use = async (F, x, z) => {
     },
     [x, z],
   );
+  /* the friend was just thrown across the map: give the host time to see him there before he presses anything */
+  if (F === G) for (let i = 0; i < 40 && !(await H(([x, z]) => Math.hypot(P[1].x - x, P[1].z - z) < 0.6, [x, z])); i++) await wait(100);
   await wait(450);
   const said = await F(() => $('prompt').textContent);
   await F(() => useOnce());
@@ -182,7 +184,8 @@ for (let i = 0; i < 4; i++) {
 }
 const rope = await H(() => CHBELL);
 await use(G, rope[0] - 0.7, rope[1]);
-t.ok('four lanterns and the chapel bell', await H(() => quest.lit === 1 && quest.bell === 1));
+const lit_ = await H(() => ({ lit: quest.lit, bell: quest.bell, lan: quest.lan }));
+t.ok('four lanterns and the chapel bell', lit_.lit === 1 && lit_.bell === 1, lit_);
 /* the cabin wants both of them inside */
 const cab = await H(() => CABIN.crank);
 await use(H, cab[0], cab[1] - 0.8);

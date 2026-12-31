@@ -16,6 +16,7 @@ export const NOTES = [
       '23 new modifiers, 47 in all, sorted into harder, on your side and just for fun. Surprise me picks one of each',
       'Four new pairs that do something extra together: Meat grinder, Fourth of July, Ankle biters and Weeping dead',
       'Perks, settings and controls sit next to each other on a wide screen',
+      'The hidden mark by the chapel no longer sits right behind the bell rope, where E could go to the mark and not the bell',
     ],
   ],
   [
