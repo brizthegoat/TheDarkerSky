@@ -149,7 +149,7 @@ export const MINEWAY = {
     door = new THREE.Group();
     door.position.set(dx + 0.35, 1.75, dz);
     const disc = new THREE.Group();
-    cyl(1.95, 1.95, 0.34, M.metal, 0, 0, 0, disc, 40).rotation.z = Math.PI / 2;
+    cyl(1.95, 1.95, 0.34, tint(M.rust, 0x6a6258), 0, 0, 0, disc, 40).rotation.z = Math.PI / 2;
     const rim = put(new THREE.TorusGeometry(1.82, 0.12, 10, 48), M.rust, -0.18, 0, 0, disc);
     rim.rotation.y = Math.PI / 2;
     for (let i = 0; i < 12; i++) orb(0.07, M.rust, -0.2, Math.cos(i * 0.5236) * 1.55, Math.sin(i * 0.5236) * 1.55, disc);

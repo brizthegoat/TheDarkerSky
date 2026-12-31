@@ -71,6 +71,18 @@ export function buildMine() {
     lantern(x + 0.3, 2.9, 101.4, 1.3, 11);
     lantern(x + 0.3, 2.9, 112.6, 1.3, 11);
   }
+  /* and work lamps that still burn, somehow */
+  for (const [x, z, p] of [
+    [-55, 107, 2.2],
+    [-46, 103, 1.9],
+    [-46, 111.5, 1.9],
+    [-37, 107, 2.4],
+  ]) {
+    rod(x, h, z, x, 3.9, z, 0.012, M.black);
+    cyl(0.05, 0.24, 0.16, M.black, x, 3.86, z, null, 18);
+    orb(0.07, M.lamp, x, 3.76, z).castShadow = false;
+    glowAt(x, 3.4, z, 0xffc070, p, 13, 0.08);
+  }
   /* the stairs you come down */
   for (let i = 0; i < 9; i++) box(0.42, 0.36, 3, M.wood, -65.6 + i * 0.0, 0.18 + i * 0.36, 107).position.x = -62.6 - i * 0.36;
   for (const s of [-1, 1]) rod(-62.4, 1.1, 107 + s * 1.5, -65.6, 3.4, 107 + s * 1.5, 0.05, M.dark);

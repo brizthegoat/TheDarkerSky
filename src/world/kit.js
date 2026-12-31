@@ -278,7 +278,10 @@ export function endArea() {
       uv = new Float32Array(nv * 2),
       idx = new Uint32Array(ni),
       mixed = list.some(o => o.material !== list[0].material),
-      col = mixed ? new Uint16Array(nv * 4) : null;
+      /* things that glow are brighter than white: those keep the big numbers */
+      bright = mixed && list.some(o => Math.max(o.material.color.r, o.material.color.g, o.material.color.b) > 1),
+      top = bright ? 1 : 65535,
+      col = !mixed ? null : bright ? new Float32Array(nv * 4) : new Uint16Array(nv * 4);
     let pv = 0,
       pi = 0;
     for (const o of list) {
@@ -298,10 +301,10 @@ export function endArea() {
         nor[q + 2] = Math.round(v.z * 127);
         if (mixed) {
           const c = o.material.color;
-          col[q] = c.r * 65535;
-          col[q + 1] = c.g * 65535;
-          col[q + 2] = c.b * 65535;
-          col[q + 3] = 65535;
+          col[q] = c.r * top;
+          col[q + 1] = c.g * top;
+          col[q + 2] = c.b * top;
+          col[q + 3] = top;
         }
         if (u) {
           uv[(pv + i) * 2] = u.getX(i);
@@ -320,7 +323,7 @@ export function endArea() {
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     let m = list[0].material;
     if (mixed) {
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 4, !bright));
       const k = finish(m);
       if (!painted.has(k)) {
         const q = m.clone();
