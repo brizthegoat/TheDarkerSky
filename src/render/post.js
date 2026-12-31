@@ -52,9 +52,9 @@ export function bootPost() {
       { z: { value: null }, px: { value: new THREE.Vector2() }, k: { value: new THREE.Vector2() }, n: { value: 0.05 }, f: { value: 300 } },
       `uniform sampler2D z;uniform vec2 px,k;uniform float n,f;
    float D(vec2 u){float d=texture2D(z,u).x*2.-1.;return 2.*n*f/(f+n-d*(f-n));}vec3 V(vec2 u){float d=D(u);return vec3((u*2.-1.)*k*d,-d);}
-   void main(){vec2 m=(floor(v/px)+.5)*px;vec3 p=V(m);float d=-p.z;if(d>34.||d<.95){gl_FragColor=vec4(1.);return;}vec3 r1=V(m+vec2(px.x,0.))-p,r2=p-V(m-vec2(px.x,0.)),u1=V(m+vec2(0.,px.y))-p,u2=p-V(m-vec2(0.,px.y));vec3 N=normalize(cross(abs(r1.z)<abs(r2.z)?r1:r2,abs(u1.z)<abs(u2.z)?u1:u2));
-    float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2832,o=0.;float R=.62;vec2 s=R/(k*d)*.5;for(int i=0;i<11;i++){float t=(float(i)+.6)/11.;float q=a+t*17.6;vec3 w=V(m+vec2(cos(q),sin(q))*s*t)-p;float l=dot(w,w);o+=max(0.,dot(w,N)-.012*d-.01)/(l+.03)*max(0.,1.-l/(R*R*1.6));}
-    float A=clamp(1.-o*.215,0.,1.);gl_FragColor=vec4(mix(A,1.,smoothstep(20.,34.,d)));}`,
+   void main(){vec2 m=(floor(v/px)+.5)*px;vec3 p=V(m);float d=-p.z;if(d>34.||d<.8){gl_FragColor=vec4(1.);return;}vec3 r1=V(m+vec2(px.x,0.))-p,r2=p-V(m-vec2(px.x,0.)),u1=V(m+vec2(0.,px.y))-p,u2=p-V(m-vec2(0.,px.y));vec3 N=normalize(cross(abs(r1.z)<abs(r2.z)?r1:r2,abs(u1.z)<abs(u2.z)?u1:u2));
+    vec2 c4=mod(floor(gl_FragCoord.xy),4.);float a=mod(c4.x*5.+c4.y*7.+mod(c4.x*c4.y,2.)*2.,16.)/16.*6.2832,o=0.;float R=.62;vec2 s=R/(k*d)*.5;for(int i=0;i<14;i++){float t=(float(i)+.6)/14.;float q=a+t*17.6;vec3 w=V(m+vec2(cos(q),sin(q))*s*t)-p;float l=dot(w,w);o+=max(0.,dot(w,N)-.012*d-.01)/(l+.03)*max(0.,1.-l/(R*R*1.6));}
+    float A=clamp(1.-o*.15,0.,1.);gl_FragColor=vec4(mix(A,1.,max(smoothstep(20.,34.,d),1.-smoothstep(.8,1.4,d))));}`,
     );
     const soft4 = mat(
       { t: { value: null }, d: { value: new THREE.Vector2() } },
@@ -98,7 +98,7 @@ export function bootPost() {
       opt = { type: THREE.HalfFloatType, depthBuffer: false };
     function size() {
       renderer.getDrawingBufferSize(sz);
-      const s = GFX.view < 100 ? 2 : 4;
+      const s = GFX.fine ? 4 : 2;
       if (A && sz.x === w && sz.y === h && s === sm) return;
       w = sz.x;
       h = sz.y;
@@ -126,7 +126,7 @@ export function bootPost() {
         const sh = renderer.shadowMap.needsUpdate;
         renderer.shadowMap.needsUpdate = false;
         {
-          const f = GFX.view >= 100;
+          const f = GFX.fine;
           if (f) {
             const u = shade_.uniforms,
               t = Math.tan((cam.fov * Math.PI) / 360);

@@ -2,12 +2,15 @@
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
-import { keys, modOpen, running, setMPrev, setPaused } from '../core/state.js';
+import { P, isHost, keys, modOpen, paused, running, setMPrev, setPaused } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
-import { host, join } from '../net/connection.js';
+import { host, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
+import { arrange, arranging } from './layout.js';
+import { showPerks } from './perklist.js';
+import { status } from './session.js';
 import { showSettings } from './settings.js';
 
 export function showGuide(on) {
@@ -68,8 +71,24 @@ export function resume() {
 export function pause() {
   if (!running || modOpen) return;
   setPaused(true);
+  if (P[1].on)
+    status(
+      isHost
+        ? 'Paused. The game waits for you, for everybody.'
+        : 'You are out of the fight. Nothing can hurt you and zombies ignore you, while the others play on.',
+    );
   $('menu').hidden = false;
   for (const k in keys) keys[k] = false;
+}
+/* the pause button of a controller also takes you back into the game */
+export const pauseKey = () => (paused ? running && !$('main').hidden && resume() : pause());
+/* Escape goes one step back: out of the page you are on, and from the menu itself nowhere */
+export function stepBack() {
+  if (arranging()) arrange(false);
+  else if (!$('settings').hidden) showSettings(false);
+  else if (!$('guide').hidden) showGuide(false);
+  else if (!$('perkpage').hidden) showPerks(false);
+  else if (!$('notes').hidden) showNotes(false);
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -130,14 +149,29 @@ async function bootSwitch() {
     location.href = testing ? '../' : './test/';
   };
 }
+/* a button that ends something asks once more */
+function sure(id, go) {
+  const b = $(id);
+  let was = '';
+  b.onclick = () => {
+    if (was) {
+      b.disabled = true;
+      return go();
+    }
+    was = b.textContent;
+    b.textContent = 'Click again to confirm';
+    setTimeout(() => {
+      if (!b.disabled) b.textContent = was;
+      was = '';
+    }, 3000);
+  };
+}
 export function bootMenus() {
   bootSwitch();
   $('guidebtn').onclick = () => showGuide(true);
   $('guidedone').onclick = () => showGuide(false);
-  $('guidebtn2').onclick = () => {
-    showSettings(false);
-    showGuide(true);
-  };
+  $('perksbtn').onclick = () => showPerks(true);
+  $('perksdone').onclick = () => showPerks(false);
   try {
     $('pname').value = localStorage.getItem('dn-name') || '';
   } catch (e) {}
@@ -148,8 +182,10 @@ export function bootMenus() {
     },
     true,
   );
-  $('host').onclick = host;
-  $('join').onclick = join;
+  $('host').onclick = () => host();
+  $('join').onclick = () => join();
+  sure('restart', restartGame);
+  sure('leave', leaveGame);
   $('resume').onclick = resume;
   $('notesbtn').onclick = () => showNotes(true);
   $('notesdone').onclick = () => showNotes(false);

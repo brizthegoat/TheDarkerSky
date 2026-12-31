@@ -18,7 +18,7 @@ import {
   slots,
   hasMod,
 } from '../core/state.js';
-import { BEER, WHISKEY } from '../data/perks.js';
+import { BEER, WHISKEY, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
 import { place } from '../world/arrive.js';
@@ -40,6 +40,8 @@ export const newPlayer = x => ({
   on: false,
   safe: 0,
   enlisted: false,
+  /* on the draft letter: 0 not yet, 1 accept, 2 dodge */
+  vote: 0,
   pose: 0,
   kills: 0,
   heads: 0,
@@ -54,7 +56,7 @@ export const newPlayer = x => ({
 export const maxHp = p => (p.perks & WHISKEY ? 200 : 100) * (hasMod('glass') ? 0.5 : 1);
 export function hurt(pi, d) {
   const p = P[pi];
-  if (!p.on || p.down || p.dead || p.god) return;
+  if (!p.on || p.down || p.dead || p.god || p.hold) return;
   p.hp -= d;
   p.hurtT = 4;
   if (p.hp <= 0) goDown(p);
@@ -97,4 +99,15 @@ export function respawn() {
 export function bootPlayers() {
   P.push(newPlayer(-1), newPlayer(1));
   P[0].on = true;
+}
+
+/* a perk you do not have yet, for nothing */
+export function luckyPerk(q) {
+  const free = PERKS.map((_, k) => k).filter(k => !(q.perks & (1 << k)));
+  if (!free.length) return false;
+  const k = free[(Math.random() * free.length) | 0];
+  q.perks |= 1 << k;
+  q.order.push(k);
+  if (k === 0) q.hp = maxHp(q);
+  return true;
 }

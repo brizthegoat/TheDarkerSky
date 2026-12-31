@@ -418,7 +418,7 @@ const powers = await R(() => {
   }
   return o;
 });
-t.ok('all six power ups can be picked up', Object.values(powers).length === 6 && Object.values(powers).every(Boolean), powers);
+t.ok('all twelve power ups can be picked up', Object.values(powers).length === 12 && Object.values(powers).every(Boolean), powers);
 
 /* the dodge route */
 const dodge = await R(async () => {
@@ -435,6 +435,21 @@ const dodge = await R(async () => {
     takePart(0);
   }
   o.found = partsLeft() === 0;
+  /* nobody can build it without the drawing from the man across the street */
+  p.x = RIG.x;
+  p.z = RIG.z + 0.5;
+  useRig(0);
+  o.needsPlan = !rigDone;
+  manDraw(0.1);
+  buildGrid();
+  DOORS.forEach((d, i) => d.area === 0 && openDoor(i));
+  flow([{ x: 0, z: 7 }]);
+  o.canReachHim = pathAt(-2.3, -47.6) >= 0;
+  p.x = -2.3;
+  p.z = -47.4;
+  o.sees = manNear(p) === 'man';
+  useMan(0);
+  o.plan = quest.bp === 1;
   p.x = RIG.x;
   p.z = RIG.z + 0.5;
   useRig(0);
@@ -457,7 +472,104 @@ const dodge = await R(async () => {
   o.woods = area === 2;
   return o;
 });
-t.ok('dodge: five parts, teleporter, truck locked, gun cases, travel', Object.values(dodge).every(Boolean), dodge);
+t.ok('dodge: five parts, the man in the bedroom, teleporter, truck locked, gun cases, travel', Object.values(dodge).every(Boolean), dodge);
+
+/* rounds, the box, lanterns, kegs, crawlers, the waking gate */
+const night = await R(() => {
+  const o = {},
+    p = P[0],
+    clear = () => {
+      for (const k of [...Z.keys()]) dropZombie(k);
+    },
+    one = (id, x, z, kind) => {
+      const q = addZombie(id, kind || 0);
+      Object.assign(q, { x, z, tx: x, tz: z, hp: 5000, full: 5000, speed: 0.01 });
+      return q;
+    };
+  setTrip(0);
+  over = false;
+  p.down = p.dead = false;
+  p.god = true;
+  setArea(0);
+  clear();
+  Object.assign(p, { x: 0, y: 0, z: -14, hp: 100 });
+  flow([p]);
+  startRound(6);
+  o.smokeRound = extra.sp === 1 && toSpawn >= 6;
+  for (let i = 0; i < 40 && !Z.size; i++) spawnZombie();
+  o.smokers = [...Z.values()].every(q => q.kind === SMOKER) && Z.size > 0;
+  setToSpawn(0);
+  drops = [];
+  for (const q of [...Z.values()]) hitZ(q, 1e9, p, 10);
+  o.maxAmmo = drops.some(d => d.t === 'ammo') && !extra.sp;
+  startRound(7);
+  o.usual = !extra.sp;
+  setToSpawn(0);
+  drops = [];
+  clear();
+  /* the box leaves now and then, takes its wall along and gives the points back */
+  for (const k in pw) pw[k] = 0;
+  const from = { ...BOX };
+  p.points = 1e6;
+  let id = null,
+    paid = 0;
+  p.x = BOX.x;
+  p.z = BOX.z + 1;
+  for (let i = 0; i < 200 && id !== 'doll'; i++) {
+    paid = p.points;
+    id = buyBox(0, []);
+  }
+  o.doll = id === 'doll' && p.points === paid;
+  startRoll('doll', 0);
+  for (let i = 0; i < 260; i++) rollTick(0.05);
+  o.boxMoved =
+    Math.hypot(BOX.x - from.x, BOX.z - from.z) > 5 && AREAS[0].walls.some(w => Math.abs((w.x0 + w.x1) / 2 - BOX.x) < 0.01 && w.h === 0.75);
+  boxAt([0, 0, 0, 0]);
+  /* a lantern lights everybody around */
+  const l = [one(71e4, 0, -16), one(71e4 + 1, 1.5, -16), one(71e4 + 2, 9, -16)];
+  wonderEnd({ k: 'lantern', p: new THREE.Vector3(0, 0.2, -16), by: 0, up: 1 });
+  o.lantern = l[0].burn > 0 && l[1].burn > 0 && !l[2].burn && l[0].hp < 5000;
+  clear();
+  /* crawlers only come from blasts, at half health */
+  let cr = 0;
+  for (let i = 0; i < 300; i++) {
+    const q = one(72e4 + i, 0, -16);
+    hitZ(q, 1, p, 0, false, i % 2 ? 'blast' : '');
+    if (q.kind === CRAWLER) {
+      cr++;
+      if (!(i % 2) || q.hp > 2500) cr = -1e9;
+    }
+    dropZombie(q.id);
+  }
+  o.crawlers = cr > 8 && cr < 45;
+  /* powder kegs take the neighbours along */
+  extra.m = ['keg'];
+  const a = one(73e4, 0, -16),
+    b = one(73e4 + 1, 1.5, -16);
+  hitZ(a, 1e9, p, 0);
+  kegTick(0.3);
+  o.keg = b.hp < 5000;
+  extra.m = [];
+  clear();
+  /* the dead push the gate back */
+  setArea(1);
+  quest.open = 0;
+  quest.wake = 30;
+  Object.assign(p, { x: 0, y: 0, z: -36 });
+  const g = one(74e4, GATE[0], GATE[1] + 2.2);
+  g.speed = 1;
+  for (let i = 0; i < 60; i++) hostStep(0.05);
+  o.gate = quest.wake < 33 && quest.wake > 0;
+  quest.wake = 0;
+  clear();
+  setToSpawn(0);
+  setBetween(1e9);
+  drops = [];
+  setArea(0);
+  round = 1;
+  return o;
+});
+t.ok('smoke rounds, the box moves, lanterns, crawlers, kegs, the waking gate', Object.values(night).every(Boolean), night);
 
 /* throwing, knife, shield */
 const arms = await R(async () => {
@@ -757,12 +869,97 @@ const wonder = await R(() => {
   mix();
   $('modfind').value = 'gale';
   $('modfind').oninput();
-  o.find = [...$('modlist').children].filter(e => !e.hidden && e.tagName === 'BUTTON').length === 2;
+  o.find = [...$('modlist').querySelectorAll('details:not([hidden]) button')].filter(e => !e.hidden).length === 3;
   $('modfind').value = '';
   $('modfind').oninput();
   return o;
 });
 t.ok('wonder weapons, the oak, the gate, rare in the box, gun picture, mod search', Object.values(wonder).every(Boolean), wonder);
+
+/* 0.31: the haunted house and what the players set for themselves */
+const house = await R(() => {
+  const o = {},
+    p = my();
+  draft = 2;
+  setArea(3);
+  buildGrid();
+  between = 1e9;
+  toSpawn = 0;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  const s = AREAS[3].storeys[0];
+  p.god = true;
+  Object.assign(p, { x: s.foot[0] - 0.2, z: s.foot[1] - 0.05, y: 0, yaw: 0, on: true });
+  keys.forward = true;
+  for (let i = 0; i < 260 && p.y < s.y - 0.1; i++) update(0.03);
+  keys.forward = false;
+  o.climbed = p.y > s.y - 0.2;
+  const z = addZombie(9999, 0);
+  Object.assign(z, { x: s.foot[0] - 3, z: s.foot[1] - 0.6, y: 0, rise: 0, hp: 1e6, speed: 3 });
+  for (let i = 0; i < 700 && z.y < s.y - 0.2; i++) hostStep(0.03);
+  o.followed = z.y > s.y - 0.4;
+  dropZombie(9999);
+  o.nothingLeft = AREAS[3].walls.length > 300;
+  p.god = false;
+  setArea(0);
+  place();
+  return o;
+});
+t.ok('stairs in the haunted house, for you and for them', Object.values(house).every(Boolean), house);
+const mine_ = await R(() => {
+  const o = {},
+    drawn = () => AREAS[0].chunks.filter(c => c.material.map === M.tuft.map).reduce((n, c) => n + c.geometry.drawRange.count, 0),
+    was = GFX.plants;
+  GFX.plants = 1;
+  growPlants();
+  const full = drawn();
+  GFX.plants = 0.3;
+  growPlants();
+  o.less = drawn() < full * 0.4 && drawn() > 0;
+  GFX.plants = 2;
+  growPlants();
+  o.more = AREAS[0].chunks.some(c => c.children.some(q => q.visible && q.geometry.drawRange.count > 0));
+  GFX.plants = was;
+  growPlants();
+  const lit = torchOn;
+  press('KeyL', true);
+  press('KeyL', false);
+  o.torch = torchOn !== lit;
+  torchOn = true;
+  cfg.vol.steps = 0;
+  mix();
+  o.lanes = lanes.steps[0].gain.value === 0 && lanes.guns[0].gain.value === 1;
+  cfg.vol.steps = 1;
+  mix();
+  /* two buttons together, and the first one alone */
+  const fake = l => {
+      navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: l.includes(i) })) }];
+      pad(0.01);
+    },
+    held = gunS;
+  fake([]);
+  fake([12]);
+  fake([12, 3]);
+  o.pair = !torchOn && gunS === held;
+  fake([12]);
+  fake([]);
+  torchOn = true;
+  fake([13]);
+  o.map = mapOpen;
+  fake([]);
+  toggleMap(false);
+  delete navigator.getGamepads;
+  o.name = padName(pair(12, 3)) === 'D-pad up + Y / Triangle';
+  arrange(true);
+  o.open = !$('arrange').hidden;
+  $('arrsets').children[1].click();
+  o.bigger = +$('weapon').style.zoom === 1.25;
+  $('arrsets').children[0].click();
+  arrange(false);
+  o.back = !Object.keys(cfg.hud).length && !$('weapon').style.zoom;
+  $('menu').hidden = true;
+  return o;
+});
+t.ok('foliage, flashlight, volumes, button pairs, moving the HUD', Object.values(mine_).every(Boolean), mine_);
 
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
@@ -907,7 +1104,7 @@ const park = await R(() => {
   for (const k of [...Z.keys()]) dropZombie(k);
   /* Mister Grin uses everything he has */
   fun.s = 1;
-  fun.w = 3;
+  fun.w = 5;
   showNow.n = 0;
   showNow.t = 0.01;
   [p.x, p.z] = [-44, 27];
@@ -1001,9 +1198,11 @@ t.ok(
 /* the mod menu and the screens */
 const mods = await R(() => {
   openMods();
-  const l = [...$('modlist').children];
+  const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
   const n = l.length;
-  for (const b of l) if (/^(\+|Max|Open|Build|Fog|Kill|Find|Get all|Drop)/.test(b.textContent)) b.click();
+  /* the easter egg steps open one at a time */
+  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length > 1) return 0;
+  for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;
   modOpen = false;
@@ -1049,8 +1248,17 @@ const foot = await R(async () => {
     }
     return false;
   };
-  const N = [[0, -3], [0, 9.8], [-5.5, 10.4], [-5.5, 17.8], [0, 18.2], [0, 31]];
-  const walk = (k, back) => PASSES[k].at[area] && (back ? [...N].reverse() : N).every(([x, d]) => go(() => [PASSES[k].at[area][0] + x, PASSES[k].at[area][1] - d], 700));
+  const N = [
+    [0, -3],
+    [0, 9.8],
+    [-5.5, 10.4],
+    [-5.5, 17.8],
+    [0, 18.2],
+    [0, 31],
+  ];
+  const walk = (k, back) =>
+    PASSES[k].at[area] &&
+    (back ? [...N].reverse() : N).every(([x, d]) => go(() => [PASSES[k].at[area][0] + x, PASSES[k].at[area][1] - d], 700));
   DOORS.forEach((d, i) => d.area === 2 && (d.quest || d.way) && openDoor(i));
   Object.assign(p, { x: 0, z: -55, y: 0 });
   buildGrid();
@@ -1160,7 +1368,12 @@ const more = await R(() => {
   o.bank = BANKS.every((q, i) => {
     setArea(i);
     const [x, z, ry] = q,
-      stand = k => Object.assign(p, { x: x + Math.cos(ry) * (k - 1) * 0.95 + Math.sin(ry) * 0.9, z: z - Math.sin(ry) * (k - 1) * 0.95 + Math.cos(ry) * 0.9, points: 5000 });
+      stand = k =>
+        Object.assign(p, {
+          x: x + Math.cos(ry) * (k - 1) * 0.95 + Math.sin(ry) * 0.9,
+          z: z - Math.sin(ry) * (k - 1) * 0.95 + Math.cos(ry) * 0.9,
+          points: 5000,
+        });
     stand(0);
     useBank();
     const a = p.points;
@@ -1198,7 +1411,7 @@ const more = await R(() => {
   damage(0, z.id, 100, false, 'rifle');
   o.mods = h === 50 && z.hp === 975;
   startRound(3);
-  o.crowd = toSpawn === Math.round(11 * 1.8) && brutes > 0;
+  o.crowd = toSpawn === Math.round(11 * DIFF[diff].count * 1.8) && brutes > 0;
   extra.m = [];
   toSpawn = 0;
   setBrutes(0);
@@ -1229,7 +1442,11 @@ const more = await R(() => {
   place();
   return o;
 });
-t.ok('pedestals, traps, bank, locker, special ammo, modifiers, pings', Object.values(more).every(Boolean) && more.pinged === 'Mystery box', more);
+t.ok(
+  'pedestals, traps, bank, locker, special ammo, modifiers, pings',
+  Object.values(more).every(Boolean) && more.pinged === 'Mystery box',
+  more,
+);
 /* furniture never shuts anybody in or out: every window and hole leads to you, on every map */
 const ways = await R(() => {
   const was = DOORS.map(d => d.open),
@@ -1248,11 +1465,12 @@ const ways = await R(() => {
   place();
   return { cut: o.flat(), west, east, was: was.length };
 });
-t.ok('every window is reachable, both alleys lead to the woods', !ways.cut.length && ways.west > 0 && ways.west < 70 && ways.east > 0 && ways.east < 70, ways);
 t.ok(
-  'no test build: the button is gray, the live one is marked',
-  await R(() => $('btest').disabled && $('blive').className === 'on'),
+  'every window is reachable, both alleys lead to the woods',
+  !ways.cut.length && ways.west > 0 && ways.west < 70 && ways.east > 0 && ways.east < 70,
+  ways,
 );
+t.ok('no test build: the button is gray, the live one is marked', await R(() => $('btest').disabled && $('blive').className === 'on'));
 t.ok('mod menu', mods >= 40 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',
@@ -1267,7 +1485,16 @@ t.ok(
     showNotes(false);
     showSettings(true);
     const d = $('binds').children.length > 40;
-    showSettings(false);
+    /* a second key for the same thing, and Escape steps back out */
+    cfg.more.key.jump = ['KeyZ'];
+    const two = bound('key', 'jump').length === 2;
+    delete cfg.more.key.jump;
+    stepBack();
+    const out = $('settings').hidden && !$('main').hidden;
+    showPerks(true);
+    const pk = $('perklist').children.length === PERKS.length;
+    showPerks(false);
+    if (!two || !out || !pk) return false;
     mapOpen = false;
     toggleMap();
     await new Promise(r => setTimeout(r, 700));

@@ -2,7 +2,26 @@
 import { cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { on } from '../core/events.js';
-import { area, draft, flashT, fun, fx, isHost, mapOpen, mv, paused, quest, running, shade, trip, tripVia, use_ } from '../core/state.js';
+import {
+  area,
+  draft,
+  flashT,
+  fun,
+  fx,
+  gunS,
+  P,
+  mapOpen,
+  mv,
+  paused,
+  quest,
+  running,
+  shade,
+  trip,
+  tripVia,
+  use_,
+  voteT,
+} from '../core/state.js';
+import { MODELS } from '../player/gunmodels.js';
 import { W } from '../player/inventory.js';
 import { TITLES, VIA } from '../data/places.js';
 
@@ -15,10 +34,13 @@ export function drawScope(on) {
   $('scope').hidden = !on;
 }
 export function drawCrosshair() {
-  $('cross').style.opacity = use_ || mv.blade ? 0 : 1 - mv.ads;
+  const dot = MODELS[gunS.id].userData.dot;
+  $('cross').style.opacity = use_ || mv.blade ? 0 : dot ? 1 : 1 - mv.ads;
+  $('cross').className =
+    'a ' + cfg.cross.shape + (cfg.cross.dot || (dot && mv.ads > 0.6) ? ' dot' : '') + (dot && mv.ads > 0.6 ? ' only' : '');
   /* the cross opens up as you move, jump and keep firing */
-  const wide = 5 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
-  $('cross').style.setProperty('--gap', Math.min(34, wide).toFixed(1) + 'px');
+  const wide = cfg.cross.gap - 1 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
+  $('cross').style.setProperty('--gap', Math.min(28 + cfg.cross.gap, wide).toFixed(1) + 'px');
 }
 export function drawFlash() {
   $('flash').style.opacity = Math.min(1, flashT * 1.6);
@@ -27,7 +49,18 @@ export function drawFlash() {
 export function drawDraftLetter(a, b) {
   $('draft').hidden = !(running && !draft && area === 0 && !paused);
   if (!running || draft || paused) return;
-  $('draftnote').textContent = isHost ? '' : 'The host decides for the squad.';
+  const names = k =>
+    P.filter(p => p.on && p.vote === k)
+      .map(p => p.name || 'Friend')
+      .join(', ');
+  $('draftva').textContent = names(1);
+  $('draftvb').textContent = names(2);
+  $('draftnote').textContent =
+    voteT > 0
+      ? Math.ceil(voteT) + ' seconds to vote. Most votes win, a tie is a coin toss. You can still change yours.'
+      : P[1].on
+        ? 'Everybody votes. The first vote starts a 30 second clock.'
+        : '';
   $('drafta').style.width = Math.min(1, a) * 100 + '%';
   $('draftb').style.width = Math.min(1, b) * 100 + '%';
   $('dka').textContent = keyName(cfg.key.use) + ' / ' + padName(cfg.pad.use);
@@ -40,13 +73,14 @@ export function drawBossBar(wakeTime) {
     wake = quest.wake > 0 && area === 1;
   $('boss').hidden = mapOpen || !(boss || wake || show);
   $('bossname').textContent = boss
-    ? 'The Gatekeeper'
+    ? 'The Gatekeeper' + (quest.ar > 0 ? ': armor. Fire only' : '')
     : show
-      ? fun.w > 3
+      ? fun.w > 5
         ? 'Mister Grin, the ringmaster'
-        : 'The show: act ' + fun.w + ' of 3'
+        : 'The show: act ' + fun.w + ' of 5'
       : 'The gate is waking';
   $('bosshp').style.width = (boss ? quest.hp : show ? fun.h : quest.wake / wakeTime) * 100 + '%';
+  $('bossar').style.width = (boss ? Math.max(0, quest.ar || 0) : 0) * 100 + '%';
   $('bosshp').style.background = boss || show ? '#b5301f' : '#4fa6c6';
 }
 export function bootOverlay() {

@@ -1,8 +1,9 @@
 /* What to do now, and the guide in the menu */
 import { jarDone, jarGoal } from './souls.js';
-import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen, extra } from '../core/state.js';
+import { area, builds, deep, draft, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
 import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
+import { HIDEOUT } from './hideout.js';
 import { funGoal } from './funland.js';
 import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
 import { fusesGot } from './station9.js';
@@ -17,13 +18,20 @@ export function goalText(p) {
     if (hearthNear(p) || (quest.st[1] === 2 && !quest.st[2])) return 'Search behind the fireplace in your living room';
     if (draft === 2 && !goalText.away) {
       if (!rigDone)
-        return partsLeft() ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5' : 'Put the machine together in the backyard';
+        return partsLeft()
+          ? 'Find the parts for the machine: ' + (5 - partsLeft()) + ' of 5'
+          : quest.bp
+            ? 'Put the machine together in the backyard'
+            : 'Take the parts to the man hiding in ' + HIDEOUT;
       return 'Step into the machine in the backyard';
     }
     return tunnelOpen ? 'Take the storm cellar beside your house back to the war' : 'Survive';
   }
   if (area === 2) {
-    if (quest.boss === 1) return 'Kill the Gatekeeper in the graveyard. The Lamplighter burns through his armor';
+    if (quest.boss === 1)
+      return quest.ar > 0
+        ? 'Burn the armor off the Gatekeeper with the Lamplighter'
+        : 'His armor is gone. Shoot the Gatekeeper with everything else';
     if (quest.st[0] === 1) return 'Take the stone in the graveyard';
     if (quest.boss === 2)
       return DOORS.some(d => d.way && !d.open)
@@ -71,6 +79,13 @@ export function guideSteps() {
       d === 2 && !goalText.away ? got + ' of 5' : '',
     ],
     [
+      'Dodge route: the man in the locked bedroom',
+      'With all five parts a bedroom door opens in ' +
+        HIDEOUT +
+        '. Show the man in there what you found. He gives you the drawing for the machine.',
+      d === 1 || !!quest.bp || rigDone || goalText.away,
+    ],
+    [
       'Dodge route: build the machine',
       'Go to the metal frame in your backyard. Press use once to put it together, then again to step in. Everyone travels together.',
       d === 1 || rigDone || goalText.away,
@@ -107,7 +122,7 @@ export function guideSteps() {
     ],
     [
       'Kill the Gatekeeper',
-      'He climbs out in the graveyard. Normal guns barely scratch his armor. Use the Lamplighter, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
+      'He climbs out in the graveyard. He wears armor that only fire gets through: burn it off with the Lamplighter, the steel bar shows how much is left. Then use normal guns, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
@@ -129,7 +144,7 @@ export function guideSteps() {
       'Feed the Stone of Iron',
       'The stone is cold. Set it on the pedestal in the same chapel and kill inside the ring: every soul flies into the bowl. When the bowl is full, take the stone back.',
       jarDone(2),
-      extra.j[2].p === 1 ? extra.j[2].n + ' of ' + extra.j[2].m : '',
+      '',
     ],
     [
       'Side job: Station Nine',
@@ -162,8 +177,8 @@ export function guideSteps() {
     ],
     ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
-      'Collect the seven tickets',
-      'Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',
+      'Earn the seven tickets',
+      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Knife the five that jump out at you in the House of Sorrows, one is upstairs, for 5,000 points on top. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],
@@ -171,17 +186,16 @@ export function guideSteps() {
       'Wake the heart of the organ',
       'With all seven tickets, go to the pedestal beside the carousel and set the brass heart down. Fill it with souls. It leaks when nobody stays close, so hold the spot.',
       jarDone(3),
-      extra.j[3].p === 1 ? extra.j[3].n + ' of ' + extra.j[3].m : '',
+      '',
     ],
     [
       'Side fun: the back lot',
-      'North of the prize booth: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket.',
+      'North of the ticket office: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket. The gate under the Screamer opens the yard below the tracks.',
       false,
     ],
-    ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
     [
       'See the show',
-      'With the heart beating, step up to the drum in the ring of the big top. Three acts of clowns, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
+      'With the heart beating, step up to the drum in the ring of the big top. The tent closes until it is over and the round waits outside. Five acts, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',
       fun.s === 2,
     ],
     ['TO BE CONTINUED', 'Something is climbing around in the trees behind the park. The next map is not built yet.', 0],

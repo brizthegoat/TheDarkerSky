@@ -1,11 +1,15 @@
 /* The host's mod menu */
-import { $ } from '../core/dom.js';
+import { $, el } from '../core/dom.js';
 import {
   P,
   Z,
   area,
   brutes,
   builds,
+  cheat,
+  fun,
+  rigDone,
+  setRigDone,
   draft,
   haze,
   isHost,
@@ -40,6 +44,8 @@ import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { spawnZombie } from '../zombies/spawner.js';
+import { KEEPER } from '../data/zombies.js';
+import { callOut } from '../quests/mainquest.js';
 import { removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
@@ -48,6 +54,7 @@ export function openMods() {
   setPaused(true);
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
+  refresh();
   document.exitPointerLock();
 }
 export function closeMods() {
@@ -64,6 +71,7 @@ export function mod(label, fn, shared) {
   b.onclick = () => {
     if (shared) {
       fn(0);
+      refresh();
       $('modnote').textContent = label + ': done';
       return;
     }
@@ -75,158 +83,199 @@ export function mod(label, fn, shared) {
         fn(1);
         send({ t: 'say', m: 'The host gave you: ' + label });
       }
+      refresh();
       $('modnote').textContent = label + (P[1].on ? ': done for both of you' : ': done for you. Nobody has joined yet');
     } else
       t = setTimeout(() => {
         t = null;
         fn(0);
+        refresh();
         $('modnote').textContent = label + ': done for you';
       }, 260);
   };
-  $('modlist').appendChild(b);
+  into.appendChild(b);
+  return b;
 }
-/* the buttons under it belong together */
-function section(title) {
-  const h = document.createElement('h3');
-  h.textContent = title;
-  $('modlist').appendChild(h);
+/* a group you can fold. Everything made after it goes inside */
+let into = null;
+function section(title, open, kind) {
+  const d = el('details', null, $('modlist'), kind);
+  d.open = !!open;
+  el('summary', title, d);
+  into = el('div', null, d);
 }
-/* typing narrows the list; a heading with nothing left under it goes too */
+/* typing narrows the list and opens every group with something in it */
 function find() {
   const want = $('modfind').value.trim().toLowerCase();
-  let head = null;
-  for (const e of $('modlist').children) {
-    if (e.tagName === 'H3') {
-      head = e;
-      e.hidden = !!want;
-      continue;
+  for (const d of $('modlist').children) {
+    let any = false;
+    for (const b of d.lastChild.children) {
+      b.hidden = !!want && !b.textContent.toLowerCase().includes(want);
+      any = any || !b.hidden;
     }
-    e.hidden = !e.textContent.toLowerCase().includes(want);
-    if (!e.hidden && head) head.hidden = false;
+    if (want) d.open = any;
+    d.hidden = !!want && !any;
   }
+}
+/* ---------- the easter egg, one step after the other. Each needs the one before it ---------- */
+const EGG = [
+  ['Take the scrap route at home', () => draft === 2, () => setDraft(2)],
+  ['Find the five teleporter parts', () => parts.length > 0 && parts.every(q => q.got), () => parts.forEach(q => (q.got = 1))],
+  ['Get the drawing from the man in the locked bedroom', () => quest.bp, () => (quest.bp = 1)],
+  ['Build the teleporter', () => rigDone, () => setRigDone(true)],
+  ["Find the gunsmith's three parts", () => quest.w.length > 0 && quest.w.every(q => q.got), () => quest.w.forEach(q => (q.got = 1))],
+  ['Build the Lamplighter', () => quest.built, () => (quest.built = 1)],
+  ['Light the four lanterns', () => quest.lit, () => (quest.lit = 1)],
+  ['Ring the chapel bell', () => quest.bell, () => (quest.bell = 1)],
+  ['Start the generator (you have to be in the woods)', () => quest.power, () => area === 2 && callOut()],
+  ['Kill the Gatekeeper', () => quest.boss === 2, () => [...Z.values()].filter(z => z.kind === KEEPER).forEach(z => removeZombie(z.id))],
+  ['Take the Stone of Ash', () => quest.st[0] === 2, () => (quest.st[0] = 2)],
+  ['Open the iron gate to the front', () => DOORS.every(d => !d.way || d.open), () => DOORS.forEach((d, i) => d.way && openDoor(i))],
+  ['Break the bell and take the Stone of Iron', () => quest.st[1] === 2, () => (quest.st[1] = 2)],
+  ['Feed the Stone of Iron', () => extra.j[2].p === 3, () => (extra.j[2].p = 3)],
+  ['Take the Stone of Hearth from the fireplace', () => quest.st[2] === 2, () => (quest.st[2] = 2)],
+  ['Find the Gale Horn parts', () => builds && builds[2].g.every(q => q === 1), () => builds[2].g.fill(1)],
+  ['Build the Gale Horn', () => builds && builds[2].d, () => (builds[2].d = 1)],
+  ['Blow the gate clear', () => quest.clear, () => (quest.clear = 1)],
+  ['Wake the gate and open it', () => quest.open, () => ((quest.placed = 1), (quest.wake = 9999))],
+  ['Collect the seven tickets', () => fun.t.every(Boolean), () => fun.t.fill(1)],
+  ['Wake the heart of the organ', () => extra.j[3].p === 3, () => (extra.j[3].p = 3)],
+  ['Finish the show', () => fun.s === 2, () => (fun.s = 2)],
+];
+const eggs = [];
+/* ticks what is done, opens the next step and locks the rest */
+function refresh() {
+  let next = true;
+  EGG.forEach(([n, done], i) => {
+    const ok = !!done(),
+      b = eggs[i];
+    b.textContent = (ok ? '\u2713 ' : '') + (i + 1) + '. ' + n;
+    b.disabled = ok || !next;
+    b.className = !ok && next ? 'on' : '';
+    if (!ok) next = false;
+  });
+  for (const [b, on] of lamps) b.className = on() ? 'on' : '';
+}
+/* buttons that stay lit while something is switched on */
+const lamps = [];
+const flip = (label, on, fn, shared) => lamps.push([mod(label, fn, shared), on]);
+const wipe = () => {
+  for (const id of [...Z.keys()]) removeZombie(id);
+};
+const go = (n, via) => {
+  setDraft(draft || 1);
+  startTrip(n, via);
+};
+function givePerk(p, k, on) {
+  const bit = 1 << k;
+  if (!!(p.perks & bit) === on) return;
+  p.perks ^= bit;
+  if (on) p.order.push(k);
+  else p.order = p.order.filter(q => q !== k);
 }
 const giveGun = (i, id) => (i ? send({ t: 'gift', gun: id }) : takeGun(id));
 
 export function bootModmenu() {
-  section('Guns');
-  for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
-  mod('Monkey bombs', i => giveGun(i, 'monkey'));
-  section('Players');
+  const all = (label, fn) => mod(label, fn, true),
+    me_ = () => P[me];
+  section('Easter egg steps, in order', true, 'steps');
+  for (const [n, , go] of EGG) eggs.push(all(n, go));
+  section('Perks');
+  mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
+  mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
+  PERKS.forEach((q, k) =>
+    flip(
+      q.name + ': ' + q.what,
+      () => me_().perks & (1 << k),
+      i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
+    ),
+  );
+  section('Players', true);
+  flip(
+    'God mode',
+    () => me_().god,
+    i => (P[i].god = !P[i].god),
+  );
+  flip(
+    'Endless ammo',
+    () => cheat.ammo,
+    () => (cheat.ammo = !cheat.ammo),
+    true,
+  );
   mod('+1,000 points', i => (P[i].points += 1000));
   mod('+10,000 points', i => (P[i].points += 10000));
   mod('Max ammo', i => (i ? send({ t: 'ammo' }) : gotAmmo()));
-  mod('God mode on/off', i => {
-    const p = P[i];
-    p.god = !p.god;
-    if (!i) msg(p.god ? 'God mode on' : 'God mode off');
-  });
-  mod('Every perk', i => {
-    const p = P[i];
-    for (let k = 0; k < PERKS.length; k++)
-      if (!(p.perks & (1 << k))) {
-        p.perks |= 1 << k;
-        p.order.push(k);
-      }
-  });
+  mod('Full health', i => (P[i].hp = maxHp(P[i])));
   mod('Get back up', i => {
     const p = P[i];
-    if (p.down) {
-      p.down = false;
-      p.hp = maxHp(p);
-      p.selfUp = 0;
-      p.revive = 0;
-    }
+    if (!p.down) return;
+    p.down = false;
+    p.hp = maxHp(p);
+    p.selfUp = 0;
+    p.revive = 0;
   });
-  section('Maps and quests');
-  mod('Open all doors', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)), true);
-  mod('Open the way to the front', () => DOORS.forEach((d, i) => (d.quest || d.way) && openDoor(i)), true);
-  mod(
-    'Build the Lamplighter',
-    () => {
-      quest.w.forEach(q => (q.got = 1));
-      quest.built = 1;
-    },
+  section('Zombies and rounds');
+  flip(
+    'Freeze zombies',
+    () => cheat.freeze,
+    () => (cheat.freeze = !cheat.freeze),
     true,
   );
-  mod(
-    'Fog now',
-    () => {
-      haze.on = 40;
-    },
+  flip(
+    'Zombies ignore you',
+    () => cheat.ghost,
+    () => (cheat.ghost = !cheat.ghost),
     true,
   );
-  mod(
-    'Kill all zombies',
-    () => {
-      for (const id of [...Z.keys()]) removeZombie(id);
-    },
+  flip(
+    'No more zombies',
+    () => cheat.none,
+    () => (cheat.none = !cheat.none),
     true,
   );
-  mod('Go home', () => startTrip(0, 'tunnel'), true);
-  mod(
-    'Go to the war woods',
-    () => {
-      setDraft(draft || 1);
-      startTrip(2, 'truck');
-    },
-    true,
-  );
-  mod(
-    'Go to the front',
-    () => {
-      setDraft(draft || 1);
-      startTrip(1, 'walk');
-    },
-    true,
-  );
-  mod('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))), true);
-  mod('Special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false);
-  mod('Find all parts', () => parts.forEach(q => (q.got = 1)), true);
-  mod('Find all woods parts', () => (quest.w.forEach(q => (q.got = 1)), builds && (builds[1].g.fill(1), builds[3].g.fill(1))), true);
-  mod('Find all Gale Horn parts', () => builds && builds[2].g.fill(1), true);
-  mod('Find all shield parts', () => builds && builds[0].g.fill(1), true);
-  mod(
-    'Get all three stones',
-    () => {
-      quest.st = [2, 2, 2];
-      extra.j[2].p = 3;
-    },
-    true,
-  );
-  section('Drops and zombies');
-  for (const k in POWERS)
-    mod(
-      'Drop: ' + POWERS[k].split(':')[0],
-      () => {
-        const p = P[me];
-        setDropLeft(9);
-        flow([p]);
-        addDrop(p.x - Math.sin(p.yaw) * 3, p.z - Math.cos(p.yaw) * 3, k);
-      },
-      true,
-    );
-  mod(
-    'Spawn a brute',
-    () => {
-      setBrutes(1);
-      const k = round;
-      setRound(Math.max(5, round));
-      flow([P[0]]);
-      for (let i = 0; i < 12 && brutes; i++) if (spawnZombie() && brutes) void 0;
-      setRound(k);
-    },
-    true,
-  );
-  mod(
-    'Skip to next round',
-    () => {
-      setSkipped(skipped + 1);
-      for (const id of [...Z.keys()]) removeZombie(id);
+  all('Kill all zombies', wipe);
+  all('Spawn five zombies', () => {
+    flow([P[0]]);
+    for (let i = 0; i < 5; i++) spawnZombie();
+  });
+  all('Spawn a brute', () => {
+    setBrutes(1);
+    const k = round;
+    setRound(Math.max(5, round));
+    flow([P[0]]);
+    for (let i = 0; i < 12 && brutes; i++) spawnZombie();
+    setRound(k);
+  });
+  for (const n of [1, 5, 10])
+    all(n === 1 ? 'Next round' : 'Skip ' + n + ' rounds', () => {
+      setSkipped(skipped + n);
+      setRound(round + n - 1);
+      wipe();
       setToSpawn(0);
       setBetween(0.1);
-    },
-    true,
-  );
+    });
+  section('Drops');
+  for (const k in POWERS)
+    all(POWERS[k].split(':')[0], () => {
+      const p = me_();
+      setDropLeft(9);
+      flow([p]);
+      addDrop(p.x - Math.sin(p.yaw) * 3, p.z - Math.cos(p.yaw) * 3, k);
+    });
+  section('Guns');
+  for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
+  mod('Monkey bombs', i => giveGun(i, 'monkey'));
+  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1));
+  section('Maps and doors');
+  all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
+  all('Go home', () => startTrip(0, 'tunnel'));
+  all('Go to the war woods', () => go(2, 'truck'));
+  all('Go to the front', () => go(1, 'walk'));
+  all('Go to Funland', () => go(3, 'gate'));
+  all('Fog now', () => (haze.on = 40));
+  all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
+  all('Find all shield parts', () => builds && builds[0].g.fill(1));
+  all('Find all monkey and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
   $('modfind').oninput = find;
   /* typing here is not playing */
   $('modfind').onkeydown = e => e.stopPropagation();

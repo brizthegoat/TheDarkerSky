@@ -82,6 +82,9 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 55. `bootPost` (`render/post.js`)
 56. `bootQuality` (`render/quality.js`)
 57. `bootLoop` (`core/loop.js`)
+58. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+
+`bootLayout` and `bootPlants` run right after `bootConfig`.
 
 ## Dice
 
@@ -115,7 +118,7 @@ In `src/core/state.js`:
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
@@ -126,7 +129,7 @@ In `src/core/state.js`:
 | `flowT` | `setFlowT` | `zombies/host.js` |
 | `over` | `setOver` | `net/messages.js`, `zombies/host.js` |
 | `drops` | `setDrops` | `net/messages.js`, `world/travel.js`, `zombies/host.js` |
-| `flashT` | `setFlashT` | `economy/powerups.js`, `render/view.js` |
+| `flashT` | `setFlashT` | `economy/powerups.js`, `quests/scares.js`, `render/view.js` |
 | `draft` | `setDraft` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js`, `world/travel.js` |
 | `tripTo` | `setTripTo` | `world/trips.js` |
 | `tripVia` | `setTripVia` | `net/messages.js`, `world/arrive.js`, `world/trips.js` |
@@ -136,7 +139,7 @@ In `src/core/state.js`:
 | `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
-| `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js` |
+| `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js` |
 | `tunnelOpen` | `setTunnelOpen` | `net/messages.js`, `world/travel.js` |
 | `upT` | `setUpT` | `economy/workshop.js` |
 | `builds` | `setBuilds` | `net/messages.js`, `quests/builds.js` |
@@ -155,13 +158,15 @@ In `src/core/state.js`:
 | `slots` | `setSlots` | `player/inventory.js`, `player/players.js` |
 | `conn` | `setConn` | `net/connection.js` |
 | `isHost` | `setIsHost` | `net/connection.js` |
-| `running` | `setRunning` | `net/connection.js`, `ui/session.js` |
+| `running` | `setRunning` | `ui/session.js` |
 | `me` | `setMe` | `ui/session.js` |
 | `paused` | `setPaused` | `ui/menus.js`, `ui/modmenu.js` |
 | `mPrev` | `setMPrev` | `core/input.js`, `ui/menus.js` |
 | `modOpen` | `setModOpen` | `ui/modmenu.js` |
 | `perkRule` | `setPerkRule` | `ui/settings.js` |
 | `third` | `setThird` | `core/input.js` |
+| `torchOn` | `setTorchOn` | `core/input.js` |
+| `voteT` | `setVoteT` | `net/messages.js`, `quests/draft.js` |
 | `hadPerks` | `setHadPerks` | `player/perkitems.js` |
 
 Kept by their own module, changed from outside through a setter:
@@ -182,7 +187,7 @@ Kept by their own module, changed from outside through a setter:
 | `bodyImg` | `setBodyImg` | `render/people/person.js` |
 | `bodyNor` | `setBodyNor` | `render/people/person.js` |
 | `shN` | `setShN` | `core/loop.js` |
-| `root` | `setRoot` | `world/doors.js`, `world/maps/overgrown.js` |
+| `root` | `setRoot` | `world/doors.js` |
 
 `nextId` changes only through `newId()`.
 
@@ -233,18 +238,27 @@ In `src/core/events.js`. An unknown name is an error.
 |---|---|---|
 | `message` | `msg(text, ms)`: the big line on screen | `ui/overlay.js` |
 | `area:slip` | Everybody walked through a passage: things in it move over by this much | `player/avatars.js` |
-| `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `quests/station9.js` |
+| `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
+| `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
+| `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 47 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 56 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy`
-- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked`
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `vote` (accept or dodge the draft)
+- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
+
+## Pausing, leaving, starting over
+
+- **Only the host's Escape stops the game** (`core/hold.js`). A friend in the menu has `hold`: `hurt` does nothing, zombies do not pick them, and `update` rests.
+- **Leaving, ending and restarting reload the page.** What to do afterwards waits in the session store under `dn-back`. A new game can never inherit anything from the old one, so nothing needs a reset of its own.
+- **Sounds have six lanes** (`through(kind, f)` in `audio/engine.js`), one for each volume slider. A new sound goes into `LANE` in `audio/sounds.js`, or it belongs to the world.
+- **Two controller buttons together** are one number: `pair(hold, press)` in `core/config.js`.
 
 ## Tests
 
@@ -315,7 +329,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/net/`**
 
-- `connection.js` Room codes and the connection itself
+- `connection.js` Room codes and the connection itself, restarting and leaving
 - `messages.js` Every message in both directions
 - `send.js` One way to send a message to the other side
 - `smoothing.js` Other players and zombies are drawn a tenth of a second in the past, so late messages do not stutter
@@ -376,6 +390,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `materials.js` M: every material the maps are built from
 - `models.js` Real models for the things you see all the time
 - `pool.js` Things that come and go all the time are kept and used again, so nothing is built or thrown away in the middle of a fight
+- `plants.js` How much grass is drawn: less, normal, or extra clumps
 - `post.js` The camera look: glow, contact shading, color, grain
 - `power.js` Lights on a generator: weak red emergency light until it runs, then the real lamps stutter on
 - `quality.js` Graphics settings and automatic quality
@@ -402,6 +417,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `modmenu.js` The host's mod menu
 - `overlay.js` What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter
 - `scoreboard.js` The score screen you hold open
+- `layout.js` Where the pieces of the HUD sit and how big they are, and the page to move them
 - `session.js` Your name, the status line, and stepping into a game
 - `settings.js` Controls and game settings screens
 

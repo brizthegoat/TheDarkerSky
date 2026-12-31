@@ -158,7 +158,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-bank`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by

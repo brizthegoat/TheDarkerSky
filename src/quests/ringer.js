@@ -2,14 +2,15 @@
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { M } from '../render/materials.js';
-import { cloth, face } from '../render/people/body.js';
+import { face } from '../render/people/body.js';
+import { SUITS, rags } from '../render/people/dead.js';
 import { std } from '../render/textures.js';
 import { bake, cyl, orb, put, rod, soft } from '../world/kit.js';
 
 export function dressRinger(c) {
   if (!c.b || !c.skin) return;
   c.skin.material = c.skin.material.slice();
-  c.skin.material[0] = cloth('ring', '#a8604a', 26, 34);
+  c.skin.material[0] = rags(SUITS.ring[0]);
   c.skin.material[1] = face('cr', '#e8e4dc');
   const put_ = (b, f) => {
     const g = new THREE.Group();

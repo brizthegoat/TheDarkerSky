@@ -31,7 +31,7 @@ export function jarPrompt(p) {
     s = extra.j[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (s.p === 2) return u + 'take the ' + j.what;
-  if (s.p === 1) return s.n + ' of ' + s.m + ' souls. ' + rule(j);
+  if (s.p === 1) return rule(j);
   return carried(i) ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
 }
 /* for the line on screen: what is left to do here, or nothing */
@@ -43,7 +43,7 @@ export function jarGoal() {
   return s.p === 2
     ? 'Take the ' + j.what + ' from ' + j.where
     : s.p === 1
-      ? 'Feed souls to the ' + j.what + ': ' + s.n + ' of ' + s.m + (j.rule === 'head' ? ', headshots only' : '')
+      ? 'Feed souls to the ' + j.what + (j.rule === 'head' ? ', headshots only' : '')
       : 'Set the ' + j.what + ' down on ' + j.where;
 }
 export function useJar(pi) {

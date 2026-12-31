@@ -1,42 +1,69 @@
 /* Graphics settings and automatic quality */
 import { $ } from '../core/dom.js';
 import { AREAS, area, setBaseFog } from '../core/state.js';
-import { GFX, LEVELS } from '../data/quality.js';
+import { GFX, LEVELS, PLANTS, SHADOWS } from '../data/quality.js';
 import { POOL } from './lighting.js';
+import { growPlants } from './plants.js';
 import { look } from './post.js';
 import { moon, renderer } from './renderer.js';
 
 /* ---------- graphics settings ---------- */
-export let gfx = { quality: 'auto', bright: 1, color: 1.1, grain: true };
+export let gfx = {
+  quality: 'auto',
+  /* 1 was the lowest setting up to 0.30 */
+  light: 1,
+  color: 1.1,
+  grain: true,
+  /* '' follows the quality */
+  shadows: '',
+  plants: '',
+  far: '',
+  lights: '',
+  sharp: '',
+  fog: 1,
+};
 let level = 'high';
 let autoT = 0;
 let autoBad = 0;
 let autoGood = 0;
 let resScale = 1;
+/* the level first, then whatever was picked by hand */
 function applyLevel(l) {
   level = l;
-  const v = LEVELS[l];
-  Object.assign(GFX, v);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, v.scale) * resScale);
+  const at = (own, k) => (LEVELS[own] || LEVELS[l])[k],
+    sh = SHADOWS[gfx.shadows] ? gfx.shadows : LEVELS[l].shadows,
+    pl = gfx.plants in PLANTS ? gfx.plants : LEVELS[l].plants;
+  Object.assign(GFX, SHADOWS[sh], {
+    fine: LEVELS[l].fine,
+    lights: at(gfx.lights, 'lights'),
+    scale: at(gfx.sharp, 'scale'),
+    plants: PLANTS[pl],
+    /* thin fog shows more, so more has to be there */
+    view: at(gfx.far, 'view') / Math.min(1, Math.max(0.5, gfx.fog)),
+    fog: gfx.fog * (at(gfx.far, 'view') < 100 ? 1.25 : 1),
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, GFX.scale) * resScale);
   renderer.setSize(innerWidth, innerHeight);
-  if (moon.shadow.mapSize.x !== v.shadow) {
-    moon.shadow.mapSize.set(v.shadow, v.shadow);
+  if (moon.castShadow !== (sh !== 'off')) moon.castShadow = sh !== 'off';
+  if (moon.shadow.mapSize.x !== GFX.shadow) {
+    moon.shadow.mapSize.set(GFX.shadow, GFX.shadow);
     if (moon.shadow.map) {
       moon.shadow.map.dispose();
       moon.shadow.map = null;
     }
   }
   POOL.forEach((p, i) => {
-    p.l.visible = i < v.lights;
+    p.l.visible = i < GFX.lights;
   });
-  setBaseFog(AREAS[area].density * (v.view < 100 ? 1.25 : 1));
+  setBaseFog(AREAS[area].density * GFX.fog);
+  growPlants();
 }
 export function applyGfx() {
-  if (gfx.quality !== 'auto') {
+  if (LEVELS[gfx.quality]) {
     resScale = 1;
     applyLevel(gfx.quality);
   } else applyLevel(level);
-  renderer.toneMappingExposure = 1.28 * gfx.bright;
+  renderer.toneMappingExposure = 0.9 * gfx.light;
   look(gfx.color, gfx.grain);
   try {
     localStorage.setItem('dn-gfx', JSON.stringify(gfx));
@@ -93,7 +120,25 @@ export function bootQuality() {
         ? ' This is the slow built-in one. If this PC has a gaming card, open Windows Settings, System, Display, Graphics, add your browser and pick High performance. Also turn on hardware acceleration in the browser settings.'
         : '');
     $('quality').value = gfx.quality;
-    $('bright').value = gfx.bright;
+    $('bright').value = gfx.light;
+    for (const [id, k] of [
+      ['gshadow', 'shadows'],
+      ['gplants', 'plants'],
+      ['gfar', 'far'],
+      ['glights', 'lights'],
+      ['gsharp', 'sharp'],
+    ]) {
+      $(id).value = gfx[k];
+      $(id).onchange = e => {
+        gfx[k] = e.target.value;
+        applyGfx();
+      };
+    }
+    $('gfog').value = gfx.fog;
+    $('gfog').oninput = e => {
+      gfx.fog = +e.target.value;
+      applyGfx();
+    };
     $('vivid').value = gfx.color;
     $('grain').checked = gfx.grain;
     $('grain').onchange = e => {
@@ -106,7 +151,7 @@ export function bootQuality() {
       applyGfx();
     };
     $('bright').oninput = e => {
-      gfx.bright = +e.target.value;
+      gfx.light = +e.target.value;
       applyGfx();
     };
     $('vivid').oninput = e => {

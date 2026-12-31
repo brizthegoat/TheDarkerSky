@@ -1,5 +1,6 @@
 /* The grid zombies find their way on */
-import { sortWalls } from './collision.js';
+import { footOf } from './storeys.js';
+import { STEP, sortWalls } from './collision.js';
 import { clamp } from '../core/math.js';
 import { AREAS, area, walls } from '../core/state.js';
 
@@ -23,7 +24,8 @@ export function buildGrid() {
   queue = new Int32Array(NX * NZ);
   sortWalls();
   for (const w of walls) {
-    if (w.y0 >= 1) continue;
+    /* over anything lower than a step they just walk */
+    if (w.y0 >= 1 || w.h < STEP) continue;
     const i0 = Math.max(0, Math.ceil((w.x0 - 0.3 - GX) / CELL - 0.5)),
       i1 = Math.min(NX - 1, Math.floor((w.x1 + 0.3 - GX) / CELL - 0.5)),
       j0 = Math.max(0, Math.ceil((w.z0 - 0.3 - GZ) / CELL - 0.5)),
@@ -49,8 +51,9 @@ export function flow(targets) {
   dist.fill(-1);
   let head = 0,
     tail = 0;
-  for (const p of targets) {
-    const c = cellAt(p.x, p.z);
+  for (const q of targets) {
+    const p = footOf(q),
+      c = cellAt(p.x, p.z);
     if (dist[c] < 0) {
       dist[c] = 0;
       queue[tail++] = c;

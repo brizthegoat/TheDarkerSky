@@ -17,6 +17,7 @@ import { nearCrate } from './reload.js';
 import { fairNear, playFair } from '../quests/fair.js';
 import { oakNear, useOak } from '../quests/oldoak.js';
 import { buildNear, useBuild } from '../quests/builds.js';
+import { manNear, useMan } from '../quests/hideout.js';
 import { partNear, partsLeft, rigNear, stashGun, stashNear, takePart, useRig } from '../quests/draft.js';
 import { funNear, useFun } from '../quests/funland.js';
 import { questNear, useQuest } from '../quests/mainquest.js';
@@ -82,6 +83,7 @@ export function useOnce() {
   if (buildNear(p)) return isHost ? useBuild(me) : send({ t: 'build' });
   if (upNear(p)) return useWorkshop();
   if (questNear(p)) return isHost ? useQuest(me) : send({ t: 'quest' });
+  if (manNear(p)) return manNear(p) === 'man' ? (isHost ? useMan(me) : send({ t: 'rig' })) : S.deny();
   if (rigNear(p)) {
     if (partsLeft()) return msg(partsLeft() + ' parts still missing');
     return isHost ? useRig(me) : send({ t: 'rig' });
@@ -109,7 +111,7 @@ export function useOnce() {
   }
   if (nearBox()) {
     if (roll.gun) {
-      if (roll.by === me && roll.t <= 8) {
+      if (roll.by === me && roll.t <= 8 && roll.gun !== 'doll') {
         takeGun(roll.gun);
         roll.gun = null;
         send({ t: 'took' });

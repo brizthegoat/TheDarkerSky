@@ -13,7 +13,8 @@ export let diff = 'normal';
 /* ---------- grenades and monkey bombs ---------- */
 export const bag = { nade: 2, monkey: 0 };
 export const thrown = [];
-export const roll = { t: 0, gun: null, show: null, wait: false };
+/* at: which of its places the mystery box is in, one for every map. uses: rolls since it last moved */
+export const roll = { at: [0, 0, 0, 0], uses: 0, fly: 0, t: 0, gun: null, show: null, wait: false };
 export const P = [];
 export let me = 0;
 export let isHost = true;
@@ -21,6 +22,8 @@ export let conn = null;
 export let running = false;
 export let paused = true;
 export let third = false;
+/* your own flashlight */
+export let torchOn = true;
 export let brutes = 0;
 export let round = 0;
 export let toSpawn = 0;
@@ -39,7 +42,7 @@ export let use_ = null;
 export let hadPerks = 0;
 export const my = () => P[me];
 export const has = b => !!(my().perks & b);
-export const pw = { double: 0, insta: 0, sale: 0 };
+export const pw = { double: 0, insta: 0, sale: 0, rush: 0, hot: 0, rage: 0, skin: 0 };
 export let drops = [];
 export let perkRule = 'last';
 export const corpses = [];
@@ -55,6 +58,8 @@ export let shade = 0;
 export let shadeT = 0;
 /* ---------- the draft: 0 not decided, 1 accepted, 2 dodged ---------- */
 export let draft = 0;
+/* seconds left to vote on it, 0 while nobody has */
+export let voteT = 0;
 export let tunnelOpen = false;
 export let lastWar = 2;
 export let tripVia = 'truck';
@@ -100,6 +105,8 @@ export const showNow = {};
 /* g: the three shooting stalls. p: the hammer's last swing. w8: the prize wheel, s the slice it lands on */
 export let fun = {
   t: [0, 0, 0, 0, 0, 0, 0],
+  /* the five frights in the haunted house */
+  sc: [0, 0, 0, 0, 0],
   n: 0,
   d: Array(10).fill(1),
   s: 0,
@@ -118,6 +125,8 @@ export const newExtra = () => ({
 });
 export let extra = newExtra();
 export const hasMod = k => extra.m.includes(k);
+/* two modifiers that do more together. The list is in data/extras.js */
+export const both_ = (a, b) => hasMod(a) && hasMod(b);
 export let ride = null;
 export let mapOpen = false;
 export const track = [[], []];
@@ -191,6 +200,7 @@ export const setOver = v => (over = v);
 export const setDrops = v => (drops = v);
 export const setFlashT = v => (flashT = v);
 export const setDraft = v => (draft = v);
+export const setVoteT = v => (voteT = v);
 export const setTripTo = v => (tripTo = v);
 export const setTripVia = v => (tripVia = v);
 export const setLastWar = v => (lastWar = v);
@@ -223,6 +233,9 @@ export const setPaused = v => (paused = v);
 export const setMPrev = v => (mPrev = v);
 export const setModOpen = v => (modOpen = v);
 export const setPerkRule = v => (perkRule = v);
+export const setTorchOn = v => (torchOn = v);
 export const setThird = v => (third = v);
 export const setHadPerks = v => (hadPerks = v);
+/* what the mod menu has switched on */
+export const cheat = { ammo: false, freeze: false, ghost: false, none: false };
 export const setExtra = v => (extra = v);

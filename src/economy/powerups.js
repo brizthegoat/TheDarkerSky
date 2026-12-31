@@ -4,8 +4,9 @@ import { THREE } from '../core/lib.js';
 import { AREAS, P, Z, area, dropLeft, drops, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { BOARDS } from '../data/perks.js';
-import { POWERS, TIMED } from '../data/powerups.js';
+import { ODDS, POWERS, TIMED } from '../data/powerups.js';
 import { KEEPER } from '../data/zombies.js';
+import { luckyPerk } from '../player/players.js';
 import { gain } from './points.js';
 import { send } from '../net/send.js';
 import { gotAmmo } from '../player/inventory.js';
@@ -66,6 +67,46 @@ function powerModel(t) {
       c(0.03, 0.18, -0.12 + i * 0.08, 0.06, 0);
       c(0.03, 0.08, -0.12 + i * 0.08, 0.19, 0, goldD, 0.004);
     }
+  } else if (t === 'rush') {
+    /* a winged boot */
+    b(0.14, 0.24, 0.14, -0.04, 0.05, 0);
+    b(0.28, 0.1, 0.14, 0.03, -0.11, 0);
+    b(0.32, 0.03, 0.16, 0.03, -0.17, 0, goldD);
+    for (let i = 0; i < 3; i++) b(0.16 - i * 0.03, 0.035, 0.03, -0.19 + i * 0.01, 0.13 - i * 0.06, 0, goldD).rotation.z = -0.35;
+  } else if (t === 'hot') {
+    for (let i = 0; i < 3; i++) {
+      c(0.045, 0.2, -0.12 + i * 0.12, -0.05, 0);
+      c(0.045, 0.1, -0.12 + i * 0.12, 0.1, 0, goldD, 0.006);
+    }
+    for (let i = 0; i < 4; i++) {
+      const f = c(0.05 - i * 0.006, 0.16, -0.17 + i * 0.115, -0.2, 0.05, M.ember, 0.004);
+      f.rotation.x = 0.2;
+    }
+  } else if (t === 'rage') {
+    b(0.42, 0.07, 0.07, 0, 0.05, 0);
+    b(0.1, 0.2, 0.06, 0.12, -0.08, 0, goldD).rotation.z = 0.3;
+    b(0.07, 0.17, 0.06, -0.02, -0.07, 0);
+    for (const s of [-1, 1]) {
+      const k = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 7, 18), goldD);
+      k.position.set(s * 0.05, -0.2, 0.05);
+      g.add(k);
+    }
+  } else if (t === 'skin') {
+    b(0.3, 0.2, 0.06, 0, 0.06, 0);
+    const k = c(0.15, 0.17, 0, -0.12, 0, gold, 0.02);
+    k.scale.z = 0.35;
+    k.rotation.x = Math.PI;
+    b(0.05, 0.3, 0.075, 0, -0.01, 0, goldD);
+    b(0.24, 0.05, 0.075, 0, 0.05, 0, goldD);
+  } else if (t === 'cash') {
+    for (let i = 0; i < 3; i++) b(0.34, 0.05, 0.17, (i - 1) * 0.02, -0.12 + i * 0.065, 0);
+    b(0.08, 0.2, 0.18, 0, -0.055, 0, goldD);
+    c(0.08, 0.02, 0, 0.14, 0, goldD).rotation.x = Math.PI / 2;
+  } else if (t === 'perk') {
+    c(0.09, 0.24, 0, -0.08, 0);
+    c(0.09, 0.09, 0, 0.085, 0, gold, 0.035);
+    c(0.035, 0.12, 0, 0.18, 0, goldD);
+    b(0.2, 0.09, 0.2, 0, -0.08, 0, goldD);
   } else {
     const s = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), gold);
     s.scale.y = 1.4;
@@ -86,10 +127,16 @@ function powerModel(t) {
   return g;
 }
 export function addDrop(x, z, t) {
-  if (dist[cellAt(x, z)] < 0) return;
+  if (dist[cellAt(x, z)] < 0) return false;
   setDropLeft(dropLeft - 1);
-  const k = Object.keys(POWERS);
-  drops.push({ id: newId(), t: t || k[(Math.random() * k.length) | 0], x, z, left: 26 });
+  if (!t) {
+    const k = Object.keys(POWERS),
+      odd = q => (ODDS[q] === undefined ? 1 : ODDS[q]);
+    let r = Math.random() * k.reduce((n, q) => n + odd(q), 0);
+    t = k.find(q => (r -= odd(q)) <= 0) || k[0];
+  }
+  drops.push({ id: newId(), t, x, z, left: 26 });
+  return true;
 }
 export function dropsTick(dt) {
   for (const k in pw) pw[k] = Math.max(0, pw[k] - dt);
@@ -117,6 +164,8 @@ function takePower(t) {
     for (const z of [...Z.values()]) if (z.kind < KEEPER) removeZombie(z.id);
     up.forEach(p => gain(p, 400));
   }
+  if (t === 'cash') up.forEach(p => gain(p, 500 + ((Math.random() * 11) | 0) * 100));
+  if (t === 'perk') up.forEach(p => luckyPerk(p));
   send({ t: 'power', k: t });
   gotPower(t);
 }

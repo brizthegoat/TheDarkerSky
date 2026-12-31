@@ -1,4 +1,5 @@
 /* Puts a player or zombie together and dresses it */
+import { folk } from './dead.js';
 import { rigUp } from './motion.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, rnd } from '../../core/math.js';
@@ -27,7 +28,8 @@ import { scene } from '../renderer.js';
 import { std } from '../textures.js';
 
 const ready_ = () => {
-  if (soldier || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width)) return;
+  if (soldier || !folk || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width))
+    return;
   setSoldier(ready_.s);
   soldier.scene.traverse(o => {
     if (o.isMesh && o.material.map && (!bodyImg || o.geometry.attributes.position.count > 1000)) {
@@ -63,7 +65,7 @@ export function reuse(c, kind) {
     'oh',
   ])
     c[k] = undefined;
-  for (const k of ['head', 'la', 'ra']) c.b[k].scale.setScalar(1);
+  for (const k of ['head', 'la', 'ra', 'lu', 'ru']) c.b[k].scale.setScalar(1);
   for (const k in c.act) Object.assign(c.act[k], { time: Math.random() * c.act[k].length, weight: k === 'Idle' ? 1 : 0, timeScale: 1 });
   [c.skin.geometry, c.skin.material] = outfit(c);
   c.skin.visible = true;
@@ -411,6 +413,7 @@ function zombieBody(c) {
   const m = new THREE.SkinnedMesh(b.geo, b.mats);
   m.castShadow = true;
   root.add(m);
+  c.plates = m;
   m.updateWorldMatrix(false, false);
   m.bind(new THREE.Skeleton(bones, boneInv), m.matrixWorld);
   c.body.traverse(o => {

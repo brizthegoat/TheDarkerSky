@@ -1,4 +1,5 @@
 /* What the host tells the friend thirty times a second */
+import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
 import {
@@ -21,7 +22,9 @@ import {
   pw,
   quest,
   rigDone,
+  roll,
   round,
+  toSpawn,
   runId,
   skipped,
   stashRoll,
@@ -29,6 +32,7 @@ import {
   tripVia,
   tunnelOpen,
   extra,
+  voteT,
 } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { goalText } from '../quests/guide.js';
@@ -45,6 +49,7 @@ export function snapshot() {
     trip: r2(trip),
     via: tripVia,
     draft,
+    vt: r2(voteT),
     parts: parts.map(q => [q.i, q.s, q.got]),
     rig: rigDone ? 1 : 0,
     sr: stashRoll,
@@ -73,6 +78,8 @@ export function snapshot() {
       bleed: p.bleed | 0,
       on: p.on,
       pose: p.pose,
+      vote: p.vote | 0,
+      hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),
       kills: p.kills | 0,
@@ -95,9 +102,11 @@ export function snapshot() {
       r2(z.rise),
       z.kind,
     ]),
+    ts: toSpawn,
+    bx: roll.at,
     b: AREAS[area].entries.map(e => e.boards).join(''),
     dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left)]),
-    pw: [r2(pw.double), r2(pw.insta), r2(pw.sale)],
+    pw: Object.values(pw).map(r2),
     doors: DOORS.map(d => (d.open ? 1 : 0)),
   };
 }

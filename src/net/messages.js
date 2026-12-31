@@ -1,4 +1,5 @@
 /* Every message in both directions */
+import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
 import { showPing } from '../player/ping.js';
@@ -31,6 +32,7 @@ import {
   setDeep,
   setDiff,
   setDraft,
+  setVoteT,
   setDrops,
   setFun,
   setLastWar,
@@ -44,17 +46,18 @@ import {
   setTrip,
   setTripVia,
   setTunnelOpen,
+  setToSpawn,
   track,
   trip,
   setExtra,
 } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { DIFF } from '../data/difficulty.js';
 import { GUNS } from '../data/guns.js';
 import { VIA } from '../data/places.js';
 import { POWERS } from '../data/powerups.js';
-import { buyBox, shown, startRoll } from '../economy/box.js';
+import { boxAt, buyBox, shown, startRoll } from '../economy/box.js';
 import { buyPerk } from '../economy/perks.js';
 import { gotPower } from '../economy/powerups.js';
 import { buyWall } from '../economy/wallguns.js';
@@ -68,14 +71,15 @@ import { launch } from '../player/throwables.js';
 import { hitTarget, useFair } from '../quests/fair.js';
 import { useOak } from '../quests/oldoak.js';
 import { BUILDS, useBuild } from '../quests/builds.js';
-import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
+import { manNear, useMan } from '../quests/hideout.js';
+import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
 import { useDeep, warp } from '../quests/station9.js';
 import { flyBlade, sparkRing } from '../render/effects.js';
-import { fireball } from '../render/explosions.js';
+import { elBurst, fireball } from '../render/explosions.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { enterArea, slip } from '../world/arrive.js';
 import { buyDoor, openDoor } from '../world/doors.js';
@@ -103,6 +107,9 @@ export function hostMessage(d) {
       p.z = d.z;
       p.yaw = d.yaw;
       p.using = !!d.using;
+      /* back from the menu: a moment to look around */
+      if (p.hold && !d.hold) p.safe = Math.max(p.safe, 2);
+      p.hold = !!d.hold;
       p.sh = !!d.sh;
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
@@ -113,6 +120,7 @@ export function hostMessage(d) {
     if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') shotFx(1, d.gun);
   else if (d.t === 'bolt') heardBolt(d);
+  else if (d.t === 'vote') vote(1, d.k);
   else if (d.t === 'door') buyDoor(1);
   else if (d.t === 'truck') rideTruck(1);
   else if (d.t === 'perk') buyPerk(1);
@@ -122,7 +130,7 @@ export function hostMessage(d) {
   } else if (d.t === 'wall') buyWall(1, !!d.half);
   else if (d.t === 'link') rideLink(1);
   else if (d.t === 'part') takePart(1);
-  else if (d.t === 'rig') useRig(1);
+  else if (d.t === 'rig') manNear(P[1]) ? useMan(1) : useRig(1);
   else if (d.t === 'quest') useQuest(1);
   else if (d.t === 'slam') slamBlast(1);
   else if (d.t === 'build') useBuild(1);
@@ -158,6 +166,7 @@ export function hostMessage(d) {
   }
 }
 export function guestMessage(d) {
+  if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo();
   if (d.t === 'ping') return showPing(0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
@@ -189,6 +198,7 @@ export function guestMessage(d) {
     S.blast(+d.x || 0, +d.z || 0);
     return;
   }
+  if (d.t === 'spark' && d.c > 0 && d.c < 6) return elBurst(+d.x || 0, +d.y || 0, +d.z || 0, clamp(+d.r || 3, 0.5, 6), d.c | 0);
   if (d.t === 'spark') return sparkRing(+d.x || 0, +d.y || 0, +d.z || 0, clamp(+d.r || 3, 1, 6));
   if (d.t === 'scav') return scav();
   if (d.t === 'scrap') {
@@ -215,6 +225,7 @@ export function guestMessage(d) {
   }
   if (VIA[d.via]) setTripVia(d.via);
   setDraft(d.draft | 0);
+  setVoteT(+d.vt || 0);
   if (Array.isArray(d.parts))
     setParts(d.parts.filter(q => PARTS[q[0]] && PARTS[q[0]].spots[q[1]]).map(q => ({ i: q[0], s: q[1], got: q[2] })));
   if (Array.isArray(d.sr)) setStashRoll(d.sr.map(n => n | 0));
@@ -255,6 +266,8 @@ export function guestMessage(d) {
     setRound(d.round);
     if (round) msg('Round ' + round);
   }
+  setToSpawn(d.ts | 0);
+  if (Array.isArray(d.bx) && d.bx.length === 4) boxAt(d.bx.map(n => n | 0));
   const when = sentAt(d.n);
   setOver(d.over);
   if (Array.isArray(d.doors)) d.doors.forEach((o, i) => o && openDoor(i));
@@ -274,7 +287,7 @@ export function guestMessage(d) {
       if (n >= 0) e.boards = n;
     });
   if (Array.isArray(d.dr)) setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4] })));
-  if (Array.isArray(d.pw)) [pw.double, pw.insta, pw.sale] = d.pw.map(Number);
+  if (Array.isArray(d.pw)) Object.keys(pw).forEach((k, i) => (pw[k] = +d.pw[i] || 0));
   const seen = new Set();
   for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {
     seen.add(id);
@@ -285,6 +298,7 @@ export function guestMessage(d) {
       zb.z = z;
       zb.y = y;
     }
+    if (kind !== zb.kind) cripple(zb);
     zb.rise = rise;
     zb.down = !!(dn & 1);
     zb.act = (dn >> 1) & 3;
@@ -313,5 +327,5 @@ function shotFx(i, id) {
       new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)),
     );
   }
-  S.shot(GUNS[id] ? id : 'pistol', from(p.x, p.z, 14));
+  S.shot(GUNS[id] ? id : 'pistol', from(p.x, p.z, 14, 'guns'));
 }

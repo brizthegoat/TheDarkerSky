@@ -1,16 +1,15 @@
 /* Games you pay for: three shooting stalls, the strongman hammer and the prize wheel.
    The host keeps the state in fun.g, fun.p and fun.w8, which go to everybody with the rest of the park */
+import { luckyPerk } from '../player/players.js';
 import { cfg, keyName, padName } from '../core/config.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import { AREAS, P, area, fun, isHost, me, my, setToSpawn, toSpawn, worldT } from '../core/state.js';
-import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
-import { maxHp } from '../player/players.js';
 import { M, tint } from '../render/materials.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { SLICES, STALLS, STRIKER, WHEEL, puckG, wheelG } from '../world/maps/funland-lot.js';
@@ -103,6 +102,7 @@ export function useFair(pi, k) {
   if (v > 0.94) {
     gain(p, 900);
     say(pi, 'It rings! 900 points');
+    emit('ticket', 1, pi);
   } else say(pi, v > 0.75 ? 'So close' : v > 0.4 ? 'My grandmother hits harder' : 'Was that a sneeze?');
 }
 /* does this shot hit something in a stall */
@@ -134,20 +134,12 @@ export function hitTarget(i, k, pi) {
     s.t = 0;
     gain(P[s.by], 1200);
     addDrop(g.at[0], g.at[1] + 0.6);
+    if (i === 0) emit('ticket', 4, s.by);
     both('bell', g.at[0], g.at[1]);
     tellAll((P[s.by].name || 'Somebody') + ' cleared the ' + g.name + '. 1,200 points and a power up');
   }
 }
 /* somebody gets a perk they do not have yet */
-export function luckyPerk(q) {
-  const free = PERKS.map((_, k) => k).filter(k => !(q.perks & (1 << k)));
-  if (!free.length) return false;
-  const k = free[(Math.random() * free.length) | 0];
-  q.perks |= 1 << k;
-  q.order.push(k);
-  if (k === 0) q.hp = maxHp(q);
-  return true;
-}
 function prize(s) {
   const p = P[s.by],
     at = [WHEEL[0] - 1.2, WHEEL[1] + 2.2],

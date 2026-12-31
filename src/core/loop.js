@@ -1,10 +1,12 @@
 /* The clock: the host's simulation timer, the network timer and the frame */
+import { ac } from '../audio/engine.js';
 import { S } from '../audio/sounds.js';
 import { cfg } from './config.js';
 import { $ } from './dom.js';
 import { r2, rnd } from './math.js';
-import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, roll, round, running, slots } from './state.js';
+import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, ride, roll, round, running, slots } from './state.js';
 import { msg } from './events.js';
+import { padMenu } from './input.js';
 import { VERSION } from './version.js';
 import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
@@ -21,12 +23,14 @@ import { autoQuality } from '../render/quality.js';
 import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
 import { hud } from '../ui/hud.js';
+import { arranging } from '../ui/layout.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
 import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
+import { away, mine, stopped } from './hold.js';
 import { hostStep } from '../zombies/host.js';
 
 let netT = 0;
@@ -47,10 +51,18 @@ function frame(now) {
     fpsT = 0;
   }
   if (running) {
-    update(dt);
-    render(dt);
-    hud();
-    groanT -= dt;
+    padMenu();
+    const still = stopped();
+    if (still + 2 * paused !== frame.still) {
+      frame.still = still + 2 * paused;
+      $('held').hidden = !still || paused;
+      $('held').textContent = still ? (P[0].name || 'The host') + ' paused the game' : '';
+      if (ac) still ? ac.suspend() : ac.resume();
+    }
+    if (!still && (!away() || ride)) update(dt);
+    render(still ? 0 : dt);
+    if (!arranging()) hud();
+    if (!still) groanT -= dt;
     if (groanT < 0 && Z.size) {
       groanT = rnd(0.5, 2.2) / Math.min(2, 0.6 + Z.size / 12);
       const l = [...Z.values()].sort((a, b) => Math.hypot(a.x - my().x, a.z - my().z) - Math.hypot(b.x - my().x, b.z - my().z)),
@@ -87,7 +99,7 @@ export function bootLoop() {
     let dt = Math.min(1, (now - simLast) / 1000);
     simLast = now;
     if (!running || !isHost) return;
-    if (paused && !P[1].on) return; /* solo: the menu really pauses */
+    if (stopped()) return;
     while (dt > 0) {
       const s = Math.min(0.05, dt);
       hostStep(s);
@@ -112,6 +124,7 @@ export function bootLoop() {
         z: r2(p.z),
         yaw: r2(p.yaw),
         using: p.using,
+        hold: mine() ? 1 : 0,
         pose: p.pose,
         sh: p.sh ? 1 : 0,
         g: inHand(),

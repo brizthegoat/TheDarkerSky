@@ -49,6 +49,37 @@ await G(() => {
   send({ t: 'name', n: myName() });
 });
 t.ok('both see each other', (await until(H, () => P[1].name === 'Buddy')) && (await until(G, () => P[0].name === 'Host')));
+/* ---- who stops the game ---- */
+await G(() => (paused = true));
+t.ok('a friend in the menu does not stop the game', (await until(H, () => P[1].hold)) && !(await H(() => stopped())));
+t.ok(
+  'and nothing can hurt them',
+  await H(() => {
+    P[1].god = false;
+    const was = P[1].hp;
+    hurt(1, 60);
+    P[1].god = true;
+    return P[1].hp === was;
+  }),
+);
+await G(() => (paused = false));
+await until(H, () => !P[1].hold);
+await H(() => (paused = true));
+t.ok('the host in the menu stops it for both', (await H(() => stopped())) && (await until(G, () => stopped())));
+await H(() => (paused = false));
+await until(G, () => !stopped());
+/* ---- the vote ---- */
+await G(() => send({ t: 'vote', k: 1 }));
+t.ok('one vote starts the clock', (await until(G, () => voteT > 20 && P[1].vote === 1)) && !(await H(() => draft)));
+await H(() => vote(0, 2));
+await wait(400);
+t.ok('two different votes: the clock runs on', !(await H(() => draft)));
+await G(() => send({ t: 'vote', k: 2 }));
+t.ok('both agree: it is decided', await until(H, () => draft === 2));
+await H(() => {
+  draft = 0;
+  P[0].vote = P[1].vote = 0;
+});
 /* stand somewhere, wait until the host agrees, press use */
 const use = async (F, x, z) => {
   await F(
@@ -135,17 +166,20 @@ await use(G, ...gen);
 t.ok(
   'the Gatekeeper rises and both see his bar',
   (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) &&
-    (await until(G, () => !$('boss').hidden && $('bossname').textContent === 'The Gatekeeper')),
+    (await until(G, () => !$('boss').hidden && $('bossname').textContent.startsWith('The Gatekeeper'))),
 );
 t.ok(
-  'his armor: the Lamplighter burns through, a pistol does not',
+  'his armor: only fire gets through, and bullets hurt him once it is gone',
   await H(() => {
     const k = [...Z.values()].find(z => z.kind === KEEPER),
-      a = k.hp;
+      a = k.arm,
+      h = k.hp;
     damage(0, k.id, 1000, false, 'pistol');
-    const c = k.hp;
-    damage(0, k.id, 1000, false, 'lamp');
-    return c - k.hp > (a - c) * 4;
+    const rings = k.arm === a && k.hp === h;
+    for (let i = 0; i < 30 && k.arm > 0; i++) hitZ(k, 1000, P[0], 0, false, 'fire');
+    const off = k.arm <= 0 && k.hp === h && quest.ar === 0;
+    damage(0, k.id, 1000, false, 'pistol');
+    return rings && off && k.hp < h - 100;
   }),
 );
 await H(() => {
@@ -158,7 +192,8 @@ await until(H, () => [...Z.values()].some(z => z.kind === KEEPER));
 await wait(400);
 await H(() => {
   const k = [...Z.values()].find(z => z.kind === KEEPER);
-  for (let i = 0; i < 60 && Z.has(k.id); i++) damage(0, k.id, 1500, true, 'lamp');
+  k.arm = 0;
+  for (let i = 0; i < 200 && Z.has(k.id); i++) damage(0, k.id, 5000, true, 'rifle');
 });
 t.ok(
   'he dies, the roots open for both',
@@ -196,7 +231,9 @@ const walk = async (k, from, to) => {
     k => Math.hypot(my().x - PASSES[k].at[area][0] + 5.4, PASSES[k].at[area][1] - my().z - 12) < 0.5 && shade < 0.05 && !(trip > 0),
     k,
   );
-  const dead = (await H(id => Z.has(id) && inPass(PASSES.find(q => q.at[area] && inPass(q, area, Z.get(id))) || PASSES[0], area, Z.get(id)), id)) && (await until(G, id => Z.has(id), id));
+  const dead =
+    (await H(id => Z.has(id) && inPass(PASSES.find(q => q.at[area] && inPass(q, area, Z.get(id))) || PASSES[0], area, Z.get(id)), id)) &&
+    (await until(G, id => Z.has(id), id));
   await H(id => dropZombie(id), id);
   return { shut, open, both, place, dead };
 };
@@ -329,10 +366,7 @@ for (let r = 0; r < 3; r++) {
   if (r === 0) t.ok('rides carry you', riding);
   await F(() => (keys.use = false));
 }
-for (const i of [3, 4, 5]) {
-  const q = await H(i => SPOTS[i], i);
-  await use(i % 2 ? G : H, ...q);
-}
+await H(() => [1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
 await G(() => {
   for (let i = 0; i < 10; i++) {
     const [x, y, z] = duckAt(i),
@@ -340,15 +374,7 @@ await G(() => {
     duckShot(o, new THREE.Vector3(x, y, z).sub(o).normalize());
   }
 });
-t.ok('seven tickets: three rides, three hidden, ten ducks', await until(H, () => fun.t.every(Boolean)), await H(() => fun.t));
-const perks0 = await G(() => my().order && my().perks);
-const prize = await H(() => PRIZE);
-await use(G, ...prize);
-t.ok(
-  'two tickets buy the team a perk',
-  (await H(() => fun.n === 1)) && (await until(G, p => my().perks !== p, undefined, 2000).catch(() => true)),
-  perks0,
-);
+t.ok('seven tickets: two rides, four challenges, ten ducks', await until(H, () => fun.t.every(Boolean)), await H(() => fun.t));
 const drum = await H(() => DRUM);
 await use(H, ...drum);
 t.ok('the drum waits for the heart of the organ', await H(() => !fun.s));
@@ -370,11 +396,14 @@ for (let i = 0; i < 400; i++) {
   acts = Math.max(acts, s[0]);
   if (s[1]) break;
 }
-t.ok('three acts, then Mister Grin', acts === 4 && (await until(G, () => $('bossname').textContent.startsWith('Mister Grin'))), acts);
+t.ok('five acts, then Mister Grin', acts === 6 && (await until(G, () => $('bossname').textContent.startsWith('Mister Grin'))), acts);
 await H(() => {
   for (let i = 0; i < 120; i++) hostStep(0.05);
 });
-t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', undefined, 6000));
+t.ok(
+  'he throws pies',
+  await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', undefined, 6000),
+);
 await H(() => {
   const k = [...Z.values()].find(z => z.kind === RINGER);
   for (let i = 0; i < 80 && Z.has(k.id); i++) hitZ(k, 1e9, P[0], 0);
@@ -505,7 +534,25 @@ await G(() => {
 await H(() => (P[1].points = 2000));
 await until(G, () => my().points === 2000);
 await wait(300);
-const at_ = await G(() => ({ area, x: my().x - BOX.x, z: my().z - BOX.z, y: my().y, down: my().down, dead: my().dead, hp: my().hp, pts: my().points, door: doorNear(my()), fair: area === 3 && fairNear(my()), bank: bankNear(my()), snare: snareNear(my()), jar: jarNear(my()), part: !!partNear(my()), link: linkNear(my()), wait: roll.wait, gun: roll.gun }));
+const at_ = await G(() => ({
+  area,
+  x: my().x - BOX.x,
+  z: my().z - BOX.z,
+  y: my().y,
+  down: my().down,
+  dead: my().dead,
+  hp: my().hp,
+  pts: my().points,
+  door: doorNear(my()),
+  fair: area === 3 && fairNear(my()),
+  bank: bankNear(my()),
+  snare: snareNear(my()),
+  jar: jarNear(my()),
+  part: !!partNear(my()),
+  link: linkNear(my()),
+  wait: roll.wait,
+  gun: roll.gun,
+}));
 await G(() => useOnce());
 t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)), at_);
 console.log('  messages seen: ' + [...seen].sort().join(', '));

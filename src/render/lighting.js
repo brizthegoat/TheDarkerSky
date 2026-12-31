@@ -49,16 +49,26 @@ export function carryLamps(old, dx, dz) {
     p.l.intensity = old[i][1];
   });
 }
+const UP = new THREE.Vector3(0, 1, 0);
+const boxAt = new THREE.Vector3();
+const sideways = new THREE.Vector3();
+const upward = new THREE.Vector3();
 export function ambience(dt, at) {
   const a = AREAS[area];
   setWorldT(worldT + dt);
   sky.position.set(at.x, 0, at.z);
-  /* the shadow box follows the player in whole steps so edges do not shimmer */
-  const sx = Math.round(at.x / 2) * 2,
-    sz = Math.round(at.z / 2) * 2;
+  /* the shadow box follows the player by whole pixels of the shadow picture, so edges stand still while you walk */
   sunDir.set(a.sun[2], a.sun[3], a.sun[4]);
-  moon.position.set(sx, 0, sz).add(sunDir);
-  moon.target.position.set(sx, 0, sz);
+  boxAt.set(Math.round(at.x / 2) * 2, 0, Math.round(at.z / 2) * 2);
+  sideways.crossVectors(UP, sunDir).normalize();
+  upward.crossVectors(sunDir, sideways).normalize();
+  const px = (moon.shadow.camera.right * 2) / moon.shadow.mapSize.x;
+  for (const v of [sideways, upward]) {
+    const d = boxAt.dot(v);
+    boxAt.addScaledVector(v, Math.round(d / px) * px - d);
+  }
+  moon.position.copy(boxAt).add(sunDir);
+  moon.target.position.copy(boxAt);
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
   underRoof(a, passDepth(at));

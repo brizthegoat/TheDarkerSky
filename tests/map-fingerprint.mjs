@@ -210,7 +210,6 @@ const read = () => {
       BUILDS,
       FUSES,
       RIDES,
-      SPOTS,
       GUNFIRE,
       VIA,
       TITLES,

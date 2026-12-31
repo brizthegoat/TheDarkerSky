@@ -7,6 +7,8 @@ const EVENTS = {
   'hit:landed': [] /* (head) your shot or knife hit a zombie */,
   'bodies:ready': [] /* () every body, cloth and face has been painted */,
   'pie:face': [] /* () a pie landed on you */,
+  'host:gone': [] /* (again) friend: the host ended the game, or starts it over */,
+  ticket: [] /* (which, who) host: somebody earned one of the seven tickets */,
 };
 export function on(name, fn) {
   EVENTS[name].push(fn);

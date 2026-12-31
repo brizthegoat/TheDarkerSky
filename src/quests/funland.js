@@ -7,13 +7,15 @@ import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, fun, isHost, me, my, paused, ride, running, setRide, setRideOn, showNow, slots, worldT } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { msg, on } from '../core/events.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
-import { fairDraw, fairShot, luckyPerk } from './fair.js';
+import { fairDraw, fairShot } from './fair.js';
+import { TICKETS, punched } from '../world/maps/funland-rides.js';
+import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
 import { std } from '../render/textures.js';
 import { soft } from '../world/kit.js';
@@ -23,27 +25,25 @@ import { haloMat } from '../world/props.js';
 /* s: the show, 0 waiting 1 running 2 over. w: act. h: bar */
 export const RIDES = [
   { n: 'carousel', at: [7.6, 10], r: 2.2 },
-  { n: 'ferris wheel', at: [38, -31.6], r: 2.6 },
+  { n: 'ferris wheel', at: [38, -30.4], r: 2.6 },
   { n: 'Screamer', at: [-22, -40.6], r: 2.8 },
   { n: 'Gallows Drop', at: [0, -86.6], r: 2.2 },
   { n: 'Flying Coffins', at: [-34, -69.2], r: 2.4 },
   { n: 'Drowned Man', at: [34, -93.2], r: 2.4 },
-  { n: 'bumper cars', at: [19, -72], r: 2.2 },
+  { n: 'bumper cars', at: [21.5, -74], r: 2.6 },
 ];
-export const SPOTS = [null, null, null, [45.6, 13.4], [-51, 24], [20.9, -11.3], null];
-export const PRIZE = [0, -37];
+/* the ticket office, where you can read what is left */
+export const OFFICE = [0, -37];
 const near3 = (p, s, r) => area === 3 && s && Math.hypot(p.x - s[0], p.z - s[1]) < r;
 const rideNear = p => RIDES.findIndex(q => near3(p, q.at, q.r));
-const tickNear = p => SPOTS.findIndex((s, i) => s && !fun.t[i] && near3(p, s, 1.7));
-const prizeNear = p => near3(p, PRIZE, 2.4);
+const officeNear = p => near3(p, OFFICE, 2.4);
+const missing = () => TICKETS.filter((_, i) => !fun.t[i]).map(t => t[0].toLowerCase() + t.slice(1));
 export const DRUM = [-47, 21];
 const drumNear = p => near3(p, DRUM, 2.1);
-export const funNear = p => area === 3 && !ride && (rideNear(p) >= 0 || tickNear(p) >= 0 || prizeNear(p) || (drumNear(p) && fun.s !== 1));
-const tix = () => fun.t.filter(Boolean).length - fun.n * 2;
+export const funNear = p => area === 3 && !ride && (rideNear(p) >= 0 || officeNear(p) || (drumNear(p) && fun.s !== 1));
 export function funPrompt(p) {
   const u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
-  if (tickNear(p) >= 0) return u + 'take the ticket';
-  if (drumNear(p) && !prizeNear(p))
+  if (drumNear(p))
     return fun.s === 2
       ? slots.some(s => s.id === 'jester')
         ? 'You already carry the Jester cannon'
@@ -54,26 +54,23 @@ export function funPrompt(p) {
           ? u + 'start the show. There is no way to stop it'
           : 'The show starts when all seven tickets are found';
   const r = rideNear(p);
+  if (r === 6) return u + 'drive a bumper car. Run over eight of them for a ticket';
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
-  return tix() >= 2
-    ? u + 'trade two tickets for a perk for everyone. You have ' + tix()
-    : 'Two tickets buy the whole team a perk. You have ' + tix();
+  return missing().length ? 'Tickets still out there: ' + missing().join(', ') : 'All seven tickets are punched. The show can begin';
 }
 export const funGoal = () => {
   const n = fun.t.filter(Boolean).length;
   return fun.s === 1
     ? 'Survive the show'
-    : tix() >= 2
-      ? 'Trade your tickets at the prize booth'
-      : n < 7
-        ? 'Find the tickets hidden on and around the rides: ' + n + ' of 7'
-        : fun.s === 2
-          ? 'The show is over. Take a Jester cannon from the drum'
-          : fun.s === 1
-            ? 'Survive the show'
-            : !jarDone(3)
-              ? 'Wake the heart of the organ on ' + JARS[3].where
-              : 'Start the show at the drum in the big top';
+    : n < 7
+      ? 'Earn the seven tickets, ' + n + ' so far. Next: ' + missing()[0]
+      : fun.s === 2
+        ? 'The show is over. Take a Jester cannon from the drum'
+        : fun.s === 1
+          ? 'Survive the show'
+          : !jarDone(3)
+            ? 'Wake the heart of the organ on ' + JARS[3].where
+            : 'Start the show at the drum in the big top';
 };
 export function takeTicket(i, pi) {
   if (!(i >= 0 && i < 7) || fun.t[i]) return;
@@ -85,9 +82,7 @@ export function takeTicket(i, pi) {
 export function useFun(pi) {
   const p = P[pi];
   if (p.down || p.dead) return;
-  const i = tickNear(p),
-    r = rideNear(p);
-  if (i >= 0) return takeTicket(i, pi);
+  const r = rideNear(p);
   if (r >= 0) {
     pi === me ? startRide(r) : send({ t: 'ride', k: r });
     return;
@@ -101,15 +96,6 @@ export function useFun(pi) {
     both('bell', p.x, p.z);
     tellAll('Ladies and gentlemen. Boys and ghouls');
     return;
-  }
-  if (prizeNear(p) && tix() >= 2) {
-    fun.n++;
-    both('zap');
-    for (const q of P)
-      if (q.on) {
-        luckyPerk(q);
-      }
-    tellAll('Everybody wins a prize');
   }
 }
 /* a ride carries you along and sets you down where you got on */
@@ -173,20 +159,19 @@ export function parkDraw(dt) {
     cartG.position.copy(q);
     cartG.lookAt(q.x - t.x, q.y - t.y, q.z - t.z);
   }
-  tickets.forEach((m, i) => {
-    const s = SPOTS[i];
-    let on = !fun.t[i];
-    if (s) m.position.set(s[0], 1.15 + Math.sin(worldT * 2 + i) * 0.06, s[1]);
-    else {
-      on = on && ride && ride.k === i && ride.stop;
-      if (on) {
-        const p = my();
-        m.position.set(p.x - Math.sin(p.yaw) * 1.3, p.y + 1.55 + Math.sin(worldT * 3) * 0.05, p.z - Math.cos(p.yaw) * 1.3);
-      }
+  /* only two hang on rides: the carousel and the Screamer hold still for them */
+  tickets.forEach((m, k) => {
+    const i = k * 2,
+      here = !fun.t[i] && ride && ride.k === i && ride.stop;
+    if (here) {
+      const p = my();
+      m.position.set(p.x - Math.sin(p.yaw) * 1.3, p.y + 1.55 + Math.sin(worldT * 3) * 0.05, p.z - Math.cos(p.yaw) * 1.3);
     }
-    m.visible = !!on;
+    m.visible = !!here;
     m.rotation.y = worldT * 1.6;
   });
+  punched.forEach((l, i) => (l.material = fun.t[i] ? M.lit : M.redlit));
+  scareDraw(dt);
   thrillDraw();
   fairDraw(dt);
   duckM.forEach((m, i) => (m.visible = !!fun.d[i] && !fun.t[6]));
@@ -202,8 +187,10 @@ export let tickets;
 let duckM;
 
 export function bootFunland() {
+  on('ticket', takeTicket);
+  bootScares();
   const tickM = std({ color: 0xe0b040, emissive: 0x6a4a10, roughness: 0.5 });
-  tickets = [0, 1, 2, 3, 4, 5].map(i => {
+  tickets = [0, 1].map(i => {
     const g = new THREE.Group();
     soft(0.34, 0.16, 0.012, tickM, 0, 0, 0, g, 0.004);
     soft(0.2, 0.05, 0.014, M.red, 0, 0, 0, g, 0.004);

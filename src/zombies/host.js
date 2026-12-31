@@ -1,19 +1,26 @@
 /* The host's step: rounds, chasing, hitting, reviving */
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
-import { rnd } from '../core/math.js';
+import { S } from '../audio/sounds.js';
+import { r2, rnd } from '../core/math.js';
+import { send } from '../net/send.js';
+import { elBurst } from '../render/explosions.js';
 import {
   AREAS,
   P,
   Z,
   area,
   between,
+  cheat,
   builds,
   draft,
   flowT,
   over,
   overT,
+  fun,
+  hasMod,
   pw,
+  quest,
   round,
   setBetween,
   setDrops,
@@ -31,29 +38,33 @@ import {
   trip,
   tripTo,
 } from '../core/state.js';
+import { both } from '../net/tell.js';
 import { BEER } from '../data/perks.js';
-import { BRUTE, KEEPER } from '../data/zombies.js';
+import { BRUTE, KEEPER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { dropsTick } from '../economy/powerups.js';
 import { maxHp } from '../player/players.js';
 import { lures } from '../player/throwables.js';
 import { rollBuilds } from '../quests/builds.js';
-import { questReset, questTick } from '../quests/mainquest.js';
+import { GATE, questReset, questTick } from '../quests/mainquest.js';
 import { showTick } from '../quests/show.js';
 import { deepTick } from '../quests/station9.js';
 import { STEP, collide, groundAt, topAt } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
+import { hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
+import { scareTick } from '../quests/scares.js';
 import { arrive, passTick } from '../world/travel.js';
 import { crowd, strike } from './attack.js';
-import { hitZ } from './damage.js';
+import { hitZ, kegTick } from './damage.js';
 import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
 /* who can be chased right now, refilled every step */
 const up = [],
-  NOBAIT = [];
+  NOBAIT = [],
+  GATEBAIT = [{ x: GATE[0], z: GATE[1] + 1.4, y: 0, lure: true, gate: true }];
 let steps = 0;
 export function hostStep(dt) {
   if (!draft) return;
@@ -64,6 +75,7 @@ export function hostStep(dt) {
   jarTick(dt);
   snareTick(dt);
   showTick(dt);
+  scareTick(dt);
   if (trip > 0) {
     setTrip(trip - dt);
     if (trip <= 0) arrive(tripTo);
@@ -75,9 +87,12 @@ export function hostStep(dt) {
     return;
   }
   dropsTick(dt);
+  kegTick(dt);
   passTick();
   for (const e of AREAS[area].entries) e.climb -= dt;
-  if (toSpawn === 0 && Z.size === 0) {
+  /* the round stands still while the show in the big top runs */
+  if (fun.s === 1 && area === 3) setToSpawn(0);
+  else if (toSpawn === 0 && Z.size === 0) {
     setBetween(between - dt);
     if (between <= 0) {
       startRound(round + 1);
@@ -85,15 +100,17 @@ export function hostStep(dt) {
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
   }
   up.length = 0;
-  for (const p of P) if (p.on && !p.dead && !p.down) up.push(p);
+  for (const p of P) if (p.on && !p.dead && !p.down && !p.hold && !cheat.ghost) up.push(p);
   const l_ = lures(),
-    bait = l_.length ? l_.map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true })) : NOBAIT;
+    waking = quest.wake > 0 && area === 1 && !quest.open,
+    /* while the gate wakes up they want it to stop more than they want you */
+    bait = l_.length ? l_.map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true })) : waking ? GATEBAIT : NOBAIT;
   steps++;
   if (bait.length > 0 !== hostStep.bait) {
     hostStep.bait = bait.length > 0;
@@ -104,7 +121,7 @@ export function hostStep(dt) {
     setFlowT(0.3);
     flow(bait.length ? bait : up);
   }
-  for (const z of Z.values()) {
+  for (const z of cheat.freeze ? [] : Z.values()) {
     let t = null,
       best = 1e9;
     for (const p of bait.length ? bait : up) {
@@ -116,6 +133,12 @@ export function hostStep(dt) {
         t = p;
       }
     }
+    if (waking && t && t.gate && best > 3)
+      for (const p of up)
+        if ((p.x - z.x) ** 2 + (p.z - z.z) ** 2 < 6) {
+          t = p;
+          best = Math.hypot(p.x - z.x, p.z - z.z);
+        }
     if (z.burn > 0) {
       z.burn -= dt;
       z.bt = (z.bt || 0) - dt;
@@ -128,6 +151,7 @@ export function hostStep(dt) {
     z.web = (z.web || 0) - dt;
     z.stag = Math.max(0, (z.stag || 0) - dt);
     z.cold = Math.max(0, (z.cold || 0) - dt);
+    if (z.kind === SMOKER && t && !z.st && !z.rise) vanish(z, t, best, dt);
     const wade = (z.web > 0 ? 0.22 : 1) * (z.cold > 0 ? 0.12 : z.stag > 0 ? 0.3 : 1) * (slowBurn > 0 && z.kind !== KEEPER ? 0.35 : 1);
     z.atk -= dt * (wade < 1 ? 0.45 : 1);
     z.act = 0;
@@ -172,6 +196,17 @@ export function hostStep(dt) {
       atEntry(z, dt, up);
       continue;
     }
+    /* another floor: to the stairs first, then up or down them */
+    let level = false;
+    if (hasStoreys()) {
+      const s = stairsFor(z, t, dt);
+      if (s === true) continue;
+      if (s) {
+        t = s;
+        best = Math.hypot(s.x - z.x, s.z - z.z);
+      }
+      level = !!storeyOf(z);
+    }
     const dx = t.x - z.x,
       dz = t.z - z.z;
     z.yaw = Math.atan2(-dx, -dz);
@@ -190,10 +225,10 @@ export function hostStep(dt) {
     }
     const gz = groundAt(z, 0.3);
     z.y = z.y > gz ? Math.max(gz, z.y - 8 * dt) : gz;
-    const stop = t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
+    const stop = t.stairs ? 0.3 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
-      sees = think ? (z.sees = clearLine(z, t)) : z.sees,
+      sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),
       reach = z.kind >= KEEPER ? 2.5 : z.kind === BRUTE ? 1.7 : 1.2;
     if (best > stop || !sees) {
       const ox = z.x,
@@ -218,7 +253,10 @@ export function hostStep(dt) {
       z.act = 1;
       if (z.atk <= 0 && Math.abs(above) < 1.5) {
         z.atk = z.kind >= BRUTE ? 1.9 : 1.3;
-        if (!t.lure) strike(t, z);
+        if (t.gate) {
+          quest.wake = Math.max(0.01, quest.wake - (z.kind >= BRUTE ? 3 : 1.3));
+          both('clang', z.x, z.z);
+        } else if (!t.lure) strike(t, z);
       }
     }
   }
@@ -228,7 +266,7 @@ export function hostStep(dt) {
     p.hurtT -= dt;
     p.hitT -= dt;
     if (p.hitT < -1) p.hitT = 0;
-    if (!p.down && !p.dead && p.hurtT <= 0) p.hp = Math.min(maxHp(p), p.hp + 40 * dt);
+    if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + 40 * dt);
     if (p.down && p.selfUp > 0) {
       p.selfUp -= dt;
       p.revive = 1 - p.selfUp / 6;
@@ -256,7 +294,7 @@ export function hostStep(dt) {
         }
       } else {
         p.revive = 0;
-        p.bleed -= dt;
+        if (!p.hold) p.bleed -= dt;
         if (p.bleed <= 0) {
           p.down = false;
           p.dead = true;
@@ -267,6 +305,29 @@ export function hostStep(dt) {
   if (!P.some(p => p.on && !p.dead && (!p.down || p.selfUp > 0))) {
     setOver(true);
     setOverT(10);
+  }
+}
+/* a smoke soldier who is getting nowhere is gone in a puff, and steps out of another one close behind you */
+function vanish(z, t, far, dt) {
+  z.puff = (z.puff === undefined ? 4 : z.puff) - dt;
+  if (z.puff > 0 || far < 3.5 || far > 34 || t.lure || t.yaw === undefined) return;
+  z.puff = rnd(1, 2);
+  for (let i = 0; i < 6; i++) {
+    const a = t.yaw + Math.PI + rnd(-0.9, 0.9),
+      r = rnd(3.4, 5.5),
+      q = { x: t.x - Math.sin(a) * r, z: t.z - Math.cos(a) * r, y: t.y };
+    if (pathAt(q.x, q.z) < 0 || !clearLine(q, t)) continue;
+    for (const s of [z, q]) {
+      elBurst(s.x, s.y || 0, s.z, 1.3, 5);
+      send({ t: 'spark', x: r2(s.x), y: r2(s.y || 0), z: r2(s.z), r: 1.3, c: 5 });
+    }
+    S.wisp(q.x, q.z);
+    z.x = z.tx = q.x;
+    z.z = z.tz = q.z;
+    z.y = q.y;
+    z.stag = 0.7;
+    z.puff = rnd(5, 9);
+    return;
   }
 }
 function restart() {

@@ -1,4 +1,5 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { cfg } from '../core/config.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
@@ -9,7 +10,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
-  AREAS,
+  torchOn,
   P,
   Z,
   area,
@@ -22,7 +23,6 @@ import {
   me,
   mv,
   my,
-  pw,
   roll,
   setFlashT,
   setShade,
@@ -48,6 +48,7 @@ import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight, knife } from '../player/viewmodel.js';
+import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
 import { wonderTick } from '../player/wonders.js';
 import { oakDraw } from '../quests/oldoak.js';
@@ -116,7 +117,7 @@ export function render(dt) {
   mv.roll += ((p.pose === 1 ? 0.07 : -mv.strafe * 0.025 + Math.sin(mv.bob) * 0.012 * (mv.run || 0)) - mv.roll) * Math.min(1, dt * 9);
   cam.rotation.set(p.pitch + feel.viewX, p.yaw, mv.roll + feel.viewZ);
   cam.position.set(p.x + Math.cos(p.yaw) * bobX, eye, p.z - Math.sin(p.yaw) * bobX);
-  const fov = 75 + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
+  const fov = cfg.fov + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
   if (Math.abs(cam.fov - fov) > 0.05) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * (mv.ads > 0.02 ? 16 : 10));
     cam.updateProjectionMatrix();
@@ -125,9 +126,19 @@ export function render(dt) {
   for (const k in MODELS) MODELS[k].visible = false;
   const gun = MODELS[gunS.id],
     sight = gun.userData.sight;
+  /* a pistol leaves the other hand free: it draws a knife, stabs and puts it away */
+  const quick = gun.userData.small && !mv.blade && mv.melee > 0 && !fx.reload;
   gun.visible = !third && !p.dead && !mv.blade;
-  knife.visible = !third && !p.dead && mv.blade && !use_ && !(upT > 0);
-  if (knife.visible) {
+  if (gun.userData.lh) gun.userData.lh.visible = !quick;
+  knife.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0);
+  knife.scale.x = quick ? -1 : 1;
+  if (quick) {
+    const k = clamp((0.55 - mv.melee) / 0.5, 0, 1),
+      up = Math.min(1, k / 0.22) * Math.min(1, (1 - k) / 0.3),
+      jab = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI);
+    knife.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
+    knife.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
+  } else if (knife.visible) {
     /* held low and ready, then a slash: one way, and back the other */
     const k = mv.melee > 0 ? clamp((0.42 - mv.melee) / 0.34, 0, 1) : 0,
       cut = Math.sin(k * Math.PI),
@@ -152,7 +163,7 @@ export function render(dt) {
     swap = mv.swapT / 0.35,
     a_ = animGun(gun, fx.reload ? clamp(1 - fx.reload / fx.len, 0, 1) : -1, fx.since, gunS.mag <= 0, fx.n || 1),
     /* the butt of the gun: back over the shoulder, then through */
-    b_ = mv.melee > 0 && !mv.blade ? clamp((0.55 - mv.melee) / 0.42, 0, 1) : 0,
+    b_ = mv.melee > 0 && !mv.blade && !quick ? clamp((0.55 - mv.melee) / 0.42, 0, 1) : 0,
     wind = Math.sin(Math.min(1, b_ / 0.3) * Math.PI * 0.5) * (b_ > 0.3 ? Math.max(0, 1 - (b_ - 0.3) / 0.12) : 1) * (b_ > 0 ? 1 : 0),
     hit = b_ > 0.3 ? Math.sin(clamp((b_ - 0.3) / 0.7, 0, 1) * Math.PI) : 0;
   mv.near = (mv.near || 0) + (wallAhead(p, eye) - (mv.near || 0)) * Math.min(1, dt * 12);
@@ -160,7 +171,7 @@ export function render(dt) {
   gun.position.set(
     0.2 * hip + mv.swayX * (1 - mv.ads * 0.8) + bobX * 0.4 + a_.x - mv.run * 0.05 - mv.leanX * 0.0045 * hip - hit * 0.16 + wind * 0.06,
     -0.19 * hip -
-      sight * mv.ads +
+      (sight + 0.0065) * mv.ads +
       mv.swayY * hip -
       bobY * 0.35 +
       a_.y +
@@ -172,12 +183,12 @@ export function render(dt) {
       near * 0.07 +
       hit * -0.11 -
       wind * 0.03,
-    -0.42 + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
+    -0.42 - 0.07 * mv.ads + feel.back + a_.z + near * 0.16 + mv.leanZ * 0.003 * hip - hit * 0.3 + wind * 0.1,
   );
   /* smaller and further off at the hip, full size on the sights so they stay lined up */
   gun.scale.setScalar(1 - 0.2 * hip);
-  gun.position.x += 0.02 * hip;
-  gun.position.y -= 0.015 * hip;
+  gun.position.x += (0.02 + (quick ? 0.05 : 0)) * hip;
+  gun.position.y += (gun.userData.small ? 0.035 : -0.015) * hip;
   gun.position.z -= 0.05 * hip;
   gun.rotation.set(
     feel.pitch + near * 0.5 + hit * 1.05 - wind * 0.25 + a_.rx - mv.run * 0.3 - swap * 0.9 + Math.sin(mv.bob * 2) * 0.012 * walking,
@@ -218,15 +229,17 @@ export function render(dt) {
     gun.userData.lh.position.y -= q * 0.5;
   }
   if (mv.shake > 0) {
-    cam.rotation.x += rnd(-0.02, 0.02) * mv.shake;
-    cam.rotation.z += rnd(-0.025, 0.025) * mv.shake;
-    cam.position.y += rnd(-0.03, 0.03) * mv.shake;
+    const by = mv.shake * cfg.shake;
+    cam.rotation.x += rnd(-0.02, 0.02) * by;
+    cam.rotation.z += rnd(-0.025, 0.025) * by;
+    cam.position.y += rnd(-0.03, 0.03) * by;
   }
   thrownTick(dt);
   wonderTick(dt);
   oakDraw();
   bitsTick(dt);
   storyTick(dt);
+  manDraw(dt);
   questDraw();
   boardTick();
   hudTick(dt);
@@ -243,15 +256,9 @@ export function render(dt) {
   dropTick(dt);
   setFlashT(Math.max(0, flashT - dt));
   drawFlash();
-  {
-    const l = AREAS[area].lid,
-      b = AREAS[area].beam;
-    if (l) l.rotation.x += ((roll.gun ? -1.85 : 0) - l.rotation.x) * Math.min(1, dt * (roll.gun ? 6 : 9));
-    if (b) b.material.opacity += ((pw.sale > 0 ? 0.2 : roll.gun ? 0.13 : 0.06) - b.material.opacity) * Math.min(1, dt * 4);
-  }
   /* footsteps, heartbeat and the far guns */
   mv.foot = (mv.foot || 0) + (walking ? speed * dt : 0);
-  if (mv.foot > (mv.sprint ? 2.3 : 1.75)) {
+  if (mv.foot > (mv.sprint ? 3.1 : 2.3)) {
     mv.foot = 0;
     if (p.pose !== 4) S.step(mv.sprint);
   }
@@ -290,6 +297,7 @@ export function render(dt) {
   powerTick(dt, M.tube, POOL);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
+  torch.intensity = torchOn ? 1.1 : 0;
   torch.position.set(p.x, eye, p.z);
   torch.target.position.copy(torch.position).add(v2);
   torch.position.addScaledVector(v2, -0.7);
@@ -366,7 +374,7 @@ export function render(dt) {
         dx = z.x - p.x,
         dz = z.z - p.z,
         d = Math.sqrt(dx * dx + dz * dz);
-      let every = d > 45 ? 3 : d > 24 || (GFX.view <= 100 && d >= 14) ? 2 : 1;
+      let every = d > 45 ? 3 : d > 24 || (!GFX.fine && d >= 14) ? 2 : 1;
       const rested = c.asleep;
       if (q) {
         q.castShadow = d < GFX.far;
