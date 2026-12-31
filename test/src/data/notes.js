@@ -3,6 +3,22 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.41',
+    'Pick a soldier',
+    'December 31, 2026',
+    [
+      'Four new soldiers with vests, packs, boots and helmets: Rifleman, Scout, Gunner and Engineer. Pick yours in the lobby or in the pause menu, and everybody sees it. They only look different',
+      'Your friends no longer look like zombies in uniform. That was a bug since 0.35',
+      'Lying down looks like lying down: on the elbows, legs out, gun forward',
+      'The Gatekeeper: every lamp that hits burns off a piece of his armor, and the oil keeps burning on him, up to three layers. The plates glow and fall off in stages. It takes about 15 good hits alone',
+      'Once his armor is gone the Lamplighter does nothing to him at all. Use your other guns. Everybody else still burns',
+      'Guns kick harder. The first shots climb, then each gun wanders in its own way, so you can learn it',
+      'Guns are less alike: small ones lose power far away, rifles do not, heavy bullets stop a zombie for a moment, machine guns go through two',
+      'The workshop changes how 21 guns work. The Triad fires four, five, then six per burst, the Sidearm three at once, the Boomstick shoots tighter, Double Trouble wider. It tells you when you get the gun back',
+      'The hills at the front and in Funland are wide and low now too, so every map is done',
+    ],
+  ],
+  [
     '0.40',
     'Mind the step',
     'December 31, 2026',

@@ -31,18 +31,25 @@ export function feelTick(dt) {
       feel[k] += q.v * h;
     }
 }
-/* one shot: the view climbs over a few hundredths of a second and wanders the same way every time for each gun, with a
-   little chance on top, so a long burst can be learned */
+/* one shot: the view climbs over a few hundredths of a second and wanders the same way every time for each gun (sway, in
+   data/guns.js), with a little chance on top, so a long burst can be learned. The first shots climb hard, after that the gun
+   mostly walks sideways. About half of it settles by itself, the rest is for your hand */
+const KICK = 1.5,
+  SETTLES = 0.52,
+  SWAY = [0.65, 0.9, 0];
 export function recoil(steady) {
   const g = W(),
-    kick = g.kick * (1 - mv.ads * 0.35) * steady * (both_('belt', 'trigger') ? 0 : hasMod('mule') ? 3 : 1);
+    kick = KICK * g.kick * (1 - mv.ads * 0.35) * steady * (both_('belt', 'trigger') ? 0 : hasMod('mule') ? 3 : 1);
   if (fx.since > 0.35) fx.shots = 0;
   const n = (fx.shots = (fx.shots || 0) + 1),
-    lean = Math.sin(n * 0.9 + gunS.id.charCodeAt(0)) * 0.65 + rnd(-0.35, 0.35);
-  mv.climb = (mv.climb || 0) + kick;
-  mv.drift = (mv.drift || 0) + kick * 0.45 * lean;
-  mv.recover += kick * 0.66;
-  const heavy = clamp(g.kick / 0.03, 0.45, 2.6),
+    [far, turns, pull] = g.sway || SWAY,
+    late = clamp((n - 7) / 8, 0, 1),
+    rise = (n === 1 ? 1.15 : 1) - late * 0.35,
+    lean = Math.sin(n * turns + gunS.id.charCodeAt(0)) * far + pull + rnd(-0.22, 0.22);
+  mv.climb = (mv.climb || 0) + kick * rise;
+  mv.drift = (mv.drift || 0) + kick * (0.5 + late * 0.25) * lean;
+  mv.recover += kick * rise * SETTLES;
+  const heavy = clamp((g.kick * 1.25) / 0.03, 0.55, 3),
     hip = 1 - mv.ads * 0.55;
   push('back', 1.5 * heavy * (1 - mv.ads * 0.3));
   push('up', 0.35 * heavy * hip);

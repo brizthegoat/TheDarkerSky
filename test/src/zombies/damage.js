@@ -6,8 +6,7 @@ import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
-import { tellAll } from '../net/tell.js';
-import { P, Z, dropLeft, isHost, me, pw, round, quest, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
+import { P, Z, dropLeft, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, GIN, SCHNAPPS, SNUFF, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
@@ -15,6 +14,7 @@ import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
+import { otherFire } from './plates.js';
 import { cripple, removeZombie } from './zombies.js';
 
 /* a bullet with black powder in it. Not more than four a second */
@@ -50,6 +50,11 @@ export function damage(pi, id, dmg, head, gun) {
     ((p.perks & SNUFF && Math.random() < 0.1) || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
   )
     powder(z, p);
+  /* heavy bullets hold somebody up, but not one after the other */
+  if (G_.stop && z.kind < BRUTE && performance.now() > (z.held || 0)) {
+    z.held = performance.now() + 1000 + G_.stop * 1000;
+    z.stag = Math.max(z.stag || 0, G_.stop);
+  }
   if (G_.frost && z.kind < KEEPER) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
@@ -68,23 +73,11 @@ export function damage(pi, id, dmg, head, gun) {
   );
 }
 /* all damage ends up here. Brutes always leave a power up */
-function armorOff(z) {
-  quest.ar = 0;
-  z.knock = 0;
-  z.stag = 3;
-  S.roar(z.x, z.z, 3);
-  send({ t: 'roar', x: z.x, z: z.z, k: 3 });
-  tellAll('His armor cracks and falls away. Now bullets hurt him');
-}
 export function hitZ(z, dmg, p, reward, head, how) {
   if (!Z.has(z.id) || z.gone > 0) return;
   if (z.arm > 0) {
-    /* the Gatekeeper's armor: only fire gets through it. Bullets ring off */
-    if (how !== 'fire') return S.clang(z.x, z.z);
-    z.arm -= Math.min(dmg, z.armMax * 0.17);
-    gain(p, 10);
-    if (z.arm <= 0) armorOff(z);
-    return;
+    /* the Gatekeeper's armor: only fire gets through it, and only the Lamplighter's (lampHit) for real. Bullets ring off */
+    return how === 'fire' ? otherFire(z, dmg, p) : S.clang(z.x, z.z);
   }
   /* without it, fire hardly bothers him. Bullets do */
   if (z.kind === KEEPER && how === 'fire') dmg *= 0.1;

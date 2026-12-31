@@ -15,6 +15,7 @@ import { maxHp } from '../economy/rules.js';
 import { kit } from '../player/inventory.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
+import { cleanLook, myLook, showLooks } from '../ui/looks.js';
 import { begin, comeBack, myName, plan, status } from '../ui/session.js';
 
 let seated = () => {},
@@ -60,7 +61,7 @@ function who() {
   } catch (e) {}
   return id + '.' + tab;
 }
-const hello = () => send({ t: 'name', n: myName(), id: who() });
+const hello = () => send({ t: 'name', n: myName(), l: myLook(), id: who() });
 /* a friend: tell the host what you carry, whenever that changes */
 let carried = '';
 function tellKit() {
@@ -98,11 +99,12 @@ function meet(i, d) {
   });
 }
 /* host: a friend gets a place in the running game */
-function seat(i, name = '') {
+function seat(i, name = '', look = -1) {
   track[i].length = 0;
   heardAt[i] = performance.now();
   Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
   if (name) P[i].name = name;
+  P[i].look = look;
   P[i].hp = maxHp(P[i]);
   sendTo(i, { t: 'you', i });
 }
@@ -112,7 +114,7 @@ export function launch() {
   extra.m = chosen();
   P[0].points = purse();
   begin(0);
-  P.forEach((p, i) => i && p.on && seat(i, p.name));
+  P.forEach((p, i) => i && p.on && seat(i, p.name, p.look));
   status('Friends can still join, at any time.');
 }
 /* host: who is in the lobby and what is picked. When something changes, and now and then so they know you are there */
@@ -120,7 +122,7 @@ let told = '',
   since = 0;
 function tellLobby(now) {
   if (running || page !== 'lobby' || !isHost) return;
-  const o = { t: 'lobby', v: VERSION, p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')), df: diff, pr: perkRule, n: tuned(), m: chosen() },
+  const o = { t: 'lobby', v: VERSION, p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')), l: P.map(p => p.look), df: diff, pr: perkRule, n: tuned(), m: chosen() },
     k = JSON.stringify(o);
   if (!now && k === told && ++since < 6) return;
   told = k;
@@ -139,6 +141,7 @@ export function host(old, tries = 0) {
   peer.on('open', () => {
     if (running || page === 'lobby') return;
     P[0].name = myName();
+    P[0].look = myLook();
     showRoom(room);
     showPage('lobby');
     status(
@@ -165,7 +168,7 @@ export function host(old, tries = 0) {
     lines[i] = c;
     /* in the lobby there is nothing to say yet but your name */
     c.on('data', d => {
-      if (lines[i] !== c || !d || !(running || d.t === 'name')) return;
+      if (lines[i] !== c || !d || !(running || d.t === 'name' || d.t === 'look')) return;
       heardAt[i] = performance.now();
       if (d.t === 'name') meet(i, d);
       hostMessage(d, i);
@@ -248,7 +251,9 @@ export function join(back) {
       P.forEach((p, k) => {
         p.on = !!d.p[k];
         p.name = cleanName(d.p[k]);
+        p.look = Array.isArray(d.l) ? cleanLook(d.l[k]) : -1;
       });
+      if (myLook() < 0) showLooks(d.i | 0);
       showPicks(d);
     };
     seated = i => {
@@ -296,6 +301,12 @@ export const leaveGame = () => close(false, { say: page === 'lobby' ? (isHost ? 
 
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
+  /* another soldier: the host tells everybody */
+  on('look:picked', i => {
+    if (page === 'front') return;
+    if (isHost) P[0].look = i;
+    else send({ t: 'look', l: i });
+  });
   on('host:seat', i => seated(i));
   on('host:lobby', d => waiting(d));
   on('host:gone', again => comeBack(again ? { join: room } : { say: page === 'lobby' ? 'The host closed the lobby.' : 'The host ended the game.' }));

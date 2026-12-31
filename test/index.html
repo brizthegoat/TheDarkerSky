@@ -7,23 +7,23 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.40';
+window.GAME_VERSION = '0.41';
 (() => {
 const FILES = {
   '.': 'main',
   'audio': 'effects engine gunfire organ sounds start tune voices',
   'core': 'config dom events hold input lib loop math rng state version',
-  'data': 'finds story solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'data': 'finds soldiers story solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
   'economy': 'rules box perks points powerups wallguns workshop bank',
   'net': 'connection messages send regulars smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
   'quests': 'bears biggun bleeding digging finds lockin marks mine pipes pit valves voice keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
   'render': 'perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
-  'render/people': 'dead animate body motion person',
-  'ui': 'backdrop compass perklist gunart hud leaderboard loading lobby map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
+  'render/people': 'dead animate body motion person soldiers',
+  'ui': 'backdrop compass perklist gunart hud leaderboard loading lobby looks map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys hills',
   'world/maps': 'front front-halls front-kit front-outer front-war funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
-  'zombies': 'attack damage entry host spawner zombies elements'
+  'zombies': 'attack damage entry host plates spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
 const w = t => document.write(t.replace(/~/g, '<'));
@@ -114,7 +114,7 @@ addEventListener('unhandledrejection', () => __load.fail());
 <div id="front"><div class="fields"><label for="pname">Your name</label><input id="pname" maxlength="16" placeholder="Name" autocomplete="off"></div>
 <div id="ways"><div class="way" id="wayhost"><h2>Host a game</h2><p>You make the room and pick the rules. Up to three friends can join.</p><label for="roomcode">Your room code</label><input id="roomcode" maxlength="12" placeholder="Random every time" title="Make one up and it stays yours" autocomplete="off" spellcheck="false"><button id="host" class="big">Host game</button></div>
 <div class="way" id="wayjoin"><h2>Join a friend</h2><p>Your friend made the room. Type the code they sent you.</p><label for="joincode">Your friend's room code</label><input id="joincode" maxlength="12" placeholder="Code" autocomplete="off" spellcheck="false"><button id="join" class="big">Join game</button></div></div></div>
-<div id="roombox" hidden><p class="hint">Room code</p><div id="code"></div><button id="copylink">Copy join link</button><ul id="crew"></ul></div>
+<div id="roombox" hidden><p class="hint">Room code</p><div id="code"></div><button id="copylink">Copy join link</button><ul id="crew"></ul><p class="hint" id="lookhint">Your soldier</p><div id="looks" role="group" aria-labelledby="lookhint"></div></div>
 <div id="rules" hidden><div class="fields"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div><button id="launch" class="big">Start game</button></div>
 <p id="whohold" hidden></p><p id="status" aria-live="polite"></p>
 <div class="nav"><button id="resume" class="big" hidden>Resume</button><div class="navgrid"><button id="gear"><b>Settings</b><span>Controls, graphics, sound</span></button><button id="guidebtn"><b>Guide</b><span>The easter egg, step by step</span></button><button id="perksbtn"><b>Perks</b><span>What they do and where</span></button><button id="notesbtn"><b>Patch notes<span id="newdot" hidden>New</span></b><span>What changed</span></button><button id="reportbtn"><b>Report a bug</b><span>Or press <i id="repkey"></i> while you play</span></button></div><div class="ends"><span id="hosting" hidden><button id="restart">Restart game</button></span><button id="leave" hidden>End game</button></div></div>

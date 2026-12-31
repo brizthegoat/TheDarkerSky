@@ -1,5 +1,5 @@
 /* What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter */
-import { cfg, keyName, padName } from '../core/config.js';
+import { cfg, clue, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { on } from '../core/events.js';
 import {
@@ -74,7 +74,7 @@ export function drawBossBar(wakeTime) {
     wake = quest.wake > 0 && area === 1;
   $('boss').hidden = mapOpen || !(boss || wake || show);
   $('bossname').textContent = boss
-    ? 'The Gatekeeper' + (quest.ar > 0 ? ': armor. Fire only' : '')
+    ? 'The Gatekeeper' + (quest.ar > 0 ? clue(': armor', ': armor. Only the Lamplighter burns it off') : '')
     : show
       ? fun.w > 5
         ? 'Mister Grin, the ringmaster'

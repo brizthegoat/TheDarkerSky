@@ -60,6 +60,33 @@ export const LEVELS_ = [
   { cost: 7500, dmg: 1.9, mag: 1.4, reload: 0.86, kick: 0.85, splash: 1.2, through: 2 },
   { cost: 12000, dmg: 2.45, mag: 1.5, reload: 0.8, kick: 0.8, splash: 1.3, through: 3 },
 ];
+/* and what the workshop changes about some of them, apart from the numbers. n: the level, 1 to 3 */
+const TRICKS = {
+  pistol: { says: 'It fires three at once now', set: (q, n) => ({ burst: 3, gap: 0.05, rate: 0.3 - n * 0.02, mag: 18 + n * 6, res: 126 + n * 42 }) },
+  revolver: { says: 'Hold the trigger and it fans the hammer', set: (q, n) => ({ auto: true, rate: q.rate * (0.9 - n * 0.1) }) },
+  hornet: { says: 'It reaches further', set: (q, n) => ({ fall: [q.fall[0] + n * 5, q.fall[1] + n * 7, 0.6] }) },
+  smg: { says: 'It fires faster', set: (q, n) => ({ rate: q.rate * (0.96 - n * 0.06) }) },
+  dockside: { says: 'Its bullets go as far as you can see', set: () => ({ fall: null }) },
+  rifle: { says: 'It hardly kicks', set: (q, n) => ({ kick: q.kick * (0.75 - n * 0.1) }) },
+  viper: { says: 'It bites harder on heads', set: (q, n) => ({ head: q.head * [1.75, 2.45, 3.3][n - 1] }) },
+  triad: {
+    says: 'More bullets in every burst',
+    set: (q, n) => ({ burst: 3 + n, rate: q.rate + n * 0.03, mag: (3 + n) * 9, res: (3 + n) * 63 }),
+  },
+  garrison: { says: 'Two shots for every pull', set: (q, n) => ({ burst: 2, gap: 0.08, rate: 0.4 - n * 0.02, mag: 12 + n * 4 }) },
+  warden: { says: 'What it hits stands still for a moment', set: (q, n) => ({ stop: 0.45 + n * 0.15 }) },
+  cattleman: { says: 'The lever works much faster', set: (q, n) => ({ rate: q.rate * (0.9 - n * 0.12) }) },
+  ballista: { says: 'The bolt works faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.12) }) },
+  longfellow: { says: 'The bolt works faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.1) }) },
+  shotgun: { says: 'The shot stays tight, so it reaches further', set: (q, n) => ({ spread: q.spread * (0.85 - n * 0.13), range: q.range + n * 6 }) },
+  double: { says: 'More shot, in a wider cloud', set: (q, n) => ({ pellets: q.pellets + n * 4, spread: q.spread * (1.1 + n * 0.12) }) },
+  stub: { says: 'More barrels than anybody needs', set: (q, n) => ({ mag: 2 + n, res: 56 + n * 28 }) },
+  sweeper: { says: 'It sweeps faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.1) }) },
+  slugger: { says: 'The slug bursts where it hits', set: (q, n) => ({ splash: 1.1 + n * 0.3 }) },
+  lmg: { says: 'It weighs next to nothing', set: (q, n) => ({ move: q.move + n * 0.06, ads: q.ads + n * 1.5 }) },
+  buzzcut: { says: 'The bullets stay together', set: (q, n) => ({ spread: q.spread * (0.85 - n * 0.13) }) },
+  hunter: { says: 'It fires faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.09) }) },
+};
 const made = LEVELS_.map((l, n) =>
   Object.fromEntries(
     Object.entries(GUNS).map(([id, q]) => [
@@ -78,6 +105,7 @@ const made = LEVELS_.map((l, n) =>
         },
         q.splash ? { splash: q.splash * l.splash } : {},
         q.pellets || q.flame || q.frost || q.launcher ? {} : { pierce: (q.pierce || 1) + l.through + (q.bolt ? 2 : 0) },
+        TRICKS[id] ? { says: TRICKS[id].says, ...TRICKS[id].set(q, n + 1) } : {},
       ),
     ]),
   ),

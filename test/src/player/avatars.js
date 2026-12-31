@@ -41,10 +41,14 @@ export function holdGun(a, q) {
   a.root.worldToLocal(a.b.lh.getWorldPosition(holdB));
   const short = SHORT.has(id);
   holdO.copy(holdB).sub(holdA);
-  if (short || holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
+  if (holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
   holdO.normalize();
-  holdO.lerp(holdU.set(0, 0, -1), 0.35).normalize();
-  holdU.set(0, 1, 0);
+  /* lying down, ahead is where the head points */
+  const f = a.flat || 0;
+  holdU.set(0, f, f - 1);
+  if (short) holdO.copy(holdU);
+  holdO.lerp(holdU, 0.35 + f * 0.4).normalize();
+  holdU.set(0, 1 - f, f);
   holdM.lookAt(holdB.set(0, 0, 0), holdO, holdU);
   g.quaternion.setFromRotationMatrix(holdM);
   holdB.set(0, 0.085, -0.1).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
@@ -58,7 +62,8 @@ export let avatars;
 
 export function bootAvatars() {
   /* id -> zombie */
-  avatars = COATS.map(person);
+  /* one at a time: map would hand the list itself over as "this one is dead" */
+  avatars = COATS.map((c, i) => person(c, i));
   on('area:slip', (dx, dz) => {
     for (const a of avatars) {
       a.root.position.x += dx;

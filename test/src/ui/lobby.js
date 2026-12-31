@@ -3,6 +3,8 @@
 import { $ } from '../core/dom.js';
 import { P, isHost } from '../core/state.js';
 import { MODIFIERS } from '../data/extras.js';
+import { SOLDIERS } from '../data/soldiers.js';
+import { lookOf } from './looks.js';
 
 export let page = 'front';
 export function showPage(k) {
@@ -29,12 +31,12 @@ let crew = '';
 export function showCrew() {
   if (page === 'front') return;
   const l = P.map((p, i) => [p, i]).filter(([p]) => p.on),
-    now = l.map(([p, i]) => i + p.name).join();
+    now = l.map(([p, i]) => i + p.name + lookOf(i)).join();
   if (crew === now) return;
   crew = now;
   const box = $('crew');
   box.textContent = '';
-  for (const [p, i] of l) add('li', (p.name || (i ? 'Friend' : 'Host')) + (i ? '' : ' (host)'), box);
+  for (const [p, i] of l) add('small', SOLDIERS[lookOf(i)].title, add('li', (p.name || (i ? 'Friend' : 'Host')) + (i ? '' : ' (host)'), box));
   for (let i = l.length; i < P.length; i++) add('li', 'Open seat', box).className = 'open';
 }
 const DIFFS = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };

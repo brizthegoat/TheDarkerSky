@@ -69,12 +69,15 @@ import { M } from './materials.js';
 import { powerTick } from './power.js';
 import { boltTick } from './lightning.js';
 import { animate, crumple } from './people/animate.js';
+import { redress } from './people/body.js';
 import { draw } from './post.js';
 import { cam, moon, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
+import { lookOf } from '../ui/looks.js';
+import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
 
 function effects(dt) {
@@ -268,6 +271,7 @@ export function render(dt) {
   bitsTick(dt);
   storyTick(dt);
   manDraw(dt);
+  platesDraw(dt);
   questDraw();
   boardTick();
   hudTick(dt);
@@ -333,6 +337,7 @@ export function render(dt) {
   avatars.forEach((a, i) => {
     const q = P[i];
     a.root.visible = q.on && !q.dead && (i !== me || third);
+    if (a.seat !== lookOf(i)) redress(a, lookOf(i));
     const seat = q.down || q.dead ? null : seatNow(i);
     let s = seat || (i === me ? q : glide(track[i]) || q),
       r = a.root.position,
@@ -359,6 +364,7 @@ export function render(dt) {
       const tw = n > 0.002 ? clamp(Math.atan2(-l, Math.abs(f) + 1e-6), -1, 1) * (a.back ? -0.7 : 0.7) : 0;
       a.twist = (a.twist || 0) + (tw - (a.twist || 0)) * Math.min(1, dt * 9);
       a.low = q.pose === 3 || q.down;
+      a.prone_ = !q.down && (q.pose === 2 || q.pose === 4);
     }
     a.sit = seat ? (seat.straddle ? 2 : 1) : 0;
     animate(a, q.down || seat ? 0 : Math.min(a.sp, 7), dt, false, 0, true);

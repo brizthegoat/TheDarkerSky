@@ -192,10 +192,11 @@ export function buildFunland() {
     spawn: [0, 49, 0],
     fog: 0x322d38,
     density: 0.0155,
+    /* wide and low: a fairground on a meadow. Nothing you use may lie on one */
     hills: [
-      { x: 10, z: -102, rx: 9, rz: 6.5, h: 1.9 },
-      { x: 48, z: 49, rx: 9, rz: 6, h: 1.7 },
-      { x: -42, z: 49, rx: 10, rz: 5.5, h: 1.5 },
+      { x: 10, z: -102, rx: 11, rz: 7.5, h: 0.65 },
+      { x: 48, z: 49, rx: 10, rz: 7, h: 0.6 },
+      { x: -42, z: 49, rx: 11, rz: 6.5, h: 0.55 },
     ],
     hemi: [0xa8a4b0, 0x322a2c, 0.95],
     sun: [0xc4bcd2, 0.85, -22, 34, 20],

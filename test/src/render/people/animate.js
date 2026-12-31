@@ -193,6 +193,24 @@ export function animate(c, speed, dt, zombie, act, fingers) {
     aimLimb(c, b.rf, b.rh, -0.36 - r * 0.3, 0.02 + r * 0.16, -1);
     aimLimb(c, b.la, b.lf, 0.12, -0.62 - r * 0.06, -0.8);
     aimLimb(c, b.lf, b.lh, 0.6, 0.12 + r * 0.24, -0.78);
+    /* lying on the belly: legs out behind, up on the elbows, head up. The knees come up in turn when crawling */
+    const fl = (c.flat = (c.flat || 0) + ((c.prone_ ? 1 : 0) - (c.flat || 0)) * Math.min(1, dt * 10));
+    if (fl > 0.01) {
+      const k = Math.sin(ph * 2.2) * Math.min(1, sp),
+        kl = Math.max(0, k) * 0.7,
+        kr = Math.max(0, -k) * 0.7;
+      b.spine.rotation.x -= 0.4 * fl;
+      b.head.rotation.x -= 0.75 * fl;
+      placeTrunk(c);
+      aimLimb(c, b.lu, b.ll, -0.24 - kl, -1 + kl * 0.5, -0.04, fl);
+      aimLimb(c, b.ll, b.lt, -0.12 + kl * 0.5, -1, 0.02, fl);
+      aimLimb(c, b.ru, b.rl, 0.24 + kr, -1 + kr * 0.5, -0.04, fl);
+      aimLimb(c, b.rl, b.rt, 0.12 - kr * 0.5, -1, 0.02, fl);
+      aimLimb(c, b.ra, b.rf, 0.5, 0.3 + k * 0.2, -0.75, fl);
+      aimLimb(c, b.rf, b.rh, -0.42, 0.9, 0.2, fl);
+      aimLimb(c, b.la, b.lf, -0.3, 0.75 - k * 0.2, -0.7, fl);
+      aimLimb(c, b.lf, b.lh, 0.4, 0.9, 0.22, fl);
+    }
     if (c.sit) {
       /* thighs along the seat, or down the sides of a horse */
       const wide = c.sit > 1;

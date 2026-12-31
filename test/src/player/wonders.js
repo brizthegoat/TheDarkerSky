@@ -15,6 +15,7 @@ import { collide, groundAt } from '../world/collision.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
+import { lampFloor, lampHit } from '../zombies/plates.js';
 
 /* how fast each flies, how hard it falls, how long it lasts */
 export const FLIGHT = {
@@ -175,6 +176,11 @@ export function wonderEnd(t) {
     for (const z of [...Z.values()]) {
       const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
       if (q > 3.8) continue;
+      /* his armor has its own rules, and without it a lamp does nothing to him */
+      if (z.kind === KEEPER) {
+        lampHit(z, t, q < 2.2 ? 1 : 0.6);
+        continue;
+      }
       kindle(z, t);
       hitZ(z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
     }
@@ -223,6 +229,10 @@ export function wonderTick(dt) {
     if (q.k === 'flames') {
       for (const z of [...Z.values()])
         if (Math.hypot(z.x - q.x, z.z - q.z) < 3.1) {
+          if (z.kind === KEEPER) {
+            lampFloor(z);
+            continue;
+          }
           kindle(z, q);
           if (z.kind >= KEEPER) hitZ(z, 90 * q.up, P[q.by], 60, false, 'fire');
         }
