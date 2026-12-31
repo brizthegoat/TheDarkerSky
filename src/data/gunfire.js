@@ -90,3 +90,16 @@ export const GUNFIRE = {
   kettle: { snap: 0.25, body: 0.09, low: 120, punch: 1.6, air: 0.3, echo: 0.2, vol: 0.8 },
   thorn: { snap: 0.4, body: 0.03, low: 170, punch: 0.7, air: 0.15, echo: 0.2, vol: 0.7, bell: [[320, 0.09, 0.3]] },
 };
+
+/* the newer guns */
+Object.assign(GUNFIRE, {
+  bantam: { snap: 0.9, body: 0.026, low: 130, punch: 0.6, air: 0.12, echo: 0.12, vol: 0.6, clack: 0.024 },
+  nightjar: { snap: 0.18, body: 0.03, low: 120, punch: 0.45, air: 0.05, echo: 0.05, vol: 0.46, clack: 0.03 },
+  harrow: { snap: 1.3, body: 0.055, low: 84, punch: 1.05, air: 0.28, echo: 0.28, vol: 0.76, clack: 0.04 },
+  tallow: { snap: 1.4, body: 0.08, low: 62, punch: 1.45, air: 0.36, echo: 0.34, vol: 0.86, clack: 0.05 },
+  whitlock: { snap: 1.7, body: 0.09, low: 56, punch: 1.5, air: 0.95, echo: 0.62, vol: 0.96 },
+  testament: { snap: 1.6, body: 0.09, low: 58, punch: 1.5, air: 0.6, echo: 0.5, vol: 0.92, clack: 0.06, bell: [[2700, 0.05, 0.07]] },
+  stub: { snap: 1.2, body: 0.2, low: 42, punch: 2.1, air: 0.6, echo: 0.4, vol: 1 },
+  thresher: { snap: 1, body: 0.06, low: 70, punch: 1.2, air: 0.2, echo: 0.22, vol: 0.76, clack: 0.045, bell: [[760, 0.014, 0.08]] },
+  paymaster: { snap: 1.6, body: 0.1, low: 60, punch: 1.45, air: 0.5, echo: 0.4, vol: 0.92, clack: 0.05 },
+});

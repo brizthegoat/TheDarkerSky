@@ -9,6 +9,8 @@ const EVENTS = {
   'pie:face': [] /* () a pie landed on you */,
   voice: [] /* (who, words) somebody talks: a line at the bottom of the screen */,
   'melee:swing': [] /* () you swing a knife or the butt of a gun, whether it hits or not */,
+  'menu:join': [] /* () a link or a lost connection: show the page for joining */,
+  report: [] /* (report, who) host: a friend wrote a bug report */,
   song: [] /* (link) the three bears were found. No link: the built-in tune */,
   'host:gone': [] /* (again) friend: the host ended the game, or starts it over */,
   'host:seat': [] /* (place) friend: which of the four you are. 0: the game is full */,

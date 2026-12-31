@@ -4,7 +4,7 @@ import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { pad } from '../core/input.js';
 import { clamp } from '../core/math.js';
-import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw } from '../core/state.js';
+import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw, hasMod, bag } from '../core/state.js';
 import { VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
 import { sendTo } from '../net/send.js';
@@ -17,12 +17,18 @@ import { shoot } from './shooting.js';
 import { rideTick } from '../quests/rides.js';
 import { collide } from '../world/collision.js';
 
+/* the bomb squad modifier: seconds since the last free grenade */
+let bombT = 0;
 export function update(dt) {
   const p = my();
   if (ride && rideTick(p, dt)) return;
   if (p.respawn) {
     p.respawn = false;
     respawn();
+  }
+  if (hasMod('bombs') && !paused && (bombT += dt) > 8) {
+    bombT = 0;
+    bag.nade = Math.min(4, bag.nade + 1);
   }
   if (isHost)
     for (let i = 1; i < P.length; i++)

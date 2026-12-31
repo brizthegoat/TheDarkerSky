@@ -1,8 +1,8 @@
 /* Hitting a player, and crowding */
 import { rnd } from '../core/math.js';
-import { Z, hasMod, pw, setSlowBurn } from '../core/state.js';
-import { RULES, share } from '../economy/rules.js';
-import { HOOKAH, WINE } from '../data/perks.js';
+import { round, Z, hasMod, pw, setSlowBurn } from '../core/state.js';
+import { RULES, harder, share } from '../economy/rules.js';
+import { HOOKAH, STOUT, WINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, KEEPER, SMOKER } from '../data/zombies.js';
 import { goDown } from '../player/players.js';
 import { shieldStops } from '../player/shield.js';
@@ -12,7 +12,11 @@ export function strike(t, z) {
   t.hitT = 0.42;
   if (z && shieldStops(t, z)) return;
   t.hp -=
-    RULES.hit * (hasMod('gold') ? 2 : 1) * (z && z.kind >= BRUTE ? 2 : z && z.kind === SMOKER ? 1.7 : z && z.kind === CRAWLER ? 0.7 : 1);
+    RULES.hit *
+    harder(round) *
+    (t.perks & STOUT ? 0.67 : 1) *
+    (hasMod('gold') ? 2 : 1) *
+    (z && z.kind >= BRUTE ? 2 : z && z.kind === SMOKER ? 1.7 : z && z.kind === CRAWLER ? 0.7 : 1);
   t.hurtT = RULES.wait;
   if (t.perks & WINE) for (const o of Z.values()) if (o.kind < KEEPER && Math.hypot(o.x - t.x, o.z - t.z) < 4) o.web = 6;
   if (t.perks & HOOKAH && t.hp < share(45) && (t.burnT || 0) < performance.now()) {

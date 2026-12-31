@@ -181,6 +181,16 @@ for (let i = 0; i < 4; i++) {
 const rope = await H(() => CHBELL);
 await use(G, rope[0] - 0.7, rope[1]);
 t.ok('four lanterns and the chapel bell', await H(() => quest.lit === 1 && quest.bell === 1));
+/* the cabin wants both of them inside */
+const cab = await H(() => CABIN.crank);
+await use(H, cab[0], cab[1] - 0.8);
+t.ok('one alone cannot start the night', await H(() => !extra.f.lock.s));
+await G(c => Object.assign(my(), { x: c[0] + 1, z: c[1] - 1.5 }), cab);
+await wait(300);
+await use(H, cab[0], cab[1] - 0.8);
+t.ok('both inside: the door shuts for both', await until(G, () => extra.f.lock.s === 1 && planksShut()));
+await H(() => (extra.f.lock.t = 0.2));
+t.ok('and opens when it gets light', await until(G, () => lockDone() && !planksShut()));
 await quiet();
 const gen = await H(() => [GEN[0], GEN[1] + 1.5]);
 await use(G, ...gen);
@@ -272,20 +282,17 @@ await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200
 const iron = await H(() => STONE_AT[1]);
 await use(G, iron[0], iron[1] + 0.7);
 t.ok('the bell cracks: Stone of Iron', await H(() => quest.st[1] === 2));
-/* the stone is cold: the guest sets it down, the host feeds it, both see it fill */
-const [jx, jz] = await H(() => JARS[2].at);
-await use(G, jx + 1, jz + 1);
-t.ok('the guest sets the stone on the pedestal', await until(G, () => extra.j[2].p === 1 && extra.j[2].m === 25));
-await H(() => {
-  for (let i = 0; i < 25; i++) {
-    const z = addZombie(newId(), 0);
-    Object.assign(z, { x: JARS[2].at[0] + 3, z: JARS[2].at[1], hp: 1, full: 100 });
-    hitZ(z, 50, P[0], 50, false);
-  }
-});
-t.ok('it fills for both', await until(G, () => extra.j[2].p === 2));
-await use(G, jx + 1, jz + 1);
-t.ok('and comes back alive', await until(H, () => extra.j[2].p === 3));
+/* the stone is shut: the guest listens and finds the shell, the host fires */
+const big = await H(() => GUN);
+await use(G, ...big.radio);
+await use(G, ...big.shells[0]);
+t.ok('the guest hears the numbers and has the shell', await until(G, () => extra.f.gun.c === 1 && extra.f.gun.h === 1));
+await H(() => (extra.f.gun.k = [2, 2, 2]));
+for (const q of big.wheels) await use(G, ...q);
+await use(H, ...big.breech);
+t.ok('the big gun lands the stone on the dig', await until(G, () => extra.f.gun.s === 1));
+await use(G, ...big.lands);
+t.ok('and the guest picks it up, open', await until(H, () => ironDone()));
 await G(() => {
   const was = paused;
   paused = false;
@@ -408,7 +415,7 @@ t.ok(
 );
 await G(() => (ride.t = 99));
 await wait(300);
-await H(() => [1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
+await H(() => [0, 1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
 await G(() => {
   for (let i = 0; i < 10; i++) {
     const [x, y, z] = duckAt(i),
@@ -420,7 +427,7 @@ t.ok('seven tickets: two rides, four challenges, ten ducks', await until(H, () =
 const drum = await H(() => DRUM);
 await use(H, ...drum);
 t.ok('the drum waits for the heart of the organ', await H(() => !fun.s));
-await H(() => (extra.j[3].p = 3));
+await H(() => (extra.j[0].p = 3));
 await use(H, ...drum);
 t.ok('the show starts', await H(() => fun.s === 1));
 let acts = 0;
@@ -460,7 +467,7 @@ t.ok(
 
 /* the guest at the fair */
 await quiet();
-await H(() => ((P[1].points = 5000), fun.t.fill(1), (extra.j[3].p = 3)));
+await H(() => ((P[1].points = 5000), fun.t.fill(1), (extra.j[0].p = 3)));
 await G(() => Object.assign(my(), { x: GAMES[1].at[0], z: GAMES[1].at[1], y: 0 }));
 await wait(400);
 await G(() => playFair());

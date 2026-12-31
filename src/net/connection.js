@@ -4,7 +4,7 @@ import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
 import { P, draft, isHost, running, setIsHost, extra, hasMod, track } from '../core/state.js';
 import { remember } from './regulars.js';
-import { msg, on } from '../core/events.js';
+import { emit, msg, on } from '../core/events.js';
 import { guestMessage, hostMessage } from './messages.js';
 import { lines, send, sendTo } from './send.js';
 import { maxHp } from '../economy/rules.js';
@@ -211,6 +211,7 @@ export function bootConnection() {
   } catch (e) {}
   $('roomcode').value = kept('dn-room');
   $('joincode').value = p.join || p.code || link || kept('dn-last');
+  if (link || p.join || p.code) emit('menu:join');
   if (link && !p.join && !p.host) status('You are invited to room ' + link + '. Type your name and press Join.');
   for (const id of ['roomcode', 'joincode']) $(id).onchange = e => (e.target.value = clean(e.target.value));
   $('copylink').onclick = async () => {

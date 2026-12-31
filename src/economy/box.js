@@ -1,6 +1,7 @@
 /* The mystery box */
 import { msg, on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
+import { BITTERS } from '../data/perks.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
 import { AREAS, P, area, isHost, me, mv, my, pw, roll, setFlashT } from '../core/state.js';
@@ -18,14 +19,14 @@ import { buildGrid } from '../world/pathfinding.js';
 import { boxModel, boxStand, haloMat } from '../world/props.js';
 
 export const boxName = k => (k === 'monkey' ? 'Nutcase bombs' : k === 'doll' ? 'doll' : GUNS[k].name);
-export const boxCost = () => (pw.sale > 0 ? 0 : 950);
+export const boxCost = (p = my()) => (pw.sale > 0 ? 0 : p.perks & BITTERS ? 475 : 950);
 export function buyBox(pi, held) {
   const p = P[pi];
-  if (roll.gun || roll.fly > 0 || p.points < boxCost() || Math.hypot(p.x - BOX.x, p.z - BOX.z) > 3) return null;
-  p.points -= boxCost();
+  if (roll.gun || roll.fly > 0 || p.points < boxCost(p) || Math.hypot(p.x - BOX.x, p.z - BOX.z) > 3) return null;
+  p.points -= boxCost(p);
   /* after a few rolls it gets restless: a clown doll in place of a gun, your points back, and off it goes */
   if (!(pw.sale > 0) && ++roll.uses > 4 && Math.random() < Math.min(0.5, (roll.uses - 4) * 0.13)) {
-    p.points += boxCost();
+    p.points += boxCost(p);
     return 'doll';
   }
   /* every gun can come out, rarer ones less often */

@@ -164,7 +164,7 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
   else if (d.t === 'fair') useFair(pi, d.k);
   else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, pi);
-  else if (d.t === 'up') workshopPay(pi, !!d.re);
+  else if (d.t === 'up') workshopPay(pi, clamp(d.n | 0, 0, 3));
   else if (d.t === 'shock') shock(pi, clamp(+d.k || 0, 0, 1));
   else if (d.t === 'name') {
     p.name = cleanName(d.n);
@@ -180,7 +180,8 @@ export function hostMessage(d, pi = 1) {
     if (roll.by !== pi) return;
     roll.gun = null;
     send({ t: 'took' }, pi);
-  } else if (d.t === 'find') Number.isInteger(d.a) ? pipeHit(d.a, pi) : useFind(pi);
+  } else if (d.t === 'report') emit('report', d.q, p.name);
+  else if (d.t === 'find') Number.isInteger(d.a) ? pipeHit(d.a, pi) : useFind(pi);
   else if (d.t === 'bump') bump(pi, d.id, d.kind);
   else if (d.t === 'fall') {
     if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));

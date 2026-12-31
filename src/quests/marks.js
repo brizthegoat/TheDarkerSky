@@ -1,6 +1,6 @@
 /* One mark on every map, scratched into a wall. Only a flashlight brings it out. All four make the code for the door that
    leads down to the town */
-import { press } from '../core/config.js';
+import { pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, my, torchOn, worldT } from '../core/state.js';
 import { GLYPHS, MARKS } from '../data/finds.js';
@@ -24,7 +24,7 @@ export const WALLMARKS = {
     return { a: MARKS.map(l => (Math.random() * l.length) | 0), k, g: [0, 0, 0, 0] };
   },
   near: p => torchOn && by(p),
-  prompt: () => press() + 'remember the mark: ' + GLYPHS[now().k[area]],
+  prompt: () => pressTo() + 'remember the mark: ' + GLYPHS[now().k[area]],
   use(p) {
     const f = now();
     f.g[area] = 1;

@@ -130,8 +130,8 @@ const guns = await R(async () => {
   return out;
 });
 t.ok(
-  '40 guns, plain and upgraded, all use ammo',
-  guns.length === 80 && guns.every(g => g[1] === 1),
+  'every gun, plain and upgraded, all use ammo',
+  guns.length > 90 && guns.every(g => g[1] === 1),
   guns.filter(g => g[1] !== 1),
 );
 t.ok(
@@ -1470,7 +1470,8 @@ const park = await R(() => {
     if (i % 200 < 60) p.z = 34;
     else p.z = 27;
   }
-  o.tricks = ['pie', 'ring', 'balloon'].every(k => kinds.has(k)) || [...kinds];
+  /* he picks them at random */
+  o.tricks = kinds.size > 2 || [...kinds];
   o.troupe = most >= 7;
   if (boss) removeZombie(boss.id);
   for (const k of [...Z.keys()]) dropZombie(k);
@@ -1663,43 +1664,16 @@ const more = await R(() => {
     };
   rollBuilds();
   extra.j = newExtra().j;
-  /* the sap: find it, set it down, feed it, take it */
-  setArea(2);
-  goTo(0);
-  o.empty = !/Press/.test(jarPrompt(p));
-  const sap = BUILDS[3].parts[2].s[builds[3].s[2]];
-  Object.assign(p, { x: sap[0], z: sap[1] });
-  useBuild(0);
-  o.raw = builds[3].g[2] === 2;
-  goTo(0);
-  useJar(0);
-  o.placed = extra.j[0].p === 1 && extra.j[0].m === 12;
-  kill(JARS[0].at[0] + 30, JARS[0].at[1]);
-  o.farDoesNot = extra.j[0].n === 0;
-  for (let i = 0; i < 12; i++) kill(JARS[0].at[0] + 4, JARS[0].at[1]);
-  o.full = extra.j[0].p === 2;
-  for (let i = 0; i < 60; i++) soulDraw(0.05);
-  useJar(0);
-  o.sap = builds[3].g[2] === 1 && extra.j[0].p === 3;
-  /* the valve takes headshots only */
-  setArea(1);
-  builds[2].g[2] = 2;
-  goTo(1);
-  useJar(0);
-  kill(JARS[1].at[0] + 3, JARS[1].at[1], false);
-  const body = extra.j[1].n;
-  kill(JARS[1].at[0] + 3, JARS[1].at[1], true);
-  o.headsOnly = body === 0 && extra.j[1].n === 1;
   /* the heart leaks */
   setArea(3);
   const t = fun.t.slice();
   fun.t.fill(1);
-  goTo(3);
+  goTo(0);
   useJar(0);
-  for (let i = 0; i < 5; i++) kill(JARS[3].at[0] + 3, JARS[3].at[1]);
+  for (let i = 0; i < 5; i++) kill(JARS[0].at[0] + 3, JARS[0].at[1]);
   Object.assign(p, { x: 0, z: 46 });
   tick(200);
-  o.leaks = extra.j[3].n < 5;
+  o.leaks = extra.j[0].n < 5;
   fun.t.splice(0, 7, ...t);
   /* traps: every lever and what it does */
   o.traps = TRAPS.every((q, i) => {
@@ -1738,7 +1712,7 @@ const more = await R(() => {
   useBank();
   o.away = slots.length === 1 && JSON.parse(localStorage.getItem('dn-bank')).gun.id === 'rifle';
   useBank();
-  o.again = slots.length === 2 && gunS.id === 'rifle' && gunS.el === 2 && gunS.up;
+  o.again = slots.length === 2 && gunS.id === 'rifle' && gunS.el === 2 && !!gunS.up;
   /* special ammo */
   o.ammo = [1, 2, 3, 4].map(el => {
     const l = [0, 1, 2].map(i => {

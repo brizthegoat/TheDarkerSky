@@ -1,6 +1,6 @@
 /* The tank works: the pressure valve from Station Nine has to be set. Three steam wheels, each with a colored lamp, and a
    note on the wall that says in which order. A wrong one lets off steam, and everybody hears it */
-import { press } from '../core/config.js';
+import { pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, extra, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { STEAM, STEAMCOLORS } from '../data/finds.js';
@@ -37,7 +37,7 @@ export const VALVES = {
     if (!held()) return 'A steam wheel with a ' + STEAMCOLORS[i][0] + ' lamp. There is nothing to set yet';
     return now().o.slice(0, now().n).includes(i)
       ? 'The ' + STEAMCOLORS[i][0] + ' lamp is steady'
-      : press() + 'turn the ' + STEAMCOLORS[i][0] + ' wheel';
+      : pressTo() + 'turn the ' + STEAMCOLORS[i][0] + ' wheel';
   },
   use(p) {
     const f = now(),

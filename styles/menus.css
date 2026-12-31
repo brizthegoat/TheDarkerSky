@@ -89,16 +89,16 @@ p {
 }
 #card {
   box-sizing: border-box;
-  width: min(560px, 100vw);
+  width: min(600px, 100vw);
   height: 100vh;
   overflow: auto;
-  padding: 8vh 48px 40px 5vw;
+  padding: 5vh 48px 40px 5vw;
   scrollbar-color: #45545a transparent;
 }
 #main h1 {
-  font-size: clamp(64px, 9vw, 118px);
+  font-size: clamp(60px, 8vw, 104px);
   line-height: 0.8;
-  margin: 0 0 34px -4px;
+  margin: 0 0 26px -4px;
   max-width: 4em;
 }
 #runcard {
@@ -181,47 +181,141 @@ button.big {
 button.big:hover {
   background: #ffa463;
 }
-#host {
-  margin: 20px 0 8px;
-  width: 394px;
-  max-width: 100%;
-  text-align: left;
-}
-.joinrow {
-  display: flex;
-  gap: 8px;
-  width: 394px;
-  max-width: 100%;
-}
-#joincode {
+#joincode,
+#roomcode {
   text-transform: uppercase;
 }
-#joincode::placeholder {
+#joincode::placeholder,
+#roomcode::placeholder {
   text-transform: none;
 }
-.nav {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin: 22px 0;
+.namerow {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
 }
-.nav button:not(.big) {
-  padding: 3px 0;
-  background: none;
-  border: 0;
-  font-size: 24px;
+.namerow label {
   color: var(--fog);
-  transition:
-    color 0.12s,
-    padding 0.12s;
 }
-.nav button:not(.big):hover {
+/* two ways into a game, one at a time */
+#ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#ways button {
+  padding: 11px 14px;
+  background: rgba(26, 35, 39, 0.55);
+  border-bottom: 3px solid var(--line);
+  color: var(--fog);
+  font-size: 22px;
+  text-align: left;
+}
+#ways button.on {
+  background: rgba(26, 35, 39, 0.95);
+  border-bottom-color: var(--ember);
   color: var(--bone);
-  padding-left: 12px;
-  box-shadow: inset 3px 0 var(--ember);
+}
+.way {
+  padding: 18px 18px 20px;
+  background: rgba(26, 35, 39, 0.5);
+}
+.way .fields {
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.way .big {
+  width: 100%;
+  margin-top: 16px;
+  text-align: left;
+}
+.hint {
+  margin: 8px 0;
+  font-size: 15px;
+}
+#roombox {
+  padding: 4px 18px 16px;
+  background: rgba(26, 35, 39, 0.6);
+  border-left: 3px solid var(--ember);
+}
+#roombox .hint {
+  margin-bottom: 2px;
+}
+#copylink {
+  margin: 12px 0 6px;
+}
+#crew {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bone);
+}
+#crew li {
+  margin: 0;
+  padding: 3px 0 3px 10px;
+  border-left: 3px solid #7fae6a;
+}
+#crew .open {
+  color: var(--fog);
+  border-color: var(--line);
+}
+#status:empty {
+  display: none;
+}
+#status {
+  color: var(--bone);
+}
+.nav {
+  margin: 20px 0;
+}
+.navgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.navgrid button {
+  padding: 9px 12px 10px;
+  text-align: left;
+  background: rgba(26, 35, 39, 0.6);
+  border-left: 3px solid transparent;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
+}
+.navgrid b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.15;
+}
+.navgrid span {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fog);
+}
+.navgrid i {
+  font-style: normal;
+}
+.navgrid button:hover,
+.navgrid button:focus-visible {
+  color: var(--bone);
+  background: rgba(46, 60, 66, 0.95);
+  border-color: var(--ember);
+}
+.ends {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ends:not(:has(button:not([hidden]))) {
+  display: none;
 }
 #resume {
-  margin-bottom: 12px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 10px;
 }
 .back {
   margin-right: 8px;
@@ -617,4 +711,104 @@ input[type='color'] {
 .songline button {
   padding: 2px 10px;
   font-size: 15px;
+}
+
+/* pages: they slide in, the back button stays in reach, and the wide ones use the room */
+#card > div {
+  animation: page 0.22s ease-out;
+}
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+#card:has(> #main[hidden]) {
+  width: min(780px, 100vw);
+}
+.back {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #2a363b;
+}
+@media (prefers-reduced-motion: reduce) {
+  #card > div {
+    animation: none;
+  }
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 11px;
+  font: inherit;
+  color: var(--bone);
+  background: rgba(26, 35, 39, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  resize: vertical;
+}
+textarea:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+.linkrow {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.linkrow input {
+  flex: 1 1 240px;
+  width: auto;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#builds button.on:disabled {
+  opacity: 1;
+}
+#replist {
+  padding: 0;
+  list-style: none;
+}
+#replist li {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  color: var(--bone);
+}
+#replist small {
+  margin-right: 10px;
+  color: var(--fog);
+}
+#replist button {
+  padding: 1px 9px;
+  font-size: 15px;
+}
+@media (max-width: 1080px) {
+  #menu {
+    background: rgba(8, 12, 14, 0.86);
+  }
+}
+@media (max-width: 520px) {
+  #card {
+    padding: 4vh 18px 30px;
+  }
+  .navgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a page is open: darker behind it, and nothing else beside it */
+#menu:has(#main[hidden]) {
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.96) 0, rgba(8, 12, 14, 0.9) 780px, rgba(8, 12, 14, 0.45));
+}
+#menu:has(#main[hidden]) #runcard {
+  display: none;
+}
+/* while the menu is up, the game's own screen steps back */
+body:has(#menu:not([hidden])) #hud {
+  opacity: 0;
+}
+.navgrid button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }

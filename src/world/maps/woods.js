@@ -760,6 +760,11 @@ export function buildWoods() {
   ])
     mist(x, z, s, 0x9fb4ae, o);
   /* thicker than it was: more trunks to lose somebody between, and nothing but forest behind the thorns */
+  aside(4402, () => {
+    wallGun('whitlock', 84.48, -23.2, Math.PI / 2, 1400);
+    wallGun('testament', -80.2, 11.88, 0, 2400);
+    perkMachine(15, 18.9, -45.8, -Math.PI / 2);
+  });
   aside(4401, () => {
     const floor_ = (x, z) =>
       wAt(Math.floor((x - WX) / 4), Math.floor((z - WZ) / 4)) === ',' && !indoors(x, z) && !(Math.abs(x) < 9 && z > 30);

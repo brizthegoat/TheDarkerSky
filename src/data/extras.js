@@ -15,6 +15,15 @@ export const MODIFIERS = [
   ['swap', 'Hot hands', 'A new random gun every round'],
   ['fists', 'Knuckle up', 'Melee kills any ordinary zombie, guns do half the damage'],
   ['loaded', 'Loaded', 'Every gun you pick up has special ammo'],
+  ['night', 'Lights out', 'Hardly any light. You need your flashlight'],
+  ['quick', 'Quick hands', 'Everybody reloads twice as fast'],
+  ['once', 'One life', 'Nobody can be picked up. You come back next round'],
+  ['rush', 'No breaks', 'The next round starts right away'],
+  ['bar', 'Open bar', 'Perks are half price'],
+  ['bombs', 'Bomb squad', 'A new grenade every eight seconds'],
+  ['mixed', 'Mixed company', 'Screamers and gas mask soldiers from round 3'],
+  ['molasses', 'Molasses', 'Slow zombies that can take twice as much'],
+  ['sharp', 'Sharpshooters', 'A headshot kills any ordinary zombie, body shots do half'],
   ['leech', 'Leech', 'Health does not come back by itself. Every kill heals you'],
 ];
 /* these do more when both are on */

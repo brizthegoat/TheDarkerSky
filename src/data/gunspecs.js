@@ -575,3 +575,65 @@ export const SPECS = {
     limbs: true,
   },
 };
+
+/* the newer guns: what is different from the one they are like */
+const from_ = (id, like, q) => (SPECS[id] = { ...SPECS[like], ...q });
+from_('bantam', 'hornet', { f: 0.1, b: 0.09, h: 0.06, w: 0.042, m: 'steel', bl: 0.05, ml: 0.13, fore: 0, stock: 'none', nose: 0.02 });
+from_('nightjar', 'hornet', {
+  f: 0.15,
+  b: 0.14,
+  h: 0.066,
+  m: 'dark',
+  bl: 0.24,
+  br: 0.021,
+  ml: 0.2,
+  mz: 0.04,
+  grip: -0.09,
+  fore: 0.14,
+  nose: 0.02,
+  rail: true,
+});
+from_('harrow', 'triad', {
+  f: 0.18,
+  b: 0.18,
+  h: 0.076,
+  m: 'worn',
+  hg: 0.24,
+  hm: 'grip',
+  bl: 0.2,
+  stock: 'wood',
+  gas: true,
+  vents: 0,
+  rail: false,
+});
+from_('tallow', 'triad', {
+  f: 0.16,
+  b: 0.17,
+  h: 0.086,
+  w: 0.054,
+  m: 'metal',
+  hg: 0.17,
+  hm: 'olive',
+  bl: 0.12,
+  br: 0.014,
+  mag: 'box',
+  vents: 3,
+});
+from_('whitlock', 'longfellow', { hm: 'grip', m: 'worn', hg: 0.34, bl: 0.24, scope: undefined, nose: 0.05 });
+from_('testament', 'hunter', { m: 'worn', hg: 0.3, bl: 0.2, br: 0.0135, scope: undefined, nose: 0.06 });
+from_('stub', 'double', { hg: 0.12, bl: 0.06, stock: 'none', b: 0.1 });
+from_('thresher', 'ironside', { m: 'dark', water: false, bl: 0.34, br: 0.0145, mag: 'drum', stock: 'solid', fins: 8 });
+from_('paymaster', 'hornet', {
+  f: 0.14,
+  b: 0.1,
+  h: 0.07,
+  w: 0.046,
+  m: 'steel',
+  bl: 0.09,
+  br: 0.016,
+  mag: 'grip',
+  mz: 0.09,
+  grip: -0.09,
+  fore: 0,
+  stock: 'none',
+});

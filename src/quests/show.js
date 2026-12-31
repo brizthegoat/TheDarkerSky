@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { AREAS, P, Z, area, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT, forCrew } from '../core/state.js';
-import { RULES } from '../economy/rules.js';
+import { RULES, zombieHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, RINGER, SCREAMER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
@@ -230,7 +230,7 @@ export function showTick(dt) {
       z.x = z.tx = RING[0] + Math.cos(a) * 7.4;
       z.z = z.tz = RING[1] + Math.sin(a) * 7.4;
       z.rise = 1.3;
-      z.hp = (60 + round * 22) * RULES.hp * (k === BRUTE ? 7 : 1);
+      z.hp = zombieHp(round) * (k === BRUTE ? 7 : 1);
       z.speed =
         (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : k === SMOKER ? rnd(1.2, 1.7) : fun.w === 4 ? rnd(4, 4.8) : rnd(1.4, 3)) * RULES.speed;
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 12, 1.6);
@@ -257,7 +257,7 @@ export function showTick(dt) {
         z.x = z.tx = RING[0] + Math.cos(a) * 7;
         z.z = z.tz = RING[1] + Math.sin(a) * 7;
         z.rise = 1.3;
-        z.hp = z.max = z.full = (60 + round * 22) * RULES.hp;
+        z.hp = z.max = z.full = zombieHp(round);
         z.speed = rnd(2, 3.4) * RULES.speed;
       }
     }

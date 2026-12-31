@@ -35,6 +35,7 @@ import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
 import { overgrow } from './overgrown.js';
 import { parkTraces } from './traces.js';
+import { perkMachine } from '../../economy/perks.js';
 import { buildMine } from './mine.js';
 import { buildPassages } from './passages.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
@@ -678,6 +679,11 @@ export function buildFunland() {
     settle();
   });
   aside(7704, buildMine);
+  aside(7705, () => {
+    wallGun('nightjar', 36, 8.18, 0, 1600);
+    perkMachine(16, -12, -55.2, 0);
+    perkMachine(19, 27.5, 41.3, Math.PI);
+  });
   buildPassages(3);
   endArea();
 }

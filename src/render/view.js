@@ -14,6 +14,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
+  hasMod,
   torchOn,
   P,
   Z,
@@ -316,7 +317,7 @@ export function render(dt) {
   powerTick(dt, M.tube, POOL);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
-  torch.intensity = torchOn ? 1.1 : 0;
+  torch.intensity = torchOn ? (hasMod('night') ? 2.6 : 1.1) : 0;
   torch.position.set(p.x, eye, p.z);
   torch.target.position.copy(torch.position).add(v2);
   torch.position.addScaledVector(v2, -0.7);

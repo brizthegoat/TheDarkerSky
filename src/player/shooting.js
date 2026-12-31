@@ -43,7 +43,7 @@ function lob() {
       .applyQuaternion(cam.quaternion)
       .normalize(),
     o = new THREE.Vector3(0.12, -0.1, -0.7).applyQuaternion(cam.quaternion).add(cam.position),
-    m = { k: kind, up: gunS.up ? 1 : 0, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
+    m = { k: kind, up: gunS.up, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
   launch(m);
   send(Object.assign({ t: 'throw' }, m));
   recoil(1);

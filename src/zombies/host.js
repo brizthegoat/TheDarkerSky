@@ -101,7 +101,7 @@ export function hostStep(dt) {
     setBetween(between - dt);
     if (between <= 0) {
       startRound(round + 1);
-      setBetween(8);
+      setBetween(hasMod('rush') ? 0.5 : 8);
     }
   } else {
     setSpawnT(spawnT - dt);

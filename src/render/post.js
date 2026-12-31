@@ -2,7 +2,7 @@
 import { share } from '../economy/rules.js';
 import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
-import { P, me, running } from '../core/state.js';
+import { P, hasMod, me, running } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { timed } from './meter.js';
 import { cam, newPicture, renderer, scene } from './renderer.js';
@@ -170,7 +170,7 @@ export function bootPost() {
         u.t.value = A.texture;
         u.b.value = B[0].texture;
         u.b2.value = B[2].texture;
-        u.e.value = renderer.toneMappingExposure;
+        u.e.value = renderer.toneMappingExposure * (hasMod('night') ? 0.42 : 1);
         u.s.value = Math.random();
         const p = P[me];
         u.hurt.value = running && p ? clamp(1 - p.hp / share(45), 0, 1) : 0;

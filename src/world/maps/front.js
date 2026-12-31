@@ -1105,6 +1105,13 @@ export function buildFront() {
   })();
   aside(3301, frontPosts);
   aside(3303, buildPit);
+  aside(3304, () => {
+    wallGun('stub', -12.17, -17.2, -Math.PI / 2, 1300);
+    wallGun('harrow', -68, -5.92, Math.PI, 1800);
+    /* Reed kept a crate of it, and there is one in the great hall */
+    perkMachine(17, -53.4, 92.95, 0);
+    perkMachine(14, 9, 105, 0);
+  });
   /* a dead forest on the banks and behind them */
   aside(3302, () =>
     outside(

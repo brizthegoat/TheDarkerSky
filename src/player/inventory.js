@@ -3,17 +3,16 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
 import { P, bag, fx, gunS, has, hasMod, modOpen, mv, my, paused, setGunS, setSlot, setSlots, slot, slots } from '../core/state.js';
 import { msg } from '../core/events.js';
-import { GUNS } from '../data/guns.js';
 import { MULE } from '../data/perks.js';
-import { UPG } from '../data/upgrades.js';
+import { gunAt } from '../data/upgrades.js';
 import { setSkin } from './gunskin.js';
 import { CRATE } from '../world/areas.js';
 
 export const ammo = (id, up) => {
-  const q = (up ? UPG : GUNS)[id];
-  return { id, up: !!up, el: hasMod('loaded') ? 1 + ((Math.random() * 4) | 0) : 0, mag: q.mag, res: q.res };
+  const q = gunAt(id, up);
+  return { id, up: +up || 0, el: hasMod('loaded') ? 1 + ((Math.random() * 4) | 0) : 0, mag: q.mag, res: q.res };
 };
-export const W = () => (gunS.up ? UPG : GUNS)[gunS.id];
+export const W = () => gunAt(gunS.id, gunS.up);
 /* what others see in your hands */
 export const inHand = () => (mv.blade ? 'knife' : gunS.id);
 export function equip(i) {
@@ -70,7 +69,7 @@ export function gotAmmo(quiet_) {
   bag.nade = 4;
   if (bag.monkey) bag.monkey = 3;
   for (const g_ of slots) {
-    const q = (g_.up ? UPG : GUNS)[g_.id];
+    const q = gunAt(g_.id, g_.up);
     g_.mag = q.mag;
     g_.res = q.res;
   }

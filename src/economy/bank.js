@@ -7,7 +7,7 @@ import { AREAS, P, area, isHost, me, my, slot, slots } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { ELEMENTS, BANKFEE, BANKMAX, BANKS, BANKSTEP } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
-import { UPG } from '../data/upgrades.js';
+import { gunAt } from '../data/upgrades.js';
 import { send } from '../net/send.js';
 import { W, equip } from '../player/inventory.js';
 import { M, tint } from '../render/materials.js';
@@ -39,7 +39,7 @@ export function bankNear(p) {
   }
   return best;
 }
-const gunName = g => (g.el ? ELEMENTS[g.el].name + ' ' : '') + (g.up ? UPG : GUNS)[g.id].name;
+const gunName = g => (g.el ? ELEMENTS[g.el].name + ' ' : '') + gunAt(g.id, g.up).name;
 export function bankPrompt(p) {
   const k = bankNear(p),
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
@@ -113,7 +113,13 @@ export function bootBank() {
     const v = JSON.parse(localStorage.getItem('dn-bank'));
     if (v && Number.isFinite(v.points)) vault.points = Math.max(0, Math.min(BANKMAX, v.points | 0));
     if (v && v.gun && GUNS[v.gun.id])
-      vault.gun = { id: v.gun.id, up: !!v.gun.up, el: ELEMENTS[v.gun.el] ? v.gun.el | 0 : 0, mag: v.gun.mag | 0, res: v.gun.res | 0 };
+      vault.gun = {
+        id: v.gun.id,
+        up: Math.min(3, +v.gun.up || 0),
+        el: ELEMENTS[v.gun.el] ? v.gun.el | 0 : 0,
+        mag: v.gun.mag | 0,
+        res: v.gun.res | 0,
+      };
   } catch (e) {}
   BANKS.forEach(([x, z, ry], i) => {
     const g = new THREE.Group(),

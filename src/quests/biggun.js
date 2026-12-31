@@ -1,7 +1,7 @@
 /* The front: the Stone of Iron is shut tight. A voice on the field radio reads out three numbers, the howitzer has three
    wheels, and one shell is left. Fired with the right numbers, the stone lands on the dig and breaks open */
 import { S } from '../audio/sounds.js';
-import { press } from '../core/config.js';
+import { pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, mv, my, quest, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { GUN } from '../data/finds.js';
@@ -49,16 +49,16 @@ export const BIGGUN = {
   prompt(p) {
     const f = now(),
       i = wheel(p);
-    if (f.s === 1) return press() + 'take the Stone of Iron out of the crater';
-    if (by(p, GUN.radio)) return press() + 'listen to the radio';
+    if (f.s === 1) return pressTo() + 'take the Stone of Iron out of the crater';
+    if (by(p, GUN.radio)) return pressTo() + 'listen to the radio';
     if (!f.h && by(p, GUN.shells[f.a]))
-      return stone() ? press() + 'take the last shell' : 'One shell for the big gun in the west. Nothing to fire it at yet';
-    if (i >= 0) return press() + 'turn the ' + ['first', 'second', 'third'][i] + ' wheel. It says ' + f.w[i];
+      return stone() ? pressTo() + 'take the last shell' : 'One shell for the big gun in the west. Nothing to fire it at yet';
+    if (i >= 0) return pressTo() + 'turn the ' + ['first', 'second', 'third'][i] + ' wheel. It says ' + f.w[i];
     return !stone()
       ? 'The breech still moves. It would crack anything open'
       : !f.h
         ? 'The breech is empty. It needs a shell'
-        : press() + 'wedge the stone in front of the shell and fire';
+        : pressTo() + 'wedge the stone in front of the shell and fire';
   },
   use(p) {
     const f = now(),

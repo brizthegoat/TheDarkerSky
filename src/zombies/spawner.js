@@ -21,7 +21,7 @@ import {
   quest,
   forCrew,
 } from '../core/state.js';
-import { RULES, maxHp } from '../economy/rules.js';
+import { RULES, maxHp, zombieHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, SCREAMER, SMOKER, WAYS } from '../data/zombies.js';
 import { both, tellAll } from '../net/tell.js';
 import { send, sendTo } from '../net/send.js';
@@ -29,6 +29,8 @@ import { dirt, spray } from '../render/effects.js';
 import { GUNS } from '../data/guns.js';
 import { takeGun } from '../player/inventory.js';
 import { lockedIn } from '../quests/lockin.js';
+import { BITTERS } from '../data/perks.js';
+import { gain } from '../economy/points.js';
 import { hillAt } from '../world/hills.js';
 import { pathAt } from '../world/pathfinding.js';
 import { addZombie } from './zombies.js';
@@ -51,7 +53,11 @@ export function startRound(n) {
   setBrutes(
     Math.max(n >= 5 + RULES.later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
   );
-  for (const p of P) if (p.on && n > 1) p.nades = 1;
+  for (const p of P)
+    if (p.on && n > 1) {
+      p.nades = 1;
+      if (p.perks & BITTERS) gain(p, 250);
+    }
   send({ t: 'nades' });
   if (n > 1) bag.nade = Math.min(4, bag.nade + 2);
   setSpawnT(1);
@@ -132,8 +138,8 @@ export function spawnZombie() {
   }
   if (kind !== BRUTE) {
     const r = Math.random();
-    if (extra.sp || (round > 30 && Math.random() < 1 / 7)) kind = SMOKER;
-    else if (late >= 10 && r > 1 - Math.min(0.03 + late * 0.012, 0.17)) kind = SCREAMER;
+    if (extra.sp || (round > 30 && Math.random() < 1 / 7) || (hasMod('mixed') && round > 2 && Math.random() < 0.12)) kind = SMOKER;
+    else if ((late >= 10 || (hasMod('mixed') && round > 2)) && r > 1 - Math.min(0.03 + late * 0.012, 0.17)) kind = SCREAMER;
   }
   const list = spots.filter(q => q.how === how).slice(0, 5),
     s = list[(Math.random() * list.length) | 0],
@@ -173,14 +179,18 @@ export function spawnZombie() {
     zb.y = hillAt(zb.x, zb.z);
     zb.rise = 1.3;
   }
-  zb.hp = (60 + round * 22 * D.grow) * D.hp * (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
+  zb.hp =
+    zombieHp(round) *
+    (hasMod('molasses') ? 2.2 : 1) *
+    (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
   if (kind === SMOKER) zb.puff = rnd(1.5, 4);
   zb.full = zb.hp;
   if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout'))
     spray(new THREE.Vector3(zb.x, 0.1 + Math.max(0, zb.y), zb.z), dirt, 14, 1.6);
   /* the crowd is always mixed: shamblers, walkers, from round 5 some that run and from round 10 some that sprint */
   const r_ = Math.random(),
-    fast = late >= 10 ? Math.min(0.12 + 0.04 * (late - 10), 0.42) : 0,
+    /* up to round 18 the same as ever, and after that a few more of them learn to sprint every round */
+    fast = late >= 10 ? Math.min(0.12 + 0.04 * (late - 10), 0.42 + Math.max(0, late - 18) * 0.012, 0.8) : 0,
     run = late >= 5 ? Math.min(0.14 + 0.07 * (late - 5), 0.42) : 0,
     pace =
       r_ < fast || hasMod('runners')
@@ -191,13 +201,15 @@ export function spawnZombie() {
             ? rnd(0.65, 0.85)
             : rnd(0.9, 1.3) + Math.min(late * 0.045, 0.55);
   zb.speed =
+    (hasMod('molasses') ? 0.6 : 1) *
     (kind === BRUTE
       ? 1.05 + Math.min(round * 0.05, 1.1)
       : kind === SCREAMER
         ? rnd(4.7, 5.4)
         : kind === SMOKER
           ? rnd(1.15, 1.6) + Math.min(round * 0.012, 0.4)
-          : pace) * D.speed;
+          : pace) *
+    D.speed;
   if (kind === SCREAMER || kind === BRUTE) {
     const deep = kind === BRUTE ? 3 : 2;
     S.roar(zb.x, zb.z, deep);

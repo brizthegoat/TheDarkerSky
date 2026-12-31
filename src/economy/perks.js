@@ -1,7 +1,7 @@
 /* Perk machines, and buying and losing perks */
 import { maxHp } from './rules.js';
 import { THREE } from '../core/lib.js';
-import { AREAS, P, area } from '../core/state.js';
+import { AREAS, P, area, hasMod } from '../core/state.js';
 import { PERKS } from '../data/perks.js';
 import { M, tint } from '../render/materials.js';
 import { TALL, box, building, collider, cyl, glowAt, group, orb, put, soft } from '../world/kit.js';
@@ -73,6 +73,8 @@ export function perkItem(i, p) {
     cyl(0.037, 0.037, 0.02, M.metal, 0, 0.08, 0, p, 14);
   }
 }
+/* the open bar modifier: everything is half price */
+export const perkCost = i => PERKS[i].cost * (hasMod('bar') ? 0.5 : 1);
 export function perkMachine(i, x, z, ry) {
   const p = PERKS[i],
     g = group(x, z, ry),
@@ -122,8 +124,8 @@ export const perkNear = p => AREAS[area].perks.find(k => Math.hypot(p.x - k.x, p
 export function buyPerk(pi) {
   const p = P[pi],
     k = perkNear(p);
-  if (!k || p.down || p.dead || p.perks & (1 << k.i) || p.points < PERKS[k.i].cost) return;
-  p.points -= PERKS[k.i].cost;
+  if (!k || p.down || p.dead || p.perks & (1 << k.i) || p.points < perkCost(k.i)) return;
+  p.points -= perkCost(k.i);
   p.perks |= 1 << k.i;
   p.order.push(k.i);
   if (k.i === 0) p.hp = maxHp(p);

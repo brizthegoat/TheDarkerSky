@@ -9,7 +9,7 @@ import { elBurst, fireball } from '../render/explosions.js';
 import { tellAll } from '../net/tell.js';
 import { P, Z, dropLeft, isHost, me, pw, round, quest, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
-import { BRANDY, CHEW } from '../data/perks.js';
+import { BRANDY, GIN, SCHNAPPS, SNUFF, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
@@ -17,6 +17,19 @@ import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
 import { cripple, removeZombie } from './zombies.js';
 
+/* a bullet with black powder in it. Not more than four a second */
+let lastPowder = 0;
+function powder(z, p) {
+  const now = performance.now();
+  if (now - lastPowder < 250) return;
+  lastPowder = now;
+  const { x, z: d } = z,
+    y = (z.y || 0) + 1;
+  fireball(new THREE.Vector3(x, y, d), 1.8);
+  S.blast(x, d);
+  send({ t: 'boom', x: r2(x), y: r2(y), z: r2(d) });
+  for (const q of [...Z.values()]) if (q !== z && Math.hypot(q.x - x, q.z - d) < 2.6) hitZ(q, 130 + round * 26, p, 50, false, 'blast');
+}
 export function damage(pi, id, dmg, head, gun) {
   const z = Z.get(id),
     p = P[pi];
@@ -26,6 +39,11 @@ export function damage(pi, id, dmg, head, gun) {
     z.burn = Math.max(z.burn || 0, 4);
     z.by = pi;
   }
+  if (p.perks & SCHNAPPS && dmg > 0 && z.kind < KEEPER && Math.random() < 1 / 12) {
+    if (!(z.cold > 0)) S.freeze(z.x, z.z);
+    z.cold = z.kind === BRUTE ? 1.5 : 4;
+  }
+  if (p.perks & SNUFF && dmg > 0 && !G_.flame && !G_.frost && Math.random() < 0.1) powder(z, p);
   if (G_.frost && z.kind < KEEPER) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
@@ -35,6 +53,7 @@ export function damage(pi, id, dmg, head, gun) {
     (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
       (z.kind === RINGER ? (gun === 'jester' ? 1 : 0.3) : z.kind === KEEPER ? 0.1725 : z.kind === BRUTE && !head && dmg < 900 ? 0.6 : 1) *
       (hasMod('fists') && z.kind < KEEPER && !G_.up ? 0.5 : 1) *
+      (hasMod('sharp') && z.kind < BRUTE ? (head ? 1e4 : 0.5) : 1) *
       (hasMod('heads') && !head && dmg < 900 && z.kind < KEEPER ? 0.25 : 1),
     p,
     head ? 90 : 50,
@@ -129,8 +148,16 @@ export function bump(pi, id, kind) {
   }
   if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
   const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
-  hitZ(z, pw.insta > 0 || fists ? 1e6 : kind === 'stab' ? 230 : 150, p, kind === 'dive' ? 80 : 120, false, fists ? 'fists' : '');
+  hitZ(
+    z,
+    pw.insta > 0 || fists ? 1e6 : (kind === 'stab' ? 230 : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
+    p,
+    kind === 'dive' ? 80 : 120,
+    false,
+    fists ? 'fists' : '',
+  );
   if (!Z.has(z.id)) {
+    if (p.perks & GIN && kind !== 'dive') p.hp = Math.min(maxHp(p), p.hp + share(35));
     if (kind === 'stab') {
       z.knifed = true;
       z.by_ = pi;

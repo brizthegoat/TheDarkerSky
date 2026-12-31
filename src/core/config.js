@@ -28,6 +28,7 @@ export const ACTIONS = [
   ['map', 'Map', 'KeyM', 13],
   ['light', 'Flashlight on or off', 'KeyL', pair(12, 3)],
   ['mods', 'Host mod menu', 'KeyN', -1],
+  ['report', 'Report a bug', 'F8', -1],
   ['menu', 'Pause menu', '', 9],
 ];
 export const defaults = () => ({
@@ -54,7 +55,7 @@ export const defaults = () => ({
   tabPause: true,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {
@@ -128,4 +129,4 @@ export function bootConfig() {
 }
 
 /* how every line on the screen that wants the use key begins */
-export const press = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+export const pressTo = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';

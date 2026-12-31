@@ -4,6 +4,7 @@ import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me } from '../core/state.js';
+import { on } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, join, leaveGame, restartGame } from '../net/connection.js';
@@ -11,6 +12,7 @@ import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
 import { arrange, arranging } from './layout.js';
 import { showPerks } from './perklist.js';
+import { showReport } from './report.js';
 import { status } from './session.js';
 import { showSettings } from './settings.js';
 
@@ -90,6 +92,7 @@ export function stepBack() {
   else if (!$('guide').hidden) showGuide(false);
   else if (!$('perkpage').hidden) showPerks(false);
   else if (!$('notes').hidden) showNotes(false);
+  else if (!$('reportpage').hidden) showReport(false);
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -180,10 +183,24 @@ export function bootMenus() {
   addEventListener(
     'keydown',
     e => {
-      if (e.target === $('pname')) e.stopImmediatePropagation();
+      if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !/^(range|checkbox)$/.test(e.target.type) && e.code !== 'Escape')
+        e.stopImmediatePropagation();
     },
     true,
   );
+  const way = k => {
+    for (const q of $('ways').children) q.className = q.dataset.way === k ? 'on' : '';
+    for (const q of document.querySelectorAll('.way')) q.hidden = q.dataset.way !== k;
+  };
+  for (const q of $('ways').children) q.onclick = () => way(q.dataset.way);
+  on('menu:join', () => way('join'));
+  /* Enter does what the big button does */
+  for (const [box, go] of [
+    ['pname', () => $(document.querySelector('.way[data-way=join]').hidden ? 'host' : 'join').click()],
+    ['roomcode', () => $('host').click()],
+    ['joincode', () => $('join').click()],
+  ])
+    $(box).addEventListener('keyup', e => e.key === 'Enter' && go());
   $('host').onclick = () => host();
   $('join').onclick = () => join();
   sure('restart', restartGame);

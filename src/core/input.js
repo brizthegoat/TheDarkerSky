@@ -27,6 +27,7 @@ import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
 import { arranging } from '../ui/layout.js';
 import { pause, pauseKey, resume, stepBack } from '../ui/menus.js';
+import { showReport } from '../ui/report.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
@@ -58,7 +59,10 @@ export function press(code, down, repeat) {
     else if (act === 'swap') swapGun();
     else if (act === 'ping') ping();
     else if (act === 'mods') openMods();
-    else if (act === 'light') flashlight();
+    else if (act === 'report') {
+      pause();
+      showReport(true);
+    } else if (act === 'light') flashlight();
     else if (act === 'menu') pause();
     else if (act === 'map') toggleMap();
     else if (act === 'shield') canDrop() ? letGo() : raiseShield();

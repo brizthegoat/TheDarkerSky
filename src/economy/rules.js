@@ -25,3 +25,9 @@ export const share = n => (n * RULES.body) / 100;
 /* the same for blows that are not a plain zombie's: 18 is what one of those does on normal */
 export const blow = n => (n * RULES.hit) / 18;
 export const maxHp = p => RULES.body * (p.perks & WHISKEY ? 2 : 1) * (hasMod('glass') ? 0.5 : 1);
+
+/* the health of a plain zombie. It grows by the same amount every round, and from round 10 on by a little more each time,
+   without an end: 700 in round 20, 1,400 in round 30, 2,600 in round 40 on normal */
+export const zombieHp = n => (60 + n * 22 * RULES.grow) * Math.pow(1.035, Math.max(0, n - 10)) * RULES.hp;
+/* after round 20 they hit harder too, one percent a round and never more than half again */
+export const harder = n => 1 + Math.min(0.5, Math.max(0, n - 20) * 0.01);

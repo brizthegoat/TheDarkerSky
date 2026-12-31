@@ -44,7 +44,7 @@ import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
 import { boxCost, STAY, boxName, nearBox } from '../economy/box.js';
-import { perkNear } from '../economy/perks.js';
+import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
@@ -380,7 +380,9 @@ export function hud() {
   else if (perkNear(p)) {
     const q = PERKS[perkNear(p).i];
     t =
-      p.perks & (1 << perkNear(p).i) ? '' : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + q.cost + ' points';
+      p.perks & (1 << perkNear(p).i)
+        ? ''
+        : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
   } else if (entryNear(p))
     t =
       'Hold ' +

@@ -20,7 +20,7 @@ import {
   hasMod,
   SEATS,
 } from '../core/state.js';
-import { BEER, PERKS } from '../data/perks.js';
+import { BEER, MEAD, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
 import { place, STAND } from '../world/arrive.js';
@@ -73,6 +73,11 @@ export function goDown(p) {
     p.selfUp = 6;
     dropPerk(p, 3);
   }
+  if (hasMod('once') && !(p.selfUp > 0)) {
+    p.down = false;
+    p.dead = true;
+  }
+  if (p.perks & MEAD) return dropPerk(p, 14);
   if (perkRule === 'all') {
     p.perks = 0;
     p.order = [];

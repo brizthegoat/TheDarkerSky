@@ -1,7 +1,7 @@
 /* The war woods: three trees bleed black sap. The jar for the Thornwood Bow has to be filled from all three before the
    first cut dries up. The knife does it, and so does the use key */
 import { S } from '../audio/sounds.js';
-import { press } from '../core/config.js';
+import { pressTo } from '../core/config.js';
 import { on } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, extra, isHost, me, my, setToSpawn, toSpawn, worldT } from '../core/state.js';
@@ -29,7 +29,7 @@ export const BLEEDING = {
     if (!jar()) return 'Black sap runs out of the bark. A jar would hold it';
     return now().c & (1 << i)
       ? 'Cut. ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' seconds left'
-      : press() + 'cut the tree, or use the knife';
+      : pressTo() + 'cut the tree, or use the knife';
   },
   use(p) {
     const f = now(),

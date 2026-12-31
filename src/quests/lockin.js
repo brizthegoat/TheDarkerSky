@@ -1,7 +1,7 @@
 /* The war woods, one short night: the crank for the generator lies in a cabin. Take it, and the door slams shut. Board up
    the windows first, then hold out until it gets light */
 import { S } from '../audio/sounds.js';
-import { press } from '../core/config.js';
+import { pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, quest, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { CABIN, LOCKTIME } from '../data/finds.js';
@@ -23,6 +23,8 @@ export const lockDone = () => now().s === 2;
 /* the windows zombies may use right now, or nothing when they come from everywhere */
 export const lockedIn = () =>
   area === 2 && now().s === 1 ? e => e.x > X0 - 0.6 && e.x < X1 + 0.6 && e.z > Z0 - 0.6 && e.z < Z1 + 0.6 : null;
+/* is the door shut on this screen */
+export const planksShut = () => was;
 export const LOCKIN = {
   key: 'lock',
   /* s: 0 waiting, 1 locked in, 2 over. t: seconds left */
@@ -30,7 +32,7 @@ export const LOCKIN = {
   near: p => area === 2 && !now().s && ready() && Math.hypot(p.x - CABIN.crank[0], p.z - CABIN.crank[1]) < 1.7 && inside(p),
   prompt: () =>
     up().every(inside)
-      ? press() + 'take the crank. The door will shut behind you: board up the windows first'
+      ? pressTo() + 'take the crank. The door will shut behind you: board up the windows first'
       : 'The crank for the generator. Everybody has to be in here before you take it',
   use() {
     const f = now();

@@ -1,7 +1,7 @@
 /* Reloading and the sounds timed to the hands */
 import { S } from '../audio/sounds.js';
 import { clamp, r2 } from '../core/math.js';
-import { fx, gunS, has, isHost, me, my, use_ } from '../core/state.js';
+import { fx, gunS, has, isHost, me, my, use_, hasMod } from '../core/state.js';
 import { LIVE, SMOKES } from '../data/perks.js';
 import { send } from '../net/send.js';
 import { MODELS } from './gunmodels.js';
@@ -40,7 +40,7 @@ export function reload() {
       if (isHost) shock(me, k);
       else send({ t: 'shock', k: r2(k) });
     }
-    fx.reload = fx.len = W().reload * (has(SMOKES) ? 0.5 : 1);
+    fx.reload = fx.len = W().reload * (has(SMOKES) ? 0.5 : 1) * (hasMod('quick') ? 0.5 : 1);
     fx.last = 0;
   }
 }
