@@ -208,7 +208,7 @@ function finish(m) {
             m.metalness,
             m.emissive && m.emissive.getHex(),
             /* same picture, other finish: mud is not a puddle */
-            ...['soil', 'bank', 'fray', 'puddle', 'mire', 'wet'].map(u => m.userData[u] || 0),
+            ...['soil', 'bank', 'fray', 'puddle', 'mire', 'flat', 'wet'].map(u => m.userData[u] || 0),
             m.emissiveIntensity,
             m.envMapIntensity,
             m.bumpScale,
@@ -290,6 +290,54 @@ function takeOut(found) {
   for (const q of new Set(found.map(o => o.parent))) q.children = q.children.filter(o => !gone.has(o));
   for (const o of found) o.parent = null;
 }
+/* one huge piece of ground in tiles, each with its middle where it lies: what is behind you is not worked through any more */
+function tiles(o, size) {
+  const g = o.geometry,
+    at = new THREE.Vector3(),
+    bins = new Map(),
+    ix = g.index.array,
+    names = Object.keys(g.attributes),
+    P_ = [];
+  for (let i = 0; i < g.attributes.position.count; i++)
+    P_.push(at.fromBufferAttribute(g.attributes.position, i).applyMatrix4(o.matrixWorld).toArray());
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, , c] = P_[ix[i]],
+      k = Math.floor(a / size) + ',' + Math.floor(c / size);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  for (const [k, l] of bins) {
+    const [x, z] = k.split(',').map(v => (+v + 0.5) * size),
+      own = new Map(),
+      from = [],
+      q = new THREE.BufferGeometry();
+    q.setIndex(
+      l.map(i => {
+        if (!own.has(i)) {
+          own.set(i, from.length);
+          from.push(i);
+        }
+        return own.get(i);
+      }),
+    );
+    for (const n of names) {
+      const a = g.attributes[n],
+        w = a.itemSize,
+        d = new Float32Array(from.length * w);
+      from.forEach((i, j) => {
+        for (let e = 0; e < w; e++) d[j * w + e] = n === 'position' ? P_[i][e] - (e ? (e === 2 ? z : 0) : x) : a.array[i * w + e];
+      });
+      q.setAttribute(n, new THREE.BufferAttribute(d, w));
+    }
+    const t = new THREE.Mesh(q, o.material);
+    t.castShadow = o.castShadow;
+    t.receiveShadow = o.receiveShadow;
+    t.position.set(x, 0, z);
+    building.group.add(t);
+    t.updateMatrixWorld(true);
+  }
+  o.parent.remove(o);
+}
 export function endArea() {
   const g = building.group,
     bins = new Map(),
@@ -312,6 +360,7 @@ export function endArea() {
     hangLanterns(building.lan, find());
     g.updateMatrixWorld(true);
   }
+  if (building.tiles) for (const o of find()) if (o.geometry.index && o.geometry.index.count > 24000) tiles(o, building.tiles);
   const found = find();
   /* a finish there is little of is kept in big pieces: fewer things to draw, and next to nothing more to work through */
   const amount = new Map(),
@@ -407,6 +456,8 @@ export function endArea() {
       m = painted.get(k);
     }
     const b = new THREE.Mesh(geo, still(m));
+    /* the ground costs the most per dot: draw it after everything that may stand in front of it */
+    if (m.userData.soil) b.renderOrder = 0.5;
     b.castShadow = list[0].castShadow;
     b.receiveShadow = list[0].receiveShadow;
     b.matrixAutoUpdate = false;

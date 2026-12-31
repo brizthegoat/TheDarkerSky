@@ -288,6 +288,9 @@ export function bootMaterials() {
   ])
     M[k].userData.soil = l;
   M.mud.userData.bank = 1;
+  /* the front's ground where it is level */
+  M.level = M.mud.clone();
+  M.level.userData = { soil: M.mud.userData.soil, flat: 1, surf: 'mud' };
   /* what each floor sounds like underfoot */
   for (const [k, l] of Object.entries({
     wood: ['floor', 'wood', 'dark'],

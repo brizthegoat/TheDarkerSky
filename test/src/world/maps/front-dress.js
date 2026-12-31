@@ -8,6 +8,8 @@ import { BAG, lantern } from '../props.js';
 import { MAP, cx, cz } from './front-kit.js';
 import { inUse } from './lived-in.js';
 
+/* flat against a wall or on the ground: its shadow would be hidden under it */
+const thin = o => ((o.castShadow = false), o);
 const at = (c, r) => (MAP[r] || '')[c] || '#';
 const SIDES = [
   [1, 0],
@@ -54,7 +56,7 @@ function boards(X, Z, along, wood, dark) {
   for (let i = 0; i < 11; i++) {
     if (sr() < 0.12) continue;
     const l = 2 + sr() * 0.8,
-      b = box(l, 0.045, 0.26, sr() < 0.6 ? wood : dark, (sr() - 0.5) * 0.35, 0.05 + sr() * 0.012, -1.82 + i * 0.365, g);
+      b = thin(box(l, 0.045, 0.26, sr() < 0.6 ? wood : dark, (sr() - 0.5) * 0.35, 0.05 + sr() * 0.012, -1.82 + i * 0.365, g));
     b.rotation.y = (sr() - 0.5) * (sr() < 0.2 ? 0.5 : 0.09);
   }
 }
@@ -76,7 +78,7 @@ export function dressTrenches() {
         boards(X, Z, at(c - 1, r) !== '#' || at(c + 1, r) !== '#' ? at(c, r - 1) === '#' && at(c, r + 1) === '#' : false, wood, dark);
         /* a loose board or two leaning or lying at the side */
         if (sr() < 0.5)
-          box(1.2 + sr(), 0.04, 0.2, wood, X + (sr() - 0.5) * 2.4, 0.09, Z + (sr() - 0.5) * 2.4).rotation.set(0.05, sr() * TAU, 0.04);
+          thin(box(1.2 + sr(), 0.04, 0.2, wood, X + (sr() - 0.5) * 2.4, 0.09, Z + (sr() - 0.5) * 2.4)).rotation.set(0.05, sr() * TAU, 0.04);
       }
       if (k !== '.' && k !== ',' && k !== 'b' && !trench) continue;
       for (const [dx, dz] of SIDES) {
@@ -95,11 +97,12 @@ export function dressTrenches() {
               x = (sr() - 0.5) * 1.6,
               y = 0.6 + sr() * 0.5,
               n = Math.round(w / 0.1);
-            for (let i = 0; i < n; i++) rod(x - w / 2 + i * 0.1, y - h / 2, 0.1, x - w / 2 + i * 0.1, y + h / 2, 0.1, 0.042, iron, g);
+            for (let i = 0; i < n; i++)
+              rod(x - w / 2 + i * 0.1, y - h / 2, 0.1, x - w / 2 + i * 0.1, y + h / 2, 0.1, 0.04, iron, g).castShadow = false;
           } else
             for (let i = 0; i < 3; i++)
               if (sr() < 0.6)
-                box(1.3 + sr() * 1.6, 0.2, 0.035, sr() < 0.5 ? wood : dark, (sr() - 0.5) * 1.2, 0.4 + i * 0.6, 0.12, g).rotation.z =
+                thin(box(1.3 + sr() * 1.6, 0.2, 0.035, sr() < 0.5 ? wood : dark, (sr() - 0.5) * 1.2, 0.4 + i * 0.6, 0.12, g)).rotation.z =
                   (sr() - 0.5) * 0.12;
           /* the water pipe along the north walls */
           if (dz < 0) {

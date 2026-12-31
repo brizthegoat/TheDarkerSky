@@ -565,6 +565,8 @@ export function redress(c, n) {
   c.seat = n;
   c.skin.parent.remove(c.skin);
   wear(c);
+  /* the list of what moves along with the bones still has the old one (motion.js) */
+  if (c.rig) c.rig.extras = null;
 }
 export function wear(c, id) {
   let o = null;
