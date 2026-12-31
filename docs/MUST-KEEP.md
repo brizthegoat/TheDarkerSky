@@ -208,7 +208,9 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Station Nine gives the pressure valve: three fuses, the engine, then the vault. The valve comes out before the Storm coil
 - The radio upstairs in the signal house: a power up for 1500, once a round
 - The front has a drawn map on two sheets. `WHY` in `data/places.js`: one line for each place, once per game
-- The other maps are drawn once while the menu is open (`readyMaps` in `ui/map.js`)
+- The other maps are drawn once behind the load bar, into the same kind of picture the game draws into (`readyMaps` in `ui/map.js`)
+- The load bar goes away only when nothing is left to load (`ui/loading.js`). Tests skip the long part with `window.__quick`
+- Every staircase can be walked up and down, checked by `tests/fresh.mjs`
 
 ## Added on the owner's list (0.34)
 - Seats: `quests/seats.js` works out every seat from the ride itself. `P.rd` is [ride, seat, how far] and goes over the wire, so both screens put everybody in the same seat. Pose 5 is sitting

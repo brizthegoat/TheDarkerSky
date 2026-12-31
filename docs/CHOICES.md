@@ -19,3 +19,6 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Smoke rounds | Fog 1.75 times as thick and darker, moon and sky dimmer | `smokeRound` in `render/lighting.js` |
 | Bug reports | A prefilled GitHub issue. Friends' reports go to the host first. The project is public, so posts are too | `ui/report.js` |
 | Leaves | Cheaper light, looks nearly the same | `needles`, `tuft`, `deadTuft` in `render/materials.js` |
+| Difficulty and sliders | Another difficulty resets every slider, also the ones you moved | `newDifficulty` in `ui/tune.js` |
+| New modifiers | 23, each one `hasMod('name')` where it acts. Take the line out of the list and it is gone | `MODGROUPS` in `data/extras.js` |
+| Archway to the stairs | 2.2 m wide and 2.95 m high instead of a normal door | `o.two` in `house`, `world/maps/home.js` |

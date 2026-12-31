@@ -90,6 +90,7 @@ export function bootLeaderboard() {
     if (Array.isArray(r)) runs = r.filter(q => q && Number.isFinite(q.r) && typeof q.n === 'string').slice(0, 20);
   } catch (e) {}
   drawRuns($('menuruns'), 5);
+  drawRuns($('lobbyruns'), 12);
   addEventListener('pagehide', () => {
     if (running && round > 1) saveRun();
   });

@@ -38,6 +38,7 @@ import {
   runId,
   shade,
   trip,
+  hasMod,
 } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
@@ -257,6 +258,8 @@ function showPrompt(t) {
   add('span', cost[3]);
 }
 export function hud() {
+  /* modifiers that change the screen itself */
+  for (const k of ['bare', 'film']) if (document.body.classList.contains(k) !== hasMod(k)) document.body.classList.toggle(k);
   $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;
   $('stam').style.width = mv.stam + '%';
   $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
@@ -304,7 +307,7 @@ export function hud() {
   else if (p.down)
     t =
       p.selfUp > 0
-        ? 'The lager kicks in. Getting up in ' + Math.ceil(p.selfUp) + '...'
+        ? 'Getting back up in ' + Math.ceil(p.selfUp) + '...'
         : p.revive > 0
           ? 'Being revived ' + Math.round(p.revive * 100) + '%'
           : 'You are down: ' + Math.ceil(p.bleed) + 's';
@@ -382,7 +385,9 @@ export function hud() {
     t =
       p.perks & (1 << perkNear(p).i)
         ? ''
-        : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
+        : hasMod('sober')
+          ? q.name + ': empty. It was last call'
+          : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
   } else if (entryNear(p))
     t =
       'Hold ' +

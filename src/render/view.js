@@ -135,8 +135,17 @@ export function render(dt) {
   const eye = mv.eye + p.y + bobY - mv.dip + mv.step;
   mv.roll += ((p.pose === 1 ? 0.07 : -mv.strafe * 0.025 + Math.sin(mv.bob) * 0.012 * (mv.run || 0)) - mv.roll) * Math.min(1, dt * 9);
   cam.rotation.set(p.pitch + feel.viewX, p.yaw, mv.roll + feel.viewZ);
+  if (hasMod('sea')) {
+    cam.rotation.z += Math.sin(worldT * 0.8) * 0.1;
+    cam.rotation.x += Math.sin(worldT * 0.55) * 0.02;
+  }
   cam.position.set(p.x + Math.cos(p.yaw) * bobX, eye, p.z - Math.sin(p.yaw) * bobX);
-  const fov = cfg.fov + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
+  const fov =
+    cfg.fov +
+    7 * ease(mv.rush) +
+    (p.pose === 1 || p.pose === 2 ? 11 : 0) -
+    mv.ads * W().zoom +
+    (hasMod('sea') ? Math.sin(worldT * 0.45) * 5 : 0);
   if (Math.abs(cam.fov - fov) > 0.05) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * (mv.ads > 0.02 ? 16 : 10));
     cam.updateProjectionMatrix();

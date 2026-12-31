@@ -2,7 +2,8 @@
 import { chosen } from '../ui/settings.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
-import { P, draft, isHost, running, setIsHost, extra, hasMod, track } from '../core/state.js';
+import { purse } from '../economy/points.js';
+import { P, draft, isHost, running, setIsHost, extra, track } from '../core/state.js';
 import { remember } from './regulars.js';
 import { emit, msg, on } from '../core/events.js';
 import { guestMessage, hostMessage } from './messages.js';
@@ -76,7 +77,7 @@ export function host(old, tries = 0) {
   peer.on('open', () => {
     if (running) return;
     extra.m = chosen();
-    if (hasMod('rich')) P[0].points = 5000;
+    P[0].points = purse();
     begin(0);
     showRoom(room);
     status(
@@ -99,7 +100,7 @@ export function host(old, tries = 0) {
     c.on('data', d => lines[i] === c && hostMessage(d, i));
     c.on('open', () => {
       track[i].length = 0;
-      Object.assign(P[i], newPlayer(i), { on: true, safe: 3 }, hasMod('rich') ? { points: 5000 } : {});
+      Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
       P[i].hp = maxHp(P[i]);
       sendTo(i, { t: 'you', i });
       msg('A friend joined', 4000);

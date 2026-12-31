@@ -118,6 +118,13 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] J14 Bug reports from inside the game that can be read later: GitHub issues titled "[in game]" (`gh issue list --search "[in game]"`)
 - Cut: 4-wheeler, ammo caches, abilities. Later: funny melee weapon, tree fort, temple, finale, top-down and phone version
 
+## K. Asked on December 31, 07:08 to 07:15
+- [x] K1 Main menu wider and more compact, less scrolling
+- [x] K2 More game modifiers, for fun and for a challenge
+- [x] K3 Changing the difficulty moves the sliders, so the differences show
+- [x] K4 A load bar, and no more loading once it is full
+- [x] K5 Stairs: you could go up in some houses but not back down
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)

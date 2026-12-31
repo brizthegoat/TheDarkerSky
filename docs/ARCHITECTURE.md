@@ -23,7 +23,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 
 ## Start-up order (locked)
 
-`src/main.js` runs these in order. Maps roll seeded dice while they are built, so moving one moves walls.
+`src/main.js` runs these in order. Between the long ones it moves the load bar (`stage` in `ui/loading.js`); `prepare` runs before `bootLoop`, `loaded` comes last. Maps roll seeded dice while they are built, so moving one moves walls.
 
 1. `bootOverlay` (`ui/overlay.js`)
 2. `bootZombies` (`zombies/zombies.js`)

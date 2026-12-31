@@ -1,4 +1,5 @@
 /* What a player is, and getting hurt, going down and coming back */
+import { purse } from '../economy/points.js';
 import { RULES, maxHp } from '../economy/rules.js';
 import {
   AREAS,
@@ -35,7 +36,7 @@ export const newPlayer = i => ({
   hp: 100,
   down: false,
   dead: false,
-  points: hasMod('rich') ? 5000 : 500,
+  points: purse(),
   revive: 0,
   bleed: 0,
   hurtT: 0,
@@ -72,6 +73,9 @@ export function goDown(p) {
   if (p.perks & BEER && P.filter(q => q.on).length === 1) {
     p.selfUp = 6;
     dropPerk(p, 3);
+  } else if (hasMod('second') && !p.wind) {
+    p.selfUp = 6;
+    p.wind = true;
   }
   if (hasMod('once') && !(p.selfUp > 0)) {
     p.down = false;

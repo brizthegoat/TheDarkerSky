@@ -2,7 +2,7 @@
 
 **Tonight (December 30 to 31):** section J of `docs/OWNER-LIST.md`, top to bottom. Tick what is done there. The owner sleeps: make the call, note it in `docs/CHOICES.md`, one commit per feature, test build only.
 
-**In the game's test build when finished:** 0.35. Left to do after it: what the owner says after playing.
+**In the game's test build:** 0.36 (section K). Left to do after it: what the owner says after playing.
 
 **Before:** the owner's list on branch `phase-7-list`. Live: 0.34 since December 30, 23:23. Behind the Test button: 0.34 (all of 0.32 and 0.33, and section H). Next: what the owner says after playing 0.34. The buried town (E) waits until he is happy with everything before it.
 **Live game (`main`): 0.34**. Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.

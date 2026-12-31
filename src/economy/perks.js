@@ -124,7 +124,7 @@ export const perkNear = p => AREAS[area].perks.find(k => Math.hypot(p.x - k.x, p
 export function buyPerk(pi) {
   const p = P[pi],
     k = perkNear(p);
-  if (!k || p.down || p.dead || p.perks & (1 << k.i) || p.points < perkCost(k.i)) return;
+  if (!k || hasMod('sober') || p.down || p.dead || p.perks & (1 << k.i) || p.points < perkCost(k.i)) return;
   p.points -= perkCost(k.i);
   p.perks |= 1 << k.i;
   p.order.push(k.i);

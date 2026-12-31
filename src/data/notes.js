@@ -3,6 +3,22 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.36',
+    'Mind your head',
+    'December 31, 2026',
+    [
+      'You can come back down the stairs in every house. Your head used to get caught on the railing of the floor above',
+      'The five larger houses on your street have a wide archway to the stairs',
+      'A load bar. When it is full, nothing is left to load: what used to happen behind the menu now happens before it',
+      'Loads faster, and walking into a map for the first time no longer hitches',
+      'The menu is wider: your game on the left, everything you can change on the right. No more scrolling to the start button',
+      'Changing the difficulty moves every slider, and next to each one you see what easy, normal and hard have',
+      '23 new modifiers, 47 in all, sorted into harder, on your side and just for fun. Surprise me picks one of each',
+      'Four new pairs that do something extra together: Meat grinder, Fourth of July, Ankle biters and Weeping dead',
+      'Perks, settings and controls sit next to each other on a wide screen',
+    ],
+  ],
+  [
     '0.35',
     'Nine went down',
     'December 31, 2026',

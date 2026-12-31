@@ -1,32 +1,73 @@
 /* Lobby modifiers, special ammo, soul jars and map traps: names and numbers */
 /* chosen by the host before the game starts */
-export const MODIFIERS = [
-  ['runners', 'Runners', 'Every zombie sprints'],
-  ['crowd', 'Double crowd', 'Almost twice as many zombies'],
-  ['heads', 'Aim high', 'Body shots do a quarter of the damage'],
-  ['glass', 'Glass bones', 'You have half the health'],
-  ['brutes', 'Brute squad', 'Brutes in every round from round 2'],
-  ['fog', 'Thick fog', 'You see half as far'],
-  ['moon', 'Moon boots', 'You jump high and fall slowly'],
-  ['rich', 'War chest', 'Start with 5,000 points'],
-  ['keg', 'Powder kegs', 'Every zombie blows up when it dies. It only hurts the others'],
-  ['big', 'Big heads', 'Huge heads, easy to hit'],
-  ['gold', 'Blood money', 'Double points, but every hit hurts twice as much'],
-  ['swap', 'Hot hands', 'A new random gun every round'],
-  ['fists', 'Knuckle up', 'Melee kills any ordinary zombie, guns do half the damage'],
-  ['loaded', 'Loaded', 'Every gun you pick up has special ammo'],
-  ['night', 'Lights out', 'Hardly any light. You need your flashlight'],
-  ['quick', 'Quick hands', 'Everybody reloads twice as fast'],
-  ['once', 'One life', 'Nobody can be picked up. You come back next round'],
-  ['rush', 'No breaks', 'The next round starts right away'],
-  ['bar', 'Open bar', 'Perks are half price'],
-  ['bombs', 'Bomb squad', 'A new grenade every eight seconds'],
-  ['mixed', 'Mixed company', 'Screamers and gas mask soldiers from round 3'],
-  ['molasses', 'Molasses', 'Slow zombies that can take twice as much'],
-  ['sharp', 'Sharpshooters', 'A headshot kills any ordinary zombie, body shots do half'],
-  ['leech', 'Leech', 'Health does not come back by itself. Every kill heals you'],
+/* what a game can be changed with before it starts, in the order and under the heads the menu shows them.
+   [name in the code, name, what it does] */
+export const MODGROUPS = [
+  [
+    'Harder',
+    [
+      ['runners', 'Runners', 'Every zombie sprints'],
+      ['crowd', 'Double crowd', 'Almost twice as many zombies'],
+      ['heads', 'Aim high', 'Body shots do a quarter of the damage'],
+      ['glass', 'Glass bones', 'You have half the health'],
+      ['brutes', 'Brute squad', 'Brutes in every round from round 2'],
+      ['mixed', 'Mixed company', 'Screamers and gas mask soldiers from round 3'],
+      ['night', 'Lights out', 'Hardly any light. You need your flashlight'],
+      ['once', 'One life', 'Nobody can be picked up. You come back next round'],
+      ['rush', 'No breaks', 'The next round starts right away'],
+      ['molasses', 'Molasses', 'Slow zombies that can take twice as much'],
+      ['few', 'Few but mean', 'Half as many zombies, three times as tough'],
+      ['statues', 'Do not blink', 'They stand still while you look at them. They run when you do not'],
+      ['angry', 'Short fuse', 'The longer a zombie lives, the faster it gets'],
+      ['legs', 'Not dead yet', 'One in three keeps crawling after you kill it'],
+      ['giant', 'Giants', 'Bigger zombies that can take half again as much'],
+      ['helmets', 'Steel helmets', 'Headshots do no more damage than the rest'],
+      ['still', 'Keep moving', 'Standing still in a fight burns you'],
+      ['bare', 'Bare screen', 'No crosshair, map, compass or ammo count'],
+      ['sober', 'Last call', 'The perk machines are empty'],
+      ['dry', 'Dry spell', 'Zombies never drop power ups'],
+      ['poor', 'Hard times', 'Start with nothing, earn half'],
+      ['tax', 'Costly bullets', 'Every shot costs 5 points'],
+      ['mule', 'Mule kick', 'Every gun kicks three times as hard'],
+    ],
+  ],
+  [
+    'On your side',
+    [
+      ['rich', 'War chest', 'Start with 5,000 points'],
+      ['quick', 'Quick hands', 'Everybody reloads twice as fast'],
+      ['bar', 'Open bar', 'Perks are half price'],
+      ['bombs', 'Bomb squad', 'A new grenade every eight seconds'],
+      ['loaded', 'Loaded', 'Every gun you pick up has special ammo'],
+      ['sharp', 'Sharpshooters', 'A headshot kills any ordinary zombie, body shots do half'],
+      ['leech', 'Leech', 'Health does not come back by itself. Every kill heals you'],
+      ['gold', 'Blood money', 'Double points, but every hit hurts twice as much'],
+      ['belt', 'Belt fed', 'No reloading. Bullets come straight from your reserve'],
+      ['trigger', 'Itchy trigger', 'Every gun fires almost twice as fast'],
+      ['swift', 'Fleet feet', 'You run faster and never get tired'],
+      ['second', 'Second wind', 'Once a round you get back up by yourself'],
+      ['shock', 'Shockwave', 'Getting hit throws everyone near you to the ground'],
+      ['popper', 'Fireworks', 'One hit in ten blows up'],
+      ['gifts', 'Raining gifts', 'Three times as many power ups'],
+    ],
+  ],
+  [
+    'Just for fun',
+    [
+      ['moon', 'Moon boots', 'You jump high and fall slowly'],
+      ['keg', 'Powder kegs', 'Every zombie blows up when it dies. It only hurts the others'],
+      ['big', 'Big heads', 'Huge heads, easy to hit'],
+      ['swap', 'Hot hands', 'A new random gun every round'],
+      ['fists', 'Knuckle up', 'Melee kills any ordinary zombie, guns do half the damage'],
+      ['fog', 'Thick fog', 'You see half as far'],
+      ['tiny', 'Tiny terrors', 'Small, quick and hard to hit'],
+      ['film', 'Old film', 'The whole night in black and white'],
+      ['sea', 'Sea legs', 'The world will not hold still'],
+    ],
+  ],
 ];
-/* these do more when both are on */
+export const MODIFIERS = MODGROUPS.flatMap(q => q[1]);
+/* two that do something more when both are on */
 export const TOGETHER = [
   ['heads', 'big', 'Head hunter', 'headshots pay double'],
   ['runners', 'moon', 'Long legs', 'you run faster too'],
@@ -34,6 +75,10 @@ export const TOGETHER = [
   ['fists', 'leech', 'Brawler', 'a melee kill heals you fully'],
   ['glass', 'gold', 'All in', 'four times the points'],
   ['swap', 'loaded', 'Lucky dip', 'rare guns come up as often as any'],
+  ['belt', 'trigger', 'Meat grinder', 'your guns do not kick at all'],
+  ['popper', 'keg', 'Fourth of July', 'one hit in five blows up'],
+  ['tiny', 'crowd', 'Ankle biters', 'they drop twice as much'],
+  ['statues', 'night', 'Weeping dead', 'kills pay double'],
 ];
 /* special ammo from the field workshop. 0 is none */
 export const ELEMENTS = [

@@ -18,6 +18,7 @@ export function strike(t, z) {
     (hasMod('gold') ? 2 : 1) *
     (z && z.kind >= BRUTE ? 2 : z && z.kind === SMOKER ? 1.7 : z && z.kind === CRAWLER ? 0.7 : 1);
   t.hurtT = RULES.wait;
+  if (hasMod('shock')) for (const o of Z.values()) if (o.kind < BRUTE && !o.st && Math.hypot(o.x - t.x, o.z - t.z) < 3.5) o.knock = 1.3;
   if (t.perks & WINE) for (const o of Z.values()) if (o.kind < KEEPER && Math.hypot(o.x - t.x, o.z - t.z) < 4) o.web = 6;
   if (t.perks & HOOKAH && t.hp < share(45) && (t.burnT || 0) < performance.now()) {
     t.burnT = performance.now() + 50000;

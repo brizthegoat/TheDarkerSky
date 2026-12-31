@@ -43,7 +43,13 @@ export function damage(pi, id, dmg, head, gun) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
   }
-  if (p.perks & SNUFF && dmg > 0 && !G_.flame && !G_.frost && Math.random() < 0.1) powder(z, p);
+  if (
+    dmg > 0 &&
+    !G_.flame &&
+    !G_.frost &&
+    ((p.perks & SNUFF && Math.random() < 0.1) || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
+  )
+    powder(z, p);
   if (G_.frost && z.kind < KEEPER) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
@@ -96,6 +102,13 @@ export function hitZ(z, dmg, p, reward, head, how) {
   }
   z.hp -= dmg;
   if (how !== 'fire' || Math.random() < 0.14) gain(p, 10);
+  /* the not dead yet modifier: the legs go, the rest keeps coming */
+  if (z.hp <= 0 && hasMod('legs') && z.kind === NORMAL && !z.st && !z.show && Math.random() < 1 / 3) {
+    cripple(z);
+    z.hp = z.full = (z.full || 100) / 3;
+    z.speed = rnd(0.7, 1.1);
+    return;
+  }
   if (z.hp <= 0) {
     z.gib = how || (head ? 'head' : 'body');
     send({ t: 'gib', id: z.id, k: z.gib });
@@ -107,10 +120,10 @@ export function hitZ(z, dmg, p, reward, head, how) {
     }
     if (head) p.heads = (p.heads | 0) + 1;
     if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e9 : p.hp + share(25));
-    if (head && both_('heads', 'big')) gain(p, reward);
+    if ((head && both_('heads', 'big')) || both_('statues', 'night')) gain(p, reward);
     if (hasMod('keg') && z.kind < KEEPER) kegs.push({ x: z.x, y: z.y || 0, z: z.z, t: 0.16, p });
     gain(p, z.kind === BRUTE ? reward + 400 : reward);
-    if (z.kind === BRUTE) {
+    if (z.kind === BRUTE && !hasMod('dry')) {
       setDropLeft(dropLeft + 1);
       addDrop(z.x, z.z, '', z.y);
     }
@@ -197,6 +210,7 @@ function slain(z) {
     const p = P.find(q => q.on && !q.dead) || P[0];
     if (!addDrop(z.x, z.z, 'ammo', z.y)) addDrop(p.x, p.z, 'ammo');
   }
-  if (dropLeft > 0 && !z.st && Math.random() < (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023)) addDrop(z.x, z.z, '', z.y);
+  const luck = (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023) * (hasMod('gifts') ? 3 : 1) * (both_('tiny', 'crowd') ? 2 : 1);
+  if (dropLeft > 0 && !hasMod('dry') && !z.st && Math.random() < luck) addDrop(z.x, z.z, '', z.y);
   removeZombie(z.id);
 }
