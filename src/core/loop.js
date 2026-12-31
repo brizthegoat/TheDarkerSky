@@ -17,7 +17,7 @@ import { MODELS } from '../player/gunmodels.js';
 import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
 import { update } from '../player/update.js';
-import { knife } from '../player/viewmodel.js';
+import { inFist } from '../player/bladework.js';
 import { ambience } from '../render/lighting.js';
 import { draw } from '../render/post.js';
 import { frameEnds, frameStarts, heldBack } from '../render/meter.js';
@@ -92,7 +92,7 @@ function frame(now) {
     cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
     ambience(dt, cam.position);
     for (const k in MODELS) MODELS[k].visible = false;
-    knife.visible = false;
+    for (const k in inFist) inFist[k].visible = false;
     avatars.forEach(a => (a.root.visible = false));
     renderer.shadowMap.needsUpdate = shN % 4 === 0;
     setShN(shN + 1);

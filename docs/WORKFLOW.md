@@ -1,10 +1,10 @@
 # Workflow
 
-**Now (December 31, 2026, 14:00):** everything on `docs/OWNER-LIST.md` is done except O7 to O10 and E (the buried town).
+**Now (December 31, 2026, 15:00):** everything on `docs/OWNER-LIST.md` is done except O8 to O10 and E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.42** (0.41: soldiers, Gatekeeper's armor, recoil, guns with a purpose, flat hills. 0.42: achievements, camos, the page Your guns, better gun models). All work is on branch `phase-7-list`
-- **Next:** O7 (frying pan and trench shovel), then O8 (polish the four maps)
-- **Waiting for the owner:** he plays 0.41 and 0.42, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Live game (`main`): 0.34.** Behind the Test button: **0.43** (0.41: soldiers, Gatekeeper's armor, recoil, guns with a purpose, flat hills. 0.42: achievements, camos, the page Your guns, better gun models. 0.43: frying pan and trench shovel). All work is on branch `phase-7-list`
+- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map
+- **Waiting for the owner:** he plays 0.41 to 0.43, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)

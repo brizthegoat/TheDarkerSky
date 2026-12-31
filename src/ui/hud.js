@@ -40,6 +40,7 @@ import {
   trip,
   hasMod,
 } from '../core/state.js';
+import { BLADES } from '../data/blades.js';
 import { GUNS } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
@@ -268,7 +269,7 @@ export function hud() {
   $('points').textContent = p.points;
   {
     const e = !mv.blade && ELEMENTS[gunS.el];
-    $('gunname').textContent = mv.blade ? 'Combat knife' : W().name + (e ? '  ' + e.name : '');
+    $('gunname').textContent = mv.blade ? BLADES[mv.tool].name : W().name + (e ? '  ' + e.name : '');
     $('gunname').style.color = e ? e.color : '';
   }
   $('mag').textContent = mv.blade ? '' : gunS.mag;

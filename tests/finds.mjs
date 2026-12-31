@@ -54,13 +54,14 @@ const lost = await R(() => {
     DIGS[a].forEach(q => reach(q[0], q[1], 1.2) || out.push(['dig', a, ...q]));
     SHOVELS[a].forEach(q => reach(q[0], q[1], 1.4) || out.push(['shovel', a, ...q]));
     BEARS[a].forEach(q => reach(q[0], q[1], 1.4) || out.push(['bear', a, ...q]));
+    reach(PANS[a][0], PANS[a][1], 1.45) || out.push(['pan', a, ...PANS[a]]);
   }
   setArea(1);
   flow([{ x: 0, z: 112 }]);
   if (!reach(PIT.land[0], PIT.land[1], 0.5)) out.push('no way from the dugout to Station Nine');
   return out;
 });
-t.ok('every dig spot, shovel and bear can be reached', !lost.length, lost);
+t.ok('every dig spot, shovel, bear and pan can be reached', !lost.length, lost);
 /* the use key asks the small finds first, so none of them may lie on top of something else you use.
    For every place a part can be in: how much of the ground you can use it from is taken by a find */
 const onTop = await R(() => {
@@ -82,6 +83,7 @@ const onTop = await R(() => {
         ['shovel', SHOVELS[a], 1.7],
         ['bear', BEARS[a], 1.7],
         ['mark', MARKS[a], 1.7],
+        ['pan', [PANS[a]], 1.6],
       ])
         for (const q of l) {
           let n = 0,

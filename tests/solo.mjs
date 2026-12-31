@@ -789,6 +789,66 @@ const feat = await R(() => {
 });
 t.ok('achievements and camos: counted, locked, worn, not with the mod menu', Object.values(feat).every(Boolean), feat);
 
+/* the shovel and the frying pan */
+const cooking = await R(() => {
+  const o = {},
+    p = P[0],
+    hold = () => {
+      keys.melee = true;
+      for (let i = 0; i < 30; i++) update(0.02);
+      keys.melee = false;
+      for (let i = 0; i < 40; i++) update(0.02);
+    },
+    row = () => {
+      for (const k of [...Z.keys()]) dropZombie(k);
+      return [-0.7, 0, 0.7].map((x, i) => {
+        const z = addZombie(75e4 + i, 0);
+        return Object.assign(z, { x: p.x + x, z: p.z - 1.7, y: p.y, hp: 5000, full: 5000 });
+      });
+    };
+  setArea(0);
+  place();
+  Object.assign(p, { spade: 0, pan: 0, down: false, dead: false, x: PANS[0][0], z: 1.6, y: 0, perks: 0, order: [] });
+  draft = 2;
+  paused = over = false;
+  extra.h = 1;
+  o.sees = findNear(p) && findPrompt(p).includes('frying pan');
+  useFind(0);
+  o.has = p.pan === 1 && !findNear(p);
+  Object.assign(p, { x: 0, z: -21, yaw: 0 });
+  hold();
+  o.panFirst = mv.blade && mv.tool === 'pan';
+  p.spade = 1;
+  hold();
+  const a = mv.tool;
+  hold();
+  const c = mv.tool;
+  hold();
+  o.goesRound = new Set([a, c, mv.tool]).size === 3 || [a, c, mv.tool].join();
+  o.goesRound = o.goesRound === true;
+  mv.tool = 'spade';
+  mv.blade = true;
+  mv.melee = 0;
+  p.x = 0;
+  p.z = -21;
+  let l = row();
+  melee();
+  o.wide = l.every(z => z.hp < 5000);
+  mv.tool = 'pan';
+  mv.melee = 0;
+  l = row();
+  melee();
+  o.one = l.filter(z => z.hp < 5000).length === 1 && l.some(z => z.stag > 1.5);
+  mv.blade = false;
+  equip(slot);
+  o.away = !mv.blade;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  p.spade = p.pan = 0;
+  extra.h = 0;
+  return o;
+});
+t.ok('frying pan and trench shovel: found, taken out in turn, one hits hard, one hits wide', Object.values(cooking).every(Boolean), cooking);
+
 /* 0.19 */
 const look = await R(() => {
   const o = {},

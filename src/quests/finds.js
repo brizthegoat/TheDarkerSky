@@ -9,13 +9,14 @@ import { DIGGING } from './digging.js';
 import { LOCKIN } from './lockin.js';
 import { WALLMARKS } from './marks.js';
 import { MINEWAY } from './mine.js';
+import { PANHUNT } from './pans.js';
 import { ORGANPIPES } from './pipes.js';
 import { PITFALL } from './pit.js';
 import { VALVES } from './valves.js';
 import { VOICE } from './voice.js';
 
 /* key: where its state lives. fresh: that state at the start. near, prompt, use, tick, draw, marks, boot: whatever it needs */
-const ALL = [LOCKIN, BIGGUN, VALVES, BLEEDING, ORGANPIPES, MINEWAY, DIGGING, PITFALL, WALLMARKS, VOICE, BEARHUNT];
+const ALL = [LOCKIN, BIGGUN, VALVES, BLEEDING, ORGANPIPES, MINEWAY, DIGGING, PITFALL, WALLMARKS, VOICE, BEARHUNT, PANHUNT];
 const at = p => ALL.find(q => q.near && q.near(p));
 export const findNear = p => !!at(p);
 export const findPrompt = p => {

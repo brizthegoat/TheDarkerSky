@@ -176,6 +176,8 @@ export const mv = {
   step: 0,
   melee: 0,
   blade: false,
+  /* which of data/blades.js you take out */
+  tool: 'knife',
   run: 0,
   rush: 0,
   charge: false,

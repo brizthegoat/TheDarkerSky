@@ -45,46 +45,47 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 18. `bootGore` (`render/gore.js`)
 19. `bootLightning` (`render/lightning.js`)
 20. `bootGunmodels` (`player/gunmodels.js`)
-21. `bootViewmodel` (`player/viewmodel.js`)
-22. `bootExplosions` (`render/explosions.js`)
-23. `bootWallguns` (`economy/wallguns.js`)
-24. `bootBox` (`economy/box.js`)
-25. `bootSounds` (`audio/sounds.js`)
-26. `bootPlayers` (`player/players.js`)
-27. `bootAvatars` (`player/avatars.js`)
-28. `bootInventory` (`player/inventory.js`)
-29. `bootDraft` (`quests/draft.js`)
-30. `bootMainquest` (`quests/mainquest.js`)
-31. `bootMenus` (`ui/menus.js`)
-32. `bootLooks` (`ui/looks.js`)
-33. `bootArmory` (`ui/armory.js`)
-34. `bootFeats` (`player/feats.js`)
-35. `bootGunskin` (`player/gunskin.js`)
-36. `bootWorkshop` (`economy/workshop.js`)
-37. `bootLeaderboard` (`ui/leaderboard.js`)
-38. `bootOak` (`quests/oldoak.js`)
-39. `bootBuilds` (`quests/builds.js`)
-40. `bootShield` (`player/shield.js`)
-41. `bootSouls` (`quests/souls.js`)
-42. `bootTraps` (`quests/traps.js`)
-43. `bootBank` (`economy/bank.js`)
-44. `bootStation9` (`quests/station9.js`)
-45. `bootFunland` (`quests/funland.js`)
-46. `bootFair` (`quests/fair.js`)
-47. `bootShow` (`quests/show.js`)
-48. `bootRinger` (`quests/ringer.js`)
-49. `bootHud` (`ui/hud.js`)
-50. `bootMarkers` (`ui/markers.js`)
-51. `bootSettings` (`ui/settings.js`)
-52. `bootModmenu` (`ui/modmenu.js`)
-53. `bootConfig` (`core/config.js`)
-54. `bootInput` (`core/input.js`)
-55. `bootPerkitems` (`player/perkitems.js`)
-56. `bootContact` (`render/contact.js`)
-57. `bootPost` (`render/post.js`)
-58. `bootQuality` (`render/quality.js`)
-59. `bootLoop` (`core/loop.js`)
-60. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+21. `bootBladework` (`player/bladework.js`)
+22. `bootViewmodel` (`player/viewmodel.js`)
+23. `bootExplosions` (`render/explosions.js`)
+24. `bootWallguns` (`economy/wallguns.js`)
+25. `bootBox` (`economy/box.js`)
+26. `bootSounds` (`audio/sounds.js`)
+27. `bootPlayers` (`player/players.js`)
+28. `bootAvatars` (`player/avatars.js`)
+29. `bootInventory` (`player/inventory.js`)
+30. `bootDraft` (`quests/draft.js`)
+31. `bootMainquest` (`quests/mainquest.js`)
+32. `bootMenus` (`ui/menus.js`)
+33. `bootLooks` (`ui/looks.js`)
+34. `bootArmory` (`ui/armory.js`)
+35. `bootFeats` (`player/feats.js`)
+36. `bootGunskin` (`player/gunskin.js`)
+37. `bootWorkshop` (`economy/workshop.js`)
+38. `bootLeaderboard` (`ui/leaderboard.js`)
+39. `bootOak` (`quests/oldoak.js`)
+40. `bootBuilds` (`quests/builds.js`)
+41. `bootShield` (`player/shield.js`)
+42. `bootSouls` (`quests/souls.js`)
+43. `bootTraps` (`quests/traps.js`)
+44. `bootBank` (`economy/bank.js`)
+45. `bootStation9` (`quests/station9.js`)
+46. `bootFunland` (`quests/funland.js`)
+47. `bootFair` (`quests/fair.js`)
+48. `bootShow` (`quests/show.js`)
+49. `bootRinger` (`quests/ringer.js`)
+50. `bootHud` (`ui/hud.js`)
+51. `bootMarkers` (`ui/markers.js`)
+52. `bootSettings` (`ui/settings.js`)
+53. `bootModmenu` (`ui/modmenu.js`)
+54. `bootConfig` (`core/config.js`)
+55. `bootInput` (`core/input.js`)
+56. `bootPerkitems` (`player/perkitems.js`)
+57. `bootContact` (`render/contact.js`)
+58. `bootPost` (`render/post.js`)
+59. `bootQuality` (`render/quality.js`)
+60. `bootLoop` (`core/loop.js`)
+61. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -359,6 +360,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/player/`**
 
 - `feats.js` What you did, kept in this browser: kills by gun, achievements, camos
+- `bladework.js` The knife, the trench shovel and the frying pan in your hand
 - `avatars.js` The bodies you see for players, and the gun in their hands
 - `camera.js` Keeps the camera and the gun out of the walls
 - `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
@@ -392,6 +394,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `guide.js` What to do now, and the guide in the menu
 - `mainquest.js` The easter egg through the woods and the front, up to the gate
 - `oldoak.js` Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
+- `pans.js` A frying pan on every map
 - `pies.js` What happens where a pie lands
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin: what is left of the clown who owned the place

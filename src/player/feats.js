@@ -74,7 +74,8 @@ export function counted(d) {
   if (d.h) bump('heads');
   if (d.k === BRUTE) bump('brutes');
   if (d.c) bump('cold');
-  if (d.w === 'stab' || d.w === 'melee') bump('knife');
+  if (['stab', 'melee', 'spade', 'pan'].includes(d.w)) bump('knife');
+  if (d.w === 'pan') bump('pan');
   if (d.w === 'dive') bump('dive');
   if (my().down) bump('downed');
   if (ride) bump('ride');

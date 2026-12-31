@@ -16,7 +16,7 @@ export const ammo = (id, up) => {
 };
 export const W = () => gunAt(gunS.id, gunS.up);
 /* what others see in your hands */
-export const inHand = () => (mv.blade ? 'knife' : gunS.id);
+export const inHand = () => (mv.blade ? mv.tool : gunS.id);
 export function equip(i) {
   mv.blade = false;
   setSlot(i);

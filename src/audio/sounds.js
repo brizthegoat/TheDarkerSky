@@ -130,6 +130,22 @@ export function bootSounds() {
       for (let i = 0; i < 12; i++) N(Math.random() * 0.45, 0.05, 0.6, 'bandpass', 500 + Math.random() * 1300, 300, 4, to);
       thump(0, 0.4, 0.8, 90, 40, to);
     }),
+    /* cast iron on a skull */
+    bonk: quiet(() => {
+      thump(0, 0.12, 0.9, 170, 70);
+      for (const [f, v] of [
+        [612, 0.3],
+        [1480, 0.2],
+        [2390, 0.1],
+      ])
+        thump(0, 0.75, v, f, f * 0.992);
+      clack(0, 0.5, 1.2);
+    }),
+    chop: quiet(() => {
+      thump(0, 0.13, 0.9, 120, 45);
+      N(0, 0.12, 0.7, 'lowpass', 1700, 300, 1);
+      thump(0, 0.3, 0.12, 1250, 1230);
+    }),
     stab: quiet(() => {
       thump(0, 0.1, 0.8, 130, 55);
       N(0, 0.11, 0.7, 'lowpass', 1400, 300, 1);

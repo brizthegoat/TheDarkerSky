@@ -59,6 +59,7 @@ export const newPlayer = i => ({
   selfUp: 0,
   /* nothing of whoever had this place before */
   spade: 0,
+  pan: 0,
   shield: 0,
   sh: false,
   wind: false,
