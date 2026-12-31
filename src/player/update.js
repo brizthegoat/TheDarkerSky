@@ -1,4 +1,5 @@
 /* One step of your own player: input to movement to trigger */
+import { cfg } from '../core/config.js';
 import { knifeTick, melee } from './melee.js';
 import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
@@ -50,6 +51,8 @@ export function update(dt) {
     mz /= len;
   }
   mv.strafe = mx;
+  /* a run you switched on ends when you stop */
+  if (cfg.tapRun && len < 0.2) keys.sprint = false;
   /* pulling the trigger ends a sprint. The gun has to come up before it fires */
   const wantFire = (keys.fire || g_.fire) && !mv.blade && !p.sh,
     wantRun = up && len > 0.2 && !keys.aim && !g_.aim && !wantFire && !!(keys.sprint || g_.sprint);

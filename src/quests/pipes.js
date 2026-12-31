@@ -49,6 +49,7 @@ export const ORGANPIPES = {
         ? 'Listen to the organ'
         : 'Shoot the pipes in the same order: ' + now().k + ' of ' + now().q.length
       : '',
+  marks: () => (area === 3 && !fun.t[0] ? [['Organ wagon', ...PIPES.at, 'O', '#ffc030']] : []),
   tick(dt) {
     const f = now();
     if (!f.on || area !== 3) return;

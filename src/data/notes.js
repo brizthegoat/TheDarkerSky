@@ -2,7 +2,33 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
-  ['0.35', 'Four of you', 'December 30, 2026', ['NOTES35']],
+  [
+    '0.35',
+    'Nine went down',
+    'December 31, 2026',
+    [
+      'Up to four of you in one game. Make up your own room code and it stays the same, copy a link that joins by itself, and see who is in the room',
+      'Lost the connection? The game goes back in by itself, and you keep your points and perks',
+      'Much faster, most of all in the woods: shadows of things that never move are drawn once and kept. Leaves and map pieces cost less too',
+      'Auto quality no longer gets stuck on low on a 60 Hz screen, and the graphics settings tell you what your PC could do and what holds it back',
+      'Dig: small patches of loose earth on every map. Find a shovel first. Two are hidden on every map, and one is enough for the whole game',
+      "Rotten boards in no man's land. Step on them",
+      'Three bears on every map start a song. Put in your own link: Settings, Sound',
+      'Easter egg, the woods: three bleeding trees fill the jar for the bow, and the crank for the generator lies in a cabin that locks you in for one night',
+      'Easter egg, the front: listen to the field radio and fire the big gun to crack the Stone of Iron. The pressure valve is set with three steam wheels',
+      'Easter egg, Funland: the organ wagon plays notes and you shoot them back. It replaces the carousel ticket. Only the heart of the organ still wants souls',
+      'A mark is hidden on a wall on every map. Only a flashlight shows it. You will want all four',
+      'After Mister Grin the ring under the big top opens. Go down and see',
+      'Seven new perks: gin, mead, snuff, schnapps, stout, bitters and cognac',
+      'Nine new guns in the box, and five of them on walls',
+      'The field workshop has three levels now: 5,000, 7,500 and 12,000 points. The first is weaker than it used to be, the third a little stronger',
+      'Zombies keep getting tougher after round 20: more health, harder hits and more sprinters, a little every round',
+      'Rounds with the gas mask soldiers have thicker, darker fog, on every map',
+      'Nine new modifiers: lights out, quick hands, one life, no breaks, open bar, bomb squad, mixed company, molasses and sharpshooters',
+      'New menu. Enter starts the game, and pages open wider',
+      'Report a bug while you play: F8, type a few words, and the game writes down the rest',
+    ],
+  ],
   [
     '0.34',
     'Stay in your seat',

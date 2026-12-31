@@ -49,6 +49,7 @@ export const LOCKIN = {
       : now().s === 1
         ? 'Hold the cabin until it gets light: ' + Math.ceil(now().t) + ' s'
         : 'The generator needs its crank. It lies in the cabin with the green lamp, north west of the drop point. Board up the windows, then take it',
+  marks: () => (area === 2 && ready() && !now().s ? [['Cabin with the crank', ...CABIN.door, 'C', '#70ff90']] : []),
   tick(dt) {
     const f = now();
     if (f.s !== 1) return;

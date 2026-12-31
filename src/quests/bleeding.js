@@ -47,6 +47,7 @@ export const BLEEDING = {
     tellAll('The jar is full, and it is warm. With the yew limb and the cable it makes the Thornwood Bow');
   },
   goal: () => (area === 2 && now().c && !now().d ? 'Cut the other bleeding trees: ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' s' : ''),
+  marks: () => (area === 2 && jar() ? TREES.filter((_, i) => !(now().c & (1 << i))).map(q => ['Bleeding tree', ...q, 'J', '#ff9a30']) : []),
   tick(dt) {
     const f = now();
     if (!f.c || f.d || (f.t -= dt) > 0) return;

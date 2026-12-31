@@ -94,6 +94,7 @@ export const DIGGING = {
       if (p.on && !p.down && !p.dead) comesUp(p, pi, x, z);
     }, DIGTIME * 1000);
   },
+  marks: () => (my().spade ? now().on[area].map(i => ['Loose earth', ...DIGS[area][i], 'D', '#c8a070']) : []),
   /* host: every round a few new ones, somewhere else */
   tick() {
     const f = now();

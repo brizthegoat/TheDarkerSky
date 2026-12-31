@@ -35,7 +35,6 @@ export function rideTick(p, dt) {
     return false;
   }
   if (r.k === 0) {
-    stop = r.t > 11 && r.t < 17;
     done = r.t > 24;
   } else if (r.k === 1) {
     const T = [13, 7, 13],

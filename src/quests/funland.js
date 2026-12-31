@@ -247,9 +247,9 @@ export function parkDraw(dt) {
     }
     return;
   }
-  /* only two hang on rides: the carousel and the Screamer hold still for them */
+  /* one hangs on a ride: the Screamer holds still for it */
   tickets.forEach((m, k) => {
-    if (k > 1) return;
+    if (k !== 1) return;
     const i = k * 2,
       here = !fun.t[i] && ride && ride.k === i && ride.stop;
     if (here) {

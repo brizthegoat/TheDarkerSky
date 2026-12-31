@@ -53,9 +53,13 @@ export const defaults = () => ({
   shake: 1,
   /* false: the game goes on while you look at another window */
   tabPause: true,
+  /* press once to start and once to stop, instead of holding */
+  tapAim: false,
+  tapRun: false,
+  fps: true,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {

@@ -70,6 +70,7 @@ export const MINEWAY = {
             ? 'Find the four marks for the round door: ' + marksFound() + ' of 4. One on every map, on a wall, only a flashlight shows them'
             : 'Turn the four plates on the round door in the mine station'
       : '',
+  marks: () => (area === 3 && open() ? [['Stairs down', ...MINE.hole, 'S', '#b080ff']] : []),
   draw(dt) {
     if (area !== 3) return;
     const f = now();

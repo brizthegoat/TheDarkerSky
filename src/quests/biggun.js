@@ -110,6 +110,16 @@ export const BIGGUN = {
       tellAll('A hit. The stone came down on the dig and cracked open');
     }, 1900);
   },
+  marks() {
+    const f = now();
+    if (area !== 1 || !stone() || f.s === 2) return [];
+    if (f.s === 1) return [['Stone of Iron', ...GUN.lands, 'I', '#5fd0ff']];
+    return [
+      ['Field radio', ...GUN.radio, 'R', '#a8d080'],
+      ['Big gun', ...GUN.breech, 'H', '#ffb040'],
+      ...(f.h ? [] : [['Shell', ...GUN.shells[f.a], 'I', '#ffb040']]),
+    ];
+  },
   draw() {
     if (area !== 1) return;
     const f = now();

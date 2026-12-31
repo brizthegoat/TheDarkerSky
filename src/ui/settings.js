@@ -7,7 +7,7 @@ import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
-import { diff, perkRule, setDiff, setPerkRule } from '../core/state.js';
+import { diff, keys, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
 function drawSettings() {
@@ -64,6 +64,9 @@ function drawSettings() {
   $('stick').value = cfg.stick;
   $('invert').checked = cfg.invert;
   $('fov').value = cfg.fov;
+  $('tapaim').checked = cfg.tapAim;
+  $('taprun').checked = cfg.tapRun;
+  $('fpson').checked = cfg.fps;
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
@@ -101,6 +104,7 @@ function assign(kind, act, value, slot) {
 }
 /* the crosshair, in the game and in the picture on the settings page */
 export function drawCross() {
+  $('fps').hidden = !cfg.fps;
   const x = cfg.cross;
   for (const e of [$('cross'), $('crosstry')])
     for (const [k, v] of [
@@ -224,6 +228,16 @@ export function bootSettings() {
       f(e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value);
       saveCfg();
     });
+  live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
+  live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
+  live('fpson', v => {
+    cfg.fps = v;
+    $('fps').hidden = !v;
+  });
+  $('full').onclick = () => {
+    const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (r && r.catch) r.catch(() => {});
+  };
   live('fov', v => (cfg.fov = v));
   live('shaking', v => (cfg.shake = v));
   live('compasson', v => (cfg.compass = v));

@@ -13,7 +13,7 @@ import { PITFALL } from './pit.js';
 import { VALVES } from './valves.js';
 import { VOICE } from './voice.js';
 
-/* key: where its state lives. fresh: that state at the start. near, prompt, use, tick, draw, boot: whatever it needs */
+/* key: where its state lives. fresh: that state at the start. near, prompt, use, tick, draw, marks, boot: whatever it needs */
 const ALL = [LOCKIN, BIGGUN, VALVES, BLEEDING, ORGANPIPES, MINEWAY, DIGGING, PITFALL, WALLMARKS, VOICE, BEARHUNT];
 const at = p => ALL.find(q => q.near && q.near(p));
 export const findNear = p => !!at(p);
@@ -27,6 +27,8 @@ export function useFind(pi) {
   if (q && q.use) q.use(p, pi);
 }
 export const findGoal = () => ALL.reduce((t, q) => t || (q.goal && q.goal()) || '', '');
+/* what the map shows and a ping can name right now: [name, x, z, letter, color] */
+export const findMarks = () => (extra.f ? ALL.flatMap(q => (q.marks && q.marks()) || []) : []);
 export const findTick = dt => ALL.forEach(q => q.tick && q.tick(dt));
 export const findDraw = dt => ALL.forEach(q => q.draw && q.draw(dt));
 export const findReset = () => ALL.forEach(q => q.reset && q.reset());

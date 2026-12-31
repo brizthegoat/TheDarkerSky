@@ -102,16 +102,20 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] H6 Five frights in the House of Sorrows does not work right. The ticket should drop once all five have been set off
 
 ## J. Asked on December 30, 23:10 to 23:42 (he is asleep, work until done, test build only)
-- [ ] J1 One to four players in a lobby, own room code that stays the same, easy to join
-- [ ] J2 Runs better on weaker PCs (a friend is stuck at 60 fps) without looking worse
-- [ ] J3 Small dig spots at random places. Two shovels on every map, one is enough for the whole game
-- [ ] J4 One trap door at the front: fall in, find good things, a path leads to the bunker that is there
-- [ ] J5 Music easter egg: three teddy bears start a song. Placeholder song, own link in the settings
-- [ ] J6 Easter egg steps: only the carnival keeps a soul step. Bleeding trees (bow), the big gun (Stone of Iron), steam valves (pressure valve), cabin lock-in (woods, small), organ notes (replaces the easiest ticket), a hidden symbol on every map (saved for the buried town)
-- [ ] J7 Base story with a few radio lines. Agreed: soldiers walk home, Gatekeeper kept the road shut, C Company opened the old gate (nine down, ten knocked), the tenth is Mister Grin with his tickets, the stairs under the big top lead to the first town he took. More maps come later
-- [ ] J8 The way down to the buried town, ready to enter
-- [ ] J9 More perks (in the style of community perks) and more game modifiers
-- [ ] J10 Menu looks better and flows better, quality of life, looks and lighting
+- [x] J1 One to four players in a lobby, own room code that stays the same, easy to join
+- [x] J2 Runs better on weaker PCs (a friend is stuck at 60 fps) without looking worse
+- [x] J3 Small dig spots at random places. Two shovels on every map, one is enough for the whole game
+- [x] J4 One trap door at the front: fall in, find good things, a path leads to the bunker that is there
+- [x] J5 Music easter egg: three teddy bears start a song. Placeholder song, own link in the settings
+- [x] J6 Easter egg steps: only the carnival keeps a soul step. Bleeding trees (bow), the big gun (Stone of Iron), steam valves (pressure valve), cabin lock-in (woods, small), organ notes (replaces the easiest ticket), a hidden symbol on every map (saved for the buried town)
+- [x] J7 Base story with a few radio lines. Agreed: soldiers walk home, Gatekeeper kept the road shut, C Company opened the old gate (nine down, ten knocked), the tenth is Mister Grin with his tickets, the stairs under the big top lead to the first town he took. More maps come later
+- [x] J8 The way down to the buried town, ready to enter
+- [x] J9 More perks (in the style of community perks) and more game modifiers
+- [x] J10 Menu looks better and flows better, quality of life, looks and lighting
+- [x] J11 More guns in the box and on the walls. Upgrades weaker, in several levels. Zombies keep getting harder after round 20
+- [x] J12 Gas mask rounds: fog a bit darker and denser, for their rounds only
+- [x] J13 Voice lines: only the script, nothing in the game yet (`docs/STORY.md`)
+- [x] J14 Bug reports from inside the game that can be read later: GitHub issues titled "[in game]" (`gh issue list --search "[in game]"`)
 - Cut: 4-wheeler, ammo caches, abilities. Later: funny melee weapon, tree fort, temple, finale, top-down and phone version
 
 ## E. Next map: the buried town (answers from December 30, after A to D)

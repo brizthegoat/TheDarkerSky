@@ -1,4 +1,5 @@
 /* Mini map and the big map */
+import { findMarks } from '../quests/finds.js';
 import { BANKS, JARS, TRAPS } from '../data/extras.js';
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
@@ -336,6 +337,7 @@ function marks(g, fn, k, rot) {
   put_(CRATE.x, CRATE.z, () => tag('A', '#e0b04a'));
   for (const l of a.links) put_(l.x, l.z, () => tag(l.via === 'tunnel' ? 'T' : l.via === 'lift' ? 'L' : '\u2192', '#c8c2b0'));
   JARS.forEach((j, i) => j.area === area && extra.j[i].p < 3 && put_(...j.at, () => tag('S', '#8fe0ff')));
+  for (const [, x, z, t, c] of findMarks()) put_(x, z, () => tag(t, c));
   for (const t of TRAPS) if (t.area === area) put_(...t.lever, () => tag('!', '#ff7a5a'));
   put_(BANKS[area][0], BANKS[area][1], () => tag('$', '#a8d080'));
   for (const w of a.guns) put_(w.x, w.z, () => tag('G', '#b9c4a0'));

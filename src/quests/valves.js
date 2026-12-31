@@ -57,6 +57,13 @@ export const VALVES = {
     tellAll('The valve breathes. It is ready for the Gale Horn');
   },
   goal: () => (area === 1 && held() ? 'Turn the three steam wheels in the tank works in the order on the note' : ''),
+  marks: () =>
+    area === 1 && held() && !now().d
+      ? [
+          ...STEAM.wheels.map((q, i) => [STEAMCOLORS[i][0] + ' steam wheel', ...q, 'W', '#ffb0a0']),
+          ["Foreman's note", ...STEAM.note, 'N', '#e8dfc6'],
+        ]
+      : [],
   draw() {
     if (area !== 1) return;
     const f = now();

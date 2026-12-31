@@ -383,8 +383,8 @@ const buy = await R(() => {
   return o;
 });
 t.ok(
-  '13 perk machines, every wall gun, box, ammo and doors sell',
-  Object.keys(buy).filter(k => k.startsWith('perk')).length === 13 && Object.values(buy).flat().every(Boolean),
+  'every perk machine, wall gun, box, ammo and doors sell',
+  Object.keys(buy).filter(k => k.startsWith('perk')).length === 20 && Object.values(buy).flat().every(Boolean),
   buy,
 );
 t.ok(

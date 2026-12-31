@@ -43,6 +43,10 @@ export function press(code, down, repeat) {
   for (const [act] of ACTIONS) {
     if (!bound('key', act).includes(code)) continue;
     used = true;
+    if ((act === 'aim' && cfg.tapAim) || (act === 'sprint' && cfg.tapRun)) {
+      if (down && !repeat) keys[act] = !keys[act];
+      continue;
+    }
     keys[act] = down;
     if (act === 'dive') {
       if (down && !repeat) diveDown();
