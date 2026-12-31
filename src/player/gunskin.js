@@ -3,16 +3,21 @@ import { on } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { gunS } from '../core/state.js';
 import { CAMOS, camoAt } from '../data/camos.js';
+import { brickUp } from '../render/bricks.js';
 import { camoPaint } from '../render/camo.js';
 import { canvasTex } from '../render/textures.js';
-import { camoOf } from './feats.js';
+import { camoOf, fitOf } from './feats.js';
+import { dressFit } from './fittings.js';
 import { MODELS, dark, metal, olive, steel, woods, worn } from './gunmodels.js';
 
 /* what every piece was made of before. Not kept on the piece itself: copying a gun would write it all out as text */
 const plain = new WeakMap();
 /* root: a gun, or a copy of one that is dressed already. from: the gun it was copied from */
-export function dressGun(root, up, camo, from) {
-  const n = camoAt(camo),
+export function dressGun(root, up, camo, from, bits = 0) {
+  const id = (from || root).userData.id;
+  brickUp(root, id, false);
+  const brick = CAMOS[camoAt(camo)].id === 'brick',
+    n = brick ? 0 : camoAt(camo),
     q = CAMOS[n],
     body = (from || root).userData.body;
   if (from) {
@@ -38,14 +43,17 @@ export function dressGun(root, up, camo, from) {
     plain.set(o, was);
     o.material = paint ? camoPaint(n, was, up && (was === body || COVERED.has(was)) ? upTex : null) : upM;
   });
+  if (brick) brickUp(root, id, true, up, bits, (from || root).userData.sight);
 }
 export function setSkin(s) {
   const m = MODELS[s.id];
   if (!m) return;
-  const k = (s.up ? 1 : 0) + 'c' + camoOf(s.id);
-  if ((m.userData.look || '0c0') === k) return;
+  const bits = fitOf(s.id),
+    k = (s.up ? 1 : 0) + 'c' + camoOf(s.id) + 'f' + bits;
+  if ((m.userData.look || '0c0f0') === k) return;
   m.userData.look = k;
-  dressGun(m, !!s.up, camoOf(s.id));
+  dressFit(m, s.id, bits);
+  dressGun(m, !!s.up, camoOf(s.id), null, bits);
 }
 
 /* filled in by bootGunskin */

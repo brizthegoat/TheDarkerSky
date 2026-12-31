@@ -23,6 +23,8 @@ export const ACTIONS = [
   ['monkey', 'Nutcase bomb', 'KeyT', 14],
   ['score', 'Score and objective (hold)', 'Tab', 12],
   ['shield', 'Raise or lower the shield', 'KeyX', 15],
+  ['inspect', 'Look at your gun', 'KeyI', pair(12, 1)],
+  ['timer', 'Timer on or off', 'KeyU', -1],
   ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
@@ -37,7 +39,7 @@ export const defaults = () => ({
   mouse: 1,
   /* how loud: everything, then each kind */
   loud: 1,
-  vol: { steps: 1, guns: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
+  vol: { steps: 1, guns: 1, hits: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
   /* the link the three bears play */
   song: '',
   /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
@@ -59,9 +61,11 @@ export const defaults = () => ({
   tapAim: false,
   tapRun: false,
   fps: true,
+  /* the stopwatch of the run */
+  timer: false,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps', 'timer'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {

@@ -15,6 +15,7 @@ export let S;
 const LANE = {
   steps: 'step jump land slam slide',
   guns: 'shot dry magOut magIn rack shell lid equip swing butt unsheathe stab flesh thunder',
+  hits: 'tick killed',
   blasts: 'blast shatter pop roots freeze hollow guns',
   zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp gasp',
   voices: 'giggle hum',
@@ -129,6 +130,33 @@ export function bootSounds() {
       const to = from(x, z, 14);
       for (let i = 0; i < 12; i++) N(Math.random() * 0.45, 0.05, 0.6, 'bandpass', 500 + Math.random() * 1300, 300, 4, to);
       thump(0, 0.4, 0.8, 90, 40, to);
+    }),
+    /* you hit something: a dry tick, sharper on a head */
+    tick: quiet(head => {
+      N(0, 0.028, head ? 0.5 : 0.36, 'bandpass', head ? 3100 : 2300, head ? 2400 : 1500, 2.2);
+      thump(0, 0.03, head ? 0.32 : 0.22, head ? 1500 : 900, head ? 900 : 420);
+    }),
+    /* and it is dead. On the head: a wet crack with a small bright ring over it */
+    killed: quiet(head => {
+      if (!head) {
+        N(0.015, 0.05, 0.42, 'bandpass', 1500, 700, 1.6);
+        thump(0.015, 0.07, 0.4, 420, 150);
+        return;
+      }
+      N(0, 0.045, 1.1, 'highpass', 2600, 1700, 0.8);
+      N(0.012, 0.13, 0.95, 'lowpass', 1500, 260, 1.4);
+      thump(0, 0.1, 0.75, 260, 62);
+      thump(0.01, 0.24, 0.17, 2140, 2090);
+      thump(0.01, 0.16, 0.1, 3210, 3160);
+    }),
+    /* the Storm coil winds up: k from 0 to 1 */
+    wind: quiet(k => {
+      N(0, 0.16, 0.16 + k * 0.3, 'bandpass', 500 + k * 2600, 700 + k * 3400, 5);
+      thump(0, 0.2, 0.12 + k * 0.16, 90 + k * 210, 110 + k * 260);
+    }),
+    full: quiet(() => {
+      N(0, 0.3, 0.6, 'bandpass', 4200, 5200, 6);
+      thump(0, 0.5, 0.3, 392, 396);
     }),
     /* cast iron on a skull */
     bonk: quiet(() => {

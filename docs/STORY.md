@@ -6,7 +6,7 @@ The base, agreed with the owner on December 30. More maps come after the town, s
 2. **The war woods.** The road they walk. The Gatekeeper kept it shut, until something turned him.
 3. **The front.** C Company dug up an old gate. Nine men went down, ten knocked to be let out.
 4. **Funland.** The tenth is Mister Grin. Every dead soldier gets a ticket "home" from him, and his show keeps the gate open.
-5. **Perdition, the buried town.** Under the big top, stairs lead to a mine station. Its line runs to the first town he ever took. A round door with four marks shuts it off.
+5. **Hollow Creek, the buried town.** Under the big top, stairs lead to a mine station. Its line runs to the first town he ever took. A round door with four marks shuts it off.
 
 **The voice:** Corporal Amos Reed, last of C Company. He dug the hole under no man's land and lived in it. The numbers for the big gun are his.
 

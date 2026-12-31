@@ -3,6 +3,25 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.44',
+    'The Darker Sky',
+    'December 31, 2026',
+    [
+      'The game is called The Darker Sky now, everywhere it says its name',
+      'Attachments, on the page Your guns: red dot sight, ring sight, long magazine, taped magazines, angled grip and padded stock. Each gun earns its own with kills, from 30 to 180. One sight, one magazine and one grip at a time',
+      'I looks at your gun: you turn it to both sides. Shooting, aiming, running or reloading ends it',
+      'Ten new camos that move or glow: lava, oil, a hive, an arcade, runes, a heartbeat and more. One of them builds the gun out of toy bricks. What you have not earned has a lock on it',
+      'New hit markers with their own sounds: a tick for a hit, a crack for a headshot, red for a kill. Their volume has a slider',
+      'Storm coil: hold to charge for three seconds, let go to shoot. The lightning jumps further and to more of them',
+      'Bleeding out costs you your perks now, unless the host picked that you keep them. You leave a drop where you fell that only you can take. It gives back your guns and equipment, and half of your perks. It waits two minutes after you are up again',
+      'Nutcase no longer comes out of the box. Build him, and refill him at his bench for 3,000 points',
+      'Your street: the machine in the backyard needs power before it works',
+      'A timer: U, or Settings, Screen. The whole run, the step you are on, and how far you are off your best. Best runs show the time, and a click on it opens every step. Games with the mod menu get no time',
+      'Rooms no longer look like one single board: painted wall boards, parquet, linoleum, and five kinds of wood for the furniture',
+      'New crates, refrigerators, bathtubs, toilets, iron beds, bunks, lockers, desks, tents, mailboxes, lawn chairs, campfires and generator. Paint and steel show some wear',
+    ],
+  ],
+  [
     '0.43',
     'Breakfast is served',
     'December 31, 2026',

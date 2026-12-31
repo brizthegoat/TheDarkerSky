@@ -9,7 +9,7 @@ import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
 import { feel, feelTick, push } from '../player/feel.js';
 import { boardsTick } from '../world/entries.js';
-import { drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
+import { drawCharge, drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
@@ -53,6 +53,7 @@ import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
+import { lookAt, lookTick } from '../player/inspect.js';
 import { inFist } from '../player/bladework.js';
 import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
@@ -76,10 +77,11 @@ import { draw } from './post.js';
 import { cam, moon, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
+import { drawTimer } from '../ui/stopwatch.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
 import { camoTick } from './camo.js';
-import { camoOf } from '../player/feats.js';
+import { camoOf, fitOf } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
@@ -160,7 +162,7 @@ export function render(dt) {
   if (third && !p.dead) stepBack(p, dt);
   for (const k in MODELS) MODELS[k].visible = false;
   const gun = MODELS[gunS.id],
-    sight = gun.userData.sight;
+    sight = gun.userData.sight + (gun.userData.sightUp || 0);
   /* a pistol leaves the other hand free: it draws a knife, stabs and puts it away */
   const quick = gun.userData.small && !mv.blade && mv.melee > 0 && !fx.reload;
   gun.visible = !third && !p.dead && !mv.blade;
@@ -197,6 +199,8 @@ export function render(dt) {
       (-0.5 + up * 0.35 + way * cut * 0.9) * (tool === 'pan' ? 0.55 : 1),
     );
   }
+  lookTick(dt);
+  if (fist.visible && !quick) lookAt(fist);
   const hip = 1 - mv.ads,
     run = mv.sprint && !fx.recoil ? 1 : 0;
   mv.run = (mv.run || 0) + (run - (mv.run || 0)) * Math.min(1, dt * 10);
@@ -247,6 +251,7 @@ export function render(dt) {
   gun.position.x += Math.sin(mv.bob + 0.4) * 0.035 * mv.run;
   gun.position.y += Math.sin(mv.bob * 2 + 0.9) * 0.016 * mv.run;
   gun.rotation.y += Math.sin(mv.bob + 0.2) * 0.07 * mv.run;
+  lookAt(gun);
   gun.visible = gun.visible && !use_ && !(upT > 0) && !p.sh && !(mv.digT > 0);
   shieldView(dt);
   {
@@ -262,6 +267,7 @@ export function render(dt) {
   gunLight.intensity = fx.since < 0.06 && gunS.id !== 'ray' ? 2.4 : 0.1;
   gunLight.distance = fx.since < 0.06 ? 9 : 2;
   drawCrosshair();
+  drawCharge();
   mv.throwT = Math.max(0, (mv.throwT || 0) - dt);
   if (mv.throwT > 0) {
     const q = Math.sin(clamp(mv.throwT / 0.55, 0, 1) * Math.PI);
@@ -288,6 +294,7 @@ export function render(dt) {
   hudTick(dt);
   workshopTick(dt);
   boardWatch();
+  drawTimer(dt);
   deepDraw(dt);
   soulDraw(dt);
   findDraw(dt);
@@ -399,6 +406,7 @@ export function render(dt) {
       q.gun = inHand();
       q.gunUp = gunS.up;
       q.camo = camoOf(gunS.id);
+      q.fit = fitOf(gunS.id);
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);

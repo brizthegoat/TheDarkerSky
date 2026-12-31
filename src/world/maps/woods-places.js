@@ -1,4 +1,6 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
+import { olivePaint } from '../paint.js';
+import { WALLBOARDS } from '../../render/woods.js';
 import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
@@ -157,14 +159,37 @@ export function buildWoodsPlaces() {
   }
   {
     const [x, z] = GEN;
-    soft(2.2, 1.2, 1.2, M.green, x, 0.8, z, null, 0.06);
-    box(2.4, 0.18, 1.4, M.black, x, 0.14, z);
-    cyl(0.42, 0.42, 0.4, M.black, x - 1.2, 0.85, z, null, 16).rotation.z = Math.PI / 2;
-    cyl(0.07, 0.07, 1.3, M.rust, x + 0.6, 2, z);
-    box(0.6, 0.5, 0.05, M.metal, x + 0.3, 1.0, z + 0.61);
+    /* a diesel set on skids: hood with slots, radiator at one end, a panel with dials and a chimney */
+    const paint = olivePaint();
+    for (const s of [-1, 1]) box(2.7, 0.16, 0.14, M.black, x, 0.1, z + s * 0.5);
+    for (const a of [-1, 0, 1]) box(0.12, 0.12, 1.1, M.black, x + a, 0.24, z);
+    box(2.3, 0.1, 1.1, M.rust, x, 0.33, z);
+    soft(1.35, 0.92, 0.96, paint, x - 0.32, 0.84, z, null, 0.09);
+    for (const s of [-1, 1]) {
+      box(1.16, 0.6, 0.02, M.black, x - 0.32, 0.8, z + s * 0.478);
+      for (let i = 0; i < 9; i++) box(1.12, 0.035, 0.05, paint, x - 0.32, 0.54 + i * 0.064, z + s * 0.49).rotation.x = s * 0.6;
+      for (const a of [-0.9, 0.26]) box(0.05, 0.12, 0.03, M.chrome, x + a, 1.18, z + s * 0.485);
+    }
+    box(0.18, 1.02, 1.04, paint, x - 1.1, 0.88, z);
+    box(0.02, 0.84, 0.86, M.black, x - 1.2, 0.88, z);
+    for (let i = 0; i < 12; i++) box(0.03, 0.84, 0.014, M.metal, x - 1.21, 0.88, z - 0.4 + i * 0.073);
+    cyl(0.05, 0.05, 0.08, M.chrome, x - 1.1, 1.42, z, null, 12);
+    cyl(0.34, 0.34, 0.62, M.black, x + 0.68, 0.76, z, null, 26).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 5; i++) cyl(0.36, 0.36, 0.03, M.metal, x + 0.45 + i * 0.11, 0.76, z, null, 26).rotation.z = Math.PI / 2;
+    cyl(0.06, 0.06, 0.5, M.rust, x - 0.5, 1.5, z - 0.2, null, 14);
+    cyl(0.11, 0.11, 0.42, M.rust, x - 0.5, 1.8, z - 0.2, null, 16);
+    cyl(0.045, 0.045, 0.5, M.rust, x - 0.5, 2.2, z - 0.2, null, 12);
+    box(0.62, 0.62, 0.16, paint, x + 0.55, 1.28, z + 0.5);
+    box(0.54, 0.54, 0.02, M.black, x + 0.55, 1.28, z + 0.585);
+    for (const a of [-0.13, 0.13]) {
+      cyl(0.09, 0.09, 0.02, M.chrome, x + 0.55 + a, 1.42, z + 0.595, null, 20).rotation.x = Math.PI / 2;
+      cyl(0.078, 0.078, 0.02, M.paper, x + 0.55 + a, 1.42, z + 0.6, null, 20).rotation.x = Math.PI / 2;
+      box(0.006, 0.06, 0.004, M.red, x + 0.55 + a, 1.44, z + 0.612).rotation.z = a * 4;
+    }
     for (let i = 0; i < 3; i++)
-      cyl(0.05, 0.05, 0.03, [M.redlit, M.lamp, M.black][i], x + 0.1 + i * 0.18, 1.1, z + 0.64, null, 10).rotation.x = Math.PI / 2;
-    box(0.06, 0.3, 0.06, M.red, x + 0.85, 1.1, z + 0.68);
+      cyl(0.03, 0.03, 0.03, [M.redlit, M.lamp, M.black][i], x + 0.4 + i * 0.1, 1.2, z + 0.6, null, 12).rotation.x = Math.PI / 2;
+    rod(x + 0.76, 1.1, z + 0.6, x + 0.76, 1.24, z + 0.68, 0.014, M.chrome);
+    orb(0.03, M.red, x + 0.76, 1.25, z + 0.685);
     collider(2.6, 0, 1.5, 1.3, x, z);
     oilDrum(x + 1.9, z - 0.2);
     for (let i = 0; i < 3; i++) rod(x - 0.6, 0.6, z - 0.6, -41.5 + i * 9, 0.05, -31.6, 0.02, M.black);
@@ -419,7 +444,8 @@ export function buildWoodsPlaces() {
       ['w', -0.6],
     ],
     m: M.dark,
-    inn: M.wood,
+    inn: WALLBOARDS[1],
+    fl: M.floor,
     dm: M.green,
     rise: 2.4,
   });
@@ -660,7 +686,7 @@ export function buildWoodsPlaces() {
     lantern(74.6, 1.6, -40, 1, 10);
     cyl(0.05, 0.05, 1.6, M.dark, 74.6, 0.8, -40);
   }
-  shack(87, -21.8, 5.4, 4.6, { doors: [['w', 0, 1.4]], wins: [['n', 0.6]], m: M.rust, inn: M.wood, dm: M.metal, rise: 1.1 });
+  shack(87, -21.8, 5.4, 4.6, { doors: [['w', 0, 1.4]], wins: [['n', 0.6]], m: M.rust, inn: WALLBOARDS[3], dm: M.metal, rise: 1.1 });
   {
     const x = 87,
       z = -21.8;

@@ -1,4 +1,5 @@
 /* Map 2: shacks and log piles, shared with Funland */
+import { FLOORS, WALLBOARDS } from '../../render/woods.js';
 import { rock } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M } from '../../render/materials.js';
@@ -14,7 +15,9 @@ export const wz = r => WZ + r * 4 + 2;
 /* a building of planks or concrete with a doorway and boarded windows. o: {doors:[side,c], wins:[side,c]} sides n s e w */
 export function shack(x, z, w, d, o) {
   const m = o.m || M.dark,
-    i = o.inn || M.wood,
+    /* walls and floor of a room are never the same boards */
+    n = Math.abs(Math.round(x * 3 + z)),
+    i = o.inn || WALLBOARDS[n % WALLBOARDS.length],
     get = (s, base) => [
       ...(o.doors || []).filter(q => q[0] === s).map(q => ({ c: base + q[1], w: q[2] || 1.4, y1: q[5] || 2.3, frame: M.wood })),
       ...(o.wins || [])
@@ -74,7 +77,7 @@ export function shack(x, z, w, d, o) {
       orb(0.04, M.chrome, -q * (lw - 0.12), 1.05, -0.07, l);
     }
   }
-  floor(w, d, o.fl || M.wood, x, z, 0.02, 2.2);
+  floor(w, d, o.fl || (n % 3 ? M.wood : FLOORS[3]), x, z, 0.02, 2.2);
   if (o.flat) {
     box(w + 0.8, 0.4, d + 0.8, m, x, HH + 0.2, z);
     for (let a = -w / 2; a < w / 2; a += 0.66)

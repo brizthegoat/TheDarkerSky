@@ -89,7 +89,10 @@ export function deepPrompt(p) {
     return deep.p
       ? 'The engine is running'
       : fusesGot() < 3
-        ? clue('An engine the size of a house. Three sockets, ' + (fusesGot() ? 'and you can fill ' + fusesGot() : 'all empty'), 'The engine needs three fuses. You have ' + fusesGot())
+        ? clue(
+            'An engine the size of a house. Three sockets, ' + (fusesGot() ? 'and you can fill ' + fusesGot() : 'all empty'),
+            'The engine needs three fuses. You have ' + fusesGot(),
+          )
         : u + 'put the fuses in and start the engine';
   if (vaultNear(p))
     return deep.p
@@ -132,7 +135,8 @@ export function useDeep(pi) {
     setToSpawn(toSpawn + 10);
     for (const q of P) if (q.on) gain(q, 2000);
     tellAll(
-      'The engine turns over. Light runs through the halls' + clue('', ', and the vault in the armory unlocks. There is a pressure valve in it'),
+      'The engine turns over. Light runs through the halls' +
+        clue('', ', and the vault in the armory unlocks. There is a pressure valve in it'),
     );
     return;
   }

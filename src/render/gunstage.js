@@ -1,6 +1,7 @@
 /* A gun on a slow turntable, drawn onto a canvas in the menu. It borrows the game's renderer for one small picture at a time */
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
+import { dressFit } from '../player/fittings.js';
 import { dressGun } from '../player/gunskin.js';
 import { renderer } from './renderer.js';
 
@@ -28,14 +29,15 @@ function build(w, h) {
     stage.add(l);
   }
 }
-function put(id, up, camo) {
-  const k = [id, up, camo].join();
+function put(id, up, camo, bits) {
+  const k = [id, up, camo, bits].join();
   if (k === shown) return;
   shown = k;
   table.clear();
   const g = cloneGun(MODELS[id]);
   for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
-  dressGun(g, up, camo, MODELS[id]);
+  dressFit(g, id, bits);
+  dressGun(g, up, camo, MODELS[id], bits);
   g.visible = true;
   g.position.set(0, 0, 0);
   g.rotation.set(0, 0, 0);
@@ -49,11 +51,11 @@ function put(id, up, camo) {
   table.scale.setScalar(1 / Math.max(s.z, s.y * 2.1));
 }
 /* turn: around itself, 0 shows its left side. tilt: seen from above or below */
-export function drawGun(canvas, id, up, camo, turn, tilt) {
+export function drawGun(canvas, id, up, camo, turn, tilt, bits = 0) {
   const w = canvas.width,
     h = canvas.height;
   if (!stage) build(w, h);
-  put(id, up, camo);
+  put(id, up, camo, bits);
   table.rotation.set(0, turn, 0);
   view.position.set(-Math.cos(tilt) * 2.75, Math.sin(tilt) * 2.75, 0);
   view.lookAt(0, 0, 0);

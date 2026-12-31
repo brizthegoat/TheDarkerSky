@@ -62,7 +62,10 @@ export const LEVELS_ = [
 ];
 /* and what the workshop changes about some of them, apart from the numbers. n: the level, 1 to 3 */
 const TRICKS = {
-  pistol: { says: 'It fires three at once now', set: (q, n) => ({ burst: 3, gap: 0.05, rate: 0.3 - n * 0.02, mag: 18 + n * 6, res: 126 + n * 42 }) },
+  pistol: {
+    says: 'It fires three at once now',
+    set: (q, n) => ({ burst: 3, gap: 0.05, rate: 0.3 - n * 0.02, mag: 18 + n * 6, res: 126 + n * 42 }),
+  },
   revolver: { says: 'Hold the trigger and it fans the hammer', set: (q, n) => ({ auto: true, rate: q.rate * (0.9 - n * 0.1) }) },
   hornet: { says: 'It reaches further', set: (q, n) => ({ fall: [q.fall[0] + n * 5, q.fall[1] + n * 7, 0.6] }) },
   smg: { says: 'It fires faster', set: (q, n) => ({ rate: q.rate * (0.96 - n * 0.06) }) },
@@ -78,13 +81,20 @@ const TRICKS = {
   cattleman: { says: 'The lever works much faster', set: (q, n) => ({ rate: q.rate * (0.9 - n * 0.12) }) },
   ballista: { says: 'The bolt works faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.12) }) },
   longfellow: { says: 'The bolt works faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.1) }) },
-  shotgun: { says: 'The shot stays tight, so it reaches further', set: (q, n) => ({ spread: q.spread * (0.85 - n * 0.13), range: q.range + n * 6 }) },
+  shotgun: {
+    says: 'The shot stays tight, so it reaches further',
+    set: (q, n) => ({ spread: q.spread * (0.85 - n * 0.13), range: q.range + n * 6 }),
+  },
   double: { says: 'More shot, in a wider cloud', set: (q, n) => ({ pellets: q.pellets + n * 4, spread: q.spread * (1.1 + n * 0.12) }) },
   stub: { says: 'More barrels than anybody needs', set: (q, n) => ({ mag: 2 + n, res: 56 + n * 28 }) },
   sweeper: { says: 'It sweeps faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.1) }) },
   slugger: { says: 'The slug bursts where it hits', set: (q, n) => ({ splash: 1.1 + n * 0.3 }) },
   lmg: { says: 'It weighs next to nothing', set: (q, n) => ({ move: q.move + n * 0.06, ads: q.ads + n * 1.5 }) },
   buzzcut: { says: 'The bullets stay together', set: (q, n) => ({ spread: q.spread * (0.85 - n * 0.13) }) },
+  coil: {
+    says: 'It charges faster, and jumps further',
+    set: (q, n) => ({ hold: q.hold - n * 0.35, jump: [q.jump[0] + n, q.jump[1] + n * 0.8, q.jump[2]] }),
+  },
   hunter: { says: 'It fires faster', set: (q, n) => ({ rate: q.rate * (0.95 - n * 0.09) }) },
 };
 const made = LEVELS_.map((l, n) =>

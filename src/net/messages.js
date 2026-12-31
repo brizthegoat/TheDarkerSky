@@ -89,7 +89,7 @@ import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
 import { pied } from '../quests/pies.js';
 import { useDeep, warp } from '../quests/station9.js';
-import { flyBlade, sparkRing } from '../render/effects.js';
+import { arcTo, flyBlade, sparkRing } from '../render/effects.js';
 import { elBurst, fireball } from '../render/explosions.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { enterArea, slip } from '../world/arrive.js';
@@ -126,6 +126,7 @@ export function hostMessage(d, pi = 1) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.camo = camoAt(d.c);
+      p.fit = d.f & 63;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
       heard(track[pi], sentAt(d.n, pi), d.x, d.y, d.z, d.yaw);
@@ -344,7 +345,7 @@ export function guestMessage(d) {
     const p = P[i];
     if (!p) return;
     if (i === me) {
-      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, fit, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);
@@ -357,7 +358,11 @@ export function guestMessage(d) {
       if (n >= 0) e.boards = n;
     });
   if (Array.isArray(d.dr))
-    setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4], y: q[5] || 0 })));
+    setDrops(
+      d.dr
+        .filter(q => POWERS[q[1]])
+        .map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4], y: q[5] || 0, who: q[6] >= 0 ? q[6] : undefined })),
+    );
   if (Array.isArray(d.pw)) Object.keys(pw).forEach((k, i) => (pw[k] = +d.pw[i] || 0));
   const seen = new Set();
   for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {
@@ -388,7 +393,7 @@ export function guestMessage(d) {
 }
 function heardBolt(d) {
   const v = [d.a, d.b].map(q => (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite) ? new THREE.Vector3(...q) : null));
-  if (v[0] && v[1]) d.k === 'saw' ? flyBlade(...v) : bigBolt(...v);
+  if (v[0] && v[1]) d.k === 'saw' ? flyBlade(...v) : d.k === 'arc' ? arcTo(...v) : bigBolt(...v);
 }
 function shotFx(i, id) {
   const p = P[i];

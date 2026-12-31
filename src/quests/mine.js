@@ -55,7 +55,7 @@ export const MINEWAY = {
       if (!f.d) return;
       f.go = 1;
       both('scrap', p.x, p.z);
-      return tellAll('The cart rolls a yard, and stops. The line to Perdition is not open yet. That is the next map');
+      return tellAll('The cart rolls a yard, and stops. The line to Hollow Creek is not open yet. That is the next map');
     }
     if (f.d || marksFound() < 4) return;
     f.d = 1;

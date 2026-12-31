@@ -33,7 +33,10 @@ const blobs = (g, colors, n, r) => {
         y = R() * S,
         q = r * (0.5 + R()),
         turn = R() * TAU,
-        pts = [...Array(9)].map((_, k) => [Math.cos((k / 9) * TAU) * q * (0.5 + R() * 0.8) * 1.5, Math.sin((k / 9) * TAU) * q * (0.5 + R() * 0.7)]);
+        pts = [...Array(9)].map((_, k) => [
+          Math.cos((k / 9) * TAU) * q * (0.5 + R() * 0.8) * 1.5,
+          Math.sin((k / 9) * TAU) * q * (0.5 + R() * 0.7),
+        ]);
       around(g, x, y, q * 2.2, h => {
         h.rotate(turn);
         h.fillStyle = c;
@@ -369,14 +372,18 @@ const DRAW = {
         g.fillRect(x * 4, y * 4, 4, 4);
       }
   },
-  ember: [g => (flood(g, '#17110e'), grime(g, 'rgba(70,34,18,.6)')), g => (cracks(g, 11, ['#7a1c02', '#ff5a10', '#ffd060'], 11), dots(g, 30, 3, () => '#ff7a20'))],
-  storm: [
-    g => (flood(g, '#10151d'), grime(g, 'rgba(40,64,92,.6)')),
-    g => cracks(g, 9, ['#0d3a78', '#3f9cff', '#e8f6ff'], 9, 9, 19),
+  ember: [
+    g => (flood(g, '#17110e'), grime(g, 'rgba(70,34,18,.6)')),
+    g => (cracks(g, 11, ['#7a1c02', '#ff5a10', '#ffd060'], 11), dots(g, 30, 3, () => '#ff7a20')),
   ],
+  storm: [g => (flood(g, '#10151d'), grime(g, 'rgba(40,64,92,.6)')), g => cracks(g, 9, ['#0d3a78', '#3f9cff', '#e8f6ff'], 9, 9, 19)],
   stars: [
     g => (flood(g, '#0b0a1c'), grime(g, 'rgba(82,42,120,.7)', 14), grime(g, 'rgba(28,72,130,.7)', 14)),
-    g => (grime(g, 'rgba(70,30,110,.45)', 10), grime(g, 'rgba(20,60,120,.45)', 10), dots(g, 130, 1.7, i => ['#ffffff', '#a8c8ff', '#ffe2b0'][i % 3])),
+    g => (
+      grime(g, 'rgba(70,30,110,.45)', 10),
+      grime(g, 'rgba(20,60,120,.45)', 10),
+      dots(g, 130, 1.7, i => ['#ffffff', '#a8c8ff', '#ffe2b0'][i % 3])
+    ),
   ],
   plague: [
     g => (flood(g, '#1c2412'), grime(g, 'rgba(86,110,30,.6)')),
@@ -397,6 +404,116 @@ const DRAW = {
           h.fillText(['I', 'X', 'II', 'V', 'IX', 'III', 'X', 'VI', 'X'][i], 0, 10);
         });
     },
+  ],
+  brick: g => {
+    const c = ['#c23326', '#e0ad20', '#3f7fd0', '#56913c', '#e8e4d8', '#30363c'];
+    for (let y = 0; y < 4; y++)
+      for (let x = -1; x < 3; x++) {
+        const X = x * 128 + (y % 2) * 64,
+          Y = y * 64;
+        g.fillStyle = c[Math.abs(x * 3 + y * 5 + 7) % 6];
+        g.fillRect(X + 1, Y + 1, 126, 62);
+        for (const i of [32, 96])
+          for (const [k, r] of [
+            ['rgba(0,0,0,.28)', 20],
+            ['rgba(255,255,255,.22)', 17],
+          ]) {
+            g.fillStyle = k;
+            g.beginPath();
+            g.arc(X + i, Y + 33, r, 0, TAU);
+            g.fill();
+          }
+      }
+  },
+  lava: [
+    g => (flood(g, '#1a0f0b'), grime(g, 'rgba(60,30,20,.7)'), blobs(g, ['#0d0807'], 10, 20)),
+    g => (grime(g, 'rgba(255,70,10,.75)', 16), cracks(g, 16, ['#a02402', '#ff6a14', '#ffe08a'], 16, 8, 22)),
+  ],
+  oil: g => (flood(g, '#15161b'), grime(g, 'rgba(60,64,80,.5)')),
+  hive: [
+    g => {
+      flood(g, '#3a2207');
+      grime(g, 'rgba(150,90,14,.5)');
+    },
+    g => {
+      const r = S / 8 / 1.5;
+      for (let x = 0; x < 8; x++)
+        for (let y = 0; y < 5; y++) {
+          const h = S / 5,
+            cx = (x + 0.5) * r * 1.5,
+            cy = (y + (x % 2) / 2 + 0.25) * h,
+            f = 90 + R() * 130;
+          around(g, cx, cy, r + 4, k => {
+            k.fillStyle = 'rgb(' + (f + 30) + ',' + ((f * 0.62) | 0) + ',10)';
+            k.strokeStyle = '#ffcf5a';
+            k.lineWidth = 2.4;
+            k.beginPath();
+            for (let i = 0; i < 6; i++) k.lineTo(Math.cos((i / 6) * TAU) * r * 0.84, Math.sin((i / 6) * TAU) * h * 0.47);
+            k.closePath();
+            k.fill();
+            k.stroke();
+          });
+        }
+    },
+  ],
+  arcade: [
+    g => (flood(g, '#0c0a1e'), grime(g, 'rgba(60,20,110,.6)')),
+    g => {
+      for (let i = 0; i < 8; i++) {
+        g.fillStyle = i % 2 ? '#ff2ec4' : '#22d8ff';
+        g.fillRect(i * 32, 0, 2.5, S);
+        g.fillRect(0, i * 32, S, 2.5);
+      }
+      const inv = ['0010100', '0111110', '1101011', '1111111', '1011101', '0100010'];
+      for (let n = 0; n < 6; n++) {
+        const c = ['#7dff5a', '#ffe14a', '#ff5a8a'][n % 3];
+        around(g, ((n * 96) % S) + 24, ((n * 64) % S) + 24, 24, k => {
+          k.fillStyle = c;
+          inv.forEach((l, y) => [...l].forEach((q, x) => q === '1' && k.fillRect(x * 4 - 14, y * 4 - 12, 4, 4)));
+        });
+      }
+    },
+  ],
+  ghost: [
+    g => (flood(g, '#5a666c'), grime(g, 'rgba(190,214,222,.45)')),
+    g => (grime(g, 'rgba(150,210,230,.6)', 18), cracks(g, 5, ['rgba(220,245,255,.6)'], 3, 9, 20)),
+  ],
+  runes: [
+    g => (flood(g, '#101a14'), grime(g, 'rgba(40,70,52,.7)')),
+    g => {
+      const l = ['\u16A0', '\u16B1', '\u16C7', '\u16DF', '\u16A8', '\u16BE', '\u16D2', '\u16C9'];
+      g.font = '700 27px serif';
+      g.textAlign = 'center';
+      for (let x = 0; x < 8; x++)
+        for (let y = 0; y < 8; y++) {
+          const k = R();
+          g.fillStyle = k > 0.8 ? '#e4ffe8' : 'rgba(80,255,150,' + (0.12 + k * 0.7) + ')';
+          g.fillText(l[(R() * 8) | 0], x * 32 + 16, y * 32 + 25);
+        }
+    },
+  ],
+  snowfall: [g => (flood(g, '#17324e'), grime(g, 'rgba(70,120,160,.6)')), g => dots(g, 90, 3.1, i => ['#ffffff', '#cfe8ff'][i % 2])],
+  candle: [
+    g => (flood(g, '#d8c9a0'), grime(g, 'rgba(255,240,200,.7)'), grime(g, 'rgba(140,90,40,.35)', 12)),
+    g => {
+      for (let i = 0; i < 12; i++)
+        around(g, R() * S, R() * S, 40, k => {
+          for (const [r, c] of [
+            [38, 'rgba(255,110,20,.28)'],
+            [20, 'rgba(255,170,50,.6)'],
+            [8, '#fff0b8'],
+          ]) {
+            k.fillStyle = c;
+            k.beginPath();
+            k.ellipse(0, 0, r * 0.5, r, 0, 0, TAU);
+            k.fill();
+          }
+        });
+    },
+  ],
+  pulse: [
+    g => (flood(g, '#3a0a0c'), grime(g, 'rgba(120,20,24,.7)'), grime(g, 'rgba(20,2,4,.6)', 14)),
+    g => cracks(g, 15, ['#5a0408', '#d01820', '#ff8a7a'], 9, 9, 20),
   ],
 };
 const pics = new Map();
@@ -433,7 +550,17 @@ export function swatch(n) {
 
 /* ---------- on the gun ---------- */
 const clock = { value: 0 },
-  shine = { gold: [1, 0.24, 1.3], chrome: [1, 0.12, 1.7], copper: [0.95, 0.34, 1.1], carbon: [0.45, 0.35, 0.8], frost: [0.3, 0.3, 0.8], void: [0.7, 0.35, 0.8] };
+  shine = {
+    gold: [1, 0.24, 1.3],
+    chrome: [1, 0.12, 1.7],
+    copper: [0.95, 0.34, 1.1],
+    carbon: [0.45, 0.35, 0.8],
+    frost: [0.3, 0.3, 0.8],
+    void: [0.7, 0.35, 0.8],
+    oil: [0.9, 0.16, 1.4],
+    snowfall: [0.2, 0.12, 1],
+    arcade: [0.3, 0.25, 0.8],
+  };
 export const camoTick = t => (clock.value = t);
 const made = new Map();
 /* like: the plain material it covers. fire: the picture an upgraded gun has burning in it, or nothing */
@@ -452,6 +579,7 @@ export function camoPaint(n, like, fire) {
       camoB: { value: light || fire || color },
       camoGlow: { value: light ? q.glow * 1.5 : fire ? 1.6 : 0 },
       camoT: clock,
+      camoMove: { value: q.moves || 0 },
     });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCamo;varying vec3 vCamoN;')
@@ -461,9 +589,11 @@ export function camoPaint(n, like, fire) {
         '#include <common>',
         `#include <common>
         varying vec3 vCamo;varying vec3 vCamoN;
-        uniform sampler2D camoA;uniform sampler2D camoB;uniform float camoGlow;uniform float camoT;
+        uniform sampler2D camoA;uniform sampler2D camoB;uniform float camoGlow;uniform float camoT;uniform float camoMove;
+        vec3 camoSlide=vec3(0.);
         vec3 camoLay(sampler2D t,vec3 w){
           vec3 p=vCamo*3.4;
+          p+=camoSlide;
           return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz+.37).rgb*w.y+texture2D(t,p.xy+.71).rgb*w.z;}
         vec3 camoW(){vec3 w=pow(abs(normalize(vCamoN))+.001,vec3(5.));return w/(w.x+w.y+w.z);}`,
       )
@@ -471,7 +601,26 @@ export function camoPaint(n, like, fire) {
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=camoLay(camoA,camoW())*(.62+.6*diffuseColor.g);')
       .replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\nif(camoGlow>0.)totalEmissiveRadiance+=camoLay(camoB,camoW())*camoGlow*(.8+.3*sin(camoT*2.+vCamo.z*9.));',
+        `#include <emissivemap_fragment>
+        if(camoGlow>0.){
+          vec3 q=vCamo;float t=camoT,k=.8+.3*sin(t*2.+q.z*9.);
+          /* lava creeps and boils, runes and snow come down, a wave runs through the hive, a bright line through the arcade,
+             the ghost breathes, candles flicker, and a heart beats twice and rests */
+          if(camoMove==1.){camoSlide=vec3(sin(q.z*14.+t*.5)*.05,cos(q.z*11.-t*.4)*.05,t*.045);k=.75+.45*sin(t*1.3+q.z*13.+sin(q.y*30.+t)*1.5);}
+          else if(camoMove==3.)k=.18+1.7*pow(.5+.5*sin(q.z*11.-t*3.4+q.y*8.),5.);
+          else if(camoMove==4.)k=.5+2.4*smoothstep(.07,0.,abs(fract(q.z*.8+t*.32)-.5)*1.25)+.12*sin(t*24.);
+          else if(camoMove==5.)k=.25+1.1*pow(.5+.5*sin(t*1.1+q.z*2.),2.);
+          else if(camoMove==6.){camoSlide=vec3(0.,floor(t*5.)*.0245,0.);k=.35+1.2*pow(.5+.5*sin(q.y*26.+t*3.+floor(q.z*27.)*2.4),3.);}
+          else if(camoMove==7.){camoSlide=vec3(sin(t*.7+q.y*9.)*.03,t*.16,0.);k=1.1;}
+          else if(camoMove==8.)k=.8+.28*sin(t*11.+q.z*4.)*sin(t*7.3+q.y*5.)+.14*sin(t*23.);
+          else if(camoMove==9.){float b=fract(t*.95-q.z*.12);k=.22+1.5*exp(-pow((b-.12)*17.,2.))+1.05*exp(-pow((b-.32)*15.,2.));}
+          totalEmissiveRadiance+=camoLay(camoB,camoW())*camoGlow*k;
+          if(camoMove==5.){float f=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=vec3(.5,.85,1.)*f*f*.7;}
+        }
+        /* oil on water: the color turns with the way you look at it */
+        if(camoMove==2.){float f=dot(normalize(vViewPosition),normal);
+          vec3 h=.5+.5*cos(6.2832*(f*1.6+vCamo.z*1.3+sin(vCamo.y*21.+camoT*.35)*.12+vec3(0.,.33,.67)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,h,.72);totalEmissiveRadiance+=h*h*.09;}`,
       );
   };
   /* one program for all of them */

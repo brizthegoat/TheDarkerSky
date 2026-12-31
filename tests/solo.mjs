@@ -407,7 +407,7 @@ t.ok(
 );
 const powers = await R(() => {
   const o = {};
-  for (const k in POWERS) {
+  for (const k in FALLS) {
     place();
     flow([P[0]]);
     dropLeft = 9;
@@ -453,6 +453,33 @@ const dodge = await R(async () => {
   p.x = RIG.x;
   p.z = RIG.z + 0.5;
   useRig(0);
+  /* built, and dead: the lever from the house, the box across the street, and the switch */
+  o.noPower = !rigDone && extra.f.amp.m === 1;
+  const [lx, lz] = LEVERS[extra.f.amp.s];
+  buildGrid();
+  flow([{ x: 0, z: 7 }]);
+  o.levers = LEVERS.every(
+    q =>
+      pathAt(q[0], q[1]) >= 0 ||
+      [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(d => pathAt(q[0] + d[0], q[1] + d[1]) >= 0),
+  );
+  p.x = lx;
+  p.z = lz;
+  useFind(0);
+  o.lever = extra.f.amp.l === 1;
+  p.x = BOXED[0];
+  p.z = BOXED[2] + 0.7;
+  o.reachBox = pathAt(p.x, p.z + 0.4) >= 0;
+  useFind(0);
+  o.onBox = extra.f.amp.l === 2 && !rigDone;
+  useFind(0);
+  p.x = RIG.x;
+  p.z = RIG.z + 0.5;
   o.built = rigDone;
   p.x = TRUCK.x;
   p.z = TRUCK.z;
@@ -847,7 +874,11 @@ const cooking = await R(() => {
   extra.h = 0;
   return o;
 });
-t.ok('frying pan and trench shovel: found, taken out in turn, one hits hard, one hits wide', Object.values(cooking).every(Boolean), cooking);
+t.ok(
+  'frying pan and trench shovel: found, taken out in turn, one hits hard, one hits wide',
+  Object.values(cooking).every(Boolean),
+  cooking,
+);
 
 /* 0.19 */
 const look = await R(() => {
@@ -1236,7 +1267,17 @@ const teeth = await R(() => {
     Object.assign(o_, { x: z.x + 1.5, z: z.z, y: 0, rise: 0, hp: 200, full: 200 });
     lamp();
     for (let i = 0; i < 20; i++) (thrownTick(0.05), wonderTick(0.05));
-    o.lampSays = [rings, kept, lampNothing, z.hp < 1e4, !Z.has(9007), shots >= 10 && shots <= 22, secs > 7 && secs < 20, shots, +secs.toFixed(1)];
+    o.lampSays = [
+      rings,
+      kept,
+      lampNothing,
+      z.hp < 1e4,
+      !Z.has(9007),
+      shots >= 10 && shots <= 22,
+      secs > 7 && secs < 20,
+      shots,
+      +secs.toFixed(1),
+    ];
     o.lamp = o.lampSays.every(Boolean);
     quest.boss = 2;
     quest.ar = 0;
@@ -2008,6 +2049,123 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.44: attachments, charging, inspecting, what you leave behind, the stopwatch */
+const next = await R(() => {
+  const o = {},
+    p = P[0],
+    b = feats();
+  extra.h = 0;
+  over = false;
+  setArea(0);
+  p.dead = p.down = false;
+  p.god = true;
+  /* attachments: earned with kills on that gun, one per slot, and they change its numbers */
+  slots = [ammo('smg')];
+  equip(0);
+  const plain = GUNS.smg.mag;
+  b.g.smg = [0, 0];
+  boltOn('smg', 0, 1);
+  o.fitLocked = fitOf('smg') === 0;
+  b.g.smg = [200, 0];
+  boltOn('smg', 0, 1);
+  boltOn('smg', 1, 1);
+  boltOn('smg', 2, 1);
+  o.oneSight = fitOf('smg') === 6;
+  o.longer = W().mag === Math.round(plain * 1.5);
+  boltOn('smg', 1, 0);
+  boltOn('smg', 2, 0);
+  o.off = W().mag === plain;
+  /* the coil: no shot before it is let go, and a full charge */
+  slots = [ammo('coil')];
+  equip(0);
+  mv.swapT = 0;
+  mv.sprint = false;
+  const had = gunS.mag;
+  keys.fire = true;
+  for (let i = 0; i < 40; i++) update(0.05);
+  o.charging = gunS.mag === had && fx.charge > 0.4 && fx.charge < 1;
+  for (let i = 0; i < 40; i++) update(0.05);
+  o.full = gunS.mag === had && fx.charge === 1;
+  keys.fire = false;
+  update(0.05);
+  o.letGo = gunS.mag === had - 1 && fx.charge < 1;
+  keys.fire = true;
+  for (let i = 0; i < 10; i++) update(0.05);
+  keys.fire = false;
+  update(0.05);
+  o.tooSoon = gunS.mag === had - 1;
+  /* looking at the gun */
+  slots = [ammo('smg')];
+  equip(0);
+  mv.swapT = 0;
+  mv.ads = 0;
+  for (let i = 0; i < 30; i++) update(0.05);
+  inspect();
+  o.looks = fx.look > 0;
+  /* bleeding out: guns and half of the perks lie there, for you alone */
+  drops.length = 0;
+  P[1].on = true;
+  P[1].dead = P[1].down = false;
+  Object.assign(P[1], { x: 40, z: 10, hp: 100, god: true });
+  slots = [ammo('smg'), ammo('rifle')];
+  equip(0);
+  p.perks = 0;
+  p.order = [];
+  for (const k of [0, 1, 2]) ((p.perks |= 1 << k), p.order.push(k));
+  p.x = 3;
+  p.z = -20;
+  p.y = 0;
+  beforeDown(p);
+  lost(p);
+  o.perksGone = p.perks === 0;
+  p.dead = true;
+  gravesTick(0.05);
+  const d = drops.find(q => q.t === 'mine');
+  o.lies = !!d && d.who === 0;
+  p.dead = false;
+  p.safe = 0;
+  slots = [ammo('pistol')];
+  equip(0);
+  p.x = 30;
+  gravesTick(0.05);
+  o.waits = drops.some(q => q.t === 'mine');
+  p.x = 3;
+  gravesTick(0.05);
+  o.back = !drops.some(q => q.t === 'mine') && slots.map(q => q.id).join() === 'smg,rifle' && p.order.join() === '0,1';
+  P[1].on = false;
+  /* Nutcase is not in the box */
+  roll.gun = null;
+  roll.fly = 0;
+  p.x = BOX.x;
+  p.z = BOX.z;
+  o.noBox = true;
+  for (let i = 0; i < 400; i++) {
+    p.points = 9999;
+    roll.uses = 0;
+    const got = buyBox(0, []);
+    if (!got || got === 'monkey') o.noBox = false;
+  }
+  /* the stopwatch counts, splits, and stays out of games with the mod menu */
+  running = true;
+  extra.f.clock = { t: 0, s: [] };
+  round = 5;
+  skipped = 0;
+  for (let i = 0; i < 40; i++) findTick(0.05);
+  o.clock = Math.abs(extra.f.clock.t - 2) < 0.2;
+  o.splits = JSON.stringify(splits([60, 0, 200, -1, 90])) === '[[0,60,60],[4,90,30],[2,200,110]]';
+  o.text = clockText(3725) === '1:02:05' && clockText(65.4, true) === '1:05.4';
+  saveRun();
+  const mine = () => runs.find(q => q.id === runId);
+  o.saved = mine().c >= 1 && Array.isArray(mine().s);
+  extra.h = 1;
+  saveRun();
+  o.notModded = mine().c === undefined;
+  extra.h = 0;
+  drops.length = 0;
+  return o;
+});
+t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Object.values(next).every(Boolean), next);
+
 t.ok(
   'saved settings keep their names',
   await R(() => {

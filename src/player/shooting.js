@@ -17,7 +17,7 @@ import { launch } from './throwables.js';
 import { FLIGHT } from './wonders.js';
 import { shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
-import { blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
+import { arcTo, blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
 import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
@@ -180,6 +180,21 @@ export function shoot() {
     if (g_.splash) impact = ray.at(hits.length ? hits[0].d : wall, new THREE.Vector3());
   }
   if (g_.bolt) for (const [z, t] of total) if (z.kind >= BRUTE) t.dmg *= 2.6;
+  if (g_.jump) {
+    /* and on to whoever stands near them */
+    const [many, far, part] = g_.jump;
+    for (const [z, t] of [...total]) {
+      const next = [...Z.values()]
+        .filter(o => !total.has(o) && !(o.gone > 0) && Math.hypot(o.x - z.x, o.z - z.z) < far && Math.abs(o.y - z.y) < 3)
+        .sort((a, b) => Math.hypot(a.x - z.x, a.z - z.z) - Math.hypot(b.x - z.x, b.z - z.z))
+        .slice(0, many);
+      for (const o of next) {
+        total.set(o, { dmg: t.dmg * part, head: false });
+        for (let i = 0; i < 2; i++) arcTo(v1.set(z.x, z.y + 1.2, z.z).clone(), v2.set(o.x, o.y + 1.1, o.z).clone());
+        send({ t: 'bolt', k: 'arc', a: [r2(z.x), r2(z.y + 1.2), r2(z.z)], b: [r2(o.x), r2(o.y + 1.1), r2(o.z)] });
+      }
+    }
+  }
   if (impact) {
     for (const z of Z.values())
       if (Math.hypot(z.x - impact.x, z.z - impact.z) < g_.splash && Math.abs(z.y + 1 - impact.y) < g_.splash && !total.has(z))

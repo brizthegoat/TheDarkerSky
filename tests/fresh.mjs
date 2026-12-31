@@ -323,7 +323,7 @@ const egg = await R(() => {
       fun.t.fill(0);
       extra.j[0].p = 0;
       Object.assign(extra.f.lock, { s: 0 });
-      extra.f.gun.s = extra.f.valve.d = extra.f.tree.d = extra.f.mine.d = extra.f.pit.o = 0;
+      extra.f.gun.s = extra.f.valve.d = extra.f.tree.d = extra.f.mine.d = extra.f.pit.o = extra.f.amp.m = extra.f.amp.l = 0;
       extra.f.mark.g.fill(0);
       DOORS.forEach(q => q.way && (q.open = false));
       openMods();
@@ -335,10 +335,10 @@ const egg = await R(() => {
     ok = b => b.textContent.startsWith('\u2713');
   for (const d of [0, 1])
     main.forEach((b, i) => {
-      if (d && i < 4) return;
+      if (d && i < 5) return;
       clean(d);
       b.click();
-      const not = main.filter((q, k) => ok(q) !== (k <= i && !(d && k > 0 && k < 4)) && !(k > i && ok(q) && k === 11)).map(q => q.textContent);
+      const not = main.filter((q, k) => ok(q) !== (k <= i && !(d && k > 0 && k < 5)) && !(k > i && ok(q) && k === 12)).map(q => q.textContent);
       if (not.length) bad.push([d, b.textContent, not]);
       if (side.some(ok) && !side.every(q => !ok(q))) bad.push([b.textContent, 'did a side job too']);
     });

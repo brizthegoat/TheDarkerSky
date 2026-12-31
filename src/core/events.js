@@ -5,6 +5,7 @@ const EVENTS = {
   'area:slip': [] /* (dx, dz) everybody walked through a passage: things in it move over by this much */,
   'area:change': [] /* () the live map was switched, before anyone is placed in it */,
   'hit:landed': [] /* (head) your shot or knife hit a zombie */,
+  'hit:killed': [] /* (head) and that one is dead */,
   'bodies:ready': [] /* () every body, cloth and face has been painted */,
   'gun:fired': [] /* () you pulled the trigger and it went off */,
   'feat:earned': [] /* ({name, say, camo, gun}) an achievement, or with a gun: a camo for that gun */,

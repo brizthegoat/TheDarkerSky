@@ -219,17 +219,24 @@ export function questPrompt(p) {
                 .join(', '),
           )
         : u + clue('put the pieces together', 'build the Lamplighter');
-  if ((i = lanNear(p)) >= 0 && !quest.built) return clue('Cold and rusted shut', 'Cold and rusted shut. The Lamplighter would know what to do. Build it first');
-  if (i >= 0) return quest.lan[i] > 0 ? clue('It burns blue', 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left') : u + 'light the lantern';
-  if (ropeNear(p)) return quest.lit ? u + 'pull the rope' : clue('The rope does not give', 'The rope does not give. Light the four lanterns first');
+  if ((i = lanNear(p)) >= 0 && !quest.built)
+    return clue('Cold and rusted shut', 'Cold and rusted shut. The Lamplighter would know what to do. Build it first');
+  if (i >= 0)
+    return quest.lan[i] > 0 ? clue('It burns blue', 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left') : u + 'light the lantern';
+  if (ropeNear(p))
+    return quest.lit ? u + 'pull the rope' : clue('The rope does not give', 'The rope does not give. Light the four lanterns first');
   if (genNear(p))
     return quest.lit && quest.bell && !lockDone()
-      ? clue('Something is missing from its side. A square hole, freshly oiled', 'The generator wants its crank. It lies in the cabin with the green lamp')
+      ? clue(
+          'Something is missing from its side. A square hole, freshly oiled',
+          'The generator wants its crank. It lies in the cabin with the green lamp',
+        )
       : quest.lit && quest.bell
         ? u + clue('start the generator', quest.power ? 'call him out again' : 'light up the lumber yard')
         : clue(
             'Dead cold',
-            'The generator is dead cold. ' + (quest.lit ? 'Something in the chapel has to wake first' : 'Four lanterns and a bell have to wake first'),
+            'The generator is dead cold. ' +
+              (quest.lit ? 'Something in the chapel has to wake first' : 'Four lanterns and a bell have to wake first'),
           );
   if ((i = stoneNear(p)) >= 0) return u + 'take the ' + KEYSTONES[i];
   if (hearthNear(p)) return u + clue('look behind the fireplace', 'search behind the fireplace');
@@ -239,7 +246,10 @@ export function questPrompt(p) {
       : quest.placed
         ? u + 'wake the gate again'
         : stonesHeld() === 3 && !ironDone()
-          ? clue('Three hollows in the arch. One of your stones is still shut tight', 'The Stone of Iron is still shut. The big gun at the gun battery would crack it')
+          ? clue(
+              'Three hollows in the arch. One of your stones is still shut tight',
+              'The Stone of Iron is still shut. The big gun at the gun battery would crack it',
+            )
           : stonesHeld() === 3
             ? quest.clear
               ? u + 'set the three stones'
@@ -260,7 +270,10 @@ export function useQuest(pi) {
       'You got the ' +
         WPARTS[wq.i].name +
         clue('', '. ') +
-        clue('', wLeft() ? wLeft() + ' more for the bench in the lumber yard office' : 'Take it all to the bench in the lumber yard office'),
+        clue(
+          '',
+          wLeft() ? wLeft() + ' more for the bench in the lumber yard office' : 'Take it all to the bench in the lumber yard office',
+        ),
     );
     return;
   }
@@ -293,7 +306,9 @@ export function useQuest(pi) {
     quest.bell = 1;
     both('bell', p.x, p.z);
     setToSpawn(toSpawn + 8);
-    tellAll('The bell rolls over the woods. The dead heard it too' + (quest.lit ? clue('', '. A green lamp lights up over a cabin door') : ''));
+    tellAll(
+      'The bell rolls over the woods. The dead heard it too' + (quest.lit ? clue('', '. A green lamp lights up over a cabin door') : ''),
+    );
     return;
   }
   if (genNear(p)) {
@@ -360,7 +375,8 @@ function keeperDead(z) {
   quest.hp = 0;
   quest.st[0] = 1;
   tellAll(
-    'The Gatekeeper falls, and the black roots in the north wither' + clue('', '. There is an iron gate behind them. Take the stone he guarded'),
+    'The Gatekeeper falls, and the black roots in the north wither' +
+      clue('', '. There is an iron gate behind them. Take the stone he guarded'),
   );
   both('stone', GRAVE[0], GRAVE[1]);
   openDoor(DOORS.findIndex(d => d.quest));

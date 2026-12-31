@@ -2,15 +2,36 @@
    killed what (told below), the rest is read off the game a few times a second. Nothing counts in a game where somebody used
    the mod menu, and what was already done when you came in is not yours */
 import { emit, on } from '../core/events.js';
-import { area, builds, deep, diff, draft, extra, fun, gunS, isHost, me, my, quest, ride, rigDone, roll, round, running, skipped } from '../core/state.js';
+import {
+  area,
+  builds,
+  deep,
+  diff,
+  draft,
+  extra,
+  fun,
+  gunS,
+  isHost,
+  me,
+  my,
+  quest,
+  ride,
+  rigDone,
+  roll,
+  round,
+  running,
+  skipped,
+} from '../core/state.js';
 import { CAMOS, camoAt, needs } from '../data/camos.js';
+import { FITTINGS, bit, swapIn } from '../data/fittings.js';
 import { REAL } from '../data/feats.js';
 import { GUNS } from '../data/guns.js';
 import { BRUTE } from '../data/zombies.js';
 import { sendTo } from '../net/send.js';
+import { takes } from './fittings.js';
 
-/* s: the numbers the achievements look at. g: kills and headshots by gun. got: achievements, and when. w: camo by gun */
-const book = { s: {}, g: {}, got: {}, w: {} };
+/* s: the numbers the achievements look at. g: kills and headshots by gun. got: achievements, and when. w: camo by gun, f: what is bolted on, as bits */
+const book = { s: {}, g: {}, got: {}, w: {}, f: {} };
 let changed = false;
 export const tryOut = { on: false };
 export const feats = () => book;
@@ -38,6 +59,19 @@ export const camoOf = id => {
   const n = camoAt(book.w[id]);
   return n && camoShare(id, n) >= 1 ? n : 0;
 };
+/* the same for what is bolted on */
+export const fitShare = (id, n) => (tryOut.on ? 1 : Math.min(1, with_(id)[0] / FITTINGS[n].kills));
+export const fitOf = id => {
+  const b = book.f[id] | 0;
+  return b && FITTINGS.reduce((s, q, n) => (b & bit(n) && fitShare(id, n) >= 1 ? s | bit(n) : s), 0);
+};
+export function boltOn(id, n, on) {
+  if (fitShare(id, n) < 1) return;
+  book.f[id] = swapIn(fitOf(id), n, on);
+  changed = true;
+  save();
+  emit('camo:changed');
+}
 export function wearCamo(ids, n) {
   for (const id of ids) if (camoShare(id, n) >= 1) book.w[id] = n;
   changed = true;
@@ -67,7 +101,9 @@ export function told(pi, info) {
 let recent = [],
   sick = [];
 export function counted(d) {
-  if (!d || !fair()) return;
+  if (!d) return;
+  emit('hit:killed', !!d.h);
+  if (!fair()) return;
   const now = performance.now(),
     gun = GUNS[d.g] ? d.g : '';
   bump('kills');
@@ -88,9 +124,15 @@ export function counted(d) {
     best('plague', sick.length);
   }
   if (!gun) return;
-  const was = CAMOS.map((q, n) => q.feat || camoShare(gun, n) >= 1),
+  const before_ = with_(gun)[0],
+    was = CAMOS.map((q, n) => q.feat || camoShare(gun, n) >= 1),
     [a, b] = with_(gun);
   book.g[gun] = [a + 1, b + (d.h ? 1 : 0)];
+  if (!tryOut.on)
+    FITTINGS.forEach((q, n) => {
+      if (before_ < q.kills && a + 1 >= q.kills && takes(gun, n))
+        emit('feat:earned', { name: q.name, say: GUNS[gun].name, camo: 0, gun, fit: n });
+    });
   if (!a) best('guns', Object.keys(book.g).length);
   CAMOS.forEach((q, n) => {
     if (was[n] || camoShare(gun, n) < 1) return;
@@ -179,6 +221,7 @@ export function bootFeats() {
     for (const q in d.s) if (Number.isFinite(d.s[q])) book.s[q] = d.s[q];
     for (const id in d.g) if (GUNS[id] && Array.isArray(d.g[id])) book.g[id] = [num(d.g[id][0]), num(d.g[id][1])];
     for (const q of REAL) if (d.got && Number.isFinite(d.got[q.id])) book.got[q.id] = d.got[q.id];
+    for (const id in d.f) if (GUNS[id]) book.f[id] = d.f[id] & (bit(FITTINGS.length) - 1);
     for (const id in d.w) if (GUNS[id]) book.w[id] = camoAt(d.w[id]);
   } catch (e) {}
   on('gun:fired', () => shots++);

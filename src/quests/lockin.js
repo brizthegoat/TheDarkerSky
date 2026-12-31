@@ -33,7 +33,10 @@ export const LOCKIN = {
   prompt: () =>
     up().every(inside)
       ? pressTo() + clue('take the crank', 'take the crank. The door will shut behind you: board up the windows first')
-      : clue('A crank, freshly oiled. Better not touch it without the others', 'The crank for the generator. Everybody has to be in here before you take it'),
+      : clue(
+          'A crank, freshly oiled. Better not touch it without the others',
+          'The crank for the generator. Everybody has to be in here before you take it',
+        ),
   use() {
     const f = now();
     if (!up().every(inside)) return;
@@ -41,7 +44,12 @@ export const LOCKIN = {
     f.t = LOCKTIME;
     both('clang', ...CABIN.door);
     setToSpawn(Math.max(toSpawn, 6) + 8);
-    tellAll(clue('The door slams, and the light goes out of the sky', 'The door slams, and the light goes out of the sky. Hold the cabin until morning'));
+    tellAll(
+      clue(
+        'The door slams, and the light goes out of the sky',
+        'The door slams, and the light goes out of the sky. Hold the cabin until morning',
+      ),
+    );
   },
   goal: () =>
     area !== 2 || !ready() || now().s === 2 || quest.boss

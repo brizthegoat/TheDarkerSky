@@ -1,5 +1,6 @@
 /* The army post box on every map: put points away, take them out again, and swap a gun with the locker.
    What is in it belongs to you and stays in this browser from game to game */
+import { olivePaint } from '../world/paint.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
@@ -11,7 +12,8 @@ import { gunAt } from '../data/upgrades.js';
 import { send } from '../net/send.js';
 import { W, equip } from '../player/inventory.js';
 import { M, tint } from '../render/materials.js';
-import { bake, box, cyl, orb, soft } from '../world/kit.js';
+import { bake, box, cyl, soft } from '../world/kit.js';
+import { steelLockers } from '../world/maps/front-war.js';
 import { sign, std0 } from '../world/props.js';
 
 const vault = { points: 0, gun: null };
@@ -139,12 +141,11 @@ export function bootBank() {
     sign(['PAY OUT'], 0.6, 0.15, '#2a3222', '#d8cfae', 0, 1.92, 0.05, 0, g);
     sign(['ARMY SAVINGS'], 1.7, 0.24, '#1c2118', '#e6c98a', -0.48, 2.2, -0.1, 0, g);
     /* the gun locker beside it, one door a hand open */
-    soft(0.85, 2, 0.5, tint(M.black, 0xc0c8d0), 0.95, 1.02, -0.02, g, 0.03);
-    box(0.39, 1.8, 0.03, tint(M.black, 0xe8f0f8), 0.75, 1.02, 0.25, g);
-    const d = box(0.39, 1.8, 0.03, tint(M.black, 0xe8f0f8), 1.24, 1.02, 0.33, g);
-    d.rotation.y = -0.5;
-    for (const y of [1.55, 1.62, 1.69]) box(0.22, 0.02, 0.01, M.black, 0.75, y, 0.27, g);
-    orb(0.025, M.chrome, 0.88, 1.05, 0.28, g);
+    const l = new THREE.Group();
+    l.position.set(0.98, 0, 0.02);
+    l.scale.set(0.86, 1.05, 1.1);
+    g.add(l);
+    steelLockers(l, 2, olivePaint());
     sign(['LOCKER'], 0.5, 0.14, '#2a2d32', '#d8cfae', 0.95, 2.1, 0.2, 0, g);
     g.traverse(o => {
       if (o.isMesh) o.castShadow = o.receiveShadow = true;

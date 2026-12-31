@@ -30,7 +30,8 @@ export function melee() {
     const dx = z.x - p.x,
       dz = z.z - p.z,
       d = Math.hypot(dx, dz);
-    if (d < (blade ? q.reach : 2.2) && Math.abs(z.y - p.y) < 1.4 && (dx * fx_ + dz * fz) / (d || 1) > (blade ? q.arc : 0.55)) reached.push([d, z]);
+    if (d < (blade ? q.reach : 2.2) && Math.abs(z.y - p.y) < 1.4 && (dx * fx_ + dz * fz) / (d || 1) > (blade ? q.arc : 0.55))
+      reached.push([d, z]);
   }
   reached.sort((a, b) => a[0] - b[0]).splice(blade ? q.many : 1);
   if (!reached.length) return;
@@ -58,7 +59,8 @@ export function knifeTick(dt, up) {
   held = on ? held + dt : 0;
   const mine = owned(my());
   /* something new: that is what comes out next */
-  if (mine.length > had) mv.tool = mine.find(k => k === 'pan' ? my().pan && !knifeTick.pan : k === 'spade' && !knifeTick.spade) || mv.tool;
+  if (mine.length > had)
+    mv.tool = mine.find(k => (k === 'pan' ? my().pan && !knifeTick.pan : k === 'spade' && !knifeTick.spade)) || mv.tool;
   knifeTick.pan = !!my().pan;
   knifeTick.spade = !!my().spade;
   had = mine.length;

@@ -174,7 +174,8 @@ export const block = (x0, x1, z0, z1, among = building.walls) =>
 const byDoor = (x, z, r) => DOORS.some(d => AREAS[d.area] === building && Math.hypot(d.x - x, d.z - z) < r + Math.max(d.w, d.d) / 2);
 /* the foot of a staircase or a ladder, and the way to it */
 const byStairs = (x, z) => (building.storeys || []).some(s => Math.hypot(s.foot[0] - x, s.foot[1] - z) < (s.ladder ? 1.25 : 1.1));
-export const inUse = (x, z, r) => byDoor(x, z, 0.9) || byStairs(x, z) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
+export const inUse = (x, z, r) =>
+  byDoor(x, z, 0.9) || byStairs(x, z) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
 const byWindow = (x, z, r) => (building.entries || []).some(e => Math.hypot(e.x + e.nx * 0.7 - x, e.z + e.nz * 0.7 - z) < r);
 /* a free place against one of the walls of a room [x0, x1, z0, z1], w wide and d deep. Leaves a way to walk in front of it */
 export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {

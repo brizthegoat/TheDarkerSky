@@ -21,6 +21,7 @@ const PIECES = [
   ['msg', 'Messages', 'Round 5'],
   ['boss', 'Boss bar', ''],
   ['fps', 'Frame counter', ''],
+  ['timer', 'Timer', ''],
 ];
 const HOME = [0, 0, 1, 1];
 /* ready made layouts. A piece that is not named stays where it was made */

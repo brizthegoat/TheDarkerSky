@@ -1,7 +1,7 @@
 /* Map 2: the war woods */
 import { settle, skin } from './land.js';
 import { thicken } from './thicker.js';
-import { rock } from '../../render/models.js';
+import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { aside, sr } from '../../core/rng.js';
@@ -439,7 +439,8 @@ export function buildWoods() {
   /* where the truck drops you, and where the teleporter spits you out */
   armyTruck(-9, 39.6, -1);
   {
-    for (let i = 0; i < 9; i++) orb(0.17, M.stone, 4 + Math.cos(i * 0.7) * 0.7, 0.1, 33 + Math.sin(i * 0.7) * 0.7);
+    if (!model('stone_fire_pit', 1.7, 0, 1.7, 4, 0, 33, 0.4))
+      for (let i = 0; i < 9; i++) orb(0.17, M.stone, 4 + Math.cos(i * 0.7) * 0.7, 0.1, 33 + Math.sin(i * 0.7) * 0.7);
     for (let i = 0; i < 4; i++) rod(4 + Math.cos(i * 1.6) * 0.4, 0.05, 33 + Math.sin(i * 1.6) * 0.4, 4, 0.45, 33, 0.06, M.bark);
     fire(4, 0.1, 33, 1.2, 1.8);
     collider(1, 0, 0.4, 1, 4, 33);

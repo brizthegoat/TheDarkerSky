@@ -154,10 +154,27 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] O7 Melee weapons: frying pan and trench shovel (0.43)
 - [ ] O8 Next big thing before the town: polish the four maps we have
 - [ ] O9 For the town (E): strongman you free from jail, hedge maze, mine maze, saloon with a piano that plays, bank you blow open, ghost that steals points
-- [ ] O10 Town name: he wants other suggestions than Perdition
+- [x] O10 Town name: **Hollow Creek** (December 31, 13:13)
 - Difficulty: he has not played enough to say
 
+## P. Asked on December 31, 13:13 (all of it for 0.44)
+- [x] P1 Locked camos show a lock
+- [x] P2 Attachments you unlock: red dot sight, larger magazine, grips for less recoil
+- [x] P3 I: inspect the gun in your hands, tilt it and look at it
+- [x] P4 Nutcase no longer comes from the box, only from building him. Refill at his bench for 3,000 once he is built
+- [x] P5 Hit markers in the style of Black Ops 2, with a headshot sound
+- [x] P6 Storm coil: hold for 3 seconds to charge, let go to shoot, every shot. Same attack, spreads further
+- [x] P7 Bleed out: you leave a drop only you can take. Guns and equipment back, half of the perks
+- [x] P8 Home easter egg: after building, the teleporter needs power. A lever in your house, a circuit box on a house across the street, throw the switch
+- [x] P9 More camos, with small effects and glows, and one that makes the gun look built from toy bricks
+- [x] P10 Floors, walls and tables in one building do not share a texture
+- [x] P11 More model swaps: what looks old and random should match the rest
+- [x] P12 A timer you can switch on and off, time for every step, also on the leaderboard
+- [x] P14 Where the game said Draft Night it says The Darker Sky
+- [x] P13 Pictures of a few other looks for the menu and HUD. Only pictures, no change in the game
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
+- **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)
 - Helper: the carnival strongman, locked up in the town

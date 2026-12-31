@@ -648,6 +648,36 @@ const at_ = await G(() => ({
 }));
 await G(() => useOnce());
 t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)), at_);
+/* the guest bleeds out, comes back with a pistol, and takes what lies there */
+await G(() => {
+  slots = [ammo('smg'), ammo('rifle')];
+  equip(1);
+  my().god = false;
+});
+await until(H, () => P[1].kit && P[1].kit.g && P[1].kit.g.length === 2);
+await H(() => {
+  const p = P[1];
+  p.perks = 0;
+  p.order = [];
+  for (const k of [0, 1, 2, 3]) ((p.perks |= 1 << k), p.order.push(k));
+  beforeDown(p);
+  lost(p);
+  p.dead = true;
+});
+const left = await until(G, () => drops.some(d => d.t === 'mine' && d.who === 1));
+await G(() => {
+  slots = [ammo('pistol')];
+  equip(0);
+});
+await H(() => ((P[1].safe = 0), (P[1].dead = P[1].down = false)));
+const spotted = await H(() => {
+  const d = drops.find(q => q.who === 1);
+  return d ? [d.x, d.z] : null;
+});
+if (spotted) await G(([x, z]) => ((my().x = x + 0.4), (my().z = z)), spotted);
+const got = await until(G, () => slots.map(q => q.id).join() === 'smg,rifle' && !drops.some(d => d.who === 1));
+const half = await H(() => P[1].order.length);
+t.ok('a friend who bled out gets the guns back, and half of the perks', left && got && half === 2, { left, spotted, got, half });
 console.log('  messages seen: ' + [...seen].sort().join(', '));
 t.ok('clean console on both', !h.errors.length && !g.errors.length, [...h.errors, ...g.errors]);
 t.end();

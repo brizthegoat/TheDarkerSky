@@ -36,7 +36,7 @@ export function newId() {
 }
 export const Z = new Map();
 export let slot = 0;
-export const fx = { cool: 0, reload: 0, recoil: 0, since: 9, len: 1, empty: false, n: 1, last: 0 };
+export const fx = { cool: 0, reload: 0, recoil: 0, since: 9, len: 1, empty: false, n: 1, last: 0, charge: 0, look: 0 };
 export let use_ = null;
 export let hadPerks = 0;
 export const my = () => P[me];

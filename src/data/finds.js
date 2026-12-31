@@ -245,3 +245,10 @@ export const MINE = {
   door: [-32, 107],
   cart: [-46.5, 107],
 };
+/* your street: where the lever of the switch may lie in your house (x, z, how high), and the circuit box across the street */
+export const LEVERS = [
+  [-5.5, 13.5],
+  [6.35, 5.6],
+  [-8.6, 4.4],
+];
+export const BOXED = [29.3, 1.42, -40.76];

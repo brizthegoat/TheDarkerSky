@@ -40,12 +40,18 @@ export const BLEEDING = {
     f.c |= 1 << i;
     both('crack', p.x, p.z);
     setToSpawn(toSpawn + 3);
-    if (f.c !== 7) return tellAll(clue('It is drying already', cuts() + ' of 3 trees. ' + (cuts() === 1 ? 'It is drying already, run' : 'One more')));
+    if (f.c !== 7)
+      return tellAll(clue('It is drying already', cuts() + ' of 3 trees. ' + (cuts() === 1 ? 'It is drying already, run' : 'One more')));
     f.d = 1;
     builds[3].g[2] = 1;
     for (const q of P) if (q.on) gain(q, 750);
     both('wisp', p.x, p.z);
-    tellAll(clue('The jar is full, and it is warm', 'The jar is full, and it is warm. With the yew limb and the cable it makes the Thornwood Bow'));
+    tellAll(
+      clue(
+        'The jar is full, and it is warm',
+        'The jar is full, and it is warm. With the yew limb and the cable it makes the Thornwood Bow',
+      ),
+    );
   },
   goal: () => (area === 2 && now().c && !now().d ? 'Cut the other bleeding trees: ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' s' : ''),
   marks: () => (area === 2 && jar() ? TREES.filter((_, i) => !(now().c & (1 << i))).map(q => ['Bleeding tree', ...q, 'J', '#ff9a30']) : []),

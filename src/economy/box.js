@@ -34,7 +34,6 @@ export function buyBox(pi, held) {
     ...Object.keys(GUNS)
       .filter(k => GUNS[k].w)
       .map(k => [k, GUNS[k].w]),
-    ['monkey', 2.4],
   ].filter(([k]) => !held.includes(k));
   let r = Math.random() * pool.reduce((n, q) => n + q[1], 0);
   for (const [k, w] of pool) {

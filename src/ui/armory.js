@@ -5,8 +5,10 @@ import { on } from '../core/events.js';
 import { gunS, running } from '../core/state.js';
 import { CAMOS, needs } from '../data/camos.js';
 import { FEATS, REAL } from '../data/feats.js';
+import { FITTINGS, bit } from '../data/fittings.js';
 import { GUNS } from '../data/guns.js';
-import { camoOf, camoShare, feats, headless, wearCamo, with_ } from '../player/feats.js';
+import { takes } from '../player/fittings.js';
+import { boltOn, camoOf, camoShare, feats, fitOf, fitShare, headless, wearCamo, with_ } from '../player/feats.js';
 import { camoTick, swatch } from '../render/camo.js';
 import { drawGun } from '../render/gunstage.js';
 
@@ -65,6 +67,26 @@ function card() {
     open = camoShare(gun, look) >= 1;
   $('armname').textContent = GUNS[gun].name;
   $('armstats').textContent = many(a) + ' kills' + (headless(gun) ? '' : ', ' + many(b) + ' headshots');
+  const fits = $('armfits');
+  fits.textContent = '';
+  let slot_ = '';
+  FITTINGS.forEach((q, n) => {
+    if (!takes(gun, n)) return;
+    if (q.slot !== slot_) el('h3', (slot_ = q.slot), fits);
+    const k = fitShare(gun, n),
+      on_ = !!(fitOf(gun) & bit(n)),
+      b = el('button', null, fits, k >= 1 ? '' : 'locked');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(on_));
+    el('b', q.name, b);
+    el('span', k >= 1 ? q.say : q.say + '. ' + many(Math.min(a, q.kills)) + ' of ' + q.kills + ' kills', b);
+    if (k < 1) el('u', null, b).style.width = k * 100 + '%';
+    b.onclick = () => {
+      boltOn(gun, n, !on_);
+      card();
+    };
+  });
+  if (!slot_) el('p', 'Nothing fits on this one', fits);
   box.textContent = '';
   let part = '';
   CAMOS.forEach((q, n) => {
@@ -96,7 +118,7 @@ function paint() {
   if ($('armory').hidden || $('armsee').hidden) return stop();
   if (!held) turn += 0.012;
   camoTick(performance.now() / 1000);
-  drawGun($('armview'), gun, up, look, turn, tilt);
+  drawGun($('armview'), gun, up, look, turn, tilt, fitOf(gun));
 }
 const stop = () => (clearInterval(timer), (timer = 0));
 /* ---------- the achievements ---------- */
@@ -162,7 +184,7 @@ function next() {
     t = el('div', null, e);
   if (q.camo > 0) pic.style.backgroundImage = 'url(' + swatch(q.camo) + ')';
   pic.hidden = !(q.camo > 0);
-  el('small', q.gun ? 'Camo unlocked' : 'Achievement', t);
+  el('small', q.fit !== undefined ? 'Attachment unlocked' : q.gun ? 'Camo unlocked' : 'Achievement', t);
   el('b', q.name, t);
   el('span', q.gun ? q.say : q.camo > 0 ? q.say + '. Camo: ' + CAMOS[q.camo].name : q.say, t);
   e.hidden = false;

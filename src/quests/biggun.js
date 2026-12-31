@@ -52,7 +52,9 @@ export const BIGGUN = {
     if (f.s === 1) return pressTo() + 'take the Stone of Iron out of the crater';
     if (by(p, GUN.radio)) return pressTo() + 'listen to the radio';
     if (!f.h && by(p, GUN.shells[f.a]))
-      return stone() ? pressTo() + 'take the shell' : clue('One last shell', 'One shell for the big gun in the west. Nothing to fire it at yet');
+      return stone()
+        ? pressTo() + 'take the shell'
+        : clue('One last shell', 'One shell for the big gun in the west. Nothing to fire it at yet');
     if (i >= 0) return pressTo() + 'turn the ' + ['first', 'second', 'third'][i] + ' wheel. It says ' + f.w[i];
     return !stone()
       ? clue('The breech still moves', 'The breech still moves. It would crack anything open')
@@ -101,7 +103,8 @@ export const BIGGUN = {
       if (!hit) {
         boom(-96 + Math.random() * 8, 0.5, -26);
         return tellAll(
-          'Short. The stone rolls back to your feet without a scratch' + clue('', '. Check the numbers. There is another shell beside the gun'),
+          'Short. The stone rolls back to your feet without a scratch' +
+            clue('', '. Check the numbers. There is another shell beside the gun'),
         );
       }
       f.s = 1;

@@ -36,7 +36,8 @@ export function showCrew() {
   crew = now;
   const box = $('crew');
   box.textContent = '';
-  for (const [p, i] of l) add('small', SOLDIERS[lookOf(i)].title, add('li', (p.name || (i ? 'Friend' : 'Host')) + (i ? '' : ' (host)'), box));
+  for (const [p, i] of l)
+    add('small', SOLDIERS[lookOf(i)].title, add('li', (p.name || (i ? 'Friend' : 'Host')) + (i ? '' : ' (host)'), box));
   for (let i = l.length; i < P.length; i++) add('li', 'Open seat', box).className = 'open';
 }
 const DIFFS = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
