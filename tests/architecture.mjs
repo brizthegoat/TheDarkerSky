@@ -143,6 +143,6 @@ t.ok('53 messages and the snapshot, all in the docs', handled.size === 54 && [..
 t.ok(
   'saved settings keep their names',
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
-    'dn-bank,dn-controls,dn-diff,dn-gfx,dn-mods,dn-name,dn-perkrule,dn-runs,dn-seen',
+    'dn-bank,dn-controls,dn-diff,dn-gfx,dn-mods,dn-more,dn-name,dn-perkrule,dn-runs,dn-seen',
 );
 t.end();

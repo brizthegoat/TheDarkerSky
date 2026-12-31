@@ -115,7 +115,7 @@ In `src/core/state.js`:
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
@@ -136,7 +136,7 @@ In `src/core/state.js`:
 | `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
-| `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js` |
+| `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js` |
 | `tunnelOpen` | `setTunnelOpen` | `net/messages.js`, `world/travel.js` |
 | `upT` | `setUpT` | `economy/workshop.js` |
 | `builds` | `setBuilds` | `net/messages.js`, `quests/builds.js` |

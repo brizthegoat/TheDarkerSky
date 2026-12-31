@@ -2,8 +2,27 @@
 import { MODIFIERS } from '../data/extras.js';
 import { $, el } from '../core/dom.js';
 import { TAU } from '../core/math.js';
-import { P, area, diff, draft, keys, me, my, padHold, parts, paused, quest, rigDone, round, running, extra } from '../core/state.js';
+import {
+  P,
+  area,
+  builds,
+  diff,
+  draft,
+  fun,
+  keys,
+  me,
+  my,
+  padHold,
+  parts,
+  paused,
+  quest,
+  rigDone,
+  round,
+  running,
+  extra,
+} from '../core/state.js';
 import { TITLES } from '../data/places.js';
+import { BUILDS } from '../quests/builds.js';
 import { PARTS } from '../quests/draft.js';
 import { goalText } from '../quests/guide.js';
 import { KEYSTONES, WPARTS } from '../quests/mainquest.js';
@@ -88,6 +107,12 @@ function partIcon(k) {
       g.ellipse(36, 18 + i * 12, 20, 7, -0.2, 0, TAU);
       g.stroke();
     }
+  } else if (k === 11) {
+    R(8, 22, 56, 28, '#e0b040');
+    O(8, 36, 6, '#15120e');
+    O(64, 36, 6, '#15120e');
+    R(22, 30, 28, 4, '#7a4a10');
+    R(22, 38, 20, 4, '#7a4a10');
   } else {
     g.fillStyle = ['#7fa3b0', '#a07f6a', '#d08a4a'][k - 5];
     g.beginPath();
@@ -159,22 +184,19 @@ export function boardTick() {
     m.alt = '';
     el('span', name + (ok ? '' : ' (missing)'), d);
   };
-  if (draft === 2 && !rigDone)
-    PARTS.forEach((q, i) =>
-      add(
-        i,
-        q.name,
-        parts.some(w => w.i === i && w.got),
-      ),
-    );
-  if (area === 2 || quest.built || quest.w.some(q => q.got))
-    WPARTS.forEach((q, i) =>
-      add(
-        8 + i,
-        q.name,
-        quest.w.some(w => w.i === i && w.got),
-      ),
-    );
-  KEYSTONES.forEach((n, i) => add(5 + i, n, quest.st[i] === 2));
+  /* only what belongs to the map you are on */
+  const have = (list, i) => list.some(w => w.i === i && w.got);
+  if (area === 0 && draft === 2 && !rigDone) PARTS.forEach((q, i) => add(i, q.name, have(parts, i)));
+  if (area === 2) WPARTS.forEach((q, i) => add(8 + i, q.name, have(quest.w, i)));
+  if (area === 1) KEYSTONES.forEach((n, i) => add(5 + i, n, quest.st[i] === 2));
+  if (area === 3) add(11, fun.t.filter(Boolean).length + ' of 7 tickets', fun.t.every(Boolean));
+  if (builds)
+    BUILDS.forEach((b, i) => {
+      if (b.area !== area || builds[i].d) return;
+      const got = builds[i].g.filter(q => q === 1).length;
+      const d = el('div', null, row, got ? 'part' : 'part no');
+      el('b', got + '/' + b.parts.length, d);
+      el('span', b.name, d);
+    });
 }
 export const boardTickS = { t: 0 };

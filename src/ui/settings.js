@@ -24,43 +24,93 @@ function drawSettings() {
         add('span', 'Left stick', list);
         continue;
       }
-      const waiting = binding && binding.act === act && binding.kind === kind;
-      const btn = add(
-        'button',
-        waiting
-          ? kind === 'key'
-            ? 'Press a key...'
-            : 'Press a button...'
-          : kind === 'key'
-            ? keyName(cfg.key[act])
-            : padName(cfg.pad[act]),
-        list,
-      );
-      btn.type = 'button';
-      btn.onclick = () => {
-        setBinding({ act, kind });
-        $('note').textContent = 'Esc cancels.';
-        drawSettings();
-        if (kind === 'pad') waitPad(binding);
-      };
+      const cell = add('div', '', list),
+        all = [cfg[kind][act], ...(cfg.more[kind][act] || [])],
+        ask = slot => {
+          setBinding({ act, kind, slot });
+          $('note').textContent = 'Esc cancels.';
+          drawSettings();
+          if (kind === 'pad') waitPad(binding);
+        },
+        waits = slot => binding && binding.act === act && binding.kind === kind && binding.slot === slot;
+      cell.className = 'binding';
+      all.forEach((v, i) => {
+        const btn = add(
+          'button',
+          waits(i) ? (kind === 'key' ? 'Press a key...' : 'Press a button...') : (kind === 'key' ? keyName : padName)(v),
+          cell,
+        );
+        btn.type = 'button';
+        btn.onclick = () => ask(i);
+        btn.oncontextmenu = e => {
+          e.preventDefault();
+          unbind(kind, act, i);
+        };
+      });
+      if (all.length < 4) {
+        const plus = add('button', waits(all.length) ? (kind === 'key' ? 'Press a key...' : 'Press a button...') : '+', cell);
+        plus.type = 'button';
+        plus.className = 'plus';
+        plus.title = 'Add another for: ' + label;
+        plus.onclick = () => ask(all.length);
+      }
     }
   }
   $('mouse').value = cfg.mouse;
   $('stick').value = cfg.stick;
   $('invert').checked = cfg.invert;
+  $('fov').value = cfg.fov;
+  $('shaking').value = cfg.shake;
+  $('compasson').checked = cfg.compass;
+  $('counton').checked = cfg.count;
   for (const k of LOUD) $(k).value = cfg[k];
+  drawCross();
 }
-function assign(kind, act, value) {
-  const old = cfg[kind][act];
+const none = kind => (kind === 'key' ? '' : -1);
+function unbind(kind, act, i) {
+  const more = cfg.more[kind][act] || [];
+  if (i) more.splice(i - 1, 1);
+  else cfg[kind][act] = more.length ? more.shift() : none(kind);
+  cfg.more[kind][act] = more;
+  setBinding(null);
+  saveCfg();
+  drawSettings();
+}
+function assign(kind, act, value, slot) {
+  /* one key does one thing. Using and reloading may share a button */
   for (const [other] of ACTIONS) {
-    const sharing = kind === 'pad' && [act, other].sort().join() === 'reload,use';
-    if (other !== act && cfg[kind][other] === value && !sharing) cfg[kind][other] = old;
+    if (other === act || (kind === 'pad' && [act, other].sort().join() === 'reload,use')) continue;
+    if (cfg.more[kind][other]) cfg.more[kind][other] = cfg.more[kind][other].filter(v => v !== value);
+    if (cfg[kind][other] === value) cfg[kind][other] = slot ? none(kind) : cfg[kind][act];
   }
-  cfg[kind][act] = value;
+  const more = (cfg.more[kind][act] || []).filter(v => v !== value);
+  if (slot) {
+    if (cfg[kind][act] !== value) more[Math.min(slot - 1, more.length)] = value;
+  } else cfg[kind][act] = value;
+  cfg.more[kind][act] = more;
   setBinding(null);
   saveCfg();
   drawSettings();
   $('note').textContent = String(value).startsWith('Control') ? 'Careful: Ctrl plus W closes the browser tab.' : 'Saved.';
+}
+/* the crosshair, in the game and in the picture on the settings page */
+export function drawCross() {
+  const x = cfg.cross;
+  for (const e of [$('cross'), $('crosstry')])
+    for (const [k, v] of [
+      ['--cc', x.color],
+      ['--cl', x.size + 'px'],
+      ['--ct', x.thick + 'px'],
+    ])
+      e.style.setProperty(k, v);
+  $('crosstry').className = x.shape + (x.dot ? ' dot' : '');
+  $('crosstry').style.setProperty('--gap', x.gap + 4 + 'px');
+  $('xshape').value = x.shape;
+  $('xcolor').value = x.color;
+  $('xsize').value = x.size;
+  $('xthick').value = x.thick;
+  $('xgap').value = x.gap;
+  $('xdot').checked = x.dot;
 }
 function waitPad(job) {
   const held = new Set();
@@ -72,7 +122,7 @@ function waitPad(job) {
       const i = gp.buttons.findIndex((x, i) => x.pressed && !held.has(i));
       if (first) gp.buttons.forEach((x, i) => x.pressed && held.add(i));
       else {
-        if (i >= 0) return assign('pad', job.act, i);
+        if (i >= 0) return assign('pad', job.act, i, job.slot);
         held.forEach(i => {
           if (!gp.buttons[i].pressed) held.delete(i);
         });
@@ -88,7 +138,7 @@ export function capture(e, code) {
     setBinding(null);
     $('note').textContent = '';
     drawSettings();
-  } else if (binding.kind === 'key') assign('key', binding.act, code);
+  } else if (binding.kind === 'key') assign('key', binding.act, code, binding.slot);
   else return;
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -150,9 +200,41 @@ export function bootSettings() {
   );
   $('gear').onclick = () => showSettings(true);
   $('done').onclick = () => showSettings(false);
+  for (const b of $('settabs').children)
+    b.onclick = () => {
+      for (const q of $('settabs').children) q.className = q === b ? 'on' : '';
+      for (const q of $('settings').querySelectorAll('section')) q.hidden = q.dataset.tab !== b.dataset.tab;
+    };
+  const live = (id, f) =>
+    ($(id).oninput = e => {
+      f(e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value);
+      saveCfg();
+    });
+  live('fov', v => (cfg.fov = v));
+  live('shaking', v => (cfg.shake = v));
+  live('compasson', v => (cfg.compass = v));
+  live('counton', v => (cfg.count = v));
+  for (const [id, k] of [
+    ['xshape', 'shape'],
+    ['xcolor', 'color'],
+    ['xsize', 'size'],
+    ['xthick', 'thick'],
+    ['xgap', 'gap'],
+    ['xdot', 'dot'],
+  ])
+    live(id, v => {
+      cfg.cross[k] = v;
+      drawCross();
+    });
+  $('xreset').onclick = () => {
+    cfg.cross = defaults().cross;
+    saveCfg();
+    drawCross();
+  };
   $('defaults').onclick = () => {
-    /* the volume is not a control */
-    setCfg(Object.assign(defaults(), Object.fromEntries(LOUD.map(k => [k, cfg[k]]))));
+    /* only the controls go back, not the volume or the crosshair */
+    const d = defaults();
+    setCfg(Object.assign({}, cfg, { key: d.key, pad: d.pad, more: d.more, mouse: d.mouse, stick: d.stick, invert: d.invert }));
     setBinding(null);
     saveCfg();
     drawSettings();

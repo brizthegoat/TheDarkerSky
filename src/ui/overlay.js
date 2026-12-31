@@ -2,7 +2,25 @@
 import { cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { on } from '../core/events.js';
-import { area, draft, flashT, fun, fx, isHost, mapOpen, mv, paused, quest, running, shade, trip, tripVia, use_ } from '../core/state.js';
+import {
+  area,
+  draft,
+  flashT,
+  fun,
+  fx,
+  gunS,
+  isHost,
+  mapOpen,
+  mv,
+  paused,
+  quest,
+  running,
+  shade,
+  trip,
+  tripVia,
+  use_,
+} from '../core/state.js';
+import { MODELS } from '../player/gunmodels.js';
 import { W } from '../player/inventory.js';
 import { TITLES, VIA } from '../data/places.js';
 
@@ -15,10 +33,13 @@ export function drawScope(on) {
   $('scope').hidden = !on;
 }
 export function drawCrosshair() {
-  $('cross').style.opacity = use_ || mv.blade ? 0 : 1 - mv.ads;
+  const dot = MODELS[gunS.id].userData.dot;
+  $('cross').style.opacity = use_ || mv.blade ? 0 : dot ? 1 : 1 - mv.ads;
+  $('cross').className =
+    'a ' + cfg.cross.shape + (cfg.cross.dot || (dot && mv.ads > 0.6) ? ' dot' : '') + (dot && mv.ads > 0.6 ? ' only' : '');
   /* the cross opens up as you move, jump and keep firing */
-  const wide = 5 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
-  $('cross').style.setProperty('--gap', Math.min(34, wide).toFixed(1) + 'px');
+  const wide = cfg.cross.gap - 1 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
+  $('cross').style.setProperty('--gap', Math.min(28 + cfg.cross.gap, wide).toFixed(1) + 'px');
 }
 export function drawFlash() {
   $('flash').style.opacity = Math.min(1, flashT * 1.6);

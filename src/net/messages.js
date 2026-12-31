@@ -45,6 +45,7 @@ import {
   setTrip,
   setTripVia,
   setTunnelOpen,
+  setToSpawn,
   track,
   trip,
   setExtra,
@@ -257,6 +258,7 @@ export function guestMessage(d) {
     setRound(d.round);
     if (round) msg('Round ' + round);
   }
+  setToSpawn(d.ts | 0);
   const when = sentAt(d.n);
   setOver(d.over);
   if (Array.isArray(d.doors)) d.doors.forEach((o, i) => o && openDoor(i));

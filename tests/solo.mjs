@@ -757,7 +757,7 @@ const wonder = await R(() => {
   mix();
   $('modfind').value = 'gale';
   $('modfind').oninput();
-  o.find = [...$('modlist').children].filter(e => !e.hidden && e.tagName === 'BUTTON').length === 2;
+  o.find = [...$('modlist').querySelectorAll('details:not([hidden]) button')].filter(e => !e.hidden).length === 3;
   $('modfind').value = '';
   $('modfind').oninput();
   return o;
@@ -1001,9 +1001,11 @@ t.ok(
 /* the mod menu and the screens */
 const mods = await R(() => {
   openMods();
-  const l = [...$('modlist').children];
+  const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
   const n = l.length;
-  for (const b of l) if (/^(\+|Max|Open|Build|Fog|Kill|Find|Get all|Drop)/.test(b.textContent)) b.click();
+  /* the easter egg steps open one at a time */
+  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length > 1) return 0;
+  for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;
   modOpen = false;
@@ -1049,8 +1051,17 @@ const foot = await R(async () => {
     }
     return false;
   };
-  const N = [[0, -3], [0, 9.8], [-5.5, 10.4], [-5.5, 17.8], [0, 18.2], [0, 31]];
-  const walk = (k, back) => PASSES[k].at[area] && (back ? [...N].reverse() : N).every(([x, d]) => go(() => [PASSES[k].at[area][0] + x, PASSES[k].at[area][1] - d], 700));
+  const N = [
+    [0, -3],
+    [0, 9.8],
+    [-5.5, 10.4],
+    [-5.5, 17.8],
+    [0, 18.2],
+    [0, 31],
+  ];
+  const walk = (k, back) =>
+    PASSES[k].at[area] &&
+    (back ? [...N].reverse() : N).every(([x, d]) => go(() => [PASSES[k].at[area][0] + x, PASSES[k].at[area][1] - d], 700));
   DOORS.forEach((d, i) => d.area === 2 && (d.quest || d.way) && openDoor(i));
   Object.assign(p, { x: 0, z: -55, y: 0 });
   buildGrid();
@@ -1160,7 +1171,12 @@ const more = await R(() => {
   o.bank = BANKS.every((q, i) => {
     setArea(i);
     const [x, z, ry] = q,
-      stand = k => Object.assign(p, { x: x + Math.cos(ry) * (k - 1) * 0.95 + Math.sin(ry) * 0.9, z: z - Math.sin(ry) * (k - 1) * 0.95 + Math.cos(ry) * 0.9, points: 5000 });
+      stand = k =>
+        Object.assign(p, {
+          x: x + Math.cos(ry) * (k - 1) * 0.95 + Math.sin(ry) * 0.9,
+          z: z - Math.sin(ry) * (k - 1) * 0.95 + Math.cos(ry) * 0.9,
+          points: 5000,
+        });
     stand(0);
     useBank();
     const a = p.points;
@@ -1198,7 +1214,7 @@ const more = await R(() => {
   damage(0, z.id, 100, false, 'rifle');
   o.mods = h === 50 && z.hp === 975;
   startRound(3);
-  o.crowd = toSpawn === Math.round(11 * 1.8) && brutes > 0;
+  o.crowd = toSpawn === Math.round(11 * DIFF[diff].count * 1.8) && brutes > 0;
   extra.m = [];
   toSpawn = 0;
   setBrutes(0);
@@ -1229,7 +1245,11 @@ const more = await R(() => {
   place();
   return o;
 });
-t.ok('pedestals, traps, bank, locker, special ammo, modifiers, pings', Object.values(more).every(Boolean) && more.pinged === 'Mystery box', more);
+t.ok(
+  'pedestals, traps, bank, locker, special ammo, modifiers, pings',
+  Object.values(more).every(Boolean) && more.pinged === 'Mystery box',
+  more,
+);
 /* furniture never shuts anybody in or out: every window and hole leads to you, on every map */
 const ways = await R(() => {
   const was = DOORS.map(d => d.open),
@@ -1248,11 +1268,12 @@ const ways = await R(() => {
   place();
   return { cut: o.flat(), west, east, was: was.length };
 });
-t.ok('every window is reachable, both alleys lead to the woods', !ways.cut.length && ways.west > 0 && ways.west < 70 && ways.east > 0 && ways.east < 70, ways);
 t.ok(
-  'no test build: the button is gray, the live one is marked',
-  await R(() => $('btest').disabled && $('blive').className === 'on'),
+  'every window is reachable, both alleys lead to the woods',
+  !ways.cut.length && ways.west > 0 && ways.west < 70 && ways.east > 0 && ways.east < 70,
+  ways,
 );
+t.ok('no test build: the button is gray, the live one is marked', await R(() => $('btest').disabled && $('blive').className === 'on'));
 t.ok('mod menu', mods >= 40 + 20, mods);
 t.ok(
   'guide, notes, settings, map and score screens open',
@@ -1267,7 +1288,16 @@ t.ok(
     showNotes(false);
     showSettings(true);
     const d = $('binds').children.length > 40;
-    showSettings(false);
+    /* a second key for the same thing, and Escape steps back out */
+    cfg.more.key.jump = ['KeyZ'];
+    const two = bound('key', 'jump').length === 2;
+    delete cfg.more.key.jump;
+    stepBack();
+    const out = $('settings').hidden && !$('main').hidden;
+    showPerks(true);
+    const pk = $('perklist').children.length === PERKS.length;
+    showPerks(false);
+    if (!two || !out || !pk) return false;
     mapOpen = false;
     toggleMap();
     await new Promise(r => setTimeout(r, 700));

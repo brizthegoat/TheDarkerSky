@@ -351,14 +351,32 @@ input[type='checkbox'] {
   min-height: 1.35em;
   color: var(--ember);
 }
-#modlist {
+#modlist details {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+#modlist summary {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 3px 0;
+}
+#modlist details > div {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
+  margin-top: 6px;
 }
-#modlist h3 {
-  grid-column: 1 / -1;
-  margin-top: 14px;
+#modlist details.steps > div {
+  grid-template-columns: 1fr;
+}
+#modlist button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#modlist button.on {
+  border-color: var(--ember);
+  color: var(--ember);
 }
 #modlist button {
   text-align: left;
@@ -432,4 +450,82 @@ input[type='checkbox'] {
 }
 #modpick button[aria-pressed='true'] b {
   color: var(--ember);
+}
+
+/* settings pages */
+#settabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+#settabs button {
+  padding: 6px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--fog);
+}
+#settabs button:hover,
+#settabs button.on {
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#settings section .fields {
+  margin-bottom: 14px;
+}
+.binding {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.binding button {
+  flex: 1 1 auto;
+}
+.binding .plus {
+  flex: 0 0 auto;
+  color: var(--fog);
+}
+#crossview {
+  position: relative;
+  height: 130px;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #2b3a40, #7d8a86 50%, #3b2f24);
+}
+#crosstry {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+input[type='color'] {
+  width: 64px;
+  height: 30px;
+  padding: 2px;
+}
+.perkrow {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.perkrow img {
+  width: 64px;
+  height: 64px;
+}
+.perkrow b,
+.perkrow span,
+.perkrow small {
+  display: block;
+}
+.perkrow b {
+  font-size: 20px;
+}
+.perkrow small {
+  color: var(--fog);
+  font-size: 15px;
 }

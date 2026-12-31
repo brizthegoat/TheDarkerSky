@@ -288,15 +288,7 @@ export function useQuest(pi) {
   }
   if (genNear(p)) {
     if (!quest.lit || !quest.bell) return;
-    const first = !quest.power;
-    quest.power = 1;
-    quest.boss = 1;
-    both('zap');
-    tellAll(first ? 'Light floods the lumber yard. Across the woods, a grave splits open' : 'The lights flare. He is coming back up');
-    setTimeout(() => {
-      if (quest.boss === 1 && area === 2) callKeeper();
-    }, 5000);
-    return;
+    return callOut();
   }
   i = stoneNear(p);
   if (i >= 0) {
@@ -325,6 +317,17 @@ export function useQuest(pi) {
     both('stone', 0, -50);
     tellAll('The gate is waking. Hold the dig until it opens');
   }
+}
+/* the floodlights go on, and five seconds later he stands there */
+export function callOut() {
+  const first = !quest.power;
+  quest.power = 1;
+  quest.boss = 1;
+  both('zap');
+  tellAll(first ? 'Light floods the lumber yard. Across the woods, a grave splits open' : 'The lights flare. He is coming back up');
+  setTimeout(() => {
+    if (quest.boss === 1 && area === 2) callKeeper();
+  }, 5000);
 }
 function callKeeper() {
   const z = addZombie(newId(), KEEPER);

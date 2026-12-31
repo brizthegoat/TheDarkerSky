@@ -40,7 +40,9 @@ import { GUNS } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
 import { boxCost, boxName, nearBox } from '../economy/box.js';
-import { perkIcon, perkNear } from '../economy/perks.js';
+import { perkNear } from '../economy/perks.js';
+import { perkIcon } from '../render/perkart.js';
+import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, upPrompt } from '../economy/workshop.js';
 import { W, gunCap, inHand } from '../player/inventory.js';
@@ -100,6 +102,8 @@ export function hudTick(dt) {
       $('maptitle').textContent = TITLES[area] + ', round ' + Math.max(1, round);
       bigMap();
     } else miniMap();
+    compass();
+    placeTick();
   }
   $('minibox').hidden = mapOpen;
   const mx = maxHp(p),

@@ -196,7 +196,9 @@ const walk = async (k, from, to) => {
     k => Math.hypot(my().x - PASSES[k].at[area][0] + 5.4, PASSES[k].at[area][1] - my().z - 12) < 0.5 && shade < 0.05 && !(trip > 0),
     k,
   );
-  const dead = (await H(id => Z.has(id) && inPass(PASSES.find(q => q.at[area] && inPass(q, area, Z.get(id))) || PASSES[0], area, Z.get(id)), id)) && (await until(G, id => Z.has(id), id));
+  const dead =
+    (await H(id => Z.has(id) && inPass(PASSES.find(q => q.at[area] && inPass(q, area, Z.get(id))) || PASSES[0], area, Z.get(id)), id)) &&
+    (await until(G, id => Z.has(id), id));
   await H(id => dropZombie(id), id);
   return { shut, open, both, place, dead };
 };
@@ -374,7 +376,10 @@ t.ok('three acts, then Mister Grin', acts === 4 && (await until(G, () => $('boss
 await H(() => {
   for (let i = 0; i < 120; i++) hostStep(0.05);
 });
-t.ok('he throws pies', await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', undefined, 6000));
+t.ok(
+  'he throws pies',
+  await until(G, () => thrown.some(t => t.k === 'pie') || document.getElementById('pie').style.opacity !== '', undefined, 6000),
+);
 await H(() => {
   const k = [...Z.values()].find(z => z.kind === RINGER);
   for (let i = 0; i < 80 && Z.has(k.id); i++) hitZ(k, 1e9, P[0], 0);
@@ -505,7 +510,25 @@ await G(() => {
 await H(() => (P[1].points = 2000));
 await until(G, () => my().points === 2000);
 await wait(300);
-const at_ = await G(() => ({ area, x: my().x - BOX.x, z: my().z - BOX.z, y: my().y, down: my().down, dead: my().dead, hp: my().hp, pts: my().points, door: doorNear(my()), fair: area === 3 && fairNear(my()), bank: bankNear(my()), snare: snareNear(my()), jar: jarNear(my()), part: !!partNear(my()), link: linkNear(my()), wait: roll.wait, gun: roll.gun }));
+const at_ = await G(() => ({
+  area,
+  x: my().x - BOX.x,
+  z: my().z - BOX.z,
+  y: my().y,
+  down: my().down,
+  dead: my().dead,
+  hp: my().hp,
+  pts: my().points,
+  door: doorNear(my()),
+  fair: area === 3 && fairNear(my()),
+  bank: bankNear(my()),
+  snare: snareNear(my()),
+  jar: jarNear(my()),
+  part: !!partNear(my()),
+  link: linkNear(my()),
+  wait: roll.wait,
+  gun: roll.gun,
+}));
 await G(() => useOnce());
 t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)), at_);
 console.log('  messages seen: ' + [...seen].sort().join(', '));

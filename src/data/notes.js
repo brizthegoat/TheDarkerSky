@@ -3,6 +3,22 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.29',
+    'Your Way',
+    'December 30, 2026',
+    [
+      'A compass at the top of the screen shows where you face, your friend and every ping. The name of the place you are in stands under the map',
+      'The score screen is small and out of the way, and only shows parts for the map you are on',
+      'New perk badges that show what each perk does, a bit bigger. A Perks page in the menu lists all of them with where to find them',
+      'Settings have pages now: controls, crosshair, graphics, screen, sound. Escape goes one step back',
+      'Your own crosshair: shape, color, length, thickness, gap, dot',
+      'Up to four keys or buttons for the same action, kept for every build. Click + to add one, right click to remove one',
+      'New settings: field of view, screen shake, a zombies left counter and the compass on or off',
+      'The mod menu has folding groups. Perks one by one or all at once, and the easter egg steps in order: a step opens when the one before it is done',
+      'New in the mod menu: endless ammo, freeze zombies, zombies ignore you, no more zombies, spawn five, skip 5 or 10 rounds, full health, go to Funland',
+    ],
+  ],
+  [
     '0.28',
     'Plain Folks',
     'December 30, 2026',
