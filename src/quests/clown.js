@@ -1,5 +1,6 @@
 /* What bosses throw around besides pies: shock waves, balloons that are not balloons, grave fire, roots, and weights
    that come down from the roof of the tent. Everybody works out for themselves whether they were caught */
+import { blow } from '../economy/rules.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
@@ -65,7 +66,8 @@ export function clownModel(k) {
 }
 const caught = hard => {
   mv.shake = Math.max(mv.shake || 0, 0.7);
-  isHost ? hurt(me, hard) : send({ t: 'pied', k: hard });
+  const n = blow(hard);
+  isHost ? hurt(me, n) : send({ t: 'pied', k: n });
 };
 /* t.v is where a balloon is going */
 export function clownFly(t, dt) {

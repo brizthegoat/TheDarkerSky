@@ -5,11 +5,29 @@ import { organ } from '../audio/organ.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
-import { TAU } from '../core/math.js';
-import { AREAS, P, area, fun, isHost, me, my, paused, ride, running, setRide, setRideOn, showNow, slots, worldT } from '../core/state.js';
+import { TAU, ease } from '../core/math.js';
+import {
+  AREAS,
+  P,
+  area,
+  fun,
+  isHost,
+  me,
+  my,
+  paused,
+  ride,
+  running,
+  setRide,
+  setRideOn,
+  showNow,
+  slots,
+  track,
+  worldT,
+} from '../core/state.js';
 import { msg, on } from '../core/events.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
+import { glide } from '../net/smoothing.js';
 import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
@@ -17,6 +35,7 @@ import { fairDraw, fairShot } from './fair.js';
 import { TICKETS, punched } from '../world/maps/funland-rides.js';
 import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
+import { ridingOf, seatOf, sit } from './seats.js';
 import { std } from '../render/textures.js';
 import { soft } from '../world/kit.js';
 import { cartG, coast, ferA } from '../world/maps/funland.js';
@@ -98,10 +117,26 @@ export function useFun(pi) {
     return;
   }
 }
+/* the wheel: how far it has turned since they got on at the bottom, and how long that takes */
+const turned = r => {
+  const a = (((r[2] + ((r[1] % 12) / 12) * TAU - 1.5 * Math.PI) % TAU) + TAU) % TAU;
+  return a > TAU - 0.4 ? 0 : a;
+};
+const ferT = a => {
+  for (let t = 0; t < 13; t += 0.05) if (ease(t / 13) * 0.5 * TAU >= a) return t;
+  return 0;
+};
 /* a ride carries you along and sets you down where you got on */
 export function startRide(k) {
-  const p = my();
-  setRide({ k, t: 0, got: false, a: -Math.PI / 2, car: 0, yaw: p.yaw });
+  const p = my(),
+    o = P[1 - me],
+    with_ = o.on && ridingOf(o),
+    there = with_ && with_[0] === k ? with_ : null;
+  /* these leave with whoever is on them */
+  const gone = there && (k === 1 ? 0.35 : k === 2 ? 0.1 : k === 3 ? 4 : 0),
+    along = there && (k === 1 ? turned(there) : there[2]);
+  if (gone && along > gone) return msg('It has left. Wait until it is back', 2500);
+  setRide({ k, t: 0, s: 0, got: false, a: -Math.PI / 2 });
   if (k === 1) {
     let b = 0,
       bd = 9;
@@ -113,10 +148,29 @@ export function startRide(k) {
         b = i;
       }
     }
-    ride.car = b;
+    ride.s = b;
     ride.a0 = ferA;
     ride.a = ferA;
     setRideOn(ride);
+    if (there) ride.s = (there[1] % 12) + (there[1] > 11 ? 0 : 12);
+  }
+  if (k === 0) {
+    /* the outside horse that is closest, unless somebody sits on it */
+    let best = -2;
+    for (let i = 1; i < 14; i += 2) {
+      const c = Math.cos((i / 14) * TAU - worldT * 0.32);
+      if (c > best && !(there && there[1] === i)) {
+        best = c;
+        ride.s = i;
+      }
+    }
+  } else if (k === 4) ride.s = there && there[1] === 0 ? 2 : 0;
+  else if (k > 1 && k < 6) ride.s = there && !there[1] ? 1 : 0;
+  if (there && k === 2) ride.u = there[2];
+  if (there && k === 3) ride.t = there[2];
+  if (there && k === 1) {
+    ride.t = ferT(along);
+    ride.a0 = there[2] - ease(ride.t / 13) * 0.5 * TAU;
   }
   p.sh = false;
   S.lift();
@@ -145,6 +199,35 @@ export function hitDuck(i, pi) {
   both('clang', -18, -9);
   if (!fun.d.some(Boolean)) takeTicket(6, pi);
 }
+/* at the start of a frame: the rides go to where the clock will be when they are drawn, and everybody on them with it */
+const onRides = [null, null];
+export function rideDraw(dt) {
+  if (area !== 3) return;
+  const t = worldT + dt;
+  if (ride && P[me].rd) {
+    if (ride.k < 6) sit(my(), ride, t);
+  }
+  for (const i of [0, 1]) {
+    const q = (onRides[i] = seatOf(i, t, dt));
+    if (!q || !q.car) continue;
+    const at = i === me ? my() : glide(track[i]) || P[i];
+    q.x = at.x;
+    q.z = at.z;
+    q.y = 0.71;
+  }
+  const cart = onRides.find((q, i) => q && P[i].rd[0] === 2),
+    v = cart ? Math.max(0, Math.min(0.9999, cart.u)) : 0.985,
+    q = coast.getPointAt(v),
+    d = coast.getTangentAt(v);
+  cartG.position.copy(q);
+  cartG.lookAt(q.x - d.x, q.y - d.y, q.z - d.z);
+  const other = onRides[1 - me],
+    k = other && P[1 - me].rd[0];
+  if (!(ride && ride.k === 1)) setRideOn(k === 1 ? { k: 1, a: other.u } : null);
+  thrillDraw(t, onRides, dt);
+}
+/* the seat player i is in, as it was just drawn, or null */
+export const seatNow = i => (area === 3 ? onRides[i] : null);
 export function parkDraw(dt) {
   if (area !== 3) {
     if (ride) {
@@ -153,26 +236,27 @@ export function parkDraw(dt) {
     }
     return;
   }
-  if (!ride || ride.k !== 2) {
-    const q = coast.getPointAt(0.985),
-      t = coast.getTangentAt(0.985);
-    cartG.position.copy(q);
-    cartG.lookAt(q.x - t.x, q.y - t.y, q.z - t.z);
-  }
   /* only two hang on rides: the carousel and the Screamer hold still for them */
   tickets.forEach((m, k) => {
+    if (k > 1) return;
     const i = k * 2,
       here = !fun.t[i] && ride && ride.k === i && ride.stop;
     if (here) {
       const p = my();
-      m.position.set(p.x - Math.sin(p.yaw) * 1.3, p.y + 1.55 + Math.sin(worldT * 3) * 0.05, p.z - Math.cos(p.yaw) * 1.3);
+      m.position.set(p.x - Math.sin(p.yaw) * 1.1, p.y + 0.75 + Math.sin(worldT * 3) * 0.05, p.z - Math.cos(p.yaw) * 1.1);
     }
     m.visible = !!here;
     m.rotation.y = worldT * 1.6;
   });
+  /* the one from the haunted house lies where it fell */
+  const lies = Array.isArray(fun.tk) && !fun.t[3] && fun.tk;
+  tickets[2].visible = !!lies;
+  if (lies) {
+    tickets[2].position.set(lies[0], lies[1] + 1.05 + Math.sin(worldT * 3) * 0.06, lies[2]);
+    tickets[2].rotation.y = worldT * 1.6;
+  }
   punched.forEach((l, i) => (l.material = fun.t[i] ? M.lit : M.redlit));
   scareDraw(dt);
-  thrillDraw();
   fairDraw(dt);
   duckM.forEach((m, i) => (m.visible = !!fun.d[i] && !fun.t[6]));
   parkDraw.o = (parkDraw.o || 0) - dt;
@@ -190,7 +274,7 @@ export function bootFunland() {
   on('ticket', takeTicket);
   bootScares();
   const tickM = std({ color: 0xe0b040, emissive: 0x6a4a10, roughness: 0.5 });
-  tickets = [0, 1].map(i => {
+  tickets = [0, 1, 2].map(i => {
     const g = new THREE.Group();
     soft(0.34, 0.16, 0.012, tickM, 0, 0, 0, g, 0.004);
     soft(0.2, 0.05, 0.014, M.red, 0, 0, 0, g, 0.004);

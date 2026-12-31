@@ -100,3 +100,6 @@ export const BANKS = [
 export const BANKSTEP = 1000;
 export const BANKFEE = 100;
 export const BANKMAX = 100000;
+
+/* the trampoline on the lawn across the street: middle, how far from it still counts, how high the mat is */
+export const TRAMP = { x: -32, z: -37.6, r: 1.6, h: 0.72 };

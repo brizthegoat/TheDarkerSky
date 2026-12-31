@@ -1,4 +1,5 @@
 /* Levers on every map that turn a way through into a killing ground for a while */
+import { share } from '../economy/rules.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
@@ -76,7 +77,7 @@ export function snareTick(dt) {
       p.snared = (p.snared || 0) - dt;
       if (p.snared > 0) return;
       p.snared = 0.45;
-      if (!(p.safe > 0)) hurt(k, 16);
+      if (!(p.safe > 0)) hurt(k, share(16));
     });
   });
 }

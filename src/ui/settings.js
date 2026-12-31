@@ -1,4 +1,5 @@
 /* Controls and game settings screens */
+import { bootTune, newDifficulty } from './tune.js';
 import { MODIFIERS, TOGETHER } from '../data/extras.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS } from '../audio/engine.js';
@@ -284,11 +285,13 @@ export function bootSettings() {
     $(id).onchange = e => {
       setDiff(e.target.value);
       $('diff').value = $('diff2').value = diff;
+      newDifficulty();
       try {
         localStorage.setItem('dn-diff', diff);
       } catch (x) {}
     };
   }
+  bootTune();
   try {
     setPerkRule(localStorage.getItem('dn-perkrule') || 'last');
   } catch (e) {}

@@ -138,6 +138,7 @@ export function bootLoop() {
         using: p.using,
         hold: mine() ? 1 : 0,
         pose: p.pose,
+        rd: p.rd || 0,
         sh: p.sh ? 1 : 0,
         g: inHand(),
         u: gunS.up ? 1 : 0,

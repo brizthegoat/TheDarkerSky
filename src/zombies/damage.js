@@ -1,4 +1,5 @@
 /* Everything that hurts a zombie ends up here */
+import { share, maxHp } from '../economy/rules.js';
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
 import { emit } from '../core/events.js';
@@ -14,7 +15,6 @@ import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { scav } from '../player/inventory.js';
-import { maxHp } from '../player/players.js';
 import { cripple, removeZombie } from './zombies.js';
 
 export function damage(pi, id, dmg, head, gun) {
@@ -81,13 +81,13 @@ export function hitZ(z, dmg, p, reward, head, how) {
     z.gib = how || (head ? 'head' : 'body');
     send({ t: 'gib', id: z.id, k: z.gib });
     p.kills = (p.kills | 0) + 1;
-    if (p.perks & BRANDY) p.hp = Math.min(maxHp(p), p.hp + 14);
+    if (p.perks & BRANDY) p.hp = Math.min(maxHp(p), p.hp + share(14));
     if (p.perks & CHEW && Math.random() < 0.16) {
       const i = P.indexOf(p);
       i === me ? scav() : send({ t: 'scav' });
     }
     if (head) p.heads = (p.heads | 0) + 1;
-    if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e3 : p.hp + 25);
+    if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e9 : p.hp + share(25));
     if (head && both_('heads', 'big')) gain(p, reward);
     if (hasMod('keg') && z.kind < KEEPER) kegs.push({ x: z.x, y: z.y || 0, z: z.z, t: 0.16, p });
     gain(p, z.kind === BRUTE ? reward + 400 : reward);

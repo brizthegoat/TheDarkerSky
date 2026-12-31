@@ -76,7 +76,7 @@ const horse = (g, m) => {
   const real = model('horse_statue_01', 0, 1.35, 0, 0, 0.62, 0, Math.PI / 2, g, carved(m));
   if (real) {
     soft(0.42, 0.07, 0.46, M.red, 0, 1.45, 0.02, g, 0.03);
-    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.05, g, 10);
+    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.36, g, 10);
     return;
   }
   soft(0.3, 0.42, 1.05, m, 0, 1.05, 0, g, 0.14);
@@ -94,7 +94,7 @@ const horse = (g, m) => {
   soft(0.34, 0.08, 0.46, M.red, 0, 1.29, 0.02, g, 0.03);
   soft(0.05, 0.4, 0.1, M.yellow, 0, 1.5, -0.32, g, 0.02);
   rod(0, 1.1, 0.5, 0, 0.55, 0.78, 0.05, M.yellow, g);
-  cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.05, g, 10);
+  cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.36, g, 10);
 };
 /* ---- ferris wheel ---- */
 export const FER = [38, -37];

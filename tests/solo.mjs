@@ -1199,6 +1199,111 @@ t.ok(
   high,
 );
 
+/* 0.34: seats, bumper cars, the frights, the trampoline, the numbers */
+const seated = await R(() => {
+  const o = {},
+    p = my();
+  const go = (n, dt = 1 / 60, each) => {
+    for (let i = 0; i < n; i++) {
+      update(dt);
+      rideDraw(dt);
+      ambience(dt, cam.position);
+      if (each) each();
+    }
+  };
+  draft = 2;
+  between = 1e9;
+  toSpawn = 0;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  Object.assign(p, { god: true, down: false, dead: false, hold: false, on: true, y: 0 });
+  P[1].on = false;
+  setArea(3);
+  /* on the saddle, in every frame */
+  [p.x, p.z] = RIDES[0].at;
+  startRide(0);
+  let off = 0;
+  const v = new THREE.Vector3();
+  go(200, 1 / 60, () => {
+    if (!ride) return;
+    AREAS[3].horses[ride.s].updateWorldMatrix(true, false);
+    v.set(0, 1.49, 0.14).applyMatrix4(AREAS[3].horses[ride.s].matrixWorld);
+    off = Math.max(off, Math.hypot(v.x - p.x, v.y - p.y, v.z - p.z));
+  });
+  o.saddle = off < 0.02 && p.pose === 5 ? true : off;
+  ride.t = 99;
+  go(1);
+  o.stands = !ride && p.pose === 0 && !p.rd;
+  /* the bumper car: rolls straight, turns while it rolls, stops at the wall, throws the others about */
+  [p.x, p.z] = RIDES[6].at;
+  p.y = 0;
+  startRide(6);
+  go(2);
+  const a = ride.far,
+    x0 = p.x;
+  keys.forward = true;
+  go(70);
+  o.straight = p.x > x0 + 4 && Math.abs(ride.far - a) < 0.4;
+  keys.left = true;
+  const b = ride.far;
+  go(40);
+  o.turns = Math.abs(ride.far - b) > 0.6;
+  keys.left = false;
+  go(260);
+  keys.forward = false;
+  o.inside = Math.abs(p.x - DERBY.x) < DERBY.w / 2 - 0.4 && Math.abs(p.z - DERBY.z) < DERBY.d / 2 - 0.4;
+  ride.t = 99;
+  go(1);
+  /* five frights, then the ticket lies there, and you pick it up */
+  fun.t[3] = 0;
+  fun.sc = [0, 0, 0, 0, 0];
+  fun.tk = 0;
+  for (const s of SCARES) {
+    Object.assign(p, { x: s.at[0] + s.out[0] * 2.6, z: s.at[1] + s.out[1] * 2.6, y: s.y });
+    scareTick(0.02);
+  }
+  o.frights = Array.isArray(fun.tk) && !fun.t[3];
+  if (o.frights) Object.assign(p, { x: fun.tk[0], y: fun.tk[1], z: fun.tk[2] });
+  scareTick(2);
+  o.ticket = fun.t[3] === 1 && !fun.tk;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  /* the trampoline: up, up again, and quiet in the end */
+  setArea(0);
+  Object.assign(p, { x: TRAMP.x, z: TRAMP.z, y: 2.2, god: false, hp: 100 });
+  mv.air = true;
+  mv.vx = mv.vz = 0;
+  jumpV = 0;
+  let ups = 0,
+    was = 0;
+  for (let i = 0; i < 900; i++) {
+    update(1 / 60);
+    if (jumpV > 1 && was <= 0) ups++;
+    was = jumpV;
+  }
+  o.bounce = ups >= 2 && !mv.air && p.hp === 100 ? true : [ups, mv.air, p.hp, p.x, p.y, p.z];
+  /* the numbers */
+  setRules('normal', { body: 300, hit: 100 });
+  p.perks = 0;
+  p.hp = maxHp(p);
+  Object.assign(p, { safe: 0, hitT: 0, shield: 0 });
+  pw.skin = 0;
+  strike(p, null);
+  o.numbers = maxHp(p) === 300 && p.hp === 200;
+  const l = rulesOut();
+  setRules('hard');
+  const hard = RULES.hit;
+  rulesIn(l);
+  o.told = hard === 30 && RULES.hit === 100;
+  setRules('normal');
+  Object.assign(p, { god: true, hp: 100 });
+  place();
+  return o;
+});
+t.ok(
+  'seats, bumper cars, frights, trampoline, difficulty numbers',
+  Object.values(seated).every(v => v === true),
+  seated,
+);
+
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
   const out = [],

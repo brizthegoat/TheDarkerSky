@@ -158,7 +158,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`, `dn-rules`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by
@@ -209,3 +209,10 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - The radio upstairs in the signal house: a power up for 1500, once a round
 - The front has a drawn map on two sheets. `WHY` in `data/places.js`: one line for each place, once per game
 - The other maps are drawn once while the menu is open (`readyMaps` in `ui/map.js`)
+
+## Added on the owner's list (0.34)
+- Seats: `quests/seats.js` works out every seat from the ride itself. `P.rd` is [ride, seat, how far] and goes over the wire, so both screens put everybody in the same seat. Pose 5 is sitting
+- Bumper cars are two rubber rings each (`quests/thrills.js`). The friend's car pushes and is not pushed: their own screen moves it
+- Difficulty is `RULES` in `economy/rules.js`, filled from `DIFF` and turned by hand with `TUNE`. Health is never a fixed number: use `maxHp`, `share` and `blow`
+- Five frights: each counts when he jumps out, the ticket drops after the fifth, 1,000 for each one knifed
+- `ui/update.js` looks for a newer version every two and a half minutes

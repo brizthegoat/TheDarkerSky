@@ -389,6 +389,25 @@ for (let r = 0; r < 3; r++) {
   if (r === 0) t.ok('rides carry you', riding);
   await F(() => (keys.use = false));
 }
+/* the friend sits in a seat on this screen too, not next to it */
+await G(() => {
+  setRide(null);
+  startRide(4);
+});
+t.ok(
+  'your friend sits in the same seat on your screen',
+  await until(
+    H,
+    () => {
+      const q = P[1].rd && P[1].rd[0] === 4 && seatNow(1);
+      return !!q && P[1].pose === 5 && Math.abs(avatars[1].root.position.x - q.x) < 1 && Math.abs(avatars[1].root.position.z - q.z) < 1;
+    },
+    undefined,
+    12000,
+  ),
+);
+await G(() => (ride.t = 99));
+await wait(300);
 await H(() => [1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
 await G(() => {
   for (let i = 0; i < 10; i++) {

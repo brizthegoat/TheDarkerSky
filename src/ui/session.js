@@ -1,4 +1,5 @@
 /* Your name, the status line, and stepping into a game */
+import { maxHp } from '../economy/rules.js';
 import { $ } from '../core/dom.js';
 import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
@@ -32,6 +33,7 @@ export function begin(i) {
     localStorage.setItem('dn-name', P[i].name);
   } catch (e) {}
   setRunning(true);
+  for (const p of P) p.hp = maxHp(p);
   respawn();
   $('lobby').hidden = true;
   $('resume').hidden = false;

@@ -8,7 +8,7 @@ import { beam } from '../../render/surface.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, clamp } from '../../core/math.js';
 import { aside, sr } from '../../core/rng.js';
-import { walls } from '../../core/state.js';
+import { mv, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, std } from '../../render/textures.js';
@@ -1803,7 +1803,20 @@ export function buildHome() {
   {
     const x = -32,
       z = -37.6;
-    cyl(1.5, 1.5, 0.05, M.black, x, 0.7, z, null, 24);
+    /* the mat gives when you land on it */
+    const mat = group(x, z, 0, 0.7);
+    mat.userData.live = true;
+    cyl(1.5, 1.5, 0.05, M.black, 0, 0, 0, mat, 24);
+    let give = 0,
+      since = 9;
+    building.ticks.push((t, dt) => {
+      if (mv.mat) {
+        give = mv.mat;
+        mv.mat = since = 0;
+      }
+      since += dt;
+      mat.position.y = 0.7 - give * 0.3 * Math.exp(-since * 5) * Math.cos(since * 24);
+    });
     put(new THREE.TorusGeometry(1.5, 0.06, 6, 28), M.blue, x, 0.72, z).rotation.x = Math.PI / 2;
     for (let i = 0; i < 6; i++)
       rod(

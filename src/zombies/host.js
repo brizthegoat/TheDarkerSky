@@ -1,4 +1,5 @@
 /* The host's step: rounds, chasing, hitting, reviving */
+import { RULES, share, maxHp } from '../economy/rules.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
 import { r2, rnd } from '../core/math.js';
@@ -42,7 +43,6 @@ import { BEER } from '../data/perks.js';
 import { BRUTE, CRAWLER, KEEPER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { dropsTick } from '../economy/powerups.js';
-import { maxHp } from '../player/players.js';
 import { lures } from '../player/throwables.js';
 import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
@@ -284,13 +284,13 @@ export function hostStep(dt) {
     p.hurtT -= dt;
     p.hitT -= dt;
     if (p.hitT < -1) p.hitT = 0;
-    if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + 40 * dt);
+    if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + RULES.regen * dt);
     if (p.down && p.selfUp > 0) {
       p.selfUp -= dt;
       p.revive = 1 - p.selfUp / 6;
       if (p.selfUp <= 0) {
         p.down = false;
-        p.hp = 60;
+        p.hp = share(60);
         p.safe = 3;
         p.selfUp = 0;
         p.revive = 0;
@@ -306,7 +306,7 @@ export function hostStep(dt) {
         if (p.revive >= 1) {
           o.revs = (o.revs | 0) + 1;
           p.down = false;
-          p.hp = 60;
+          p.hp = share(60);
           p.safe = 2;
           gain(o, 50);
         }

@@ -3,6 +3,21 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.34',
+    'Stay in your seat',
+    'December 30, 2026',
+    [
+      'On every ride you sit: on the saddle, on the bench, in the cart, facing the way it goes. Your friend sees you in the same seat, and two of you can share a cart, a wheel car or the ship',
+      'Bumper cars drive like cars. They steer when they roll, turn on the spot when you stand still, and no longer slide like on ice',
+      'Bumper cars hit each other properly: end to end, side on and against the wall, and they spin. You can ram your friend',
+      'The five frights in the House of Sorrows count as soon as each one jumps out. After the fifth, the ticket drops where he was hiding. Every one you knife pays 1,000 points',
+      'The trampoline across the street bounces. Hold jump to go higher',
+      'Fine tune the game, under the difficulty in the lobby and in the host mod menu: your health, zombie damage, zombie speed and health, how many, boss health, and how fast you heal. It tells you how many hits you can take',
+      'Your health shows as a number with the most you can have next to it',
+      'When a new version comes out while you play, a small note says so, with a button to refresh',
+    ],
+  ],
+  [
     '0.33',
     'High ground',
     'December 30, 2026',

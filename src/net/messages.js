@@ -1,4 +1,6 @@
 /* Every message in both directions */
+import { blow } from '../economy/rules.js';
+import { heardRules } from '../ui/tune.js';
 import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
@@ -115,6 +117,7 @@ export function hostMessage(d) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.pose = d.pose | 0;
+      p.rd = d.rd || 0;
       heard(track[1], sentAt(d.n), d.x, d.y, d.z, d.yaw);
     }
   } else if (d.t === 'hit') {
@@ -146,7 +149,7 @@ export function hostMessage(d) {
   else if (d.t === 'fun') useFun(1);
   else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
   else if (d.t === 'duck') hitDuck(d.i | 0, 1);
-  else if (d.t === 'pied') hurt(1, clamp(+d.k || 18, 0, 40));
+  else if (d.t === 'pied') hurt(1, clamp(+d.k || blow(18), 0, 700));
   else if (d.t === 'fair') useFair(1, d.k);
   else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, 1);
   else if (d.t === 'up') workshopPay(1, !!d.re);
@@ -162,7 +165,7 @@ export function hostMessage(d) {
     if (roll.by === 1) roll.gun = null;
   } else if (d.t === 'bump') bump(1, d.id, d.kind);
   else if (d.t === 'fall') {
-    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 100));
+    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
     if (buyAmmo(1)) send({ t: 'ammo' });
   }
@@ -260,6 +263,7 @@ export function guestMessage(d) {
   setTunnelOpen(!!d.tn);
   setLastWar(d.lw | 0);
   if (DIFF[d.df]) setDiff(d.df);
+  heardRules(d.ru);
   setSkipped(d.sk | 0);
   if (d.fn && Array.isArray(d.fn.t) && Array.isArray(d.fn.g) && d.fn.g.length === 3 && d.fn.p && d.fn.w8) setFun(d.fn);
   if (d.dp && Array.isArray(d.dp.f) && Array.isArray(d.dp.s)) setDeep(d.dp);
@@ -294,7 +298,7 @@ export function guestMessage(d) {
   d.p.forEach((s, i) => {
     const p = P[i];
     if (i === me) {
-      const { x, y, z, yaw, pose, sh, gun, gunUp, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);

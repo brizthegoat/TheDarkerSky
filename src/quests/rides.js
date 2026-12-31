@@ -11,7 +11,8 @@ import { reloadCues } from '../player/reload.js';
 import { shoot } from '../player/shooting.js';
 import { thrillTick } from './thrills.js';
 import { RIDES, takeTicket } from './funland.js';
-import { CAR, FER, FR, carG, cartG, coast } from '../world/maps/funland.js';
+import { sit } from './seats.js';
+import { coast } from '../world/maps/funland.js';
 
 export function rideTick(p, dt) {
   const r = ride;
@@ -19,7 +20,8 @@ export function rideTick(p, dt) {
   mv.vx = mv.vz = 0;
   setJumpV(0);
   mv.air = false;
-  p.y = p.y;
+  mv.stance = 0;
+  p.pose = 5;
   let done = false,
     stop = false,
     hot = null;
@@ -29,39 +31,19 @@ export function rideTick(p, dt) {
   if (area !== 3 || p.down || p.dead) {
     setRide(null);
     setRideOn(null);
+    p.rd = 0;
     return false;
   }
   if (r.k === 0) {
-    const T = 24;
     stop = r.t > 11 && r.t < 17;
-    /* you sit on the horse that was closest when you got on, and stay on it */
-    const turn = carG.rotation.y,
-      seat = i => (i / 14) * Math.PI * 2 - turn;
-    if (r.horse === undefined) {
-      let best = -2;
-      for (let i = 1; i < 14; i += 2)
-        if (Math.cos(seat(i)) > best) {
-          best = Math.cos(seat(i));
-          r.horse = i;
-        }
-      p.yaw = Math.PI - seat(r.horse);
-    } else p.yaw += turn - r.turn;
-    r.turn = turn;
-    const a = seat(r.horse);
-    p.x = CAR[0] + Math.cos(a) * 5.4;
-    p.z = CAR[1] + Math.sin(a) * 5.4;
-    p.y = 0.85 + Math.sin(worldT * 1.6 + r.horse * 1.3) * 0.28;
-    done = r.t > T;
+    done = r.t > 24;
   } else if (r.k === 1) {
     const T = [13, 7, 13],
       u = r.t;
     const k = u < T[0] ? ease(u / T[0]) * 0.5 : u < T[0] + T[1] ? 0.5 : 0.5 + ease((u - T[0] - T[1]) / T[2]) * 0.5;
     stop = u > T[0] && u < T[0] + T[1];
     r.a = r.a0 + k * TAU;
-    const a = r.a + (r.car / 12) * TAU;
-    p.x = FER[0] + Math.cos(a) * FR;
-    p.y = FR + 1.9 + Math.sin(a) * FR - 1.15;
-    p.z = FER[1];
+    r.far = r.a;
     done = u > T[0] + T[1] + T[2];
   } else if (r.k > 2) done = thrillTick(r, p, dt);
   else {
@@ -77,24 +59,15 @@ export function rideTick(p, dt) {
       r.v += ((lift ? 4.2 : clamp(5 + Math.sqrt(Math.max(0, 13.4 - y) * 17), 6, 17)) - r.v) * Math.min(1, dt * 1.6);
       r.u += (r.v * dt) / coast.getLength();
     }
-    const q = coast.getPointAt(Math.min(0.9999, r.u)),
-      t = coast.getTangentAt(Math.min(0.9999, r.u));
-    p.x = q.x;
-    p.y = q.y + 0.35;
-    p.z = q.z;
-    cartG.position.copy(q);
-    cartG.lookAt(q.x - t.x, q.y - t.y, q.z - t.z);
-    const yw = Math.atan2(-t.x, -t.z);
-    if (r.yw !== undefined) {
-      p.yaw += Math.atan2(Math.sin(yw - r.yw), Math.cos(yw - r.yw));
-    } else p.yaw = yw;
-    r.yw = yw;
+    r.far = Math.min(0.9999, r.u);
     if (!stop && (r.c = (r.c || 0) - dt) <= 0) {
       r.c = 0.13;
       clack(0, 0.1, 0.5 + Math.min(0.8, r.v * 0.04));
     }
     done = r.u >= 0.998;
   }
+  p.rd = [r.k, r.s, Math.round((r.far || 0) * 1e4) / 1e4];
+  if (r.k < 6) sit(p, r, worldT);
   if (stop && (r.k === 0 || r.k === 2) && !fun.t[r.k]) {
     if (!r.told) {
       r.told = true;
@@ -132,6 +105,8 @@ export function rideTick(p, dt) {
     p.x = s[0];
     p.z = s[1];
     p.y = 0;
+    p.rd = 0;
+    p.pose = 0;
     setRide(null);
     setRideOn(null);
     p.safe = 2;

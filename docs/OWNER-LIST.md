@@ -2,7 +2,7 @@
 
 Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C, 0.31 is D1 to D3, A3, A5, C8 and F, 0.32 is G. The owner said on December 30: finish everything up to and including D well, the buried town (E) waits until all of it is perfect.
 
-0.33 is A13, A14 and D4 to D9. Everything up to G is ticked. Next: the owner plays 0.33, his notes on it are fixed, and only when he says all of it is right comes E.
+0.33 is A13, A14 and D4 to D9, 0.34 is H. Everything before E is ticked. Next: the owner plays 0.34, his notes on it are fixed, and only when he says all of it is right comes E.
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
@@ -94,11 +94,12 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] G17 The host can switch on the mod menu for the others
 
 ## H. Asked on December 30, 22:30 (while 0.33 was being built)
-- [ ] H1 Bumper cars: collision does not work, and driving feels very strange
-- [ ] H2 All rides: the character does not stay in the seat
-- [ ] H3 The trampoline at home: you bounce when you jump on it
-- [ ] H4 More difficulty settings: zombie speed, how hard they hit and so on. Health as a number (base hit points for players), zombie hits as a number, both can be set
-- [ ] H5 A small pop up for people who are playing when a new version is live: refresh to get it
+- [x] H1 Bumper cars: collision does not work, and driving feels very strange
+- [x] H2 All rides: the character does not stay in the seat
+- [x] H3 The trampoline at home: you bounce when you jump on it
+- [x] H4 More difficulty settings: zombie speed, how hard they hit and so on. Health as a number (base hit points for players), zombie hits as a number, both can be set
+- [x] H5 A small pop up for people who are playing when a new version is live: refresh to get it
+- [x] H6 Five frights in the House of Sorrows does not work right. The ticket should drop once all five have been set off
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

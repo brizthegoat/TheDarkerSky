@@ -1,4 +1,5 @@
 /* The host's mod menu */
+import { maxHp } from '../economy/rules.js';
 import { $, el } from '../core/dom.js';
 import {
   P,
@@ -39,7 +40,6 @@ import { POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { gotAmmo, takeGun } from '../player/inventory.js';
-import { maxHp } from '../player/players.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
