@@ -1,4 +1,5 @@
 /* What a shot hits */
+import { fired } from '../economy/points.js';
 import { jolt } from '../render/people/animate.js';
 import { recoil } from './feel.js';
 import { emit } from '../core/events.js';
@@ -50,13 +51,18 @@ function lob() {
 }
 export function shoot() {
   const g_ = W();
-  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1) * (pw.rage > 0 ? 0.8 : 1);
+  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1) * (hasMod('trigger') ? 0.55 : 1) * (pw.rage > 0 ? 0.8 : 1);
   if (gunS.mag <= 0) {
     S.dry();
     if (gunS.res > 0) reload();
     return;
   }
-  if (!my().free && !(pw.rage > 0)) gunS.mag--;
+  if (!my().free && !(pw.rage > 0)) {
+    /* the belt fed modifier: from the reserve, and the magazine is what is left when that is empty */
+    if (hasMod('belt') && gunS.res > 0) gunS.res--;
+    else gunS.mag--;
+  }
+  if (isHost) fired(my());
   /* the first shot is true, holding the trigger opens the cone up */
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
@@ -165,7 +171,7 @@ export function shoot() {
     }
     for (const h of hits.slice(0, g_.pierce || 1)) {
       const t = total.get(h.z) || { dmg: 0, head: false };
-      t.dmg += h.head ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body;
+      t.dmg += h.head && !hasMod('helmets') ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body;
       t.head = t.head || h.head;
       total.set(h.z, t);
     }

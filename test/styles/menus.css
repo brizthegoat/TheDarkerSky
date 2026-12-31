@@ -95,11 +95,17 @@ p {
   padding: 5vh 48px 40px 5vw;
   scrollbar-color: #45545a transparent;
 }
+#menutop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 26px;
+  margin-bottom: 20px;
+}
 #main h1 {
-  font-size: clamp(60px, 8vw, 104px);
-  line-height: 0.8;
-  margin: 0 0 26px -4px;
-  max-width: 4em;
+  margin: 0;
+  font-size: clamp(48px, 5vw, 68px);
+  line-height: 0.85;
 }
 #runcard {
   box-sizing: border-box;
@@ -188,16 +194,6 @@ button.big:hover {
 #joincode::placeholder,
 #roomcode::placeholder {
   text-transform: none;
-}
-.namerow {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  margin-bottom: 18px;
-}
-.namerow label {
-  color: var(--fog);
 }
 /* two ways into a game, one at a time */
 #ways {
@@ -345,8 +341,12 @@ kbd {
   border-radius: 3px;
   box-shadow: 0 2px 0 #7d898b;
 }
+#start .keys {
+  font-size: 14px;
+  white-space: nowrap;
+}
 .keys kbd:not(:first-child) {
-  margin-left: 12px;
+  margin-left: 5px;
 }
 .runs table {
   border-collapse: collapse;
@@ -482,7 +482,6 @@ input[type='checkbox'] {
 #builds {
   display: flex;
   gap: 6px;
-  margin-bottom: 12px;
 }
 #builds button {
   margin: 0;
@@ -503,71 +502,7 @@ input[type='checkbox'] {
   cursor: default;
 }
 
-/* lobby modifiers */
-#modrow {
-  margin: 12px 0 0;
-}
-#modrow summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--fog);
-}
-#modcount {
-  margin-left: 10px;
-  color: var(--ember);
-}
-#modpick {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 10px 0 4px;
-}
-#modpick button {
-  display: block;
-  width: auto;
-  margin: 0;
-  padding: 7px 10px;
-  text-align: left;
-  font: 500 14px/1.25 var(--ui);
-  color: var(--fog);
-  background: rgba(26, 35, 39, 0.7);
-  border: 1px solid var(--line);
-}
-#modpick button b {
-  display: block;
-  font-size: 16px;
-  color: var(--bone);
-}
-#modpick button[aria-pressed='true'] {
-  border-color: var(--ember);
-  background: rgba(232, 130, 63, 0.16);
-}
-#modpick button[aria-pressed='true'] b {
-  color: var(--ember);
-}
-
 /* settings pages */
-#settabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 14px 0 18px;
-  border-bottom: 1px solid var(--line);
-}
-#settabs button {
-  padding: 6px 14px;
-  background: none;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--fog);
-}
-#settabs button:hover,
-#settabs button.on {
-  color: var(--bone);
-  border-color: var(--ember);
-}
 #settings section .fields {
   margin-bottom: 14px;
 }
@@ -636,17 +571,6 @@ input[type='color'] {
   margin-left: 8px;
   color: #e0b04a;
 }
-.fields.tunes {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px;
-  align-items: center;
-}
-.tunes output {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.tunes output.own {
-  color: #e0b04a;
-}
 .tunesum {
   margin: 8px 0;
 }
@@ -680,7 +604,6 @@ input[type='color'] {
   margin: 0;
   padding: 5px 12px;
 }
-
 
 .linkrow {
   display: flex;
@@ -724,7 +647,7 @@ input[type='color'] {
   }
 }
 #card:has(> #main[hidden]) {
-  width: min(780px, 100vw);
+  width: min(1160px, 100vw);
 }
 .back {
   position: sticky;
@@ -800,7 +723,7 @@ button:disabled {
 
 /* a page is open: darker behind it, and nothing else beside it */
 #menu:has(#main[hidden]) {
-  background: linear-gradient(90deg, rgba(8, 12, 14, 0.96) 0, rgba(8, 12, 14, 0.9) 780px, rgba(8, 12, 14, 0.45));
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.96) 0, rgba(8, 12, 14, 0.92) 1160px, rgba(8, 12, 14, 0.45));
 }
 #menu:has(#main[hidden]) #runcard {
   display: none;
@@ -811,4 +734,290 @@ body:has(#menu:not([hidden])) #hud {
 }
 .navgrid button:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+/* the load bar. It covers everything until nothing is left to load */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  transition: opacity 0.4s;
+}
+#load.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#loadin {
+  width: min(560px, 84vw);
+}
+#loadname {
+  margin: 0 0 22px;
+  font: 800 clamp(48px, 9vw, 84px) / 0.85 var(--crate);
+  color: var(--bone);
+}
+#loadbar {
+  height: 10px;
+  overflow: hidden;
+  background: var(--slate);
+}
+#loadfill {
+  height: 100%;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease-out;
+}
+#loadline {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  font-size: 19px;
+}
+#loadpct {
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the lobby: what you need on the left, what you can play with on the right, and no scrolling ---------- */
+#card:has(#panel:not([hidden])):has(#main:not([hidden])) {
+  display: flex;
+  width: 100vw;
+  padding: 3.5vh 3vw 0;
+  overflow: hidden;
+}
+#main:has(#panel:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  width: min(1480px, 100%);
+  min-height: 0;
+}
+#main:has(#panel:not([hidden])) #cols {
+  display: grid;
+  grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+}
+#start {
+  min-width: 0;
+}
+#main:has(#panel:not([hidden])) #start {
+  overflow: auto;
+  padding: 3px 3px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #45545a transparent;
+}
+#lobby > .fields {
+  grid-template-columns: 130px minmax(0, 1fr);
+  margin-bottom: 14px;
+}
+#main:has(#panel:not([hidden])) .navgrid button {
+  padding: 7px 12px 8px;
+}
+#main:has(#panel:not([hidden])) .navgrid b {
+  font-size: 18px;
+}
+#main:has(#panel:not([hidden])) .navgrid button > span {
+  display: none;
+}
+#menu:has(#main:not([hidden]) #panel:not([hidden])) {
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.95), rgba(8, 12, 14, 0.8));
+}
+#menu:has(#panel:not([hidden])) #runcard {
+  display: none;
+}
+#panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+#settabs {
+  margin: 14px 0 18px;
+}
+.tabs button {
+  padding: 6px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 20px;
+  color: var(--fog);
+}
+.tabs button:hover,
+.tabs button.on {
+  background: none;
+  color: var(--bone);
+  border-color: var(--ember);
+}
+.tabs button span:not(:empty) {
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 2px;
+  background: var(--ember);
+  color: #1a0d04;
+  font-size: 16px;
+}
+#panel section {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px 20px 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #45545a transparent;
+}
+.paneltop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 8px;
+  background: #0b1013;
+}
+.paneltop p {
+  flex: 1;
+  margin: 0;
+  color: var(--bone);
+  font-size: 16px;
+}
+.paneltop button {
+  padding: 4px 12px;
+  font-size: 16px;
+}
+#modgroups {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#modgroups button {
+  color: var(--fog);
+}
+#modgroups button.on,
+#modgroups button:hover {
+  background: #33434a;
+  color: var(--bone);
+}
+#modgroups i {
+  color: #ffab70;
+  font-style: normal;
+}
+#modgroups i:not(:empty) {
+  margin-left: 7px;
+}
+#modboth {
+  margin: 12px 0 0;
+  color: #ffab70;
+}
+#modpick > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
+  gap: 5px;
+}
+#modpick button {
+  padding: 5px 9px 6px;
+  text-align: left;
+  font: 500 14px/1.2 var(--ui);
+  color: var(--fog);
+  background: rgba(26, 35, 39, 0.85);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+#modpick button b {
+  font-size: 17px;
+  color: var(--bone);
+}
+#modpick button:hover {
+  background: rgba(46, 60, 66, 0.95);
+}
+#modpick button[aria-pressed='true'] {
+  border-color: var(--ember);
+  background: #3a2417;
+  color: #e3c4ab;
+}
+#modpick button[aria-pressed='true'] b {
+  color: #ffab70;
+}
+/* the difficulty, number by number */
+.tunes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px;
+  gap: 8px 14px;
+  align-items: center;
+}
+#tune {
+  grid-template-columns: minmax(150px, 1.1fr) minmax(120px, 1.4fr) 56px minmax(230px, 1.3fr);
+  gap: 0 16px;
+}
+#tune > * {
+  margin: 6px 0;
+}
+.tunes output {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tunes output.own {
+  color: #ffab70;
+}
+#tune small {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 6px;
+  color: var(--fog);
+  font-size: 15px;
+}
+#tune small .on {
+  color: #ffab70;
+}
+/* pages use the room beside them too */
+#perklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 0 34px;
+}
+@media (min-width: 1000px) {
+  #binds {
+    grid-template-columns: 1.2fr 1.1fr 1.1fr 1.2fr 1.1fr 1.1fr;
+    column-gap: 10px;
+  }
+  #settings section > .fields {
+    grid-template-columns: 190px minmax(0, 1fr) 190px minmax(0, 1fr);
+    gap: 10px 22px;
+  }
+}
+@media (max-width: 999px) {
+  #binds > b:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  #card:has(#panel:not([hidden])):has(#main:not([hidden])) {
+    display: block;
+    padding: 4vh 18px 30px;
+    overflow: auto;
+  }
+  #main:has(#panel:not([hidden])) #cols {
+    display: block;
+  }
+  #tune {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 52px;
+  }
+  #tune small {
+    display: none;
+  }
+  #perklist {
+    grid-template-columns: 1fr;
+  }
 }

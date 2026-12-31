@@ -191,9 +191,16 @@ export function bootMenus() {
   const way = k => {
     for (const q of $('ways').children) q.className = q.dataset.way === k ? 'on' : '';
     for (const q of document.querySelectorAll('.way')) q.hidden = q.dataset.way !== k;
+    /* somebody who joins gets the host's game: nothing to choose */
+    $('panel').hidden = k !== 'host';
   };
   for (const q of $('ways').children) q.onclick = () => way(q.dataset.way);
   on('menu:join', () => way('join'));
+  for (const b of $('paneltabs').children)
+    b.onclick = () => {
+      for (const q of $('paneltabs').children) q.className = q === b ? 'on' : '';
+      for (const q of $('panel').querySelectorAll('section')) q.hidden = q.dataset.panel !== b.dataset.panel;
+    };
   /* Enter does what the big button does */
   for (const [box, go] of [
     ['pname', () => $(document.querySelector('.way[data-way=join]').hidden ? 'host' : 'join').click()],

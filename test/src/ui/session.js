@@ -35,7 +35,7 @@ export function begin(i) {
   setRunning(true);
   for (const p of P) p.hp = maxHp(p);
   respawn();
-  $('lobby').hidden = true;
+  $('lobby').hidden = $('panel').hidden = true;
   $('resume').hidden = false;
   $('hud').hidden = false;
   $('hosting').hidden = i > 0;

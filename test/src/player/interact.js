@@ -5,7 +5,7 @@ import { findNear, useFind } from '../quests/finds.js';
 import { jarNear, useJar } from '../quests/souls.js';
 import { snareNear, useSnare } from '../quests/traps.js';
 import { S } from '../audio/sounds.js';
-import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra } from '../core/state.js';
+import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra, hasMod } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { STAY, boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
 import { buyPerk, perkCost, perkNear } from '../economy/perks.js';
@@ -43,6 +43,7 @@ export function useOnce() {
   const pk = perkNear(p);
   if (pk) {
     if (p.perks & (1 << pk.i)) return msg('You already had one');
+    if (hasMod('sober')) return msg('Empty. It was last call');
     if (p.points < perkCost(pk.i)) {
       S.deny();
       return msg('You need ' + perkCost(pk.i) + ' points');

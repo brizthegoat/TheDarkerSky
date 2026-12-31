@@ -249,31 +249,45 @@ export function takeMap(n) {
   }
   maps[n] = { c: e, s, b };
 }
-/* while everybody is still in the menu: go through the other maps once, so their pictures are taken and the graphics card
+/* while the load bar is up: go through the other maps once, one look at a time. Gives back how much is done, 0 to 1. so their pictures are taken and the graphics card
    has seen everything in them. Walking into one later has nothing left to load */
-let look = 0;
+let look = 0,
+  tiny = null;
 export function readyMaps() {
-  const n = 1 + Math.floor(look / 5),
-    turn = look % 5;
-  if (n >= AREAS.length) return;
-  look++;
-  const home = area,
+  const all = (AREAS.length - 1) * 2;
+  if (look >= all) return 1;
+  const n = 1 + (look >> 1),
+    home = area,
     a = AREAS[n];
   setArea(n);
-  if (!turn) takeMap(n);
+  if (look % 2 === 0) takeMap(n);
   else {
+    /* everything at once, also what is behind you and far away */
     const c = cam.clone(),
-      seen = a.chunks.map(q => q.visible);
-    c.far = 400;
-    c.updateProjectionMatrix();
+      hidden = [],
+      culled = [];
+    a.group.traverse(o => {
+      if (o.frustumCulled) culled.push(o);
+      o.frustumCulled = false;
+    });
+    for (const q of a.chunks)
+      if (!q.visible) {
+        hidden.push(q);
+        q.visible = true;
+      }
     c.position.set(a.spawn[0], 1.7, a.spawn[1]);
-    c.rotation.set(0, (turn * Math.PI) / 2, 0);
     c.updateMatrixWorld();
-    a.chunks.forEach(q => (q.visible = true));
+    /* into a tiny picture of the same kind the game draws into. Straight to the screen, the card would get ready for the
+       wrong thing: colors are worked out differently there */
+    renderer.setRenderTarget((tiny = tiny || new THREE.WebGLRenderTarget(96, 54, { type: THREE.HalfFloatType })));
     renderer.render(scene, c);
-    a.chunks.forEach((q, i) => (q.visible = seen[i]));
+    renderer.setRenderTarget(null);
+    culled.forEach(o => (o.frustumCulled = true));
+    hidden.forEach(q => (q.visible = false));
   }
+  look++;
   setArea(home);
+  return look / all;
 }
 const icons_ = {};
 const iconOf = i => {

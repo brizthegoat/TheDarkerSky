@@ -1,4 +1,5 @@
 /* Every message in both directions */
+import { fired } from '../economy/points.js';
 import { blow, maxHp } from '../economy/rules.js';
 import { heardRules } from '../ui/tune.js';
 import { cripple } from '../zombies/zombies.js';
@@ -128,6 +129,7 @@ export function hostMessage(d, pi = 1) {
   } else if (d.t === 'hit') {
     if (Number.isFinite(d.dmg)) shotHit(pi, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') {
+    fired(p);
     shotFx(pi, d.gun);
     send({ t: 'shot', gun: d.gun, i: pi }, pi);
   } else if (d.t === 'bolt') {

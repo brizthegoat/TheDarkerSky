@@ -50,7 +50,7 @@ import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
 import { showTick } from '../quests/show.js';
 import { deepTick } from '../quests/station9.js';
-import { STEP, collide, groundAt, topAt } from '../world/collision.js';
+import { STEP, collide, groundAt, topAt, wallsNear } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
 import { around, hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
@@ -69,6 +69,36 @@ const up = [],
   /* side by side along the foot of the gate, facing it */
   GATEBAIT = [-2.5, -1.25, 0, 1.25, 2.5].map(x => ({ x: GATE[0] + x, z: GATE[1] - 3.5, y: 0, lure: true, gate: true }));
 let steps = 0;
+/* over a table or a fence you still see him, through a wall you do not */
+function inSight(p, x, z, d) {
+  const n = Math.ceil(d / 0.4),
+    y = p.y || 0;
+  for (let k = 1; k < n; k++) {
+    const a = p.x + (x * k) / n,
+      b = p.z + (z * k) / n;
+    for (const w of wallsNear(a, b)) if (a > w.x0 && a < w.x1 && b > w.z0 && b < w.z1 && w.y0 < y + 1.2 && w.h > y + 1.5) return false;
+  }
+  return true;
+}
+/* does anybody have him in view: in front of them, not too far, and nothing in between */
+const watched = z =>
+  up.some(p => {
+    const x = z.x - p.x,
+      q = z.z - p.z,
+      d = Math.hypot(x, q);
+    return d < 45 && (d < 0.5 || (-Math.sin(p.yaw) * x - Math.cos(p.yaw) * q) / d > 0.6) && inSight(p, x, q, d);
+  });
+/* the keep moving modifier: three seconds in one place during a fight and it starts to hurt, down to a last bit of health */
+function hotFloor(p, dt) {
+  const far = Math.hypot(p.x - (p.wasX || 0), p.z - (p.wasZ || 0));
+  p.wasX = p.x;
+  p.wasZ = p.z;
+  p.rest = far > 0.6 * dt || !Z.size || p.down || p.dead || p.hold || p.safe > 0 || p.god ? 0 : (p.rest || 0) + dt;
+  if (p.rest > 3 && p.hp > share(12)) {
+    p.hp = Math.max(share(12), p.hp - share(14) * dt);
+    p.hurtT = RULES.wait;
+  }
+}
 export function hostStep(dt) {
   if (!draft) return;
   questTick(dt);
@@ -179,6 +209,7 @@ export function hostStep(dt) {
     }
     z.down = false;
     if (!t) continue;
+    if (hasMod('angry') && z.kind < KEEPER) z.speed = Math.min(Math.max(5.6, z.speed), z.speed * (1 + 0.011 * dt));
     if (z.st >= 3) {
       arriving(z, dt);
       continue;
@@ -205,6 +236,11 @@ export function hostStep(dt) {
     }
     if (z.st) {
       atEntry(z, dt, up);
+      continue;
+    }
+    /* the do not blink modifier: nobody moves while somebody looks */
+    if (hasMod('statues') && z.kind < KEEPER && !t.lure && watched(z)) {
+      z.wind = 0;
       continue;
     }
     /* another floor: to the stairs first, then up or down them */
@@ -287,6 +323,7 @@ export function hostStep(dt) {
     p.hurtT -= dt;
     p.hitT -= dt;
     if (p.hitT < -1) p.hitT = 0;
+    if (hasMod('still')) hotFloor(p, dt);
     if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + RULES.regen * dt);
     if (p.down && p.selfUp > 0) {
       p.selfUp -= dt;

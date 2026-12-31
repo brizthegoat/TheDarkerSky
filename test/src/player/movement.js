@@ -58,6 +58,7 @@ export function contact(p, dt) {
   }
 }
 export const spend = n => {
+  if (hasMod('swift')) return;
   mv.stam = Math.max(0, mv.stam - n);
   mv.rest = 0.8;
   if (!mv.stam) mv.tired = true;

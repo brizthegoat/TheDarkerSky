@@ -1,6 +1,6 @@
 /* How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands */
 import { clamp, ease, rnd } from '../core/math.js';
-import { fx, gunS, mv, my } from '../core/state.js';
+import { fx, gunS, mv, my, hasMod, both_ } from '../core/state.js';
 import { W } from './inventory.js';
 
 /* springs: where the gun and the view are pushed to, and how fast they are moving. s: how stiff, d: how soon it calms */
@@ -35,7 +35,7 @@ export function feelTick(dt) {
    little chance on top, so a long burst can be learned */
 export function recoil(steady) {
   const g = W(),
-    kick = g.kick * (1 - mv.ads * 0.35) * steady;
+    kick = g.kick * (1 - mv.ads * 0.35) * steady * (both_('belt', 'trigger') ? 0 : hasMod('mule') ? 3 : 1);
   if (fx.since > 0.35) fx.shots = 0;
   const n = (fx.shots = (fx.shots || 0) + 1),
     lean = Math.sin(n * 0.9 + gunS.id.charCodeAt(0)) * 0.65 + rnd(-0.35, 0.35);
