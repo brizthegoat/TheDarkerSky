@@ -9,6 +9,7 @@ import {
   brutes,
   builds,
   cheat,
+  deep,
   fun,
   rigDone,
   setRigDone,
@@ -46,8 +47,9 @@ import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { spawnZombie } from '../zombies/spawner.js';
-import { KEEPER } from '../data/zombies.js';
-import { callOut } from '../quests/mainquest.js';
+import { callOut, endKeeper } from '../quests/mainquest.js';
+import { rollBuilds } from '../quests/builds.js';
+import { choose } from '../quests/draft.js';
 import { removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
@@ -149,45 +151,75 @@ function find() {
     d.hidden = !!want && !any;
   }
 }
-/* ---------- the easter egg, one step after the other. Each needs the one before it ---------- */
+/* ---------- the easter egg. A click does that step and every step before it that is still open ---------- */
+/* [name, is it done, do it, is it on a road nobody took this game] */
+const fill = i => ((builds[i].g = builds[i].g.map(() => 1)), builds[i]);
+const drafted = () => draft === 1;
 const EGG = [
-  ['Take the scrap route at home', () => draft === 2, () => setDraft(2)],
-  ['Find the five teleporter parts', () => parts.length > 0 && parts.every(q => q.got), () => parts.forEach(q => (q.got = 1))],
-  ['Get the drawing from the man in the locked bedroom', () => quest.bp, () => (quest.bp = 1)],
-  ['Build the teleporter', () => rigDone, () => setRigDone(true)],
+  ['Dodge the draft and stay home', () => draft > 0, () => choose(2)],
+  ['Find the five teleporter parts', () => parts.length > 0 && parts.every(q => q.got), () => parts.forEach(q => (q.got = 1)), drafted],
+  ['Get the drawing from the man in the locked bedroom', () => quest.bp, () => (quest.bp = 1), drafted],
+  ['Build the teleporter', () => rigDone, () => setRigDone(true), drafted],
   ["Find the gunsmith's three parts", () => quest.w.length > 0 && quest.w.every(q => q.got), () => quest.w.forEach(q => (q.got = 1))],
   ['Build the Lamplighter', () => quest.built, () => (quest.built = 1)],
   ['Light the four lanterns', () => quest.lit, () => (quest.lit = 1)],
   ['Ring the chapel bell', () => quest.bell, () => (quest.bell = 1)],
-  ['Get through the night in the cabin', () => extra.f.lock.s === 2, () => (extra.f.lock.s = 2)],
-  ['Start the generator (you have to be in the woods)', () => quest.power, () => area === 2 && callOut()],
-  ['Kill the Gatekeeper', () => quest.boss === 2, () => [...Z.values()].filter(z => z.kind === KEEPER).forEach(z => removeZombie(z.id))],
+  ['Get through the night in the cabin', () => extra.f.lock.s === 2, () => Object.assign(extra.f.lock, { s: 2, t: 0 })],
+  /* clicked itself, in the woods: he comes. On the way to a later step: only the light */
+  ['Start the generator', () => quest.power, last => (last && area === 2 ? callOut() : (quest.power = 1))],
+  ['Kill the Gatekeeper', () => quest.boss === 2, endKeeper],
   ['Take the Stone of Ash', () => quest.st[0] === 2, () => (quest.st[0] = 2)],
   ['Open the iron gate to the front', () => DOORS.every(d => !d.way || d.open), () => DOORS.forEach((d, i) => d.way && openDoor(i))],
   ['Break the bell and take the Stone of Iron', () => quest.st[1] === 2, () => (quest.st[1] = 2)],
-  ['Crack the Stone of Iron', () => extra.f.gun.s === 2, () => (extra.f.gun.s = 2)],
+  ['Crack the Stone of Iron', () => extra.f.gun.s === 2, () => Object.assign(extra.f.gun, { s: 2, c: 1 })],
   ['Take the Stone of Hearth from the fireplace', () => quest.st[2] === 2, () => (quest.st[2] = 2)],
-  ['Find the Gale Horn parts', () => builds && builds[2].g.every(q => q === 1), () => builds[2].g.fill(1)],
-  ['Build the Gale Horn', () => builds && builds[2].d, () => (builds[2].d = 1)],
+  ['Start the engine in Station Nine', () => deep.p, () => ((deep.f = [1, 1, 1]), (deep.p = 1))],
+  ['Find the Gale Horn parts', () => builds[2].g.every(q => q === 1), () => (fill(2), (extra.f.valve.d = 1))],
+  ['Build the Gale Horn', () => builds[2].d, () => (builds[2].d = 1)],
   ['Blow the gate clear', () => quest.clear, () => (quest.clear = 1)],
-  ['Wake the gate and open it', () => quest.open, () => ((quest.placed = 1), (quest.wake = 9999))],
+  ['Wake the gate and open it', () => quest.open, () => ((quest.placed = quest.open = 1), (quest.wake = 0))],
   ['Collect the seven tickets', () => fun.t.every(Boolean), () => fun.t.fill(1)],
   ['Wake the heart of the organ', () => extra.j[0].p === 3, () => (extra.j[0].p = 3)],
   ['Finish the show', () => fun.s === 2, () => (fun.s = 2)],
   ['Find the four marks', () => extra.f.mark.g.every(Boolean), () => extra.f.mark.g.fill(1)],
-  ['Open the round door under the big top', () => extra.f.mine.d === 1, () => (extra.f.mine.d = 1)],
+  ['Open the round door under the big top', () => extra.f.mine.d === 1, () => Object.assign(extra.f.mine, { in: 1, d: 1 })],
 ];
+/* side jobs: only the job itself, and what that job cannot do without */
+const bow = () => ((extra.f.tree.d = 1), (fill(3).d = 1));
+const SIDE = [
+  ['Build the barricade shield', () => builds[0].d, () => (fill(0).d = 1)],
+  ['Build Nutcase', () => builds[1].d, () => (fill(1).d = 1)],
+  ['Fill the jar from the bleeding trees', () => extra.f.tree.d, () => ((extra.f.tree.d = 1), (builds[3].g[2] = 1))],
+  ['Build the Thornwood Bow', () => builds[3].d, bow],
+  ['Open the hollow oak', () => quest.oak, () => (builds[3].d || bow(), (quest.oak = 1))],
+  ['Break the rotten boards at the front', () => extra.f.pit.o, () => (extra.f.pit.o = 1)],
+];
+const ready = () => builds || rollBuilds();
+function doEgg(n) {
+  ready();
+  for (let i = 0; i <= n; i++) {
+    const [, done, go, off] = EGG[i];
+    if (!done() && (i === n || !off || !off())) go(i === n);
+  }
+}
 const eggs = [];
-/* ticks what is done, opens the next step and locks the rest */
+const sides = [];
+/* ticks what is done and lights up the next one */
 function refresh() {
+  ready();
   let next = true;
-  EGG.forEach(([n, done], i) => {
+  EGG.forEach(([n, done, , off], i) => {
     const ok = !!done(),
       b = eggs[i];
     b.textContent = (ok ? '\u2713 ' : '') + (i + 1) + '. ' + n;
-    b.disabled = ok || !next;
-    b.className = !ok && next ? 'on' : '';
-    if (!ok) next = false;
+    b.disabled = ok;
+    const now = !ok && next && !(off && off());
+    b.className = now ? 'on' : '';
+    if (now) next = false;
+  });
+  SIDE.forEach(([n, done], i) => {
+    sides[i].textContent = (done() ? '\u2713 ' : '') + n;
+    sides[i].disabled = !!done();
   });
   /* only the host hands it out */
   share.hidden = !isHost;
@@ -223,8 +255,10 @@ export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
     me_ = () => P[actor],
     self = () => P[me];
-  section('Easter egg steps, in order', true, 'steps');
-  for (const [n, , go] of EGG) eggs.push(all(n, go));
+  section('Easter egg steps. A click also does every step before it', true, 'steps');
+  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
+  section('Side jobs', false, 'steps');
+  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
   section('Perks');
   mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
   mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
@@ -327,8 +361,6 @@ export function bootModmenu() {
   all('Go to Funland', () => go(3, 'gate'));
   all('Fog now', () => (haze.on = 40));
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
-  all('Find all shield parts', () => builds && builds[0].g.fill(1));
-  all('Find all Nutcase and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
   on('mod:asked', (i, who, from) => {
     const q = does[i];
     if (!q || q.own || !extra.mo || !P[who] || !P[who].on || !P[from]) return;

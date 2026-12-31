@@ -55,6 +55,14 @@ export const newPlayer = i => ({
   order: [],
   hitT: 0,
   selfUp: 0,
+  /* nothing of whoever had this place before */
+  spade: 0,
+  shield: 0,
+  sh: false,
+  wind: false,
+  /* a friend: the guns and bombs they carry, as they last told the host, and which browser they are */
+  kit: null,
+  id: '',
 });
 export function hurt(pi, d) {
   const p = P[pi];

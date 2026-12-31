@@ -1,6 +1,6 @@
 /* Rotten boards in the mud at the front. Step on them and you are in somebody's dugout, with a way on to Station Nine */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, me, mv, my, ride, setJumpV, setShade, setShadeT, shade } from '../core/state.js';
 import { PIT, PITGUNS, PITPAY } from '../data/finds.js';
@@ -54,7 +54,7 @@ export const PITFALL = {
       if (!f.d && p.z > 91 && p.z < 101 && p.x < -47) {
         f.d = 1;
         addDrop(-52, 97, 'ammo');
-        say(i, 'Somebody lived down here. The crawl in the east goes on to Station Nine');
+        say(i, 'Somebody lived down here' + clue('', '. The crawl in the east goes on to Station Nine'));
       }
     });
   },

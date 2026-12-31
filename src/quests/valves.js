@@ -1,6 +1,6 @@
 /* The tank works: the pressure valve from Station Nine has to be set. Three steam wheels, each with a colored lamp, and a
    note on the wall that says in which order. A wrong one lets off steam, and everybody hears it */
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, extra, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { STEAM, STEAMCOLORS } from '../data/finds.js';
@@ -19,6 +19,7 @@ const names = l => l.map(i => STEAMCOLORS[i][0]).join(', then ');
 export const VALVES = {
   key: 'valve',
   short: 'set it at the steam wheels in the tank works',
+  hush: 'It is jammed',
   told: 'It is jammed. The three steam wheels in the tank works set it, and the note on the wall there has the order',
   done: () => !!now().d,
   /* o: the right order. n: how many are right so far */
@@ -34,7 +35,7 @@ export const VALVES = {
   prompt(p) {
     const i = wheel(p);
     if (i < 0) return "The foreman's note: " + names(now().o);
-    if (!held()) return 'A steam wheel with a ' + STEAMCOLORS[i][0] + ' lamp. There is nothing to set yet';
+    if (!held()) return 'A steam wheel with a ' + STEAMCOLORS[i][0] + ' lamp' + clue('', '. There is nothing to set yet');
     return now().o.slice(0, now().n).includes(i)
       ? 'The ' + STEAMCOLORS[i][0] + ' lamp is steady'
       : pressTo() + 'turn the ' + STEAMCOLORS[i][0] + ' wheel';
@@ -48,13 +49,13 @@ export const VALVES = {
       f.n = 0;
       both('steam', p.x, p.z);
       setToSpawn(toSpawn + 6);
-      return tellAll('Wrong wheel. The steam screams through the whole works, and they heard it');
+      return tellAll(clue('The steam screams through the whole works', 'Wrong wheel. The steam screams through the whole works, and they heard it'));
     }
     if (++f.n < 3) return;
     f.d = 1;
     builds[2].g[2] = 1;
     for (const q of P) if (q.on) gain(q, 750);
-    tellAll('The valve breathes. It is ready for the Gale Horn');
+    tellAll(clue('The valve breathes', 'The valve breathes. It is ready for the Gale Horn'));
   },
   goal: () => (area === 1 && held() ? 'Turn the three steam wheels in the tank works in the order on the note' : ''),
   marks: () =>

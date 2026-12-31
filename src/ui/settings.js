@@ -71,6 +71,7 @@ function drawSettings() {
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
+  $('clueson').checked = cfg.clues;
   $('tabpause').checked = cfg.tabPause;
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
@@ -271,6 +272,7 @@ export function bootSettings() {
   live('compasson', v => (cfg.compass = v));
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
+  live('clueson', v => (cfg.clues = v));
   for (const [id, k] of [
     ['xshape', 'shape'],
     ['xcolor', 'color'],

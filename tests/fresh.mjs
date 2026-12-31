@@ -249,6 +249,70 @@ const mods = await R(() => {
   return o;
 });
 t.ok('the new modifiers do what they say', Object.values(mods).every(Boolean), mods);
+/* the mod menu's easter egg: every step, from a fresh game, on both roads */
+const egg = await R(() => {
+  const bad = [],
+    clean = d => {
+      draft = d;
+      if (!d) parts = [];
+      quest = Object.assign(quest, { bp: 0, built: 0, lan: [0, 0, 0, 0], lit: 0, bell: 0, power: 0, boss: 0, st: [0, 0, 0], clear: 0, placed: 0, wake: 0, open: 0, oak: 0 });
+      quest.w.forEach(q => (q.got = 0));
+      parts.forEach(q => (q.got = 0));
+      rigDone = false;
+      rollBuilds();
+      deep.p = 0;
+      deep.f = [0, 0, 0];
+      fun.s = 0;
+      fun.t.fill(0);
+      extra.j[0].p = 0;
+      Object.assign(extra.f.lock, { s: 0 });
+      extra.f.gun.s = extra.f.valve.d = extra.f.tree.d = extra.f.mine.d = extra.f.pit.o = 0;
+      extra.f.mark.g.fill(0);
+      DOORS.forEach(q => q.way && (q.open = false));
+      openMods();
+    };
+  setArea(0);
+  hostStep(0.01);
+  clean(0);
+  const [main, side] = [...document.querySelectorAll('#modlist .steps')].map(d => [...d.querySelectorAll('button')]),
+    ok = b => b.textContent.startsWith('\u2713');
+  for (const d of [0, 1])
+    main.forEach((b, i) => {
+      if (d && i < 4) return;
+      clean(d);
+      b.click();
+      const not = main.filter((q, k) => ok(q) !== (k <= i && !(d && k > 0 && k < 4)) && !(k > i && ok(q) && k === 11)).map(q => q.textContent);
+      if (not.length) bad.push([d, b.textContent, not]);
+      if (side.some(ok) && !side.every(q => !ok(q))) bad.push([b.textContent, 'did a side job too']);
+    });
+  side.forEach((b, i) => {
+    clean(2);
+    const before = main.filter(ok).length;
+    b.click();
+    if (!ok(b)) bad.push([b.textContent, 'not done']);
+    if (main.filter(ok).length !== before) bad.push([b.textContent, 'did a main step']);
+  });
+  closeMods();
+  return bad;
+});
+t.ok('mod menu: a step does what comes before it, a side job only itself', !egg.length, egg.slice(0, 4));
+/* what you read at a bench: no recipe, unless you asked for it */
+const quiet = await R(() => {
+  rollBuilds();
+  const o = BUILDS.map(b => {
+    setArea(b.area);
+    const p = Object.assign(my(), { x: b.bench[0], z: b.bench[1], y: 0 });
+    cfg.clues = false;
+    const a = buildPrompt(p);
+    cfg.clues = true;
+    const c = buildPrompt(p);
+    cfg.clues = false;
+    return !b.parts.some(q => a.includes(q.n)) && !a.includes(b.name) && b.parts.every(q => c.includes(q.n));
+  });
+  const g = guideSteps().map(q => q[1]).join(' ').toLowerCase();
+  return { bench: o.every(Boolean), guide: BUILDS.every(b => b.parts.every(q => g.includes(q.n))) && !/undefined|nan /.test(g) };
+});
+t.ok('benches keep quiet, the guide says it all', Object.values(quiet).every(Boolean), quiet);
 t.ok('clean console', !errors.length, errors);
 
 /* the load bar, all the way. One game at a time: two of them are a lot of memory */

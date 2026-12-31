@@ -1,6 +1,6 @@
 /* Two shovels on every map, and small patches of loose earth. One shovel is enough for the whole game */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, me, mv, my, newId, round, third } from '../core/state.js';
 import { DIGNOW, DIGODDS, DIGS, DIGTIME, SHOVELS } from '../data/finds.js';
@@ -74,7 +74,7 @@ export const DIGGING = {
   prompt(p) {
     const u = pressTo();
     if (shovelNear(p)) return u + 'take the shovel';
-    return p.spade ? (mv.digT > 0 ? '' : u + 'dig') : 'Loose earth. You need a shovel. There are two on every map';
+    return p.spade ? (mv.digT > 0 ? '' : u + 'dig') : clue('Loose earth. You would need a shovel', 'Loose earth. You need a shovel. There are two on every map');
   },
   use(p, pi) {
     if (shovelNear(p)) {

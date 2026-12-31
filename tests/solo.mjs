@@ -1550,8 +1550,8 @@ const mods = await R(() => {
   openMods();
   const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
   const n = l.length;
-  /* the easter egg steps open one at a time */
-  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length > 1) return 0;
+  /* every easter egg step can be picked. tests/fresh.mjs clicks them all */
+  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length < 10) return 0;
   for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;

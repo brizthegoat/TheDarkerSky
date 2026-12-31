@@ -1,6 +1,6 @@
 /* Pedestals: put what you found on one, kill near it, and watch the souls go in until it is full */
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { AREAS, P, area, extra, fun, worldT, forCrew } from '../core/state.js';
@@ -24,7 +24,7 @@ export function jarPrompt(p) {
     s = extra.j[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (s.p === 2) return u + 'take the ' + j.what;
-  if (s.p === 1) return rule(j);
+  if (s.p === 1) return clue('It is hungry', rule(j));
   return carried() ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
 }
 /* for the line on screen: what is left to do here, or nothing */
@@ -50,12 +50,12 @@ export function useJar(pi) {
     s.n = 0;
     s.m = Math.round(j.need * forCrew(0.4));
     both('stone', p.x, p.z);
-    tellAll('It wants ' + s.m + ' souls. ' + rule(j));
+    tellAll(clue('It is hungry', 'It wants ' + s.m + ' souls. ' + rule(j)));
   } else if (s.p === 2) {
     s.p = 3;
     gain(p, 1000);
     both('stone', p.x, p.z);
-    tellAll('You have the ' + j.what + '. The drum in the big top is beating');
+    tellAll(clue('Somewhere, a drum begins to beat', 'You have the ' + j.what + '. The drum in the big top is beating'));
   }
 }
 /* host: a zombie died at x, z */
@@ -70,7 +70,7 @@ export function soulFrom(z, head) {
     if (s.n >= s.m) {
       s.p = 2;
       both('bell', j.at[0], j.at[1]);
-      tellAll('The bowl is full. Take the ' + j.what);
+      tellAll(clue('The bowl is full', 'The bowl is full. Take the ' + j.what));
     }
   });
 }

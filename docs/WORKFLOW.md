@@ -2,8 +2,8 @@
 
 **Now (December 31, 2026, 08:45):** everything on `docs/OWNER-LIST.md` is done except E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.38** (lobby before the game, film behind the menu, faster loading). All work is on branch `phase-7-list`
-- **Waiting for the owner:** he plays 0.38, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Live game (`main`): 0.34.** Behind the Test button: **0.39** (lobby, film behind the menu, faster loading, coming back with your guns, quiet easter egg). All work is on branch `phase-7-list`
+- **Waiting for the owner:** he plays 0.39, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **Next after that:** the buried town (E). It waits until he is happy with everything before it. The way down is built (mine station under the big top), the town is not. Its name, Perdition, is a suggestion he has not answered
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
@@ -19,6 +19,7 @@ Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `00
 - Reports from inside the game (F8): `gh issue list --search "[in game]"`
 
 ### Things that cost time before
+- Text at a step of the easter egg goes through `clue(quiet, plain)`: quiet is what everybody reads, plain is for Settings, Screen, Easter egg help. What to do belongs in `quests/guide.js`
 - Never copy the camera with what hangs on it (`cam.clone()`): three.js writes every texture out as a PNG. That was half of the loading time in 0.36
 - The menu shows `assets/menu.webm`. When the street in front of the house changes, film it again: `tools/backdrop.mjs` (12 minutes)
 - Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them

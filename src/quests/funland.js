@@ -3,7 +3,7 @@ import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { organ } from '../audio/organ.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, ease } from '../core/math.js';
 import {
@@ -70,13 +70,14 @@ export function funPrompt(p) {
         ? 'You already carry the Jester cannon'
         : u + 'take the Jester cannon'
       : fun.t.every(Boolean) && !jarDone(0)
-        ? 'The drum does not answer. Its heart is missing: ' + JARS[0].where
+        ? clue('The drum does not answer', 'The drum does not answer. Its heart is missing: ' + JARS[0].where)
         : fun.t.every(Boolean)
-          ? u + 'start the show. There is no way to stop it'
-          : 'The show starts when all seven tickets are found';
+          ? u + clue('beat the drum', 'start the show. There is no way to stop it')
+          : clue('A drum, and seven empty seats around it', 'The show starts when all seven tickets are found');
   const r = rideNear(p);
-  if (r === 6) return u + 'drive a bumper car. Run over eight of them for a ticket';
+  if (r === 6) return u + 'drive a bumper car' + clue('', '. Run over eight of them for a ticket');
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
+  if (!cfg.clues) return missing().length ? 'Seven hooks for tickets. ' + missing().length + (missing().length === 1 ? ' is empty' : ' are empty') : 'All seven tickets are punched';
   return missing().length ? 'Tickets still out there: ' + missing().join(', ') : 'All seven tickets are punched. The show can begin';
 }
 export const funGoal = () => {

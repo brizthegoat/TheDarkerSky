@@ -6,7 +6,7 @@ import { level, onMains } from '../render/power.js';
 import { beam } from '../render/surface.js';
 import { drawBossBar } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, near, rnd } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -45,7 +45,7 @@ import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { CHBELL, FLOODS, GEN } from '../world/maps/woods-places.js';
 import { buildGrid, flow } from '../world/pathfinding.js';
 import { haloMat } from '../world/props.js';
-import { addZombie } from '../zombies/zombies.js';
+import { removeZombie, addZombie } from '../zombies/zombies.js';
 
 export const LANTERNS = [
   [-40.6, 8.4],
@@ -210,36 +210,41 @@ export function questPrompt(p) {
         ? 'You already carry the Lamplighter'
         : u + 'take the Lamplighter' + (slots.length >= gunCap() ? ' (replaces your ' + W().name + ')' : '')
       : wLeft()
-        ? "A gunsmith's bench. The drawing on it needs: " +
-          quest.w
-            .filter(q => !q.got)
-            .map(q => WPARTS[q.i].name)
-            .join(', ')
-        : u + 'build the Lamplighter';
-  if ((i = lanNear(p)) >= 0 && !quest.built) return 'Cold and rusted shut. The Lamplighter would know what to do. Build it first';
-  if (i >= 0) return quest.lan[i] > 0 ? 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left' : u + 'light the lantern';
-  if (ropeNear(p)) return u + 'ring the chapel bell';
+        ? clue(
+            "A gunsmith's bench. The drawing shows a lamp with a trigger",
+            "A gunsmith's bench. The drawing on it needs: " +
+              quest.w
+                .filter(q => !q.got)
+                .map(q => WPARTS[q.i].name)
+                .join(', '),
+          )
+        : u + clue('put the pieces together', 'build the Lamplighter');
+  if ((i = lanNear(p)) >= 0 && !quest.built) return clue('Cold and rusted shut', 'Cold and rusted shut. The Lamplighter would know what to do. Build it first');
+  if (i >= 0) return quest.lan[i] > 0 ? clue('It burns blue', 'Burning, ' + Math.ceil(quest.lan[i]) + ' seconds left') : u + 'light the lantern';
+  if (ropeNear(p)) return quest.lit ? u + 'pull the rope' : clue('The rope does not give', 'The rope does not give. Light the four lanterns first');
   if (genNear(p))
     return quest.lit && quest.bell && !lockDone()
-      ? 'The generator wants its crank. It lies in the cabin with the green lamp'
+      ? clue('Something is missing from its side. A square hole, freshly oiled', 'The generator wants its crank. It lies in the cabin with the green lamp')
       : quest.lit && quest.bell
-        ? u + (quest.power ? 'call him out again' : 'light up the lumber yard')
-        : 'The generator is dead cold. ' +
-          (quest.lit ? 'Something in the chapel has to wake first' : 'Four lanterns and a bell have to wake first');
+        ? u + clue('start the generator', quest.power ? 'call him out again' : 'light up the lumber yard')
+        : clue(
+            'Dead cold',
+            'The generator is dead cold. ' + (quest.lit ? 'Something in the chapel has to wake first' : 'Four lanterns and a bell have to wake first'),
+          );
   if ((i = stoneNear(p)) >= 0) return u + 'take the ' + KEYSTONES[i];
-  if (hearthNear(p)) return u + 'search behind the fireplace';
+  if (hearthNear(p)) return u + clue('look behind the fireplace', 'search behind the fireplace');
   if (gateNear(p))
     return quest.wake > 0
       ? ''
       : quest.placed
         ? u + 'wake the gate again'
         : stonesHeld() === 3 && !ironDone()
-          ? 'The Stone of Iron is still shut. The big gun at the gun battery would crack it'
+          ? clue('Three hollows in the arch. One of your stones is still shut tight', 'The Stone of Iron is still shut. The big gun at the gun battery would crack it')
           : stonesHeld() === 3
             ? quest.clear
               ? u + 'set the three stones'
-              : 'Ash has choked the three hollows. It would take a gale to blow them clear'
-            : 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones';
+              : clue('Ash has choked the three hollows', 'Ash has choked the three hollows. It would take a gale to blow them clear')
+            : clue('Three hollows in the arch', 'Three hollows in the arch. You hold ' + stonesHeld() + ' of 3 stones');
   return '';
 }
 export function useQuest(pi) {
@@ -254,8 +259,8 @@ export function useQuest(pi) {
     tellAll(
       'You got the ' +
         WPARTS[wq.i].name +
-        '. ' +
-        (wLeft() ? wLeft() + ' more for the bench in the lumber yard office' : 'Take it all to the bench in the lumber yard office'),
+        clue('', '. ') +
+        clue('', wLeft() ? wLeft() + ' more for the bench in the lumber yard office' : 'Take it all to the bench in the lumber yard office'),
     );
     return;
   }
@@ -264,7 +269,7 @@ export function useQuest(pi) {
       if (wLeft()) return;
       quest.built = 1;
       both('scrap', p.x, p.z);
-      tellAll('The Lamplighter is finished. Everyone can take one from the bench');
+      tellAll(clue('The Lamplighter', 'The Lamplighter is finished. Everyone can take one from the bench'));
       return;
     }
     pi === me ? takeGun('lamp') : sendTo(pi, { t: 'gift', gun: 'lamp' });
@@ -279,8 +284,8 @@ export function useQuest(pi) {
     if (n === 4) {
       quest.lit = 1;
       both('stone', p.x, p.z);
-      tellAll('All four lanterns burn blue, and stay lit' + (quest.bell ? '. A green lamp lights up over a cabin door' : ''));
-    } else tellAll(n + ' of 4 lanterns lit. They will not burn for long');
+      tellAll('All four lanterns burn blue, and stay lit' + (quest.bell ? clue('', '. A green lamp lights up over a cabin door') : ''));
+    } else tellAll(clue('It burns blue', n + ' of 4 lanterns lit. They will not burn for long'));
     return;
   }
   if (ropeNear(p)) {
@@ -288,7 +293,7 @@ export function useQuest(pi) {
     quest.bell = 1;
     both('bell', p.x, p.z);
     setToSpawn(toSpawn + 8);
-    tellAll('The bell rolls over the woods. The dead heard it too' + (quest.lit ? '. A green lamp lights up over a cabin door' : ''));
+    tellAll('The bell rolls over the woods. The dead heard it too' + (quest.lit ? clue('', '. A green lamp lights up over a cabin door') : ''));
     return;
   }
   if (genNear(p)) {
@@ -301,7 +306,10 @@ export function useQuest(pi) {
     both('stone', p.x, p.z);
     tellAll(
       i === 1 && !ironDone()
-        ? 'You have the Stone of Iron, but it is shut tight. Somebody on the field radio outside the field kitchen may know what cracks it'
+        ? clue(
+            'You have the Stone of Iron. It is shut tight',
+            'You have the Stone of Iron, but it is shut tight. Somebody on the field radio outside the field kitchen may know what cracks it',
+          )
         : 'You have the ' + KEYSTONES[i] + '. ' + stonesHeld() + ' of 3',
     );
     return;
@@ -320,7 +328,7 @@ export function useQuest(pi) {
     quest.wake = 0.01;
     setToSpawn(toSpawn + 26);
     both('stone', 0, -50);
-    tellAll('The gate is waking. Hold the dig until it opens');
+    tellAll(clue('The gate is waking', 'The gate is waking. Hold the dig until it opens'));
   }
 }
 /* the floodlights go on, and five seconds later he stands there */
@@ -351,7 +359,9 @@ function keeperDead(z) {
   quest.boss = 2;
   quest.hp = 0;
   quest.st[0] = 1;
-  tellAll('The Gatekeeper falls, and the black roots in the north wither. There is an iron gate behind them. Take the stone he guarded');
+  tellAll(
+    'The Gatekeeper falls, and the black roots in the north wither' + clue('', '. There is an iron gate behind them. Take the stone he guarded'),
+  );
   both('stone', GRAVE[0], GRAVE[1]);
   openDoor(DOORS.findIndex(d => d.quest));
   for (const p of P)
@@ -366,7 +376,15 @@ function keeperDead(z) {
     }
   setDropLeft(dropLeft + 1);
   flow(P.filter(p => p.on));
-  addDrop(35.6, -20.4, 'ammo');
+  if (area === 2) addDrop(35.6, -20.4, 'ammo');
+}
+/* the mod menu: he is beaten, wherever you are and whether he was ever here or not */
+export function endKeeper() {
+  if (quest.boss === 2) return;
+  for (const z of [...Z.values()]) if (z.kind === KEEPER) removeZombie(z.id);
+  questTick.seen = false;
+  quest.power = 1;
+  keeperDead();
 }
 /* host, every tick */
 export function questTick(dt) {

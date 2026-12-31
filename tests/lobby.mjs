@@ -66,6 +66,7 @@ const fake = () => {
     }
   };
 };
+let dead = false;
 const wires = new Map(),
   tell = (who, ...a) => pages[who] && pages[who].evaluate(a => window.__pe && window.__pe(...a), a).catch(() => {});
 const page = async who => {
@@ -75,6 +76,7 @@ const page = async who => {
   p.on('pageerror', e => errors.push(who + ': ' + e.message));
   p.on('console', m => m.type() === 'error' && errors.push(who + ' console: ' + m.text().slice(0, 200)));
   await p.exposeFunction('pe', async (k, id, d) => {
+    if (dead && who === 'g') return false;
     if (k === 'open') {
       if (!id) return true;
       if (rooms.has(id)) return false;
@@ -86,15 +88,16 @@ const page = async who => {
       if (!to) return false;
       wires.set(id, [who, to]);
       await tell(to, 'call', id);
-      await tell(to, 'up', id);
+      /* the one who calls first: what the host says on opening may not get lost */
       await tell(who, 'up', id);
+      await tell(to, 'up', id);
       return true;
     }
     const w = wires.get(id);
     if (w) tell(w[0] === who ? w[1] : w[0], k, id, d);
   });
   await p.addInitScript(who => ((window.__who = who), (window.__quick = true)), who);
-  await p.addInitScript(fake);
+  await p.addInitScript('if (location.protocol !== "about:") (' + fake + ')()');
   return { p, errors };
 };
 const ready = p => p.waitForFunction(() => window.__t && !document.querySelector('#load:not(.gone)'), null, { timeout: 90000, polling: 200 });
@@ -152,6 +155,45 @@ const now = await g.evaluate(() => 0).then(() => until(() => h.evaluate(() => wi
 t.ok('the host has them in the game, by name', now);
 t.ok('the film stops while you play', !(await sees(h, '#backdrop')));
 
+/* a friend drops out and comes back into the running game */
+const mine = () => g.evaluate(() => JSON.stringify([__t.slots.map(q => [q.id, q.up, q.el, q.mag, q.res]), __t.P[1].points, __t.P[1].perks]));
+/* the perk with three guns first */
+await h.evaluate(() => Object.assign(__t.P[1], { points: 4321, perks: 256 | 1, order: [8, 0] }));
+await until(() => g.evaluate(() => __t.P[1].points === 4321));
+await g.evaluate(() => {
+  __t.takeGun('ray');
+  __t.slots[1].up = 2;
+  __t.slots[1].el = 1;
+  __t.slots[1].mag = 7;
+  __t.takeGun('hunter');
+});
+await g.waitForTimeout(2500);
+const had = await mine();
+const back = async how => {
+  await how();
+  await until(() => sees(g, '#join'), 40000);
+  await ready(g);
+  await g.click('#join');
+  await until(() => sees(g, '#resume'), 60000);
+  await until(async () => (await mine()) === had);
+  return mine();
+};
+t.ok('the friend carries three guns, an upgraded one too', JSON.parse(had)[0].length === 3 && had.includes('"ray",2,1,7'), had);
+const left = await back(() => g.evaluate(() => (document.getElementById('leave').click(), document.getElementById('leave').click())));
+t.ok('leave and join again: same guns, ammo, points and perks', left === had, [had, left]);
+/* the line breaks without a word, and the host still thinks they are there. This time without a name */
+const cut = await back(async () => {
+  dead = true;
+  await g.goto('about:blank');
+  dead = false;
+  await g.waitForTimeout(5500);
+  await g.goto(web.url + '?join=party');
+  await ready(g);
+  await g.fill('#pname', '');
+});
+t.ok('a broken line: the same, also under another name', cut === had, [had, cut]);
+t.ok('and they are there once, not twice', await h.evaluate(() => __t.P.filter(p => p.on).length === 2));
+
 /* start over: everybody meets in the lobby again */
 /* letting go of the mouse is what Escape does */
 await h.evaluate(() => document.exitPointerLock());
@@ -163,7 +205,7 @@ await twice(h, 'restart');
 await h.waitForTimeout(1500);
 await ready(h);
 t.ok('restart: back in the lobby with the same code', (await until(() => sees(h, '#launch'), 40000)) && (await text(h, '#code')) === 'PARTY', await text(h, '#main'));
-t.ok('and the friend comes along', await until(async () => (await text(h, '#crew')).includes('Buddy') && (await sees(g, '#hostpick')), 60000));
+t.ok('and the friend comes along', await until(async () => !(await text(h, '#crew li >> nth=1')).includes('Open') && (await sees(g, '#hostpick')), 60000));
 await twice(h, 'leave');
 t.ok('closing the lobby tells the friend', await until(async () => (await text(g, '#status')).includes('closed the lobby') && (await sees(g, '#join')), 40000));
 const errors = [...H.errors, ...G.errors];

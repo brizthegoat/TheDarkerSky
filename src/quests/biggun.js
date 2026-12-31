@@ -1,7 +1,7 @@
 /* The front: the Stone of Iron is shut tight. A voice on the field radio reads out three numbers, the howitzer has three
    wheels, and one shell is left. Fired with the right numbers, the stone lands on the dig and breaks open */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, mv, my, quest, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { GUN } from '../data/finds.js';
@@ -52,13 +52,13 @@ export const BIGGUN = {
     if (f.s === 1) return pressTo() + 'take the Stone of Iron out of the crater';
     if (by(p, GUN.radio)) return pressTo() + 'listen to the radio';
     if (!f.h && by(p, GUN.shells[f.a]))
-      return stone() ? pressTo() + 'take the last shell' : 'One shell for the big gun in the west. Nothing to fire it at yet';
+      return stone() ? pressTo() + 'take the shell' : clue('One last shell', 'One shell for the big gun in the west. Nothing to fire it at yet');
     if (i >= 0) return pressTo() + 'turn the ' + ['first', 'second', 'third'][i] + ' wheel. It says ' + f.w[i];
     return !stone()
-      ? 'The breech still moves. It would crack anything open'
+      ? clue('The breech still moves', 'The breech still moves. It would crack anything open')
       : !f.h
-        ? 'The breech is empty. It needs a shell'
-        : pressTo() + 'wedge the stone in front of the shell and fire';
+        ? clue('The breech is empty', 'The breech is empty. It needs a shell')
+        : pressTo() + clue('load the breech, stone and all', 'wedge the stone in front of the shell and fire');
   },
   use(p) {
     const f = now(),
@@ -79,7 +79,7 @@ export const BIGGUN = {
       if (!stone()) return;
       f.h = 1;
       both('clang', p.x, p.z);
-      return tellAll('You have a shell for the big gun');
+      return tellAll(clue('You have a shell', 'You have a shell for the big gun'));
     }
     if (i >= 0) {
       f.w[i] = (f.w[i] % 6) + 1;
@@ -101,13 +101,13 @@ export const BIGGUN = {
       if (!hit) {
         boom(-96 + Math.random() * 8, 0.5, -26);
         return tellAll(
-          'Short. The stone rolls back to your feet without a scratch. Check the numbers. There is another shell beside the gun',
+          'Short. The stone rolls back to your feet without a scratch' + clue('', '. Check the numbers. There is another shell beside the gun'),
         );
       }
       f.s = 1;
       boom(GUN.lands[0], 0.5, GUN.lands[1]);
       both('bell', ...GUN.lands);
-      tellAll('A hit. The stone came down on the dig and cracked open');
+      tellAll(clue('Far off, something cracks open', 'A hit. The stone came down on the dig and cracked open'));
     }, 1900);
   },
   marks() {

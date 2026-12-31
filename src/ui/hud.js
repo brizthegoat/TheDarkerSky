@@ -7,7 +7,7 @@ import { findNear, findPrompt } from '../quests/finds.js';
 import { jarNear, jarPrompt } from '../quests/souls.js';
 import { snareNear, snarePrompt } from '../quests/traps.js';
 import { markers } from './markers.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { msg } from '../core/events.js';
 import { TAU, clamp } from '../core/math.js';
@@ -319,7 +319,7 @@ export function hud() {
   else if (doorNear(p) >= 0) {
     const d = DOORS[doorNear(p)];
     t = d.quest
-      ? 'Black roots, thick as a leg. They answer to something in the graveyard'
+      ? clue('Black roots, thick as a leg', 'Black roots, thick as a leg. They answer to something in the graveyard')
       : 'Press ' + keyName(cfg.key.use) + ' to open the ' + d.name + ': ' + d.cost + ' points';
   } else if (partNear(p)) t = 'Press ' + keyName(cfg.key.use) + ' to ' + PARTS[partNear(p).i].verb;
   else if (stashNear(p) >= 0)
@@ -345,9 +345,12 @@ export function hud() {
   else if (manNear(p)) t = manPrompt(p);
   else if (rigNear(p))
     t = partsLeft()
-      ? 'A half built machine. ' + partsLeft() + ' parts missing'
+      ? clue('The start of a machine...', 'A half built machine. ' + partsLeft() + ' parts missing')
       : !quest.bp && !rigDone
-        ? 'All the parts, and no idea which goes where. The man in the tan house across the street might know'
+        ? clue(
+            'The start of a machine. You have the pieces, and no idea which goes where',
+            'All the parts, and no idea which goes where. The man in the tan house across the street might know',
+          )
         : rigDone
           ? 'Press ' + keyName(cfg.key.use) + ' to step in'
           : 'Press ' + keyName(cfg.key.use) + ' to put it together';

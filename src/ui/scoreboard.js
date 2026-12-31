@@ -1,4 +1,5 @@
 /* The score screen you hold open */
+import { clue } from '../core/config.js';
 import { MODIFIERS } from '../data/extras.js';
 import { $, el } from '../core/dom.js';
 import { TAU } from '../core/math.js';
@@ -182,7 +183,7 @@ export function boardTick() {
       m = el('img', null, d);
     m.src = partIcon(k);
     m.alt = '';
-    el('span', name + (ok ? '' : ' (missing)'), d);
+    el('span', ok ? name : clue('Not found', name + ' (missing)'), d);
   };
   /* only what belongs to the map you are on */
   const have = (list, i) => list.some(w => w.i === i && w.got);
@@ -196,7 +197,7 @@ export function boardTick() {
       const got = builds[i].g.filter(q => q === 1).length;
       const d = el('div', null, row, got ? 'part' : 'part no');
       el('b', got + '/' + b.parts.length, d);
-      el('span', b.name, d);
+      el('span', got ? clue('Something to build', b.name) : clue('?', b.name), d);
     });
 }
 export const boardTickS = { t: 0 };

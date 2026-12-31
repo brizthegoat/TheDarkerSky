@@ -1,7 +1,7 @@
 /* The war woods, one short night: the crank for the generator lies in a cabin. Take it, and the door slams shut. Board up
    the windows first, then hold out until it gets light */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, quest, setToSpawn, toSpawn, worldT } from '../core/state.js';
 import { CABIN, LOCKTIME } from '../data/finds.js';
@@ -32,8 +32,8 @@ export const LOCKIN = {
   near: p => area === 2 && !now().s && ready() && Math.hypot(p.x - CABIN.crank[0], p.z - CABIN.crank[1]) < 1.7 && inside(p),
   prompt: () =>
     up().every(inside)
-      ? pressTo() + 'take the crank. The door will shut behind you: board up the windows first'
-      : 'The crank for the generator. Everybody has to be in here before you take it',
+      ? pressTo() + clue('take the crank', 'take the crank. The door will shut behind you: board up the windows first')
+      : clue('A crank, freshly oiled. Better not touch it without the others', 'The crank for the generator. Everybody has to be in here before you take it'),
   use() {
     const f = now();
     if (!up().every(inside)) return;
@@ -41,7 +41,7 @@ export const LOCKIN = {
     f.t = LOCKTIME;
     both('clang', ...CABIN.door);
     setToSpawn(Math.max(toSpawn, 6) + 8);
-    tellAll('The door slams, and the light goes out of the sky. Hold the cabin until morning');
+    tellAll(clue('The door slams, and the light goes out of the sky', 'The door slams, and the light goes out of the sky. Hold the cabin until morning'));
   },
   goal: () =>
     area !== 2 || !ready() || now().s === 2 || quest.boss
@@ -62,7 +62,7 @@ export const LOCKIN = {
     both('bell', ...CABIN.door);
     for (const p of P) if (p.on) gain(p, 1500);
     addDrop(-45, 3, 'ammo');
-    tellAll('First light. The door swings open, and you have the crank for the generator');
+    tellAll(clue('First light. The door swings open', 'First light. The door swings open, and you have the crank for the generator'));
   },
   /* leaving or going down in the middle: the night starts over */
   reset() {

@@ -165,7 +165,7 @@ In `src/core/state.js`:
 | `third` | `setThird` | `core/input.js` |
 | `torchOn` | `setTorchOn` | `core/input.js` |
 | `voteT` | `setVoteT` | `net/messages.js`, `quests/draft.js` |
-| `hadPerks` | `setHadPerks` | `player/perkitems.js` |
+| `hadPerks` | `setHadPerks` | `player/inventory.js`, `player/perkitems.js` |
 
 Kept by their own module, changed from outside through a setter:
 
@@ -253,9 +253,9 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 64 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 65 types and the snapshot:
 
-- **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
+- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
 - **Host to one guest:** `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
