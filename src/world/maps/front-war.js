@@ -3,7 +3,7 @@
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { aside, sr } from '../../core/rng.js';
-import { M, tint } from '../../render/materials.js';
+import { M } from '../../render/materials.js';
 import { model } from '../../render/models.js';
 import { canvasTex, std } from '../../render/textures.js';
 import { TALL, box, collider, cyl, group, orb, profile, put, rod, soft } from '../kit.js';
@@ -53,11 +53,11 @@ const plate = (base, rusty) =>
         g.fillStyle = k;
         g.fillRect(x, y, 2 + n() * 11, l);
       }
-      for (let i = 0; i < 260 * rusty; i++) {
+      for (let i = 0; i < 420 * rusty; i++) {
         const x = n() * s,
           y = n() * s,
-          r = 2 + n() * n() * 26;
-        g.fillStyle = '#2c1c12';
+          r = 1 + n() * n() * n() * 17;
+        g.fillStyle = 'rgba(52,34,22,.85)';
         g.beginPath();
         for (let a = 0; a < 9; a++) g.lineTo(x + Math.cos(a * 0.7) * r * (0.5 + n() * 0.7), y + Math.sin(a * 0.7) * r * (0.5 + n() * 0.7));
         g.fill();
@@ -71,11 +71,13 @@ let burnt;
 let trackM;
 let wheelM;
 const mats = () => {
-  paint = paint || plate('#5f6246', 1);
+  paint = paint || plate('#6a664e', 1);
   burnt = burnt || plate('#4a3526', 4);
   trackM = trackM || std({ color: 0x3a3631, roughness: 0.55, metalness: 0.6 });
   wheelM = wheelM || std({ color: 0x24221f, roughness: 0.7, metalness: 0.4 });
 };
+/* the same olive steel for cabinets and radios */
+export const olivePaint = () => (mats(), paint);
 /* paint that is wrapped by the meter, so it is as fine on a rivet as on a hull */
 const wrap = m => {
   const g = m.geometry,
@@ -279,13 +281,16 @@ export function tank(x, z, ry, dead) {
     cyl(0.12, 0.09, 0.12, dark, 3.02, 1.62, s * 0.68, g, 18).rotation.z = Math.PI / 2;
     cyl(0.1, 0.1, 0.012, dead ? M.pane : M.lamp, 3.085, 1.62, s * 0.68, g, 18).rotation.z = Math.PI / 2;
   }
-  sign(dead ? ['LAST', 'WORDS'] : ['IRON', 'MARGOT'], 0.9, 0.4, dead ? '#4a3526' : '#5f6246', '#d8d0ac', -1.52, 1.25, 1.512, 0, g);
+  /* a new sign rolls the dice while it is painted. The first tank always did, the wrecks must not */
+  const name = () =>
+    sign(dead ? ['LAST', 'WORDS'] : ['IRON', 'MARGOT'], 0.9, 0.4, dead ? '#4a3526' : '#6a664e', '#d8d0ac', -1.52, 1.25, 1.512, 0, g);
+  dead ? aside(78, name) : name();
   const a = Math.abs(Math.cos(ry)) > 0.7;
   if (dead) {
     /* the track came off and lies in the mud */
     for (let i = 0; i < 9; i++)
       box(0.24, 0.05, 0.62, trackM, -3.9 - i * 0.24, 0.28 + (i % 2) * 0.01, 1.35 + i * i * 0.012, g).rotation.set(0, i * 0.05, 0);
-    fire(x + Math.cos(ry) * -1.6, 2.3, z - Math.sin(ry) * -1.6, 0.8);
+    aside(77, () => fire(x + Math.cos(ry) * -1.6, 2.3, z - Math.sin(ry) * -1.6, 0.8));
   }
   collider(a ? 7.6 : 4.4, 0, 2.6, a ? 4.4 : 7.6, x, z, TALL);
 }
@@ -567,7 +572,7 @@ export function furnish(brass) {
     ])
       loose_('old_military_crate', 0.55, x, z, r, 1);
     /* engine room */
-    pipes(-68, 134, 0, 6);
+    pipes(-64, 133, 0, 4);
     pipes(-52, 150, Math.PI, 6);
     stand('metal_tool_chest', 0.95, -70, 143, Math.PI / 2, 1, 0.55);
     stand('utility_box_01', 1.2, -48, 134, 0, 0.9, 0.4);

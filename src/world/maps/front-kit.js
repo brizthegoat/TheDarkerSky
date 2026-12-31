@@ -4,8 +4,7 @@ import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
-import { TALL, box, collider, cyl, group, orb, profile, put, rod, soft } from '../kit.js';
-import { sign } from '../props.js';
+import { TALL, box, collider, cyl, group, orb, put, rod, soft } from '../kit.js';
 
 /* one letter is 4 m: # earth, . trench, , open ground, c chapel, w tank works, b camp, x dig, digits are blocked paths */
 const MAP0 = [

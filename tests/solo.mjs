@@ -961,6 +961,131 @@ const mine_ = await R(() => {
 });
 t.ok('foliage, flashlight, volumes, button pairs, moving the HUD', Object.values(mine_).every(Boolean), mine_);
 
+/* 0.32: reach, smoke soldiers, the box, fire, bosses */
+const teeth = await R(() => {
+  const o = {},
+    p = my();
+  draft = 2;
+  setArea(3);
+  between = 1e9;
+  toSpawn = 0;
+  const clean = () => {
+    for (const k of [...Z.keys()]) dropZombie(k);
+    thrown.length = 0;
+  };
+  const fresh = (x, z) => {
+    clean();
+    Object.assign(p, {
+      x,
+      z,
+      y: 0,
+      hp: 100,
+      safe: 0,
+      hitT: 0,
+      god: false,
+      down: false,
+      dead: false,
+      on: true,
+      hold: false,
+      perks: 0,
+      shield: 0,
+    });
+    pw.skin = pw.insta = 0;
+    p.wasX = p.wasZ = undefined;
+    p.fast = 0;
+  };
+  /* run past one who reaches for you: nothing. Stand in front of him: a hit */
+  const Zq = 0;
+  fresh(-6, Zq + 0.75);
+  let z = addZombie(9001, 0);
+  Object.assign(z, { x: 0, z: Zq, y: 0, rise: 0, hp: 1e6, speed: 1 });
+  for (let i = 0; i < 100; i++) {
+    p.x += 7.2 * 0.02;
+    hostStep(0.02);
+  }
+  o.ranPast = p.hp === 100;
+  fresh(0, Zq + 0.75);
+  z = addZombie(9002, 0);
+  Object.assign(z, { x: 0, z: Zq, y: 0, rise: 0, hp: 1e6, speed: 1 });
+  for (let i = 0; i < 80; i++) hostStep(0.02);
+  o.stoodStill = p.hp < 100;
+  /* a smoke soldier goes, cannot be hit, and comes back close by */
+  fresh(0, -14);
+  p.yaw = 0;
+  p.god = true;
+  z = addZombie(9003, SMOKER);
+  Object.assign(z, { x: 0, z: -23, y: 0, rise: 0, hp: 500, speed: 1.2, puff: 0.1 });
+  flow([p]);
+  for (let i = 0; i < 12; i++) hostStep(0.02);
+  o.gone = z.gone > 0;
+  hitZ(z, 1e5, p, 0, false, '');
+  o.untouched = Z.has(9003);
+  for (let i = 0; i < 100 && z.gone > 0; i++) hostStep(0.02);
+  o.behind = Math.hypot(z.x - p.x, z.z - p.z) < 4.4;
+  /* hot lead */
+  fresh(0, 0);
+  p.god = true;
+  z = addZombie(9004, 0);
+  Object.assign(z, { x: 0, z: -5, hp: 1e6 });
+  pw.hot = 10;
+  damage(0, 9004, 10, false, 'pistol');
+  o.hot = z.burn > 0;
+  pw.hot = 0;
+  /* a lantern sets him alight, hotter than bullets do */
+  z.burn = z.hot = 0;
+  launch({ k: 'lantern', x: 0, y: 1.2, z: -4.2, vx: 0, vy: 0, vz: -20, by: 0 });
+  for (let i = 0; i < 20; i++) thrownTick(0.02);
+  o.lantern = z.burn > 0 && z.hot > 1;
+  /* the gate at the dig takes the blows, not the air in front of it */
+  setArea(1);
+  fresh(0, -30);
+  p.god = true;
+  quest.boss = 2;
+  quest.wake = 30;
+  z = addZombie(9005, 0);
+  Object.assign(z, { x: 1, z: -46, y: 0, rise: 0, hp: 1e6, speed: 2 });
+  for (let i = 0; i < 260; i++) hostStep(0.02);
+  o.gate = z.z < -49.3 && quest.wake < 34;
+  o.at = z.z;
+  quest.wake = 0;
+  /* the Gatekeeper uses every one of his tricks */
+  setArea(2);
+  fresh(36, -24);
+  p.god = true;
+  z = addZombie(9006, KEEPER);
+  Object.assign(z, { x: 36, z: -34, y: 0, rise: 0, hp: 1e6, max: 2e6, speed: 1.9 });
+  const seen = new Set();
+  for (let i = 0; i < 9000 && seen.size < 5; i++) {
+    bossTick(0.02);
+    if (z.move) seen.add(z.move.k);
+    if (i % 60 === 0) {
+      thrown.length = 0;
+      p.z = z.z;
+      p.x = z.x + (i % 180 ? 6 : 12);
+      for (const k of [...Z.keys()]) if (k !== 9006) dropZombie(k);
+    }
+  }
+  o.tricks = seen.size === 5;
+  /* the box lets go of what you do not want */
+  setArea(0);
+  fresh(BOX.x, BOX.z + 1.4);
+  p.god = true;
+  startRoll('rifle', 0);
+  for (let i = 0; i < 60; i++) rollTick(0.1);
+  o.waits = roll.gun === 'rifle' && roll.t > 15 && canDrop();
+  press('KeyX', true);
+  press('KeyX', false);
+  o.letGo = !roll.gun;
+  clean();
+  place();
+  return o;
+});
+t.ok(
+  'reach, smoke soldiers, fire, the gate, boss tricks, the box',
+  Object.entries(teeth).every(([k, v]) => k === 'at' || v),
+  teeth,
+);
+
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
   const out = [],
@@ -1061,6 +1186,8 @@ const park = await R(() => {
   z.z = p.z;
   z.hp = z.max = z.full = 200;
   z.speed = 0.01;
+  /* a blast only takes the legs now and then. Not in here */
+  z.show = true;
   keys.forward = true;
   step(60);
   keys.forward = false;
@@ -1088,6 +1215,9 @@ const park = await R(() => {
     return paid && fun.g[i].t === 0 && p.points >= 750 + g.n * 60 + 1200;
   });
   o.games = o.games.every(Boolean) || o.games;
+  /* a lucky drop from a moment ago would double the numbers */
+  for (const k in pw) pw[k] = 0;
+  drops.length = 0;
   p.points = 1000;
   [p.x, p.z] = [STRIKER[0], STRIKER[1] + 1.2];
   useFair(0, 0.99);
@@ -1111,7 +1241,8 @@ const park = await R(() => {
   const kinds = new Set();
   let boss = null,
     most = 0;
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 3200; i++) {
+    if (i > 1500 && ['pie', 'ring', 'balloon'].every(k => kinds.has(k))) break;
     step(1);
     boss = [...Z.values()].find(q => q.kind === RINGER);
     for (const t of thrown) kinds.add(t.k);

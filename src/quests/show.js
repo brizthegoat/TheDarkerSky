@@ -123,7 +123,7 @@ function turn(boss, part, dt) {
           r = i ? rnd(1.6, 5) : 0;
         loose({ k: 'weight', x: o.x + Math.cos(a) * r, y: 0, z: o.z + Math.sin(a) * r, vx: 0, vy: 0, vz: 0 });
       }
-  } else if (part && dice < 0.5) {
+  } else if (part && dice < 0.62) {
     boss.pie = 2.6;
     for (let i = 0; i < 3 + part; i++) {
       const o = live[i % live.length],

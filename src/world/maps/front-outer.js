@@ -9,7 +9,7 @@ import { entry } from '../entries.js';
 import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
-import { against, furnish, howitzer, tank } from './front-war.js';
+import { against, furnish, howitzer, olivePaint, tank } from './front-war.js';
 import { bed, bottle, flat, mug, plate, post, shelf, sofa } from './home.js';
 import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
@@ -68,7 +68,7 @@ const locker = (x, z, ry, n) => {
   [x, z] = against(x, z, ry, 0.23);
   const g = group(x, z, ry);
   for (let i = 0; i < n; i++) {
-    box(0.48, 1.9, 0.45, M.army, i * 0.5 - (n - 1) * 0.25, 0.95, 0, g);
+    box(0.48, 1.9, 0.45, olivePaint(), i * 0.5 - (n - 1) * 0.25, 0.95, 0, g);
     for (const y of [1.5, 1.58, 1.66]) box(0.26, 0.02, 0.01, M.black, i * 0.5 - (n - 1) * 0.25, y, 0.23, g);
     box(0.03, 0.1, 0.02, M.chrome, i * 0.5 - (n - 1) * 0.25 + 0.16, 1.05, 0.235, g);
   }
@@ -95,7 +95,7 @@ const strip = (x, z, y, p_) => {
 const radioSet = (x, z, ry) => {
   [x, z] = against(x, z, ry, 0.25);
   const g = group(x, z, ry);
-  box(1.6, 1.8, 0.5, M.army, 0, 0.9, 0, g);
+  box(1.6, 1.8, 0.5, olivePaint(), 0, 0.9, 0, g);
   for (let i = 0; i < 8; i++) {
     const c = cyl(0.09, 0.09, 0.02, M.paper, -0.55 + (i % 4) * 0.36, 1.25 + (i >> 2) * 0.3, 0.26, g, 16);
     c.rotation.x = Math.PI / 2;
@@ -164,7 +164,7 @@ export const engine = (x, z) => {
   collider(6.4, 0, 3, 2.8, x, z, TALL);
 };
 /* where you stand, and in the third place how deep the clips sit. Filled in when the wall is known */
-export const FUSEBOX = [-60, 131.2, 130.78];
+export const FUSEBOX = [-70, 133, 132.4];
 /* laboratory: things in tanks */
 const tankG = (x, z, c) => {
   cyl(0.75, 0.8, 0.5, M.black, x, 0.25, z, null, 24);
@@ -541,10 +541,10 @@ export function buildFrontOuter() {
       g = group(x, z, 0);
     FUSEBOX[1] = z + 0.6;
     FUSEBOX[2] = z + 0.1;
-    box(2.2, 1.5, 0.28, M.army, 0, 1.35, 0, g);
+    box(2.2, 1.5, 0.28, olivePaint(), 0, 1.35, 0, g);
     box(1.96, 1.28, 0.04, M.black, 0, 1.35, 0.13, g);
     for (const s of [-1, 1]) {
-      const d = box(1.08, 1.48, 0.04, M.army, s * 1.6, 1.35, 0.26, g);
+      const d = box(1.08, 1.48, 0.04, olivePaint(), s * 1.6, 1.35, 0.26, g);
       d.rotation.y = s * -0.45;
       box(0.05, 0.2, 0.05, M.chrome, s * 1.92, 1.35, 0.44, g);
     }
@@ -676,7 +676,7 @@ export function buildFrontOuter() {
     [-20, 138],
     [20, 138],
     [56, 150],
-    [72, 147],
+    [70, 147],
     [-56, 166],
     [-30, 159],
     [-6, 168.5],

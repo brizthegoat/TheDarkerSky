@@ -1,6 +1,6 @@
 # The owner's list, December 30, 2026 (after testing 0.27)
 
-Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C, 0.31 is D1 to D3, A3, A5, C8 and F.
+Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C, 0.31 is D1 to D3, A3, A5, C8 and F, 0.32 is G. The owner said on December 30: finish everything up to and including D well, the buried town (E) waits until all of it is perfect.
 
 Not ticked yet: A13, A14, D4 to D9, then E.
 
@@ -77,23 +77,23 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] F6 HUD: move and resize every piece, a few ready made layouts, today's one is the default
 
 ## G. Asked on December 30, 20:56 (played before 0.31)
-- [ ] G1 Mystery box: a scarier clown instead of the doll. A gun stays 20 seconds, and a key drops it so you can roll again
-- [ ] G2 Zombies hit too easily: sprinting past one must be safe, unless you run into him for a moment
-- [ ] G3 Power ups look like what they are. Double points reads 2x from both sides
-- [ ] G4 Smoke soldiers: vanish and appear more, more smoke, slower, creepier, hit harder, a jump scare behind you
-- [ ] G5 Setting: do not pause when you tab out
-- [ ] G6 See that somebody else paused while you are paused yourself
-- [ ] G7 Mod menu: click gives it to you, double click only to the others
-- [ ] G8 Crawlers much slower, up to today's speed at round 30
-- [ ] G9 Hot lead does not set zombies on fire
-- [ ] G10 Lamplighter sound: quieter, shorter, breaking glass and fire
-- [ ] G11 A peanut in place of the monkey: three pieces to build him, or from the box. Talks, then blows up after 10 seconds. Our own peanut and our own words, not the streamer's face or voice
-- [ ] G12 Hollow oak: say what to fire at the dead oak, or fix it
-- [ ] G13 Lamplighter fire damage is wrong
-- [ ] G14 Special attacks for the bosses
-- [ ] G15 Front and bunker: floating guns, lockers in the open, fuse box half in a wall. Better war models, tanks first
-- [ ] G16 At the dig they stand inside the teleporter: they should hit it, and it should show
-- [ ] G17 The host can switch on the mod menu for the others
+- [x] G1 Mystery box: a scarier clown instead of the doll. A gun stays 20 seconds, and a key drops it so you can roll again
+- [x] G2 Zombies hit too easily: sprinting past one must be safe, unless you run into him for a moment
+- [x] G3 Power ups look like what they are. Double points reads 2x from both sides
+- [x] G4 Smoke soldiers: vanish and appear more, more smoke, slower, creepier, hit harder, a jump scare behind you
+- [x] G5 Setting: do not pause when you tab out
+- [x] G6 See that somebody else paused while you are paused yourself
+- [x] G7 Mod menu: click gives it to you, double click only to the others
+- [x] G8 Crawlers much slower, up to today's speed at round 30
+- [x] G9 Hot lead does not set zombies on fire
+- [x] G10 Lamplighter sound: quieter, shorter, breaking glass and fire
+- [x] G11 A peanut in place of the monkey: three pieces to build him, or from the box. Talks, then blows up after 10 seconds. Our own peanut and our own words, not the streamer's face or voice
+- [x] G12 Hollow oak: say what to fire at the dead oak, or fix it
+- [x] G13 Lamplighter fire damage is wrong
+- [x] G14 Special attacks for the bosses
+- [x] G15 Front and bunker: floating guns, lockers in the open, fuse box half in a wall. Better war models, tanks first
+- [x] G16 At the dig they stand inside the teleporter: they should hit it, and it should show
+- [x] G17 The host can switch on the mod menu for the others
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

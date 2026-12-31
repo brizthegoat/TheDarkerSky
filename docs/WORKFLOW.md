@@ -1,7 +1,7 @@
 # Workflow
 
-**Now:** the owner's list in `docs/OWNER-LIST.md`, on branch `phase-7-list`. Behind the Test button: 0.31 (0.28 fixes, 0.29 screens and settings, 0.30 gameplay, 0.31 Funland, pausing, restarting, HUD layout). Next: section D from D4 on, the maps, then E, the buried town.
-**Live game (`main`): 0.27**. Commits to go back to: `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Now:** the owner's list in `docs/OWNER-LIST.md`, on branch `phase-7-list`. Live: 0.31. Behind the Test button: 0.32 (section G). Next: section D from D4 on, with A13 and A14, in one or two builds. The buried town (E) waits until the owner is happy with everything before it.
+**Live game (`main`): 0.31**. Commits to go back to: `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
@@ -92,3 +92,12 @@ Measured with `tests/bench.mjs` and 24 zombies, 0.16 against 0.17 on the same ma
 | Funland | 2.54 to 0.77 ms | 351 to 280 | 378 to 44 KB |
 
  The paused speed work is in: lamps that do not reach a spot are skipped, and maps nobody is in cost nothing. Its third part, laying walls down as depth first, measured slower and was left out. Branch `more-guns` is no longer needed.
+
+## Handy
+
+- Publish a test build: commit, `git push origin phase-7-list`, `tools/builds.sh test phase-7-list`. Live only when the owner says promote: `tools/builds.sh live phase-7-list`. Then check `git show origin/main:builds.json` and the version in both `index.html` files.
+- Rollback points: 0.31 `e3358a8`, 0.23 `cc3fff7`, 0.20 `7e5f123`.
+- The maps roll shared dice (`sr()`). Anything new in a map goes in `aside(...)`, signs and fires too, or every map built after it moves. Compare the walls with the last version after touching a map.
+- `tools/solids.mjs` writes walls for things in Funland that had none. Run it again after changing that map.
+- Tests: `PLAYWRIGHT=/path/to/playwright node tests/solo.mjs`, then `tests/coop.mjs`. One browser at a time, the machine runs out of memory otherwise.
+- How the owner wants reports: note it, fix it, list it. No proof pictures. Patch notes in the game with every version.
