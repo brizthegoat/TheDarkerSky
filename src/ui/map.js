@@ -263,7 +263,9 @@ export function readyMaps() {
   if (look % 2 === 0) takeMap(n);
   else {
     /* everything at once, also what is behind you and far away */
-    const c = cam.clone(),
+    /* only the camera itself. With what hangs on it, every gun came along and every texture was written out as a picture:
+       half of the loading time. cam.clone(false) brings them all the same */
+    const c = new THREE.PerspectiveCamera().copy(cam, false),
       hidden = [],
       culled = [];
     a.group.traverse(o => {

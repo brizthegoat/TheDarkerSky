@@ -5,6 +5,8 @@ import { P, diff, isHost, running } from '../core/state.js';
 import { DIFF, TUNE } from '../data/difficulty.js';
 
 let own = {};
+/* how many numbers were moved by hand */
+export const tuned = () => Object.keys(own).length;
 const rows = [],
   others = [];
 const say = (q, v = RULES[q.k]) => (q.pct ? Math.round(v * 100) + '%' : String(v));

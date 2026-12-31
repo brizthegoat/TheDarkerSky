@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
 import { respawn } from '../player/players.js';
+import { showPage } from './lobby.js';
 
 export function status(t) {
   $('status').textContent = t;
@@ -35,10 +36,6 @@ export function begin(i) {
   setRunning(true);
   for (const p of P) p.hp = maxHp(p);
   respawn();
-  $('lobby').hidden = $('panel').hidden = true;
-  $('resume').hidden = false;
   $('hud').hidden = false;
-  $('hosting').hidden = i > 0;
-  $('leave').hidden = false;
-  $('leave').textContent = i ? 'Leave game' : 'End game';
+  showPage('game');
 }

@@ -125,6 +125,12 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] K4 A load bar, and no more loading once it is full
 - [x] K5 Stairs: you could go up in some houses but not back down
 
+## L. Asked on December 31, 09:11 to 09:19 (0.38)
+- [x] L1 The page lags badly while it loads
+- [x] L2 A short clip behind the menu instead of the real map, and the background is visible again
+- [x] L3 Host first, then a lobby with difficulty and modifiers where friends join, then Start game
+- [x] L4 Host and join look alike, and it is clear which button is which
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)

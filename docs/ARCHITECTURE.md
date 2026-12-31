@@ -243,7 +243,8 @@ In `src/core/events.js`. An unknown name is an error.
 | `menu:join` | Show the page for joining | `net/connection.js` |
 | `report` | Host: a friend wrote a bug report | `net/messages.js` |
 | `song` | The three bears were found | `quests/bears.js` |
-| `host:seat` | Friend: the host says which of the four you are | `net/connection.js` |
+| `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
+| `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
@@ -252,10 +253,10 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 63 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 64 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Host to one guest:** `you` (which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Host to one guest:** `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
@@ -279,6 +280,7 @@ node tests/coop.mjs               two players, the whole easter egg
 node tests/four.mjs               four players in one room
 node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
 node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
+node tests/lobby.mjs              the start screen with its real buttons: host, join, pick, start, leave
 node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 

@@ -193,6 +193,7 @@ export function hostMessage(d, pi = 1) {
 }
 export function guestMessage(d) {
   if (d.t === 'you' || d.t === 'full') return emit('host:seat', d.t === 'you' ? d.i | 0 : 0);
+  if (d.t === 'lobby') return emit('host:lobby', d);
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo();
   if (d.t === 'ping') return showPing(d.i | 0, d);
