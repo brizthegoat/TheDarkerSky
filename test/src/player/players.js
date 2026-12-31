@@ -1,4 +1,5 @@
 /* What a player is, and getting hurt, going down and coming back */
+import { RULES, maxHp } from '../economy/rules.js';
 import {
   AREAS,
   P,
@@ -18,7 +19,7 @@ import {
   slots,
   hasMod,
 } from '../core/state.js';
-import { BEER, WHISKEY, PERKS } from '../data/perks.js';
+import { BEER, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
 import { place } from '../world/arrive.js';
@@ -53,12 +54,11 @@ export const newPlayer = x => ({
   hitT: 0,
   selfUp: 0,
 });
-export const maxHp = p => (p.perks & WHISKEY ? 200 : 100) * (hasMod('glass') ? 0.5 : 1);
 export function hurt(pi, d) {
   const p = P[pi];
   if (!p.on || p.down || p.dead || p.god || p.hold) return;
   p.hp -= d;
-  p.hurtT = 4;
+  p.hurtT = RULES.wait;
   if (p.hp <= 0) goDown(p);
 }
 /* the host picks what happens to perks: lose all, lose the newest, or keep them */

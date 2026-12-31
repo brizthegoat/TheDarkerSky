@@ -8,7 +8,6 @@ import {
   area,
   bag,
   brutes,
-  diff,
   newId,
   round,
   setBrutes,
@@ -22,7 +21,7 @@ import {
   me,
   quest,
 } from '../core/state.js';
-import { DIFF } from '../data/difficulty.js';
+import { RULES, maxHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, SCREAMER, SMOKER, WAYS } from '../data/zombies.js';
 import { both, tellAll } from '../net/tell.js';
 import { send } from '../net/send.js';
@@ -47,9 +46,9 @@ export const special = n => n % 6 === 0 && n <= 30 && !(area === 2 && quest.boss
 export function startRound(n) {
   setRound(n);
   const players = P.filter(p => p.on).length;
-  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * DIFF[diff].count * (hasMod('crowd') ? 1.8 : 1)));
+  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * RULES.count * (hasMod('crowd') ? 1.8 : 1)));
   setBrutes(
-    Math.max(n >= 5 + DIFF[diff].later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
+    Math.max(n >= 5 + RULES.later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
   );
   for (const p of P) if (p.on && n > 1) p.nades = 1;
   send({ t: 'nades' });
@@ -70,7 +69,7 @@ export function startRound(n) {
       p.paid = 0;
       if (p.dead || (p.down && !(p.selfUp > 0))) {
         p.dead = p.down = false;
-        p.hp = 100;
+        p.hp = maxHp(p);
         p.respawn = true;
       }
     }
@@ -117,7 +116,7 @@ export function spawnZombie() {
       break;
     }
   }
-  const D = DIFF[diff],
+  const D = RULES,
     late = Math.max(1, round - D.later);
   let kind = NORMAL;
   if (brutes > 0 && round >= 5) {

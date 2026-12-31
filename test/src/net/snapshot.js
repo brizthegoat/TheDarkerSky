@@ -1,4 +1,5 @@
 /* What the host tells the friend thirty times a second */
+import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
@@ -64,6 +65,7 @@ export function snapshot() {
     bl: builds,
     fn: fun,
     ch: [cheat.freeze, cheat.ghost, cheat.none].map(q => (q ? 1 : 0)),
+    ru: rulesOut(),
     ex: { mo: extra.mo, sp: extra.sp, m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
     dp: Object.assign({}, deep, { t: r2(deep.t), c: r2(deep.c) }),
     run: runId,
@@ -80,6 +82,7 @@ export function snapshot() {
       bleed: p.bleed | 0,
       on: p.on,
       pose: p.pose,
+      rd: p.rd || 0,
       vote: p.vote | 0,
       god: !!p.god,
       free: !!p.free,

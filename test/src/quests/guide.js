@@ -187,7 +187,7 @@ export function guideSteps() {
     ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
       'Earn the seven tickets',
-      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Knife the five that jump out at you in the House of Sorrows, one is upstairs, for 5,000 points on top. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
+      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Set off all five frights in the House of Sorrows, one is upstairs: the ticket falls out where the last one was hiding. Each one you knife pays 1,000 points. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],

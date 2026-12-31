@@ -1,4 +1,5 @@
 /* The camera look: glow, contact shading, color, grain */
+import { share } from '../economy/rules.js';
 import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
 import { P, me, running } from '../core/state.js';
@@ -170,7 +171,7 @@ export function bootPost() {
         u.e.value = renderer.toneMappingExposure;
         u.s.value = Math.random();
         const p = P[me];
-        u.hurt.value = running && p ? clamp((45 - p.hp) / 45, 0, 1) : 0;
+        u.hurt.value = running && p ? clamp(1 - p.hp / share(45), 0, 1) : 0;
         pass(last, null);
       },
     };

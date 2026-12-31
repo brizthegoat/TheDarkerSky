@@ -903,3 +903,10 @@ body::after {
 .boardfoot h3 {
   display: none;
 }
+#hpnum {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #cfd3c8;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,5 @@
 /* Perk machines, and buying and losing perks */
+import { maxHp } from './rules.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area } from '../core/state.js';
 import { PERKS } from '../data/perks.js';
@@ -125,5 +126,5 @@ export function buyPerk(pi) {
   p.points -= PERKS[k.i].cost;
   p.perks |= 1 << k.i;
   p.order.push(k.i);
-  if (k.i === 0) p.hp = 200;
+  if (k.i === 0) p.hp = maxHp(p);
 }

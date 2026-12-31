@@ -1,4 +1,5 @@
 /* What happens where a pie lands */
+import { blow } from '../economy/rules.js';
 import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { rnd } from '../core/math.js';
@@ -26,7 +27,7 @@ export function pieLands(t) {
       d = Math.hypot(m.x - x, m.z - z);
     if (d < 2.2 && Math.abs(m.y - c.y + 1) < 2.6 && !ride) {
       pied();
-      isHost ? hurt(me, 18) : send({ t: 'pied' });
+      isHost ? hurt(me, blow(18)) : send({ t: 'pied' });
     }
     return;
   }

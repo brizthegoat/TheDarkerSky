@@ -193,7 +193,14 @@ export function animate(c, speed, dt, zombie, act, fingers) {
     aimLimb(c, b.rf, b.rh, -0.36 - r * 0.3, 0.02 + r * 0.16, -1);
     aimLimb(c, b.la, b.lf, 0.12, -0.62 - r * 0.06, -0.8);
     aimLimb(c, b.lf, b.lh, 0.6, 0.12 + r * 0.24, -0.78);
-    if (cr > 0.01) {
+    if (c.sit) {
+      /* thighs along the seat, or down the sides of a horse */
+      const wide = c.sit > 1;
+      aimLimb(c, b.lu, b.ll, wide ? -0.52 : -0.13, wide ? -0.62 : -0.1, wide ? -0.6 : -1);
+      aimLimb(c, b.ll, b.lt, wide ? -0.02 : 0, -1, wide ? 0.28 : -0.12);
+      aimLimb(c, b.ru, b.rl, wide ? 0.52 : 0.13, wide ? -0.62 : -0.1, wide ? -0.6 : -1);
+      aimLimb(c, b.rl, b.rt, wide ? 0.02 : 0, -1, wide ? 0.28 : -0.12);
+    } else if (cr > 0.01) {
       const st = Math.sin(w0) * 0.3 * Math.min(1, sp);
       aimLimb(c, b.lu, b.ll, -0.18, -0.5, -0.85 + st, cr);
       aimLimb(c, b.ll, b.lt, -0.02, -0.86, 0.62 + st, cr);

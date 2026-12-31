@@ -529,3 +529,60 @@ input[type='color'] {
   color: var(--fog);
   font-size: 15px;
 }
+
+.tuning {
+  margin: 8px 0;
+  text-align: left;
+}
+.tuning summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.tunecount {
+  margin-left: 8px;
+  color: #e0b04a;
+}
+.fields.tunes {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px;
+  align-items: center;
+}
+.tunes output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tunes output.own {
+  color: #e0b04a;
+}
+.tunesum {
+  margin: 8px 0;
+}
+#news {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 92vw;
+  padding: 8px 14px;
+  background: rgba(16, 15, 12, 0.92);
+  border: 1px solid #6a5a3a;
+  color: #e8dfc6;
+  font-size: 16px;
+}
+#news[hidden] {
+  display: none;
+}
+#news span {
+  color: #b8ae92;
+}
+#news button {
+  flex: none;
+  white-space: nowrap;
+  width: auto;
+  margin: 0;
+  padding: 5px 12px;
+}

@@ -1,4 +1,6 @@
 /* Stances, slides, dives, climbing and being shoved */
+import { share } from '../economy/rules.js';
+import { TRAMP } from '../data/extras.js';
 import { push } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { clamp } from '../core/math.js';
@@ -170,7 +172,22 @@ function tryMantle(p) {
   }
   return false;
 }
+/* on the mat? It throws you back up: a little lower each time, higher when you hold jump. Never so high that it hurts */
+const onMat = p => area === 0 && Math.abs(p.y - TRAMP.h) < 0.15 && Math.hypot(p.x - TRAMP.x, p.z - TRAMP.z) < TRAMP.r;
 function land(p) {
+  if (onMat(p) && !p.down && !p.dead && (-jumpV > 2.6 || keys.jump)) {
+    const v = keys.jump ? clamp(-jumpV + 1.6, 6.5, 9.4) : Math.min(-jumpV * 0.72, 8);
+    setJumpV(v);
+    mv.air = true;
+    mv.jumps = 1;
+    mv.dive = 0;
+    mv.slam = false;
+    mv.queued = false;
+    mv.mat = v / 9.4;
+    mv.dip = 0.12;
+    S.boing(p.x, p.z, v);
+    return;
+  }
   const v = -jumpV,
     boomLand = mv.slam || (mv.dive > 0 && v > 4);
   if (v > 3) {
@@ -193,7 +210,7 @@ function land(p) {
     mv.dip = 0.45;
     S.slam();
   } else if (v > 9.5 && !has(BLAST)) {
-    const d = Math.round((v - 9.5) * 9);
+    const d = Math.round(share((v - 9.5) * 9));
     mv.dip = 0.4;
     S.land(1.6);
     if (isHost) hurt(me, d);

@@ -231,6 +231,12 @@ export function bootSounds() {
       for (let i = 0; i < 5; i++) N(0.03 + Math.random() * 0.2, 0.018, 0.3, 'bandpass', 900 + Math.random() * 2200, 900, 5, to);
       thump(0, 0.1, 0.6, 170, 70, to);
     }),
+    /* springs under a mat: v is how fast it throws you */
+    boing: quiet((x, z, v = 5) => {
+      const to = from(x, z, 10);
+      thump(0, 0.24, 0.5, 60 + v * 4, 130 + v * 12, to);
+      N(0.02, 0.2, 0.25, 'bandpass', jit(900, 0.15), 1900, 9, to);
+    }),
     clang: quiet((x, z) => {
       const to = x === undefined ? null : from(x, z, 10);
       clack(0, 0.4, 0.42, to);

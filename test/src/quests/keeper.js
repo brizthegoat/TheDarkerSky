@@ -3,8 +3,8 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, r2, rnd } from '../core/math.js';
-import { P, Z, area, diff, newId, round } from '../core/state.js';
-import { DIFF } from '../data/difficulty.js';
+import { P, Z, area, newId, round } from '../core/state.js';
+import { RULES } from '../economy/rules.js';
 import { BRUTE, KEEPER, NORMAL } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
@@ -102,8 +102,8 @@ function keeper(z, live, dt) {
       s.x = s.tx = x;
       s.z = s.tz = q;
       s.rise = 1.3;
-      s.hp = s.full = (60 + round * 18) * DIFF[diff].hp;
-      s.speed = rnd(2.2, 3.4) * DIFF[diff].speed;
+      s.hp = s.full = (60 + round * 18) * RULES.hp;
+      s.speed = rnd(2.2, 3.4) * RULES.speed;
       spray(new THREE.Vector3(x, 0.1, q), dirt, 12, 1.6);
     }
   z.move = null;

@@ -15,7 +15,6 @@ import {
   P,
   Z,
   area,
-  diff,
   dropLeft,
   fun,
   haze,
@@ -29,7 +28,7 @@ import {
   toSpawn,
   worldT,
 } from '../core/state.js';
-import { DIFF } from '../data/difficulty.js';
+import { RULES } from '../economy/rules.js';
 import { PERKS } from '../data/perks.js';
 import { KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
@@ -337,10 +336,10 @@ function callKeeper() {
   z.x = z.tx = GRAVE[0];
   z.z = z.tz = GRAVE[1];
   z.rise = 2.4;
-  z.max = z.hp = (7000 + round * 800) * DIFF[diff].hp * (P.filter(p => p.on).length > 1 ? 1.5 : 1);
+  z.max = z.hp = (7000 + round * 800) * RULES.hp * RULES.boss * (P.filter(p => p.on).length > 1 ? 1.5 : 1);
   z.arm = z.armMax = z.max * 0.55;
   quest.ar = 1;
-  z.speed = 1.9 * DIFF[diff].speed;
+  z.speed = 1.9 * RULES.speed;
   spray(new THREE.Vector3(z.x, 0.2, z.z), dirt, 40, 4);
   S.roar(z.x, z.z, 3);
   send({ t: 'roar', x: z.x, z: z.z, k: 3 });
