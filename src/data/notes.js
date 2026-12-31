@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.37',
+    'Hands off my helmet',
+    'December 31, 2026',
+    [
+      "Nutcase's little helmet can always be picked up. In about one game in seven a patch of loose earth lay on top of it in the woods, and without a shovel E only told you that you need one",
+      'At home, the shovel in the woods behind your house no longer leans right in front of the wall gun',
+      'At home, a hidden mark no longer sits on top of the power box with the copper wire',
+    ],
+  ],
+  [
     '0.36',
     'Mind your head',
     'December 31, 2026',

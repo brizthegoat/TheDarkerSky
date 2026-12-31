@@ -61,6 +61,42 @@ const lost = await R(() => {
   return out;
 });
 t.ok('every dig spot, shovel and bear can be reached', !lost.length, lost);
+/* the use key asks the small finds first, so none of them may lie on top of something else you use.
+   For every place a part can be in: how much of the ground you can use it from is taken by a find */
+const onTop = await R(() => {
+  const out = [],
+    things = a => [
+      ...BUILDS.filter(b => b.area === a).flatMap(b => [
+        [b.name + ' bench', b.bench, 1.75],
+        ...b.parts.filter(q => !q.vault).flatMap(q => q.s.map(s => [q.n, s, 1.7])),
+      ]),
+      ...(a === 0 ? PARTS.flatMap(q => q.spots.map(s => [q.name, s, 1.9])) : []),
+      ...(a === 2 ? WPARTS.flatMap(q => q.spots.map(s => [q.name, s, 1.9])) : []),
+      ...AREAS[a].guns.map(g => ['wall gun ' + g.id, [g.x, g.z], 1.25]),
+      ...AREAS[a].perks.map(k => ['perk ' + k.i, [k.x, k.z], 1.5]),
+    ];
+  for (const a of [0, 1, 2, 3])
+    for (const [what, at_, r] of things(a))
+      for (const [find, l, r2] of [
+        ['dig', DIGS[a], 1.5],
+        ['shovel', SHOVELS[a], 1.7],
+        ['bear', BEARS[a], 1.7],
+        ['mark', MARKS[a], 1.7],
+      ])
+        for (const q of l) {
+          let n = 0,
+            taken = 0;
+          for (let x = -r; x <= r; x += 0.15)
+            for (let z = -r; z <= r; z += 0.15)
+              if (Math.hypot(x, z) < r) {
+                n++;
+                if (Math.hypot(at_[0] + x - q[0], at_[1] + z - q[1]) < r2) taken++;
+              }
+          if (taken / n > 0.35 || Math.hypot(at_[0] - q[0], at_[1] - q[1]) < r2) out.push([a, find, q, what, Math.round((100 * taken) / n) + '%']);
+        }
+  return out;
+});
+t.ok('no find lies on top of a part, a bench, a wall gun or a perk', !onTop.length, onTop);
 t.ok(
   'no digging without a shovel, and one shovel is enough',
   await R(() => {
