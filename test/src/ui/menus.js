@@ -10,6 +10,7 @@ import { NOTES } from '../data/notes.js';
 import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
+import { showArmory } from './armory.js';
 import { arrange, arranging } from './layout.js';
 import { showPerks } from './perklist.js';
 import { showReport } from './report.js';
@@ -92,6 +93,7 @@ export function stepBack() {
   else if (!$('settings').hidden) showSettings(false);
   else if (!$('guide').hidden) showGuide(false);
   else if (!$('perkpage').hidden) showPerks(false);
+  else if (!$('armory').hidden) showArmory(false);
   else if (!$('notes').hidden) showNotes(false);
   else if (!$('reportpage').hidden) showReport(false);
 }

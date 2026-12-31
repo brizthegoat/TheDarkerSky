@@ -6,7 +6,7 @@ import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
-import { P, Z, dropLeft, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
+import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, GIN, SCHNAPPS, SNUFF, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
@@ -14,6 +14,7 @@ import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
+import { told } from '../player/feats.js';
 import { otherFire } from './plates.js';
 import { cripple, removeZombie } from './zombies.js';
 
@@ -30,6 +31,15 @@ function powder(z, p) {
   send({ t: 'boom', x: r2(x), y: r2(y), z: r2(d) });
   for (const q of [...Z.values()]) if (q !== z && Math.hypot(q.x - x, q.z - d) < 2.6) hitZ(q, 130 + round * 26, p, 50, false, 'blast');
 }
+/* the gun behind the hit that is being worked out, or how else somebody did it */
+let using = '',
+  by = '';
+/* fire, blasts and thorns come later than the shot. Then it was what they are holding, if that is how it kills */
+const weapon = (p, how) => {
+  if (using) return using;
+  const id = p === P[me] ? gunS.id : p.gun;
+  return how && GUNS[id] && (GUNS[id].launcher || GUNS[id].flame) ? id : '';
+};
 export function damage(pi, id, dmg, head, gun) {
   const z = Z.get(id),
     p = P[pi];
@@ -59,6 +69,7 @@ export function damage(pi, id, dmg, head, gun) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
   }
+  using = gun;
   hitZ(
     z,
     (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
@@ -71,6 +82,7 @@ export function damage(pi, id, dmg, head, gun) {
     head,
     G_.flame || pw.hot > 0 ? 'fire' : G_.bolt || z.cold > 0 ? 'bolt' : G_.splash ? 'blast' : '',
   );
+  using = '';
 }
 /* all damage ends up here. Brutes always leave a power up */
 export function hitZ(z, dmg, p, reward, head, how) {
@@ -106,6 +118,14 @@ export function hitZ(z, dmg, p, reward, head, how) {
     z.gib = how || (head ? 'head' : 'body');
     send({ t: 'gib', id: z.id, k: z.gib });
     p.kills = (p.kills | 0) + 1;
+    told(P.indexOf(p), {
+      g: weapon(p, how),
+      h: head ? 1 : 0,
+      k: z.kind,
+      w: by,
+      d: Math.round(Math.hypot(p.x - z.x, p.z - z.z)),
+      c: z.cold > 0 ? 1 : 0,
+    });
     if (p.perks & BRANDY) p.hp = Math.min(maxHp(p), p.hp + share(14));
     if (p.perks & CHEW && Math.random() < 0.16) {
       const i = P.indexOf(p);
@@ -154,6 +174,7 @@ export function bump(pi, id, kind) {
   }
   if (kind !== 'melee' && kind !== 'stab' && kind !== 'dive') return;
   const fists = hasMod('fists') && z.kind < BRUTE && kind !== 'dive';
+  by = kind;
   hitZ(
     z,
     pw.insta > 0 || fists ? 1e6 : (kind === 'stab' ? 230 : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
@@ -162,6 +183,7 @@ export function bump(pi, id, kind) {
     false,
     fists ? 'fists' : '',
   );
+  by = '';
   if (!Z.has(z.id)) {
     if (p.perks & GIN && kind !== 'dive') p.hp = Math.min(maxHp(p), p.hp + share(35));
     if (kind === 'stab') {

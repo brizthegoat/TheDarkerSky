@@ -1,0 +1,189 @@
+/* What you did, kept in this browser: kills with every gun, achievements, and the camo you put on each gun. The host says who
+   killed what (told below), the rest is read off the game a few times a second. Nothing counts in a game where somebody used
+   the mod menu, and what was already done when you came in is not yours */
+import { emit, on } from '../core/events.js';
+import { area, builds, deep, diff, draft, extra, fun, gunS, isHost, me, my, quest, ride, rigDone, roll, round, running, skipped } from '../core/state.js';
+import { CAMOS, camoAt, needs } from '../data/camos.js';
+import { REAL } from '../data/feats.js';
+import { GUNS } from '../data/guns.js';
+import { BRUTE } from '../data/zombies.js';
+import { sendTo } from '../net/send.js';
+
+/* s: the numbers the achievements look at. g: kills and headshots by gun. got: achievements, and when. w: camo by gun */
+const book = { s: {}, g: {}, got: {}, w: {} };
+let changed = false;
+export const tryOut = { on: false };
+export const feats = () => book;
+const num = v => (Number.isFinite(v) && v > 0 ? v : 0);
+function save() {
+  if (!changed) return;
+  changed = false;
+  try {
+    localStorage.setItem('dn-feats', JSON.stringify(book));
+  } catch (e) {}
+}
+/* ---------- camos ---------- */
+export const headless = id => !!(GUNS[id].launcher || GUNS[id].flame || GUNS[id].frost || GUNS[id].splash);
+export const with_ = id => book.g[id] || [0, 0];
+/* how far a camo is on a gun, 0 to 1 */
+export function camoShare(id, n) {
+  const q = CAMOS[n];
+  if (!n || tryOut.on) return 1;
+  if (q.feat) return book.got[q.feat] ? 1 : 0;
+  const w = needs(q, headless(id)),
+    [kills, heads] = with_(id);
+  return Math.min(1, w.kills ? kills / w.kills : 1, w.heads ? heads / w.heads : 1);
+}
+export const camoOf = id => {
+  const n = camoAt(book.w[id]);
+  return n && camoShare(id, n) >= 1 ? n : 0;
+};
+export function wearCamo(ids, n) {
+  for (const id of ids) if (camoShare(id, n) >= 1) book.w[id] = n;
+  changed = true;
+  save();
+  emit('camo:changed');
+}
+/* ---------- counting ---------- */
+/* not a skipped round, no mod menu */
+const fair = () => running && !extra.h && !skipped;
+const bump = (k, n = 1) => ((book.s[k] = (book.s[k] || 0) + n), (changed = true));
+const best = (k, v) => v > (book.s[k] || 0) && ((book.s[k] = v), (changed = true));
+function check() {
+  for (const q of REAL) {
+    if (book.got[q.id] || q.of(book.s) < q.goal) continue;
+    book.got[q.id] = Date.now();
+    changed = true;
+    best('done', REAL.filter(o => o.id !== 'everything' && book.got[o.id]).length);
+    const camo = CAMOS.find(c => c.feat === q.id);
+    emit('feat:earned', { name: q.name, say: q.say, camo: camo && CAMOS.indexOf(camo), gun: '' });
+  }
+}
+/* host: somebody killed one. info: g gun, h head, k kind, w how, d how far away, c frozen */
+export function told(pi, info) {
+  if (pi === me) counted(info);
+  else sendTo(pi, { t: 'slew', q: info });
+}
+let recent = [],
+  sick = [];
+export function counted(d) {
+  if (!d || !fair()) return;
+  const now = performance.now(),
+    gun = GUNS[d.g] ? d.g : '';
+  bump('kills');
+  if (d.h) bump('heads');
+  if (d.k === BRUTE) bump('brutes');
+  if (d.c) bump('cold');
+  if (d.w === 'stab' || d.w === 'melee') bump('knife');
+  if (d.w === 'dive') bump('dive');
+  if (my().down) bump('downed');
+  if (ride) bump('ride');
+  if (gun) best('far', num(d.d));
+  if (gun && gun === gunS.id && gunS.mag === 0 && !GUNS[gun].launcher && GUNS[gun].mag > 1) bump('last');
+  recent = recent.filter(t => now - t < 1000).concat(now);
+  best('burst', recent.length);
+  if (gun === 'kettle') {
+    sick = sick.filter(t => now - t < 1000).concat(now);
+    best('plague', sick.length);
+  }
+  if (!gun) return;
+  const was = CAMOS.map((q, n) => q.feat || camoShare(gun, n) >= 1),
+    [a, b] = with_(gun);
+  book.g[gun] = [a + 1, b + (d.h ? 1 : 0)];
+  if (!a) best('guns', Object.keys(book.g).length);
+  CAMOS.forEach((q, n) => {
+    if (was[n] || camoShare(gun, n) < 1) return;
+    if (q.id === 'gold') bump('golds');
+    emit('feat:earned', { name: q.name, say: GUNS[gun].name, camo: n, gun });
+  });
+}
+/* things that are done once in a game, and only count when you were there */
+const DONE = {
+  rig: () => rigDone && draft === 2,
+  lamp: () => !!quest.built,
+  gatekeeper: () => quest.boss === 2,
+  engine: () => !!deep.p,
+  gate: () => !!quest.open,
+  grin: () => fun.s === 2,
+  oak: () => !!quest.oak,
+  doll: () => roll.gun === 'doll' && roll.by === me,
+};
+let came = 0,
+  before = {},
+  rounds = 0,
+  seen = 0,
+  shots = 0,
+  tickets = 0,
+  marks = 0,
+  benches = 0;
+const maps = new Set();
+const count = l => (l ? l.filter(Boolean).length : 0);
+const marked = () => (extra.f && extra.f.mark ? count(extra.f.mark.g) : 0),
+  built = () => count((builds || []).map(b => b.d));
+/* a few times a second */
+export function look() {
+  if (!running) return;
+  const p = my();
+  if (!came) {
+    /* a friend needs a moment to hear how things stand */
+    came = performance.now();
+    return;
+  }
+  if (performance.now() - came < 2500 && !isHost) return;
+  if (!before.set) {
+    before = { set: true };
+    for (const k in DONE) before[k] = !!DONE[k]();
+    seen = round;
+    tickets = count(fun.t);
+    marks = marked();
+    benches = built();
+    before.revs = p.revs | 0;
+  }
+  const ok = fair();
+  for (const k in DONE) {
+    const now = !!DONE[k]();
+    if (now && !before[k] && ok) best(k, 1);
+    before[k] = now;
+  }
+  if (round !== seen) {
+    if (round > seen) rounds += round - seen;
+    seen = round;
+    if (ok && rounds >= round / 2) {
+      best('round', round);
+      if (diff === 'hard') best('hard', round);
+      if (extra.m.length > 2) best('modded', round);
+      if (!shots && rounds >= round - 1) best('quiet', round);
+    }
+  }
+  if (!ok) return;
+  const revs = p.revs | 0;
+  if (revs > before.revs) bump('revives', revs - before.revs);
+  before.revs = revs;
+  best('perks', p.order.length);
+  best('points', p.points | 0);
+  if (round >= 5 && p.points === 0) best('broke', 1);
+  best('up', gunS.up | 0);
+  /* found while you were in the game, at least most of them */
+  if (tickets < 4) best('tickets', count(fun.t));
+  if (marks < 3) best('marks', marked());
+  if (benches < 3) best('benches', built());
+  if (area === 0 && maps.has(1)) best('home', 1);
+  maps.add(area);
+  best('maps', maps.size);
+  check();
+}
+export function bootFeats() {
+  try {
+    const d = JSON.parse(localStorage.getItem('dn-feats')) || {};
+    for (const q in d.s) if (Number.isFinite(d.s[q])) book.s[q] = d.s[q];
+    for (const id in d.g) if (GUNS[id] && Array.isArray(d.g[id])) book.g[id] = [num(d.g[id][0]), num(d.g[id][1])];
+    for (const q of REAL) if (d.got && Number.isFinite(d.got[q.id])) book.got[q.id] = d.got[q.id];
+    for (const id in d.w) if (GUNS[id]) book.w[id] = camoAt(d.w[id]);
+  } catch (e) {}
+  on('gun:fired', () => shots++);
+  on('pie:face', () => fair() && best('pie', 1));
+  on('song', () => fair() && best('bears', 1));
+  setInterval(look, 400);
+  setInterval(save, 5000);
+  addEventListener('pagehide', save);
+}

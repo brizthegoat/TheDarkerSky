@@ -1,31 +1,64 @@
-/* The black and fire finish of an upgraded gun */
+/* What a gun wears: the black and fire finish of an upgrade, and the camo its owner put on it */
+import { on } from '../core/events.js';
 import { THREE } from '../core/lib.js';
-import { MODELS, dark, metal, olive, worn } from './gunmodels.js';
+import { gunS } from '../core/state.js';
+import { CAMOS, camoAt } from '../data/camos.js';
+import { camoPaint } from '../render/camo.js';
 import { canvasTex } from '../render/textures.js';
+import { camoOf } from './feats.js';
+import { MODELS, dark, metal, olive, steel, woods, worn } from './gunmodels.js';
 
+/* what every piece was made of before. Not kept on the piece itself: copying a gun would write it all out as text */
+const plain = new WeakMap();
+/* root: a gun, or a copy of one that is dressed already. from: the gun it was copied from */
+export function dressGun(root, up, camo, from) {
+  const n = camoAt(camo),
+    q = CAMOS[n],
+    body = (from || root).userData.body;
+  if (from) {
+    /* a copy: piece by piece the same as the gun it comes from */
+    const a = [];
+    from.traverse(o => o.isMesh && plain.has(o) && a.push([o.geometry, plain.get(o)]));
+    root.traverse(o => {
+      const k = o.isMesh && a.find(([g]) => g === o.geometry);
+      if (k) plain.set(o, k[1]);
+    });
+  }
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const was = plain.get(o) || o.material,
+      paint = n && (was === body || COVERED.has(was) || (q.all ? SMALL : WOOD).has(was));
+    if (!paint && !(up && SKIN.has(was))) {
+      if (plain.has(o)) {
+        o.material = was;
+        plain.delete(o);
+      }
+      return;
+    }
+    plain.set(o, was);
+    o.material = paint ? camoPaint(n, was, up && (was === body || COVERED.has(was)) ? upTex : null) : upM;
+  });
+}
 export function setSkin(s) {
   const m = MODELS[s.id];
-  if (!m || !!m.userData.up === !!s.up) return;
-  m.userData.up = !!s.up;
-  m.traverse(o => {
-    if (!o.isMesh) return;
-    if (s.up && SKIN.has(o.material)) {
-      o.userData.m0 = o.material;
-      o.material = upM;
-    } else if (!s.up && o.userData.m0) {
-      o.material = o.userData.m0;
-      o.userData.m0 = null;
-    }
-  });
+  if (!m) return;
+  const k = (s.up ? 1 : 0) + 'c' + camoOf(s.id);
+  if ((m.userData.look || '0c0') === k) return;
+  m.userData.look = k;
+  dressGun(m, !!s.up, camoOf(s.id));
 }
 
 /* filled in by bootGunskin */
-export let upM;
-export let SKIN;
+let upM;
+let upTex;
+let SKIN;
+let COVERED;
+let SMALL;
+let WOOD;
 
 export function bootGunskin() {
   /* the steel goes black with fire running through it */
-  const upTex = canvasTex(256, (g, s) => {
+  upTex = canvasTex(256, (g, s) => {
     g.fillStyle = '#000';
     g.fillRect(0, 0, s, s);
     g.lineCap = 'round';
@@ -55,4 +88,9 @@ export function bootGunskin() {
     emissiveIntensity: 0.9,
   });
   SKIN = new Set([metal, worn, olive, dark]);
+  /* a camo covers the big pieces and the wood. The all-metal ones leave the wood and take the small parts */
+  COVERED = new Set([metal, worn, olive]);
+  SMALL = new Set([dark, steel]);
+  WOOD = new Set(woods);
+  on('camo:changed', () => gunS && setSkin(gunS));
 }

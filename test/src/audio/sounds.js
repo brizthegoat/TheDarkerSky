@@ -460,6 +460,12 @@ export function bootSounds() {
       for (let i = 0; i < 9; i++) N(Math.random() * 0.5, 0.09, 0.4, 'bandpass', 300 + Math.random() * 1500, 250, 2, to);
       N(0, 0.7, 0.3, 'lowpass', 900, 160, 1, to);
     }),
+    earned: quiet(() => {
+      /* two soft notes on a small bell */
+      thump(0, 0.9, 0.2, 392, 391);
+      thump(0.14, 1.2, 0.22, 587, 586);
+      clack(0, 0.12, 1.6);
+    }),
     pay: quiet(() => {
       clack(0, 0.16, 1.3);
       clack(0.09, 0.16, 1.1);
