@@ -1,11 +1,11 @@
 /* Controls and game settings screens */
 import { showTimer } from './stopwatch.js';
 import { bootTune, newDifficulty } from './tune.js';
-import { MODGROUPS, MODIFIERS, TOGETHER } from '../data/extras.js';
+import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS } from '../audio/engine.js';
 import { mix } from '../audio/start.js';
-import { $, el } from '../core/dom.js';
+import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
 import { diff, keys, perkRule, setDiff, setPerkRule } from '../core/state.js';
@@ -169,66 +169,6 @@ export function showSettings(on) {
   if (on) drawSettings();
 }
 
-/* lobby modifiers: the host picks them before the game, they hold for everybody */
-const picked = new Set();
-export const chosen = () => [...picked];
-function bootModifiers() {
-  try {
-    for (const k of JSON.parse(localStorage.getItem('dn-mods')) || []) if (MODIFIERS.some(q => q[0] === k)) picked.add(k);
-  } catch (e) {}
-  const boxes = new Map(),
-    heads = [];
-  const show = () => {
-    for (const [k, b] of boxes) b.setAttribute('aria-pressed', picked.has(k));
-    for (const [list, count] of heads) count.textContent = list.filter(q => picked.has(q[0])).length || '';
-    $('modcount').textContent = picked.size || '';
-    $('modclear').disabled = !picked.size;
-    $('modboth').textContent =
-      TOGETHER.filter(q => picked.has(q[0]) && picked.has(q[1]))
-        .map(q => q[2] + ': ' + q[3])
-        .join('. ') || (picked.size ? '' : 'Pick as many as you like. Some pairs do something extra.');
-  };
-  const change = () => {
-    show();
-    try {
-      localStorage.setItem('dn-mods', JSON.stringify(chosen()));
-    } catch (e) {}
-  };
-  for (const [head, list] of MODGROUPS) {
-    const tab = el('button', head, $('modgroups')),
-      box = el('div', null, $('modpick'));
-    tab.type = 'button';
-    heads.push([list, el('i', '', tab)]);
-    const open = () => {
-      for (const q of $('modgroups').children) q.className = q === tab ? 'on' : '';
-      for (const q of $('modpick').children) q.hidden = q !== box;
-    };
-    tab.onclick = open;
-    for (const [k, name, does] of list) {
-      const b = el('button', null, box);
-      b.type = 'button';
-      el('b', name, b);
-      el('span', does, b);
-      b.onclick = () => {
-        picked.has(k) ? picked.delete(k) : picked.add(k);
-        change();
-      };
-      boxes.set(k, b);
-    }
-  }
-  $('modgroups').firstChild.click();
-  $('modclear').onclick = () => {
-    picked.clear();
-    change();
-  };
-  /* one from every group */
-  $('modluck').onclick = () => {
-    picked.clear();
-    for (const [, list] of MODGROUPS) picked.add(list[(Math.random() * list.length) | 0][0]);
-    change();
-  };
-  show();
-}
 export function bootSettings() {
   bootModifiers();
   addEventListener('keydown', e => capture(e, e.code), true);

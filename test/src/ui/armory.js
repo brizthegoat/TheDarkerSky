@@ -89,8 +89,11 @@ function card() {
   if (!slot_) el('p', 'Nothing fits on this one', fits);
   box.textContent = '';
   let part = '';
-  CAMOS.forEach((q, n) => {
-    const p = n === 0 || !q.feat ? 'This gun' : 'Every gun';
+  /* the ones you earn on this gun first, whatever place they have in the list */
+  const order = CAMOS.map((q, n) => n).sort((a, b) => !!CAMOS[a].feat - !!CAMOS[b].feat || a - b);
+  order.forEach(n => {
+    const q = CAMOS[n],
+      p = q.feat ? 'Every gun' : 'This gun';
     if (p !== part) el('h3', (part = p), box);
     const k = camoShare(gun, n),
       c = el('button', null, box, k >= 1 ? '' : 'locked');

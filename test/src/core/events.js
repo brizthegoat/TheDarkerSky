@@ -20,6 +20,7 @@ const EVENTS = {
   'host:seat': [] /* (place) friend: the game is on, and this is which of the four you are. 0: the game is full */,
   'host:lobby': [] /* (message) friend: you are in the lobby. Who is there and what the host picked */,
   'look:picked': [] /* (which) you picked another of the four soldiers */,
+  'mods:wanted': [] /* () friend: you voted for a modifier in the lobby, or took it back */,
   'mod:asked': [] /* (button, for whom, who asks) host: the friend pressed something in the mod menu */,
   ticket: [] /* (which, who) host: somebody earned one of the seven tickets */,
 };

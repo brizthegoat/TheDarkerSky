@@ -2,23 +2,30 @@
    pause menu of a running game */
 import { $ } from '../core/dom.js';
 import { P, isHost } from '../core/state.js';
-import { MODIFIERS } from '../data/extras.js';
 import { SOLDIERS } from '../data/soldiers.js';
 import { lookOf } from './looks.js';
+import { heardMods } from './modifiers.js';
 
 export let page = 'front';
 export function showPage(k) {
   page = k;
   $('main').dataset.page = k;
-  const lobby = k === 'lobby';
-  $('front').hidden = k !== 'front';
-  $('roombox').hidden = k === 'front';
-  $('rules').hidden = $('panel').hidden = !lobby || !isHost;
-  $('hostpick').hidden = !lobby || isHost;
+  const lobby = k === 'lobby',
+    front = k === 'front';
+  $('front').hidden = !front;
+  $('roomhead').hidden = $('roombox').hidden = $('ends').hidden = front;
+  $('roomhead').textContent = lobby ? (isHost ? 'Host lobby' : 'Lobby') : 'Paused';
+  $('rules').hidden = $('launch').hidden = !lobby || !isHost;
+  $('pickrules').hidden = !lobby || isHost;
+  $('panel').hidden = !lobby;
   $('resume').hidden = k !== 'game';
   $('hosting').hidden = k !== 'game' || !isHost;
-  $('leave').hidden = k === 'front';
   $('leave').textContent = lobby ? (isHost ? 'Close lobby' : 'Leave lobby') : isHost ? 'End game' : 'Leave game';
+  /* your name travels when you go in */
+  $('pname').disabled = !front;
+  /* the host's own numbers are for the host to move */
+  $('tuneback').hidden = !isHost;
+  for (const i of $('tune').querySelectorAll('input')) i.disabled = !isHost;
 }
 const add = (tag, text, to) => {
   const e = document.createElement(tag);
@@ -34,6 +41,7 @@ export function showCrew() {
     now = l.map(([p, i]) => i + p.name + lookOf(i)).join();
   if (crew === now) return;
   crew = now;
+  heardMods();
   const box = $('crew');
   box.textContent = '';
   for (const [p, i] of l)
@@ -45,12 +53,11 @@ const PERKS = { all: 'You lose them all', last: 'You lose the newest one', keep:
 let heard = '';
 /* a friend: what the host has picked so far */
 export function showPicks(d) {
-  const now = JSON.stringify([d.df, d.pr, d.n, d.m]);
+  const now = JSON.stringify([d.df, d.pr, d.n]);
   if (heard === now) return;
   heard = now;
-  const r = $('pickrules'),
-    m = $('pickmods');
-  r.textContent = m.textContent = '';
+  const r = $('pickrules');
+  r.textContent = '';
   for (const [k, v] of [
     ['Difficulty', (DIFFS[d.df] || '') + (d.n > 0 ? ', ' + (d.n | 0) + ' changed by hand' : '')],
     ['Perks when down', PERKS[d.pr] || ''],
@@ -58,11 +65,4 @@ export function showPicks(d) {
     add('dt', k, r);
     add('dd', v, r);
   }
-  const l = MODIFIERS.filter(q => Array.isArray(d.m) && d.m.includes(q[0]));
-  for (const q of l) {
-    const e = add('li', '', m);
-    add('b', q[1], e);
-    add('span', q[2], e);
-  }
-  if (!l.length) add('li', 'None', m).className = 'none';
 }

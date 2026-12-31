@@ -3,6 +3,20 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.45',
+    'New glass',
+    'December 31, 2026',
+    [
+      'All menus have a new look: dark glass over the street, with tabs like folders',
+      'Host a game and Join a friend are two tabs now. Your name is at the top right, click it to change it',
+      'In the lobby Modifiers, Difficulty and Best runs are three closed boxes. Click one to open it, click it again and you see the street',
+      'Friends can open the modifiers too and vote. The names stand on the card, and the host decides',
+      'The pause menu starts with Resume, and everything fits on the screen',
+      'Settings, the guide, perks and patch notes are narrow and tall instead of wide',
+      'Your guns: the camos stand next to the gun',
+    ],
+  ],
+  [
     '0.44',
     'The Darker Sky',
     'December 31, 2026',
