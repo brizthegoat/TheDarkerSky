@@ -40,6 +40,8 @@ export const newPlayer = x => ({
   on: false,
   safe: 0,
   enlisted: false,
+  /* on the draft letter: 0 not yet, 1 accept, 2 dodge */
+  vote: 0,
   pose: 0,
   kills: 0,
   heads: 0,
@@ -54,7 +56,7 @@ export const newPlayer = x => ({
 export const maxHp = p => (p.perks & WHISKEY ? 200 : 100) * (hasMod('glass') ? 0.5 : 1);
 export function hurt(pi, d) {
   const p = P[pi];
-  if (!p.on || p.down || p.dead || p.god) return;
+  if (!p.on || p.down || p.dead || p.god || p.hold) return;
   p.hp -= d;
   p.hurtT = 4;
   if (p.hp <= 0) goDown(p);

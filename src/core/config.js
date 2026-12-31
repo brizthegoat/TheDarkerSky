@@ -1,5 +1,8 @@
 /* Controls: the list of actions, what they are bound to, and saving that */
 
+/* two controller buttons as one: hold the first, press the second. Kept as one number */
+export const pair = (hold, press) => 1000 + hold * 32 + press;
+export const pairOf = v => (v >= 1000 ? [((v - 1000) / 32) | 0, (v - 1000) % 32] : null);
 /* rebindable controls, saved per browser */
 export const ACTIONS = [
   ['forward', 'Move forward', 'KeyW', -1],
@@ -23,16 +26,19 @@ export const ACTIONS = [
   ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
+  ['light', 'Flashlight on or off', 'KeyL', pair(12, 3)],
   ['mods', 'Host mod menu', 'KeyN', -1],
+  ['menu', 'Pause menu', '', 9],
 ];
 export const defaults = () => ({
   key: Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])),
   pad: Object.fromEntries(ACTIONS.map(a => [a[0], a[3]])),
   mouse: 1,
-  /* how loud: everything, guns, the rest */
+  /* how loud: everything, then each kind */
   loud: 1,
-  loudGuns: 1,
-  loudWorld: 1,
+  vol: { steps: 1, guns: 1, blasts: 1, zombies: 1, world: 1, voices: 1 },
+  /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
+  hud: {},
   stick: 1,
   invert: false,
   /* extra keys and buttons for an action, next to the first one */
@@ -44,7 +50,7 @@ export const defaults = () => ({
   shake: 1,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['more', 'cross', 'count', 'compass', 'fov', 'shake'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {
@@ -87,7 +93,7 @@ const PADNAMES = [
   'D-pad left',
   'D-pad right',
 ];
-export const padName = i => (i < 0 ? 'none' : PADNAMES[i] || 'Button ' + i);
+export const padName = i => (i < 0 ? 'none' : pairOf(i) ? pairOf(i).map(padName).join(' + ') : PADNAMES[i] || 'Button ' + i);
 
 export const setBinding = v => (binding = v);
 export const setCfg = v => (cfg = v);
@@ -103,8 +109,14 @@ export function bootConfig() {
       if (c.key && c.key.mods === 'KeyM' && !c.key.map) c.key.mods = 'KeyN';
       Object.assign(cfg.key, c.key);
       Object.assign(cfg.pad, c.pad);
-      for (const k of ['mouse', 'stick', 'invert', 'loud', 'loudGuns', 'loudWorld']) if (k in c) cfg[k] = c[k];
+      for (const k of ['mouse', 'stick', 'invert', 'loud']) if (k in c) cfg[k] = c[k];
     }
+    /* two sliders became six */
+    if (c)
+      for (const k in cfg.vol) {
+        const v = k === 'guns' ? c.loudGuns : c.loudWorld;
+        if (typeof v === 'number') cfg.vol[k] = v;
+      }
     const m = JSON.parse(localStorage.getItem('dn-more')) || {};
     for (const k of LATER)
       if (k in m && typeof m[k] === typeof cfg[k]) typeof m[k] === 'object' ? Object.assign(cfg[k], m[k]) : (cfg[k] = m[k]);

@@ -177,8 +177,8 @@ export function guideSteps() {
     ],
     ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
-      'Collect the seven tickets',
-      'Ride the carousel, the ferris wheel and the Screamer: each ride stops once with a ticket in reach. One is deep in the haunted house, one in the big top, one behind the lucky wheel. Shoot every duck at the duck shoot for the last.',
+      'Earn the seven tickets',
+      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Knife the five that jump out at you in the House of Sorrows, one is upstairs, for 5,000 points on top. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],
@@ -190,10 +190,9 @@ export function guideSteps() {
     ],
     [
       'Side fun: the back lot',
-      'North of the prize booth: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket.',
+      'North of the ticket office: a drop tower, chair swings, a swinging ship and bumper cars you can drive into the dead. Two stalls to shoot at, a strongman hammer by the arch, and a prize wheel on the midway. The ducks open for paid rounds once you have their ticket. The gate under the Screamer opens the yard below the tracks.',
       false,
     ],
-    ['Trade them in', 'The prize booth at the north end gives the whole team a random perk for every two tickets.', fun.n >= 3],
     [
       'See the show',
       'With the heart beating, step up to the drum in the ring of the big top. The tent closes until it is over and the round waits outside. Five acts, then Mister Grin himself. When he honks and lifts the mallet, jump over the ring that comes out of it. Stay away from his balloons, and shoot his helpers first. Beat him for the Jester cannon.',

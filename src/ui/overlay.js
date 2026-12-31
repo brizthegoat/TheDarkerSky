@@ -9,7 +9,7 @@ import {
   fun,
   fx,
   gunS,
-  isHost,
+  P,
   mapOpen,
   mv,
   paused,
@@ -19,6 +19,7 @@ import {
   trip,
   tripVia,
   use_,
+  voteT,
 } from '../core/state.js';
 import { MODELS } from '../player/gunmodels.js';
 import { W } from '../player/inventory.js';
@@ -48,7 +49,18 @@ export function drawFlash() {
 export function drawDraftLetter(a, b) {
   $('draft').hidden = !(running && !draft && area === 0 && !paused);
   if (!running || draft || paused) return;
-  $('draftnote').textContent = isHost ? '' : 'The host decides for the squad.';
+  const names = k =>
+    P.filter(p => p.on && p.vote === k)
+      .map(p => p.name || 'Friend')
+      .join(', ');
+  $('draftva').textContent = names(1);
+  $('draftvb').textContent = names(2);
+  $('draftnote').textContent =
+    voteT > 0
+      ? Math.ceil(voteT) + ' seconds to vote. Most votes win, a tie is a coin toss. You can still change yours.'
+      : P[1].on
+        ? 'Everybody votes. The first vote starts a 30 second clock.'
+        : '';
   $('drafta').style.width = Math.min(1, a) * 100 + '%';
   $('draftb').style.width = Math.min(1, b) * 100 + '%';
   $('dka').textContent = keyName(cfg.key.use) + ' / ' + padName(cfg.pad.use);

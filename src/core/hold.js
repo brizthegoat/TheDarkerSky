@@ -1,6 +1,8 @@
-/* Is the game standing still? Whoever opens the Escape menu stops it for everybody. The mod menu only stops a solo game */
-import { P, me, modOpen, paused } from './state.js';
+/* Is the game standing still? Only the host's Escape stops it for everybody. A friend who pauses stands still alone:
+   nothing hurts them and nothing hunts them. The mod menu only stops a solo game */
+import { P, isHost, modOpen, paused } from './state.js';
 
 export const mine = () => paused && (!modOpen || !P[1].on);
-export const stopper = () => (mine() ? P[me] : P.find((p, i) => i !== me && p.on && p.hold) || null);
-export const stopped = () => !!stopper();
+export const stopped = () => (isHost ? mine() : !!P[0].hold);
+/* you are the friend, and you are in the menu while the others play on */
+export const away = () => !isHost && mine();

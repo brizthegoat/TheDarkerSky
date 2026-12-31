@@ -21,6 +21,8 @@ import {
   running,
   setBetween,
   setDraft,
+  setVoteT,
+  voteT,
   setPartList,
   setRigDone,
   setStashRoll,
@@ -30,6 +32,7 @@ import {
   worldT,
 } from '../core/state.js';
 import { msg } from '../core/events.js';
+import { stopped } from '../core/hold.js';
 import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
@@ -317,6 +320,28 @@ function lootModel(id) {
   return lootM[id];
 }
 export const stashGun = i => LOOT[i][stashRoll[i] || 0];
+/* everybody has a say. The first vote starts the clock, votes can be changed until it runs out, and it ends early when
+   everybody agrees. Most votes win, a tie is a coin toss */
+const VOTE = 30;
+export function vote(i, k) {
+  if (draft || !isHost || (k !== 1 && k !== 2)) return;
+  P[i].vote = k;
+  if (!(voteT > 0)) setVoteT(VOTE);
+}
+function voteTick(dt) {
+  if (draft || !(voteT > 0)) return;
+  const in_ = P.filter(p => p.on),
+    yes = in_.filter(p => p.vote === 1).length,
+    no = in_.filter(p => p.vote === 2).length;
+  setVoteT(voteT - dt);
+  if (yes !== in_.length && no !== in_.length && voteT > 0) return;
+  setVoteT(0);
+  if (yes === no) {
+    send({ t: 'say', m: 'A tie. A coin decides' });
+    msg('A tie. A coin decides', 3000);
+  }
+  choose(yes > no || (yes === no && Math.random() < 0.5) ? 1 : 2);
+}
 export function choose(n) {
   if (draft || !isHost) return;
   setDraft(n);
@@ -425,14 +450,15 @@ export function storyTick(dt) {
     rigRing.rotation.z = worldT * 2;
     rigDisc.scale.setScalar(1 + Math.sin(worldT * 9) * 0.03);
   }
-  if (running && !draft && !paused && isHost) {
+  if (running && isHost && !stopped()) voteTick(dt);
+  if (running && !draft && !paused) {
     const a = !!(keys.use || padHold.use),
       b = !!(keys.melee || padHold.melee);
     draftT = a || b ? draftT + dt : 0;
     drawDraftLetter(a ? draftT / 0.9 : 0, b ? draftT / 0.9 : 0);
     if (draftT > 0.9) {
       draftT = 0;
-      choose(a ? 1 : 2);
+      isHost ? vote(0, a ? 1 : 2) : send({ t: 'vote', k: a ? 1 : 2 });
     }
   } else drawDraftLetter(0, 0);
 }

@@ -84,10 +84,10 @@ export const BOXES = [
   [
     [20, 16],
     [0, 40],
-    [-38, -30],
+    [-54, -6],
     [0, -14],
     [0, -86.5],
-    [38, -34],
+    [50, -24],
   ],
 ];
 /* the army post box: points and one gun, kept in this browser from game to game. which way it faces */

@@ -1,6 +1,7 @@
 /* Switching between maps */
 import { emit } from '../core/events.js';
 import { AREAS, area, baseFog, haze, setAreaIndex, setBaseFog, setWalls, walls } from '../core/state.js';
+import { SOLIDS } from '../data/solids.js';
 import { GFX } from '../data/quality.js';
 import { POOL, ash, setPoolT, sky } from '../render/lighting.js';
 import { hemi, moon, scene } from '../render/renderer.js';
@@ -16,7 +17,7 @@ export function setArea(n) {
   AREAS.forEach((b, i) => (b.group.visible = i === n));
   scene.background.set(a.fog);
   scene.fog.color.set(a.fog);
-  setBaseFog(a.density * (GFX.view < 100 ? 1.25 : 1));
+  setBaseFog(a.density * GFX.fog);
   scene.fog.density = baseFog;
   haze.k = 1;
   hemi.color.set(a.hemi[0]);
@@ -39,5 +40,8 @@ export function setArea(n) {
 }
 
 export function bootAreas() {
+  SOLIDS.forEach((l, n) => {
+    for (const [x0, x1, z0, z1, h] of l) AREAS[n].walls.push({ x0, x1, z0, z1, y0: 0, h, noClimb: h > 1.5 });
+  });
   setArea(0);
 }

@@ -7,22 +7,22 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.30';
+window.GAME_VERSION = '0.31';
 (() => {
 const FILES = {
   '.': 'main',
   'audio': 'effects engine gunfire organ sounds start voices',
   'core': 'config dom events hold input lib loop math rng state version',
-  'data': 'difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'data': 'solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
   'economy': 'box perks points powerups wallguns workshop bank',
   'net': 'connection messages send smoothing snapshot tell',
   'player': 'avatars camera feel gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping',
-  'quests': 'clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer show station9 souls traps',
-  'render': 'perkart contact effects explosions gore lighting lightning materials models pool post power quality renderer surface textures view',
+  'quests': 'clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares show station9 souls traps',
+  'render': 'perkart contact effects explosions gore lighting plants lightning materials models pool post power quality renderer surface textures view',
   'render/people': 'dead animate body motion person',
-  'ui': 'compass perklist gunart hud leaderboard map menus modmenu overlay scoreboard session settings markers',
-  'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips',
-  'world/maps': 'front front-halls front-kit front-outer funland funland-lot passages cut lived-in traces overgrown home woods woods-kit ruin woods-places',
+  'ui': 'compass perklist gunart hud leaderboard map menus modmenu overlay layout scoreboard session settings markers',
+  'world': 'areas arrive boards collision doors entries ground kit pathfinding props travel trips storeys',
+  'world/maps': 'front front-halls front-kit front-outer funland funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods woods-kit ruin woods-places',
   'zombies': 'attack damage entry host spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
@@ -38,13 +38,13 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <body>
 <div id="hud" hidden>
 <div class="a" id="left"><div id="perks"></div>
-<div class="plate mine"><div id="pops"></div><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><span id="hpnum" hidden></span></div>
+<div class="plate mine" id="vitals"><div id="pops"></div><div class="row"><span id="myname"></span><span id="points"></span></div><div class="bar thin" id="hpbox"><div id="hpbar"></div></div><span id="hpnum" hidden></span></div>
 <div id="mates" class="plate" hidden><div class="row"><span id="matename"></span><span id="matestate"></span></div><div class="bar thin"><div id="matehp"></div></div></div>
 </div>
 <div class="a" id="corner">
 <div id="weapon"><img id="gunpic" alt=""><div id="ammonums"><span id="mag"></span><span id="res"></span></div><div id="gunline"><span id="gunname"></span><span id="gunslots"></span></div><div id="bag"></div></div>
 </div>
-<div class="a" id="minibox"><canvas id="mini" width="190" height="190"></canvas><div id="place"></div><div id="leftover" hidden></div><canvas id="tally" width="420" height="150"></canvas></div>
+<div class="a" id="minibox"><div id="mapped"><canvas id="mini" width="190" height="190"></canvas><div id="place"></div><div id="leftover" hidden></div></div><canvas id="tally" width="420" height="150"></canvas></div>
 <div class="a" id="marks"></div>
 <div id="fallen" hidden><div id="fallenhead"></div><div id="fallensub"></div><div id="fallenruns" class="runs"></div></div>
 <div id="mapbox" hidden><div id="maptitle"></div><canvas id="bigmap"></canvas><div id="mapkey">? mystery box &nbsp; S soul pedestal &nbsp; ! trap &nbsp; $ bank and locker &nbsp; A ammo &nbsp; G wall gun &nbsp; T tunnel &nbsp; L lift &nbsp; orange square: closed door</div></div>
@@ -54,7 +54,7 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div class="a" id="prompt"></div>
 <div class="a" id="top"><canvas id="compass" width="760" height="62"></canvas><div id="goal"></div></div>
 <div class="a" id="powers"></div>
-<div class="a" id="draft" hidden><div class="lettertop">ORDER TO REPORT</div><p>You have been selected for service. A truck is waiting at the end of your street. It leaves tonight.</p><div class="draftrow"><i id="drafta"></i><b>Hold <span id="dka"></span>: accept the draft</b><br><span>Go straight to the war woods with a free gun and one perk.</span></div><div class="draftrow"><i id="draftb"></i><b>Hold <span id="dkb"></span>: dodge the draft</b><br><span>Stay home, find five parts and hidden guns, and build your own way there.</span></div><p id="draftnote"></p></div>
+<div class="a" id="draft" hidden><div class="lettertop">ORDER TO REPORT</div><p>You have been selected for service. A truck is waiting at the end of your street. It leaves tonight.</p><div class="draftrow"><i id="drafta"></i><b>Hold <span id="dka"></span>: accept the draft</b> <em id="draftva"></em><br><span>Go straight to the war woods with a free gun and one perk.</span></div><div class="draftrow"><i id="draftb"></i><b>Hold <span id="dkb"></span>: dodge the draft</b> <em id="draftvb"></em><br><span>Stay home, find five parts and hidden guns, and build your own way there.</span></div><p id="draftnote"></p></div>
 <div class="a" id="msg"></div>
 <div class="a" id="hurt"></div>
 </div>
@@ -69,12 +69,13 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div id="mods" hidden><div class="modhead"><h2>Mod menu</h2><button id="modclose">Back to game</button></div><p>Click for you. Double-click for you and your friend.</p>
 <div class="fields"><label for="diff2">Difficulty</label><select id="diff2"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule2">Perks when down</label><select id="perkrule2"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
 <input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><p id="modnote" aria-live="polite"></p><div id="modlist"></div></div>
+<div id="arrange" hidden><div id="arrpanel"><h2>Your HUD</h2><div id="arrsets"></div><p id="arrwho"></p><div class="fields"><label for="arrsize">Size</label><input type="range" id="arrsize" min="0.5" max="2" step="0.05"><label for="arrshow">Show it</label><input type="checkbox" id="arrshow"></div><button id="arrback">Put this one back</button><button id="arrdone">Done</button></div></div>
 <div id="menu"><div id="card"><div id="main"><div id="builds"><button id="blive">Live build</button><button id="btest" disabled>Test build</button></div><h1>Draft Night</h1>
 <div id="lobby"><div class="fields"><label for="pname">Your name</label><input id="pname" maxlength="16" placeholder="Name" autocomplete="off"><label for="diff">Difficulty</label><select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule">Perks when down</label><select id="perkrule"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>
 <details id="modrow"><summary>Modifiers<span id="modcount"></span></summary><div id="modpick"></div><p id="modboth"></p></details>
 <button id="host" class="big">Host a game</button><div class="joinrow"><input id="joincode" maxlength="5" placeholder="Room code" aria-label="Room code"><button id="join">Join</button></div></div>
 <div id="code"></div><p id="status"></p>
-<div class="nav"><button id="resume" class="big" hidden>Resume</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="perksbtn">Perks</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button></div>
+<div class="nav"><button id="resume" class="big" hidden>Resume</button><span id="hosting" hidden><button id="restart">Restart game</button></span><button id="leave" hidden>End game</button><button id="gear">Settings</button><button id="guidebtn">Easter egg guide</button><button id="perksbtn">Perks</button><button id="notesbtn">Patch notes<span id="newdot" hidden>New</span></button></div>
 <p class="keys"><kbd>Esc</kbd> menu <kbd>M</kbd> map <kbd>Tab</kbd> scores <kbd>N</kbd> host mod menu</p><p class="keys">On a controller, click Resume with the mouse first. <span id="ver"></span></p></div>
 <div id="guide" hidden><h1>Easter egg guide</h1><p>Spoilers. The steps in order, with your progress when a game is running.</p><button id="guidedone" class="back">Back</button><div id="guidelist"></div></div>
 <div id="perkpage" hidden><h1>Perks</h1><p>What they do and where the machines stand. Some machines stand on more than one map.</p><button id="perksdone" class="back">Back</button><div id="perklist"></div></div>
@@ -82,12 +83,12 @@ w('~script type="module" src="./src/main.js' + q + '">~/script>');
 <div id="settings" hidden><h1>Settings</h1><button id="done" class="back">Back</button>
 <nav id="settabs"><button data-tab="keys" class="on">Controls</button><button data-tab="cross">Crosshair</button><button data-tab="look">Graphics</button><button data-tab="screen">Screen</button><button data-tab="sound">Sound</button></nav>
 <section data-tab="keys"><div class="fields"><label for="mouse">Mouse sensitivity</label><input type="range" id="mouse" min="0.2" max="3" step="0.1"><label for="stick">Stick sensitivity</label><input type="range" id="stick" min="0.2" max="3" step="0.1"><label for="invert">Invert up and down</label><input type="checkbox" id="invert"></div>
-<p>Click a control, then press what you want. + adds another key for the same thing, a right click removes one.</p><p id="note" aria-live="polite"></p><div id="binds"></div>
+<p>Click a control, then press what you want. + adds another one for the same thing, a right click removes one. On a controller you can also hold one button and press a second: that pair counts as one. A button used that way does its own job when you tap it.</p><p id="note" aria-live="polite"></p><div id="binds"></div>
 <p>Tap dive while moving to dolphin dive, hold it to lie down. Tap melee to hit with the gun, hold it for the knife. The mouse wheel also switches guns. The right stick aims.</p><button id="defaults">Reset controls</button></section>
 <section data-tab="cross" hidden><div id="crossview"><div id="crosstry"><i></i><i></i><i></i><i></i><b></b></div></div><div class="fields"><label for="xshape">Shape</label><select id="xshape"><option value="cross">Cross</option><option value="tee">T, no top line</option><option value="x">X</option><option value="ring">Circle</option><option value="none">Dot only</option></select><label for="xcolor">Color</label><input type="color" id="xcolor"><label for="xsize">Line length</label><input type="range" id="xsize" min="2" max="24" step="1"><label for="xthick">Thickness</label><input type="range" id="xthick" min="1" max="6" step="1"><label for="xgap">Gap</label><input type="range" id="xgap" min="0" max="20" step="1"><label for="xdot">Dot in the middle</label><input type="checkbox" id="xdot"></div><button id="xreset">Reset crosshair</button></section>
-<section data-tab="look" hidden><div class="fields"><label for="quality">Quality</label><select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select><label for="fov">Field of view</label><input type="range" id="fov" min="60" max="105" step="1"><label for="bright">Brightness</label><input type="range" id="bright" min="0.7" max="1.8" step="0.05"><label for="vivid">Color</label><input type="range" id="vivid" min="0.6" max="1.6" step="0.05"><label for="grain">Film grain</label><input type="checkbox" id="grain"></div><p id="gpu"></p></section>
-<section data-tab="screen" hidden><div class="fields"><label for="compasson">Compass</label><input type="checkbox" id="compasson"><label for="counton">Zombies left counter</label><input type="checkbox" id="counton"><label for="shaking">Screen shake</label><input type="range" id="shaking" min="0" max="1.5" step="0.1"></div></section>
-<section data-tab="sound" hidden><div class="fields"><label for="loud">Everything</label><input type="range" id="loud" min="0" max="1.5" step="0.05"><label for="loudGuns">Guns</label><input type="range" id="loudGuns" min="0" max="1.5" step="0.05"><label for="loudWorld">World and zombies</label><input type="range" id="loudWorld" min="0" max="1.5" step="0.05"></div></section>
+<section data-tab="look" hidden><div class="fields"><label for="quality">Quality</label><select id="quality"><option value="auto">Auto (recommended)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select><label for="gshadow">Shadows</label><select id="gshadow"><option value="">Same as quality</option><option value="off">Off</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select><label for="gplants">Foliage</label><select id="gplants"><option value="">Same as quality</option><option value="off">Off</option><option value="low">A little</option><option value="medium">Some</option><option value="high">Normal</option><option value="ultra">Thick</option><option value="wild">Wild</option></select><label for="gfar">View distance</label><select id="gfar"><option value="">Same as quality</option><option value="low">Short</option><option value="medium">Medium</option><option value="high">Far</option><option value="ultra">Very far</option></select><label for="glights">Lamps at once</label><select id="glights"><option value="">Same as quality</option><option value="low">4</option><option value="medium">6</option><option value="high">8</option></select><label for="gsharp">Sharpness</label><select id="gsharp"><option value="">Same as quality</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select><label for="gfog">Fog</label><input type="range" id="gfog" min="0.3" max="1.8" step="0.1"><label for="fov">Field of view</label><input type="range" id="fov" min="60" max="105" step="1"><label for="bright">Brightness</label><input type="range" id="bright" min="0.4" max="2.4" step="0.05"><label for="vivid">Color</label><input type="range" id="vivid" min="0.6" max="1.6" step="0.05"><label for="grain">Film grain</label><input type="checkbox" id="grain"></div><p id="gpu"></p></section>
+<section data-tab="screen" hidden><div class="fields"><label for="compasson">Compass</label><input type="checkbox" id="compasson"><label for="counton">Zombies left counter</label><input type="checkbox" id="counton"><label for="shaking">Screen shake</label><input type="range" id="shaking" min="0" max="1.5" step="0.1"></div><p>Drag every piece of the screen where you want it, make it bigger or smaller, or start from a ready made layout.</p><button id="hudmove">Move and resize the HUD</button></section>
+<section data-tab="sound" hidden><div class="fields"><label for="loud">Everything</label><input type="range" id="loud" min="0" max="1.5" step="0.05"><label for="vol-steps">Footsteps</label><input type="range" id="vol-steps" min="0" max="2" step="0.05"><label for="vol-guns">Guns</label><input type="range" id="vol-guns" min="0" max="2" step="0.05"><label for="vol-blasts">Explosions</label><input type="range" id="vol-blasts" min="0" max="2" step="0.05"><label for="vol-zombies">Zombies</label><input type="range" id="vol-zombies" min="0" max="2" step="0.05"><label for="vol-world">World</label><input type="range" id="vol-world" min="0" max="2" step="0.05"><label for="vol-voices">Voices and dialogue</label><input type="range" id="vol-voices" min="0" max="2" step="0.05"></div></section>
 </div>
 </div><div id="runcard"><h2>Best runs</h2><div id="menuruns" class="runs"></div><p>On this computer. Runs with skipped rounds do not count.</p></div></div>
 </body>

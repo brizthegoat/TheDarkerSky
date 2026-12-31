@@ -10,8 +10,31 @@ export let blast_ = null;
 export let hiss = null;
 export let master = null;
 export let crush = null;
+/* one lane for each volume slider. While a sound of some kind is made, dry, wet and blast_ are the ends of its lane */
+export const KINDS = ['steps', 'guns', 'blasts', 'zombies', 'world', 'voices'];
+export const lanes = {};
+export function openLanes() {
+  const ends = [dry, wet, blast_];
+  for (const k of KINDS)
+    lanes[k] = ends.map(e => {
+      const g = ac.createGain();
+      g.connect(e);
+      return g;
+    });
+  [dry, wet, blast_] = lanes.world;
+}
+export function through(kind, f) {
+  const was = [dry, wet, blast_];
+  if (lanes[kind]) [dry, wet, blast_] = lanes[kind];
+  try {
+    return f();
+  } finally {
+    [dry, wet, blast_] = was;
+  }
+}
 /* where a sound comes from: louder and brighter when close */
-export function from(x, z, ref) {
+export function from(x, z, ref, kind) {
+  if (kind && lanes[kind]) return through(kind, () => from(x, z, ref));
   if (!ac) return null;
   const p = my(),
     dx = x - p.x,

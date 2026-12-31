@@ -1,5 +1,7 @@
 /* Map 3: Hollow Pines Funland */
 import { model, relief } from '../../render/models.js';
+import { board, buildRides } from './funland-rides.js';
+import { HAUNTED_ROLLS, buildHaunted, burn } from './haunted.js';
 import { buildLot } from './funland-lot.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
@@ -32,7 +34,6 @@ import { HILLS, flat } from './home.js';
 import { overgrow } from './overgrown.js';
 import { parkTraces } from './traces.js';
 import { buildPassages } from './passages.js';
-import { shack } from './woods-kit.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
 
 function festoon(x0, z0, x1, z1, h) {
@@ -104,7 +105,7 @@ const carAt = i => {
   return [FER[0] + Math.cos(a) * FR, FR + 1.9 + Math.sin(a) * FR];
 };
 /* ---- booths along the midway ---- */
-const booth = (x, z, ry, name, c, fill) => {
+export const booth = (x, z, ry, name, c, fill) => {
   const g = group(x, z, ry),
     m = tint(M.white, c);
   box(4, 1, 0.12, m, 0, 0.5, 1.2, g);
@@ -118,7 +119,8 @@ const booth = (x, z, ry, name, c, fill) => {
     const q = box(0.53, 0.05, 3.5, tint(M.white, i % 2 ? 0x6e2620 : 0x9a917a), -1.86 + i * 0.53, 2.95, 0.1, g);
     q.rotation.x = 0.14;
   }
-  sign([name], 3.4, 0.6, '#1a1226', '#ffcf5a', 0, 3.45, 1.5, 0, g);
+  sign([name], 3.4, 0.6, '#1a1226', '#ffcf5a', 0, 3.22, 1.9, 0, g);
+  for (const s of [-1, 1]) rod(s * 1.4, 2.8, 1.6, s * 1.4, 3.3, 1.86, 0.03, M.black, g);
   for (let i = 0; i < 9; i++) orb(0.06, bulbs[i % 4], -1.8 + i * 0.45, 2.68, 1.8, g).castShadow = false;
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? 4.1 : 2.8, 0, 3, a ? 2.8 : 4.1, x, z, TALL);
@@ -172,10 +174,10 @@ export function buildFunland() {
       ['Carousel', 0, 10],
       ['Ferris wheel', 38, -34],
       ['The Screamer', -38, -30],
-      ['Haunted house', 42, 16],
+      ['House of Sorrows', 48, 23],
       ['Big top', -42, 22],
       ['Midway', 0, -14],
-      ['Prize booth', 0, -34],
+      ['Ticket office', 0, -34],
       ['Gallows Drop', 0, -92],
       ['Flying Coffins', -36, -80],
       ['Drowned Man', 34, -99],
@@ -193,14 +195,14 @@ export function buildFunland() {
       [-10, 34],
       [10, 34],
       [-16, 10],
-      [16, 10],
+      [18, 6],
       [0, 24],
       [0, -4],
-      [-14, -20],
-      [14, -20],
+      [-13, -17],
+      [13, -17],
       [-28, 0],
       [28, 0],
-      [-28, -18],
+      [-33, -18],
       [26, -20],
       [-52, 2],
       [54, 0],
@@ -210,7 +212,7 @@ export function buildFunland() {
       [-26, 40],
       [26, 40],
       [-56, 40],
-      [56, 36],
+      [28, 33],
       [-20, -48],
       [20, -48],
       [-10, -66],
@@ -218,7 +220,7 @@ export function buildFunland() {
       [-22, -96],
       [-54, -80],
       [18, -104],
-      [54, -78],
+      [61, -88],
       [52, -98],
       [-60, -62],
     ],
@@ -230,7 +232,7 @@ export function buildFunland() {
     floor(9, 74, w, 0, 14, 0.012, 4);
     floor(110, 8, w, 0, -2, 0.013, 4);
     floor(60, 8, w, 0, -34, 0.014, 4);
-    floor(8, 40, w, -30, -18, 0.015, 4);
+    floor(8, 12, w, -30, -4.4, 0.015, 4);
     floor(8, 40, w, 30, -18, 0.015, 4);
     floor(8, 24, w, -30, 12, 0.016, 4);
     floor(8, 24, w, 30, 12, 0.016, 4);
@@ -407,7 +409,6 @@ export function buildFunland() {
     for (const s of [-1, 1])
       for (const d of [-1, 1]) rod(FER[0], FR + 1.9, FER[1] + d * 1.8, FER[0] + s * 6, 0, FER[1] + d * 2.6, 0.2, M.metal);
     for (const s of [-1, 1]) collider(0.7, 0, 3, 6, FER[0] + s * 6, FER[1], TALL);
-    box(5, 0.4, 3, M.wood, FER[0], 0.2, FER[1] + 3.2);
     collider(9, 0, 9, 3, FER[0], FER[1] - 0.4, { noClimb: true, shot: 1 });
     glowAt(FER[0], 3, FER[1] + 5, 0xff9a80, 1.4, 14, 0.05);
   }
@@ -475,8 +476,7 @@ export function buildFunland() {
   }
   box(7, 0.5, 3.4, M.wood, -22, 0.25, -43);
   collider(7, 0, 0.5, 3.4, -22, -43);
-  sign(['THE SCREAMER'], 4, 0.9, '#1a1a2a', '#ff5a4a', -22, 4.2, -41.4, 0);
-  for (const s of [-1, 1]) cyl(0.09, 0.09, 4.4, M.black, -22 + s * 2.2, 2.2, -41.4);
+  sign(['THE SCREAMER'], 4, 0.9, '#1a1a2a', '#ff5a4a', -22, 4.5, -40.66, 0);
   glowAt(-22, 3.4, -39.6, 0xff7a60, 1.3, 12, 0.08);
   cartG = new THREE.Group();
   cartG.userData.live = true;
@@ -506,68 +506,8 @@ export function buildFunland() {
     }
   }
   /* ---- haunted house ---- */
-  shack(42, 18, 16, 13, {
-    doors: [['w', -3, 1.4, 1500, 'haunted house door']],
-    wins: [
-      ['n', -5],
-      ['s', 4],
-    ],
-    m: tint(M.dark, 0x6a5a78),
-    inn: tint(M.wood, 0x5a4a5a),
-    dm: M.black,
-    rise: 4.4,
-    fl: M.dark,
-  });
-  {
-    const x = 42,
-      z = 18;
-    sign(['HOUSE OF', 'SORROWS'], 4.4, 1.6, '#12081a', '#9aff9a', 33.6, 4.2, z, -Math.PI / 2);
-    for (const [a, b, w, d] of [
-      [-3.5, -2.4, 0.2, 8],
-      [1, 2.2, 0.2, 8.4],
-      [5, -2.2, 5.6, 0.2],
-    ]) {
-      box(w, 3.1, d, tint(M.wood, 0x4a3a4a), x + a, 1.55, z + b);
-      collider(w + 0.1, 0, 3.1, d + 0.1, x + a, z + b, TALL);
-    }
-    for (const [a, b, r] of [
-      [-5.8, 4.6, 0.3],
-      [3.2, -4.6, 1.6],
-      [6.4, 3.4, 0],
-    ]) {
-      const g = group(x + a, z + b, r);
-      profile(
-        [
-          [-0.95, 0],
-          [-0.75, 0.5],
-          [1.1, 0.5],
-          [1.1, 0],
-        ],
-        0.7,
-        M.dark,
-        g,
-        0.02,
-      );
-      soft(1.8, 0.05, 0.66, M.linen, 0.1, 0.53, 0, g, 0.02);
-      collider(2, 0, 0.6, 1.2, x + a, z + b);
-    }
-    for (const [a, b, c] of [
-      [-6.4, -4.6, 0x6aff8a],
-      [-1.4, -4.8, 0x9a5aff],
-      [4, 4.4, 0x6aff8a],
-      [6.8, -4.8, 0xff5a4a],
-    ]) {
-      orb(0.13, new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), x + a, 2.3, z + b).castShadow = false;
-      rod(x + a, 2.4, z + b, x + a, 3.1, z + b, 0.01, M.black);
-      glowAt(x + a, 2, z + b, c, 1.2, 9, 0.35);
-    }
-    for (let i = 0; i < 9; i++) {
-      const g = group(x - 7 + sr() * 14, z - 5 + sr() * 10, sr() * 6, 2.1 + sr() * 0.5);
-      rod(0, 0, 0, 0, 1, 0, 0.004, M.linen, g);
-      orb(0.12, M.linen, 0, -0.02, 0, g, 1.2);
-      soft(0.3, 0.7, 0.12, M.linen, 0, -0.5, 0, g, 0.05);
-    }
-  }
+  burn(HAUNTED_ROLLS);
+  aside(7373, buildHaunted);
   /* ---- big top ---- */
   {
     const x = -44,
@@ -616,7 +556,7 @@ export function buildFunland() {
       }
     glowAt(x, 6, z, 0xffc080, 1.1, 18, 0.05);
     glowAt(x + 10, 3, z - 4, 0xffa070, 1.2, 12);
-    sign(['THE BIG TOP', 'ONE NIGHT ONLY'], 4, 1.4, '#3a1a4a', '#ffcf5a', x + 14.6, 3.4, z + 6, Math.PI / 2);
+    board(['THE BIG TOP', 'ONE NIGHT ONLY'], x + 15.4, 3.2, z + 7.4, 4, Math.PI / 2, 1.4);
     for (const [a, b] of [
       [-3, -3],
       [2.6, 3.4],
@@ -652,19 +592,8 @@ export function buildFunland() {
     /* the wheel itself hangs in front, where it can turn: see the back lot */
     for (let i = 0; i < 6; i++) box(0.5, 0.34, 0.3, tint(M.wood, 0x9a8a7a), -1.5 + i * 0.6, 1.2, -1, g);
   });
-  /* the prize booth */
-  booth(0, -39.4, 0, 'PRIZES', 0x43304a, g => {
-    for (let r = 0; r < 3; r++)
-      for (let i = 0; i < 7; i++) {
-        const x = -1.6 + i * 0.53,
-          y = 1.2 + r * 0.55,
-          m = [M.bread, M.red, M.blue, M.linen, M.teal][(i + r * 2) % 5];
-        orb(0.13, m, x, y, -1.05, g, 1.15);
-        orb(0.1, m, x, y + 0.2, -1.05, g);
-        for (const s of [-1, 1]) orb(0.035, m, x + s * 0.075, y + 0.28, -1.05, g);
-      }
-    for (const y of [1.05, 1.6, 2.15]) box(3.8, 0.04, 0.4, M.wood, 0, y, -1.1, g);
-  });
+  /* the ticket office: what is left to do hangs on its back wall, see funland-rides.js */
+  booth(0, -39.4, 0, 'TICKET OFFICE', 0x43304a, () => {});
   for (const [x, z, ry] of [
     [-24, -32, 0],
     [24, -32, 0],
@@ -721,7 +650,7 @@ export function buildFunland() {
     [-60, -8, 1.57],
     [60, -24, -1.57],
     [-32, 40, 3.14],
-    [34, 38, 3.14],
+    [27, 38, 3.14],
     [2, -52, 0],
     [-48, -28, 0],
     [24, -46, 0],
@@ -731,6 +660,7 @@ export function buildFunland() {
   for (const q of [ferG, ...ferC, ...building.horses]) q.traverse(o => (o.castShadow = false));
   for (const q of [carG, ferG, cartG, ...ferC]) bake(q);
   buildLot(bulbs);
+  buildRides(bulbs, booth, CAR, FER);
   building.links = [{ x: 0, z: 53.5, to: 1, via: 'gate', pass: true, arr: [0, 46.5, 0] }];
   aside(6161, overgrow);
   parkTraces(building.group);

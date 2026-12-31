@@ -131,7 +131,7 @@ export function hudTick(dt) {
     $('matename').textContent = o.name || (me ? 'Host' : 'Friend');
     $('matehp').style.width = (Math.max(0, o.hp) / maxHp(o)) * 100 + '%';
     $('matehp').style.background = o.down ? '#d4402c' : '#8fb3c0';
-    $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.points;
+    $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.hold && me === 0 ? 'Paused' : o.points;
   }
   markers();
 }

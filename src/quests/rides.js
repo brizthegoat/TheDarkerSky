@@ -3,7 +3,7 @@ import { aimTick, recoilTick } from '../player/feel.js';
 import { clack } from '../audio/engine.js';
 import { cfg, keyName } from '../core/config.js';
 import { TAU, clamp, ease } from '../core/math.js';
-import { area, fun, fx, gunS, isHost, keys, me, mv, padHold, paused, ride, setJumpV, setRide, setRideOn } from '../core/state.js';
+import { area, fun, fx, gunS, isHost, keys, me, mv, padHold, paused, ride, setJumpV, setRide, setRideOn, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { send } from '../net/send.js';
 import { W } from '../player/inventory.js';
@@ -34,10 +34,23 @@ export function rideTick(p, dt) {
   if (r.k === 0) {
     const T = 24;
     stop = r.t > 11 && r.t < 17;
-    const a = -carG.rotation.y + 1.2;
-    p.x = CAR[0] + Math.cos(a) * 5.1;
-    p.z = CAR[1] + Math.sin(a) * 5.1;
-    p.y = 0.9 + Math.sin(r.t * 1.7) * 0.24;
+    /* you sit on the horse that was closest when you got on, and stay on it */
+    const turn = carG.rotation.y,
+      seat = i => (i / 14) * Math.PI * 2 - turn;
+    if (r.horse === undefined) {
+      let best = -2;
+      for (let i = 1; i < 14; i += 2)
+        if (Math.cos(seat(i)) > best) {
+          best = Math.cos(seat(i));
+          r.horse = i;
+        }
+      p.yaw = Math.PI - seat(r.horse);
+    } else p.yaw += turn - r.turn;
+    r.turn = turn;
+    const a = seat(r.horse);
+    p.x = CAR[0] + Math.cos(a) * 5.4;
+    p.z = CAR[1] + Math.sin(a) * 5.4;
+    p.y = 0.85 + Math.sin(worldT * 1.6 + r.horse * 1.3) * 0.28;
     done = r.t > T;
   } else if (r.k === 1) {
     const T = [13, 7, 13],
@@ -82,7 +95,7 @@ export function rideTick(p, dt) {
     }
     done = r.u >= 0.998;
   }
-  if (stop && r.k < 3 && !fun.t[r.k]) {
+  if (stop && (r.k === 0 || r.k === 2) && !fun.t[r.k]) {
     if (!r.told) {
       r.told = true;
       msg('A ticket. Press ' + keyName(cfg.key.use) + ' to grab it', 5000);

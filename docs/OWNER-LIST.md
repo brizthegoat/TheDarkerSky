@@ -1,8 +1,8 @@
 # The owner's list, December 30, 2026 (after testing 0.27)
 
-Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C.
+Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B, 0.30 is C, 0.31 is D1 to D3, A3, A5, C8 and F.
 
-Not ticked yet: A3, A5, A13, A14, C8 and all of D. C8 and A3 and A5 go with the Funland rebuild (D1 to D3).
+Not ticked yet: A13, A14, D4 to D9, then E.
 
 Plan for upper floors (D2, D5): a `world/floors.js` with a list per map of {rect, height, foot of the stairs, head of the stairs}. Zombies on another floor than their target walk to the stairs and climb them; players upstairs count as standing at the foot for `flow()`. A `deck` flag on a wall lets players stand on a slab higher than TOO_HIGH.
 
@@ -11,9 +11,9 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 ## A. Fixes
 - [x] A1 Corner shadows crawl like film grain when you walk: keep them still
 - [x] A2 Furniture snags you: smaller hitboxes, same look
-- [ ] A3 Funland: many things have no collision
+- [x] A3 Funland: many things have no collision
 - [x] A4 Trees stick sideways through the Funland wall
-- [ ] A5 Floating signs
+- [x] A5 Floating signs
 - [x] A6 Footsteps too loud, too many, crunchy
 - [x] A7 Zombies have armored "Halo" bodies: normal bodies back
 - [x] A8 Zombies drop crystals: blood that fades instead
@@ -42,7 +42,7 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] C5 Pedestals show no numbers
 - [x] C6 Special ammo must be felt
 - [x] C7 Thornwood shot is a ball of thorns
-- [ ] C8 Bumper cars: easy to find, larger, nobody drives out
+- [x] C8 Bumper cars: easy to find, larger, nobody drives out
 - [x] C9 Clown boss pauses the round, everybody locked in the big top, two more phases
 - [x] C10 More modifiers, some that work together
 - [x] C11 Crawlers only from explosives, 15%, half health, basic zombies only
@@ -54,15 +54,27 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] C17 Easter egg steps cannot be skipped
 
 ## D. Maps
-- [ ] D1 Funland: ticket booths, queues, platforms for the carousel, wheel and coaster (fenced, bought). Riders stay on a horse or in a car
-- [ ] D2 Haunted house much larger: props, jump scares, knife all five for 5,000 points
-- [ ] D3 Tickets from challenges, not only rides. No prizes to buy. More food and game stands
+- [x] D1 Funland: ticket booths, queues, platforms for the carousel, wheel and coaster (fenced, bought). Riders stay on a horse or in a car
+- [x] D2 Haunted house much larger: props, jump scares, knife all five for 5,000 points
+- [x] D3 Tickets from challenges, not only rides. No prizes to buy. More food and game stands
 - [ ] D4 Station Nine is a small easter egg needed for one part
 - [ ] D5 Hills and upper floors on every map
 - [ ] D6 Woods around the other houses, upstairs in the larger ones, denser woods map
 - [ ] D7 More buildings with a purpose at the front, use the empty space
 - [ ] D8 Thicker fog and trees outside the maps
 - [ ] D9 Story: why each part of the front is there
+
+## F. Asked on December 30, 19:44
+- [x] F1 When the host ends the game the friend hangs in the menu: put them back properly
+- [x] F2 Restart button for the host, same lobby
+- [x] F3 Only the host's Escape pauses everybody. A friend who pauses cannot be hurt, stands still, and zombies ignore them
+- [x] F4 More graphics settings: shadows, foliage (more for good PCs, less for weak ones), fog, one by one
+- [x] F5 Volume one by one: footsteps, guns, explosions, zombies, world, dialogue
+- [x] F7 Vote on the draft letter: everybody votes, 30 seconds, most votes win
+- [x] F8 Key to switch the flashlight on and off
+- [x] F9 Darker by default (today's lowest brightness), and a slider that goes lower and higher than before
+- [x] F10 Every action can be set for the controller, more than one each, and two buttons held together
+- [x] F6 HUD: move and resize every piece, a few ready made layouts, today's one is the default
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

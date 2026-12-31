@@ -1,8 +1,9 @@
 /* Keyboard, mouse and controller */
 import { ping } from '../player/ping.js';
-import { ACTIONS, bound, cfg } from './config.js';
+import { S } from '../audio/sounds.js';
+import { ACTIONS, bound, cfg, pairOf } from './config.js';
 import { clamp } from './math.js';
-import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, third } from './state.js';
+import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, setTorchOn, third, torchOn } from './state.js';
 import { nearBox } from '../economy/box.js';
 import { perkNear } from '../economy/perks.js';
 import { wallNear } from '../economy/wallguns.js';
@@ -23,13 +24,18 @@ import { funNear } from '../quests/funland.js';
 import { questNear } from '../quests/mainquest.js';
 import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
-import { pause, stepBack } from '../ui/menus.js';
+import { arranging } from '../ui/layout.js';
+import { pause, pauseKey, stepBack } from '../ui/menus.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
 import { entryNear } from '../world/entries.js';
 import { linkNear, truckNear } from '../world/travel.js';
 
+function flashlight() {
+  setTorchOn(!torchOn);
+  S.dry();
+}
 export function press(code, down, repeat) {
   let used = false;
   for (const [act] of ACTIONS) {
@@ -51,6 +57,8 @@ export function press(code, down, repeat) {
     else if (act === 'swap') swapGun();
     else if (act === 'ping') ping();
     else if (act === 'mods') openMods();
+    else if (act === 'light') flashlight();
+    else if (act === 'menu') pause();
     else if (act === 'map') toggleMap();
     else if (act === 'shield') raiseShield();
     else if (act === 'jump') mv.wantJump = true;
@@ -64,16 +72,57 @@ export function look(dx, dy) {
   p.yaw -= dx;
   p.pitch = clamp(p.pitch - dy, -1.4, 1.4);
 }
-let padPrev = [];
+/* ---------- controller ---------- */
+const pads = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+/* things you keep pressed. They work at once, even on a button that is also held for pairs */
+const HELD = ['fire', 'aim', 'sprint', 'use', 'score', 'jump', 'melee', 'dive'];
+/* used: this button took part in a pair and says nothing by itself until it is let go */
+let padWas = {},
+  btnWas = [];
+const usedUp = new Set();
+/* which actions are pressed right now */
+function readPad(gp) {
+  const on_ = i => !!(gp.buttons[i] && gp.buttons[i].pressed),
+    now = {},
+    holds = new Set();
+  for (const [act] of ACTIONS)
+    for (const v of bound('pad', act)) {
+      const two = pairOf(v);
+      if (!two) continue;
+      holds.add(two[0]);
+      if (on_(two[0]) && on_(two[1]) && (usedUp.has(two[1]) ? padWas[act] : !btnWas[two[1]])) {
+        now[act] = true;
+        usedUp.add(two[0]).add(two[1]);
+      }
+    }
+  for (const [act] of ACTIONS)
+    for (const v of bound('pad', act)) {
+      if (pairOf(v)) continue;
+      /* a button that is also held for a pair does its own thing when it is let go again, if no pair came of it */
+      const tap = holds.has(v) && !HELD.includes(act);
+      if (!usedUp.has(v) && (tap ? btnWas[v] && !on_(v) : on_(v))) now[act] = true;
+    }
+  for (const i of [...usedUp]) if (!on_(i)) usedUp.delete(i);
+  btnWas = gp.buttons.map(x => x.pressed);
+  return now;
+}
+/* the pause button works while everything else stands still */
+export function padMenu() {
+  const gp = pads();
+  if (!gp || modOpen || arranging()) return;
+  const now = bound('pad', 'menu').some(v => (pairOf(v) || [v]).every(i => gp.buttons[i] && gp.buttons[i].pressed));
+  if (now && !padMenu.was) pauseKey();
+  padMenu.was = now;
+}
 export function pad(dt) {
   const out = { x: 0, y: 0, sprint: false, fire: false, use: false, jump: false, aim: false };
-  const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+  const gp = pads();
   if (!gp || paused) return out;
   const dz = v => (Math.abs(v) < 0.15 ? 0 : v),
-    B = cfg.pad,
-    down = i => !!(gp.buttons[i] && gp.buttons[i].pressed),
-    b = act => bound('pad', act).some(down),
-    was = act => bound('pad', act).some(i => padPrev[i]),
+    was_ = padWas,
+    now = (padWas = readPad(gp)),
+    b = act => !!now[act],
+    was = act => !!was_[act],
     once = act => b(act) && !was(act);
   out.x = dz(gp.axes[0] || 0);
   out.y = dz(gp.axes[1] || 0);
@@ -98,7 +147,9 @@ export function pad(dt) {
   if (once('monkey')) throwIt('monkey');
   if (once('melee')) melee();
   if (once('view')) setThird(!third);
-  if (B.use === B.reload) {
+  if (once('light')) flashlight();
+  if (once('mods')) openMods();
+  if (cfg.pad.use === cfg.pad.reload) {
     if (once('use')) {
       if (
         nearCrate() ||
@@ -128,12 +179,12 @@ export function pad(dt) {
     if (once('use')) useOnce();
     if (once('reload')) reload();
   }
-  padPrev = gp.buttons.map(x => x.pressed);
   return out;
 }
 
 export function bootInput() {
   addEventListener('keydown', e => {
+    if (arranging()) return e.code === 'Escape' && stepBack();
     if (modOpen) {
       if (e.code === 'Escape' || bound('key', 'mods').includes(e.code)) closeMods();
       else if (bound('key', 'swap').includes(e.code) && !/INPUT|SELECT/.test(e.target.tagName)) swapGun(true);
@@ -161,7 +212,7 @@ export function bootInput() {
     'wheel',
     e => {
       /* with the mod menu open the wheel scrolls the menu, and switches guns everywhere else */
-      if (modOpen ? !e.target.closest('#mods > div, #mods details') : !paused) mv.swapT <= 0 && swapGun(true);
+      if (modOpen ? !e.target.closest('#mods > div, #mods details') : !paused && !arranging()) mv.swapT <= 0 && swapGun(true);
     },
     { passive: true },
   );

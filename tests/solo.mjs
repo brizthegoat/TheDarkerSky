@@ -876,6 +876,91 @@ const wonder = await R(() => {
 });
 t.ok('wonder weapons, the oak, the gate, rare in the box, gun picture, mod search', Object.values(wonder).every(Boolean), wonder);
 
+/* 0.31: the haunted house and what the players set for themselves */
+const house = await R(() => {
+  const o = {},
+    p = my();
+  draft = 2;
+  setArea(3);
+  buildGrid();
+  between = 1e9;
+  toSpawn = 0;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  const s = AREAS[3].storeys[0];
+  p.god = true;
+  Object.assign(p, { x: s.foot[0] - 0.2, z: s.foot[1] - 0.05, y: 0, yaw: 0, on: true });
+  keys.forward = true;
+  for (let i = 0; i < 260 && p.y < s.y - 0.1; i++) update(0.03);
+  keys.forward = false;
+  o.climbed = p.y > s.y - 0.2;
+  const z = addZombie(9999, 0);
+  Object.assign(z, { x: s.foot[0] - 3, z: s.foot[1] - 0.6, y: 0, rise: 0, hp: 1e6, speed: 3 });
+  for (let i = 0; i < 700 && z.y < s.y - 0.2; i++) hostStep(0.03);
+  o.followed = z.y > s.y - 0.4;
+  dropZombie(9999);
+  o.nothingLeft = AREAS[3].walls.length > 300;
+  p.god = false;
+  setArea(0);
+  place();
+  return o;
+});
+t.ok('stairs in the haunted house, for you and for them', Object.values(house).every(Boolean), house);
+const mine_ = await R(() => {
+  const o = {},
+    drawn = () => AREAS[0].chunks.filter(c => c.material.map === M.tuft.map).reduce((n, c) => n + c.geometry.drawRange.count, 0),
+    was = GFX.plants;
+  GFX.plants = 1;
+  growPlants();
+  const full = drawn();
+  GFX.plants = 0.3;
+  growPlants();
+  o.less = drawn() < full * 0.4 && drawn() > 0;
+  GFX.plants = 2;
+  growPlants();
+  o.more = AREAS[0].chunks.some(c => c.children.some(q => q.visible && q.geometry.drawRange.count > 0));
+  GFX.plants = was;
+  growPlants();
+  const lit = torchOn;
+  press('KeyL', true);
+  press('KeyL', false);
+  o.torch = torchOn !== lit;
+  torchOn = true;
+  cfg.vol.steps = 0;
+  mix();
+  o.lanes = lanes.steps[0].gain.value === 0 && lanes.guns[0].gain.value === 1;
+  cfg.vol.steps = 1;
+  mix();
+  /* two buttons together, and the first one alone */
+  const fake = l => {
+      navigator.getGamepads = () => [{ axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: l.includes(i) })) }];
+      pad(0.01);
+    },
+    held = gunS;
+  fake([]);
+  fake([12]);
+  fake([12, 3]);
+  o.pair = !torchOn && gunS === held;
+  fake([12]);
+  fake([]);
+  torchOn = true;
+  fake([13]);
+  o.map = mapOpen;
+  fake([]);
+  toggleMap(false);
+  delete navigator.getGamepads;
+  o.name = padName(pair(12, 3)) === 'D-pad up + Y / Triangle';
+  arrange(true);
+  o.open = !$('arrange').hidden;
+  $('arrsets').children[1].click();
+  o.bigger = +$('weapon').style.zoom === 1.25;
+  $('arrsets').children[0].click();
+  arrange(false);
+  o.back = !Object.keys(cfg.hud).length && !$('weapon').style.zoom;
+  $('menu').hidden = true;
+  return o;
+});
+t.ok('foliage, flashlight, volumes, button pairs, moving the HUD', Object.values(mine_).every(Boolean), mine_);
+
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
   const out = [],

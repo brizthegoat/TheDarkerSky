@@ -14,7 +14,7 @@ export const SWING = [-36, -80];
 export const SWINGTOP = 8.4;
 export const SHIP = [34, -99];
 export const SHIPTOP = 9.4;
-export const DERBY = { x: 34, z: -72, w: 27, d: 17 };
+export const DERBY = { x: 40, z: -74, w: 34, d: 22 };
 export const STRIKER = [11, -62];
 export const WHEEL = [18, -6.9];
 /* the two booths you shoot at. at: the middle of the counter */
@@ -249,8 +249,22 @@ export function buildLot(bulbs) {
     }
     sign(["DEAD MAN'S DERBY"], 9, 0.8, '#1c0d0a', '#e8a24a', x, 5, z + d / 2 + 0.3, 0);
     sign(["DEAD MAN'S DERBY"], 7, 0.8, '#1c0d0a', '#e8a24a', x - w / 2 - 0.36, 5, z, -Math.PI / 2);
-    box(0.12, 0.9, 8, tint(M.wood, 0x8a4a3c), x - w / 2 - 0.2, 5, z);
-    for (const s of [-1, 1]) glowAt(x + s * 6.5, 4, z, s > 0 ? 0xff8a5a : 0x8ac0d8, 1.5, 15, 0.12);
+    for (const s of [-1, 1]) box(0.12, 0.9, d + 0.4, tint(M.wood, 0x8a4a3c), x + s * (w / 2 + 0.2), 5, z);
+    /* a rail all the way round. You go in where it says so */
+    const [ax, bx, az, bz] = [x - w / 2 - 0.9, x + w / 2 + 0.9, z - d / 2 - 0.9, z + d / 2 + 0.9];
+    rail(ax, az, bx, az, w / 2, 4);
+    rail(ax, bz, bx, bz, w / 2, 4);
+    rail(ax, az, ax, bz, d / 2 + 0.9, 4);
+    rail(bx, az, bx, bz, d / 2 + 0.9, 4);
+    plate(['DRIVE A CAR'], ax - 1.2, 2.5, z + 4.6, 3, -Math.PI / 2);
+    plate(['GET IN HERE'], ax - 1.2, 2.5, z - 4.6, 3, -Math.PI / 2);
+    for (const s of [-1, 1]) {
+      const c = put(new THREE.ConeGeometry(0.34, 0.8, 4), M.redlit, ax, 3.1, z + s * 2.2);
+      c.rotation.x = Math.PI;
+      cyl(0.06, 0.08, 2.7, M.black, ax, 1.35, z + s * 2.2, null, 8);
+    }
+    glowAt(ax - 1, 2.6, z, 0xff7a4a, 1.4, 10, 0.2);
+    for (const s of [-1, 1]) glowAt(x + s * 9.5, 4, z, s > 0 ? 0xff8a5a : 0x8ac0d8, 1.5, 15, 0.12);
     derbyG = [0, 1, 2, 3, 4, 5].map(i => {
       const g = live(x, 0, z),
         m = tint(M.paint, [0x8a241c, 0x2a5a6a, 0x9a7a28, 0x4a6038, 0x6a3a5a, 0x3a4048][i]);
@@ -279,7 +293,8 @@ export function buildLot(bulbs) {
     rod(x + 0.8, 0, z + 0.1, x + 0.62, 1.2, z - 0.5, 0.03, M.wood);
     cyl(0.14, 0.14, 0.36, M.black, x + 0.61, 1.24, z - 0.52, null, 14).rotation.x = 1.2;
     collider(1, 0, 6, 0.9, x, z - 0.5, TALL);
-    sign(['STRONG', 'ENOUGH?'], 1.5, 0.9, '#1c0d0a', '#e8a24a', x, 7, z - 0.74, 0);
+    sign(['STRONG', 'ENOUGH?'], 1.5, 0.9, '#1c0d0a', '#e8a24a', x, 6.95, z - 0.74, 0);
+    for (const s of [-1, 1]) rod(x + s * 0.3, 6, z - 0.86, x + s * 0.4, 7.2, z - 0.86, 0.03, M.black);
     glowAt(x, 3, z + 1, 0xffb060, 1.2, 10, 0.05);
     puckG = live(x, 0.8, z - 0.72);
     soft(0.3, 0.12, 0.1, M.redlit, 0, 0, 0, puckG, 0.03);
@@ -298,7 +313,8 @@ export function buildLot(bulbs) {
     collider(7.1, 0, 1.08, 0.6, x, z + 1.8, { noClimb: true, shot: 0 });
     for (let k = 0; k < 12; k++)
       box(0.62, 0.05, 4.6, tint(M.white, k % 2 ? 0x6a2a24 : 0x9a917a), x - 3.41 + k * 0.62, 3.6, z + 0.2).rotation.x = 0.13;
-    sign([name], 5.6, 0.8, '#1c0d0a', '#e8a24a', x, 4.4, z + 2.3, 0);
+    sign([name], 5.6, 0.8, '#1c0d0a', '#e8a24a', x, 3.95, z + 2.5, 0);
+    for (const s of [-1, 1]) rod(x + s * 2.5, 3.35, z + 2.1, x + s * 2.5, 4.1, z + 2.46, 0.035, M.black);
     for (let k = 0; k < 12; k++) orb(0.07, bulbs[k % 4], x - 3.3 + k * 0.6, 3.3, z + 2.45).castShadow = false;
     glowAt(x, 2.7, z + 0.4, 0xffd090, 1.5, 9, 0.06);
     if (i) for (const y of [1.2, 1.75, 2.3]) box(6, 0.06, 0.34, M.dark, x, y, z - 1.6);

@@ -178,7 +178,7 @@ export function deepDraw(dt) {
   ash.visible = !u;
   scene.background.set(u ? 0x050607 : a.fog);
   scene.fog.color.set(u ? 0x0b0f12 : a.fog);
-  setBaseFog(u ? 0.02 : a.density * (GFX.view < 100 ? 1.25 : 1));
+  setBaseFog(u ? 0.02 : a.density * GFX.fog);
   hemi.intensity = u ? (deep.p ? 1.2 : 0.9) : a.hemi[2];
   hemi.color.set(u ? 0x8a9ab0 : a.hemi[0]);
   moon.intensity = u ? 0 : a.sun[1];

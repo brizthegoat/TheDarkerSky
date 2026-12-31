@@ -3,6 +3,28 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.31',
+    'House of Sorrows',
+    'December 30, 2026',
+    [
+      'When the host ends the game or leaves, everybody is back at the main menu, ready for the next one. No more closing the page',
+      'The host has a Restart game button: a fresh game in the same room, and the friend comes back in by themselves',
+      "Only the host's pause stops the game. A friend who pauses stands still, cannot be hurt, and zombies leave them alone",
+      'Everybody votes on the draft letter. The first vote starts a 30 second clock, votes can be changed until it runs out, and a tie is a coin toss',
+      'L switches the flashlight on and off. On a controller: hold D-pad up and press Y',
+      'The game is darker: normal is now what the lowest brightness was, and the slider goes much lower and higher',
+      'Graphics settings one by one: shadows, foliage from none to wild, fog, view distance, lamps and sharpness. A new Ultra level for strong PCs',
+      'A volume for footsteps, guns, explosions, zombies, the world, and voices',
+      'Move and resize the HUD: every piece can be dragged, made bigger or smaller, or hidden. Six ready made layouts',
+      'Every action can go on the controller, also as two buttons together: hold one, press another. Start opens and closes the pause menu',
+      'Funland: the haunted house is a real house now, with nine rooms, an upstairs and five frights hidden in it',
+      'Rides have platforms, booths and lines to stand in, and you stay on your own horse. The coaster yard has a gate that costs 750',
+      'A bigger bumper car arena with rails, new food and game stands, and signs that hang on something',
+      'Tickets come from things you do, not from the ground, and there is no prize shop anymore. The ticket office shows which ones are missing',
+      'You no longer walk through poles, tents and ride parts in the fairground',
+    ],
+  ],
+  [
     '0.30',
     'Smoke and Fire',
     'December 30, 2026',

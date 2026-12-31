@@ -32,6 +32,7 @@ import {
   setDeep,
   setDiff,
   setDraft,
+  setVoteT,
   setDrops,
   setFun,
   setLastWar,
@@ -50,7 +51,7 @@ import {
   trip,
   setExtra,
 } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { DIFF } from '../data/difficulty.js';
 import { GUNS } from '../data/guns.js';
@@ -71,7 +72,7 @@ import { hitTarget, useFair } from '../quests/fair.js';
 import { useOak } from '../quests/oldoak.js';
 import { BUILDS, useBuild } from '../quests/builds.js';
 import { manNear, useMan } from '../quests/hideout.js';
-import { PARTS, setParts, takePart, useRig } from '../quests/draft.js';
+import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
@@ -106,6 +107,8 @@ export function hostMessage(d) {
       p.z = d.z;
       p.yaw = d.yaw;
       p.using = !!d.using;
+      /* back from the menu: a moment to look around */
+      if (p.hold && !d.hold) p.safe = Math.max(p.safe, 2);
       p.hold = !!d.hold;
       p.sh = !!d.sh;
       p.gun = String(d.g || 'pistol').slice(0, 12);
@@ -117,6 +120,7 @@ export function hostMessage(d) {
     if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') shotFx(1, d.gun);
   else if (d.t === 'bolt') heardBolt(d);
+  else if (d.t === 'vote') vote(1, d.k);
   else if (d.t === 'door') buyDoor(1);
   else if (d.t === 'truck') rideTruck(1);
   else if (d.t === 'perk') buyPerk(1);
@@ -162,6 +166,7 @@ export function hostMessage(d) {
   }
 }
 export function guestMessage(d) {
+  if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo();
   if (d.t === 'ping') return showPing(0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
@@ -220,6 +225,7 @@ export function guestMessage(d) {
   }
   if (VIA[d.via]) setTripVia(d.via);
   setDraft(d.draft | 0);
+  setVoteT(+d.vt || 0);
   if (Array.isArray(d.parts))
     setParts(d.parts.filter(q => PARTS[q[0]] && PARTS[q[0]].spots[q[1]]).map(q => ({ i: q[0], s: q[1], got: q[2] })));
   if (Array.isArray(d.sr)) setStashRoll(d.sr.map(n => n | 0));
@@ -321,5 +327,5 @@ function shotFx(i, id) {
       new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)),
     );
   }
-  S.shot(GUNS[id] ? id : 'pistol', from(p.x, p.z, 14));
+  S.shot(GUNS[id] ? id : 'pistol', from(p.x, p.z, 14, 'guns'));
 }
