@@ -1,0 +1,531 @@
+/* The page, the menus, settings, patch notes and mod menu */
+@font-face {
+  font-family: Barlow;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Barlow;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Barlow;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Stencil Crate;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../assets/fonts/big-shoulders-stencil-display-latin-800-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Typed;
+  font-display: swap;
+  src: url('../assets/fonts/special-elite-latin-400-normal.woff2') format('woff2');
+}
+:root {
+  --night: #0b1013;
+  --slate: #1a2327;
+  --line: rgba(190, 206, 210, 0.2);
+  --fog: #a3b1b5;
+  --bone: #e6e8e1;
+  --ember: #e8823f;
+  --blood: #a3281b;
+  --ui: Barlow, 'Arial Narrow', sans-serif;
+  --crate: 'Stencil Crate', Impact, sans-serif;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--bone);
+  font: 500 18px/1.35 var(--ui);
+}
+canvas {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+h1 {
+  margin: 0 0 14px;
+  font: 800 52px/0.9 var(--crate);
+  color: var(--bone);
+}
+h2 {
+  margin: 26px 0 8px;
+  font: 800 28px/1 var(--crate);
+  color: var(--bone);
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fog);
+}
+p {
+  margin: 8px 0;
+  color: var(--fog);
+}
+/* the menu lies on the left, the street stays in view on the right */
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 12, 14, 0.95) 0,
+    rgba(8, 12, 14, 0.86) 420px,
+    rgba(8, 12, 14, 0.2) 760px,
+    rgba(8, 12, 14, 0.35)
+  );
+}
+#card {
+  box-sizing: border-box;
+  width: min(560px, 100vw);
+  height: 100vh;
+  overflow: auto;
+  padding: 8vh 48px 40px 5vw;
+  scrollbar-color: #45545a transparent;
+}
+#main h1 {
+  font-size: clamp(64px, 9vw, 118px);
+  line-height: 0.8;
+  margin: 0 0 34px -4px;
+  max-width: 4em;
+}
+#runcard {
+  box-sizing: border-box;
+  width: 440px;
+  margin: 0 40px 40px 0;
+  padding: 18px 22px 12px;
+  background: rgba(11, 16, 19, 0.78);
+  border-left: 3px solid var(--ember);
+}
+#runcard h2 {
+  margin-top: 0;
+}
+#runcard p,
+.keys,
+#gpu {
+  font-size: 15px;
+}
+@media (max-width: 1080px) {
+  #runcard {
+    display: none;
+  }
+}
+.fields {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 230px);
+  gap: 8px 14px;
+  align-items: center;
+}
+.fields label {
+  color: var(--fog);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: var(--bone);
+  border-radius: 2px;
+}
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  background: rgba(26, 35, 39, 0.9);
+  border: 1px solid var(--line);
+}
+option {
+  background: var(--slate);
+}
+button {
+  padding: 8px 16px;
+  background: rgba(190, 206, 210, 0.1);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+button:hover {
+  background: var(--bone);
+  color: var(--night);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+button.big {
+  padding: 9px 26px 10px 18px;
+  background: var(--ember);
+  color: #1a0d04;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+button.big:hover {
+  background: #ffa463;
+}
+#host {
+  margin: 20px 0 8px;
+  width: 394px;
+  max-width: 100%;
+  text-align: left;
+}
+.joinrow {
+  display: flex;
+  gap: 8px;
+  width: 394px;
+  max-width: 100%;
+}
+#joincode {
+  text-transform: uppercase;
+}
+#joincode::placeholder {
+  text-transform: none;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 22px 0;
+}
+.nav button:not(.big) {
+  padding: 3px 0;
+  background: none;
+  border: 0;
+  font-size: 24px;
+  color: var(--fog);
+  transition:
+    color 0.12s,
+    padding 0.12s;
+}
+.nav button:not(.big):hover {
+  color: var(--bone);
+  padding-left: 12px;
+  box-shadow: inset 3px 0 var(--ember);
+}
+#resume {
+  margin-bottom: 12px;
+}
+.back {
+  margin-right: 8px;
+}
+#newdot {
+  background: var(--ember);
+  color: #1a0d04;
+  border-radius: 2px;
+  padding: 0 7px;
+  font-size: 15px;
+  margin-left: 10px;
+}
+#code {
+  font: 800 54px/1 var(--crate);
+  color: var(--ember);
+  user-select: all;
+}
+kbd {
+  display: inline-block;
+  min-width: 1em;
+  padding: 0 7px 1px;
+  margin: 0 3px 0 0;
+  text-align: center;
+  font: 600 0.92em/1.35 var(--ui);
+  color: var(--night);
+  background: #cfd6d4;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #7d898b;
+}
+.keys kbd:not(:first-child) {
+  margin-left: 12px;
+}
+.runs table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.runs th {
+  text-align: left;
+  color: var(--fog);
+  font-weight: 500;
+  padding: 3px 10px 3px 0;
+}
+.runs td {
+  padding: 5px 10px 5px 0;
+  border-top: 1px solid var(--line);
+}
+.runs .hot td {
+  color: var(--ember);
+  font-weight: 700;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+#guidelist,
+#notelist {
+  margin-top: 18px;
+}
+#guidelist .part_ {
+  margin: 22px 0 2px;
+  font: 800 24px/1 var(--crate);
+  color: var(--ember);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 20px;
+}
+ul {
+  margin: 4px 0;
+  padding-left: 20px;
+  color: var(--fog);
+}
+li {
+  margin: 4px 0;
+}
+#binds {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 4px 8px;
+  align-items: center;
+  font-size: 17px;
+}
+#binds button {
+  padding: 4px 8px;
+}
+input[type='range'] {
+  padding: 0;
+  accent-color: var(--ember);
+  background: none;
+  border: 0;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ember);
+}
+/* the host's mod menu: a drawer down the left side */
+#mods {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(470px, 100vw);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 26px 28px;
+  background: rgba(11, 16, 19, 0.93);
+  border-right: 3px solid var(--ember);
+  scrollbar-color: #45545a transparent;
+}
+.modhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modhead h2 {
+  margin: 0;
+  font-size: 40px;
+}
+#modfind {
+  margin-top: 14px;
+}
+#modnote {
+  min-height: 1.35em;
+  color: var(--ember);
+}
+#modlist details {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+#modlist summary {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 3px 0;
+}
+#modlist details > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 6px;
+}
+#modlist details.steps > div {
+  grid-template-columns: 1fr;
+}
+#modlist button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#modlist button.on {
+  border-color: var(--ember);
+  color: var(--ember);
+}
+#modlist button {
+  text-align: left;
+  font-size: 17px;
+  padding: 5px 10px;
+}
+
+/* live or test build */
+#builds {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#builds button {
+  margin: 0;
+  width: auto;
+  padding: 5px 12px;
+  font: 600 15px/1.2 var(--ui);
+  color: var(--fog);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+#builds button.on {
+  color: #14100c;
+  background: var(--ember);
+  border-color: var(--ember);
+}
+#builds button:disabled:not(.on) {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* lobby modifiers */
+#modrow {
+  margin: 12px 0 0;
+}
+#modrow summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fog);
+}
+#modcount {
+  margin-left: 10px;
+  color: var(--ember);
+}
+#modpick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+#modpick button {
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  text-align: left;
+  font: 500 14px/1.25 var(--ui);
+  color: var(--fog);
+  background: rgba(26, 35, 39, 0.7);
+  border: 1px solid var(--line);
+}
+#modpick button b {
+  display: block;
+  font-size: 16px;
+  color: var(--bone);
+}
+#modpick button[aria-pressed='true'] {
+  border-color: var(--ember);
+  background: rgba(232, 130, 63, 0.16);
+}
+#modpick button[aria-pressed='true'] b {
+  color: var(--ember);
+}
+
+/* settings pages */
+#settabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+#settabs button {
+  padding: 6px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--fog);
+}
+#settabs button:hover,
+#settabs button.on {
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#settings section .fields {
+  margin-bottom: 14px;
+}
+.binding {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.binding button {
+  flex: 1 1 auto;
+}
+.binding .plus {
+  flex: 0 0 auto;
+  color: var(--fog);
+}
+#crossview {
+  position: relative;
+  height: 130px;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #2b3a40, #7d8a86 50%, #3b2f24);
+}
+#crosstry {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+input[type='color'] {
+  width: 64px;
+  height: 30px;
+  padding: 2px;
+}
+.perkrow {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.perkrow img {
+  width: 64px;
+  height: 64px;
+}
+.perkrow b,
+.perkrow span,
+.perkrow small {
+  display: block;
+}
+.perkrow b {
+  font-size: 20px;
+}
+.perkrow small {
+  color: var(--fog);
+  font-size: 15px;
+}
