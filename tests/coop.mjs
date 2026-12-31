@@ -177,6 +177,8 @@ t.ok(
 for (let i = 0; i < 4; i++) {
   const [x, z] = await H(i => LANTERNS[i], i);
   await use(i % 2 ? H : G, x + 0.8, z + 0.8);
+  /* they go out again after a while. A slow computer must not lose to that */
+  await H(() => quest.lan.forEach((t, k) => t > 0 && (quest.lan[k] = 60)));
 }
 const rope = await H(() => CHBELL);
 await use(G, rope[0] - 0.7, rope[1]);

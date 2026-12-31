@@ -278,6 +278,13 @@ function shades(g, found) {
     g.add(b);
   }
 }
+/* loose pieces leave the map all at once: one by one, every single one would search the whole list. On its own, because
+   something in endArea() lives as long as the map does, and would keep the list and every piece in it in memory */
+function takeOut(found) {
+  const gone = new Set(found);
+  for (const q of new Set(found.map(o => o.parent))) q.children = q.children.filter(o => !gone.has(o));
+  for (const o of found) o.parent = null;
+}
 export function endArea() {
   const g = building.group,
     bins = new Map(),
@@ -324,10 +331,7 @@ export function endArea() {
     if (!bins.has(k)) bins.set(k, []);
     bins.get(k).push(o);
   }
-  /* taken out all at once: one by one, every single one would search the whole list */
-  const gone = new Set(found);
-  for (const q of new Set(found.map(o => o.parent))) q.children = q.children.filter(o => !gone.has(o));
-  for (const o of found) o.parent = null;
+  takeOut(found);
   for (const list of bins.values()) {
     let nv = 0,
       ni = 0;

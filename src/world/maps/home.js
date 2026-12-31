@@ -756,8 +756,8 @@ function house(x, z, f, o) {
   if (o.bar) LATE.push(() => perkMachine(o.bar, X(-1.85), Y(0.4), f > 0 ? Math.PI : 0));
   if (o.perk !== undefined) perkMachine(o.perk, X(-1.85), Y(0.4), f > 0 ? Math.PI : 0);
   picture(X(-hw + 0.2), 1.85, Y(-3.2), Math.PI / 2, 0.9, 0.6, '#54657a', '#2f3b2c');
-  /* where there is an archway to the stairs, there is no wall to hang it on: next to the big one then */
-  if (o.two) picture(X(-hw + 0.2), 2.45, Y(-1.6), Math.PI / 2, 0.44, 0.34, '#8a7c62', '#3f3628');
+  /* where there is an archway to the stairs, there is no wall to hang it on: next to the big one then (upright, like the other: a wide one would use up dice) */
+  if (o.two) picture(X(-hw + 0.2), 1.85, Y(-2.5), Math.PI / 2, 0.34, 0.44, '#8a7c62', '#3f3628');
   else picture(X(-0.35), 1.8, Y(0.77), 0, 0.34, 0.44, '#8a7c62', '#3f3628');
   /* kitchen */
   {
