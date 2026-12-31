@@ -68,7 +68,7 @@ import { powerTick } from './power.js';
 import { boltTick } from './lightning.js';
 import { animate, crumple } from './people/animate.js';
 import { draw } from './post.js';
-import { cam, renderer, torch } from './renderer.js';
+import { cam, moon, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
 import { boardTick } from '../ui/scoreboard.js';
@@ -473,7 +473,8 @@ export function render(dt) {
     }
   }
   contactTick();
-  renderer.shadowMap.needsUpdate = shN++ % GFX.every === 0;
+  /* under the ground there is no moon, so no shadows to draw */
+  renderer.shadowMap.needsUpdate = moon.intensity > 0 && shN++ % GFX.every === 0;
   draw();
 }
 

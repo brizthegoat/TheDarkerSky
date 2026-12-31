@@ -101,14 +101,18 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] H5 A small pop up for people who are playing when a new version is live: refresh to get it
 - [x] H6 Five frights in the House of Sorrows does not work right. The ticket should drop once all five have been set off
 
-## I. From the first plan (December 29), never built. Asked for again on December 30, 22:55
-- [ ] I1 Four players in one game
-- [ ] I2 Four characters with different abilities: Medic, Mechanic, Brute, Scout
-- [ ] I3 A 4-wheeler in the woods: build it, fuel it, repair it, run over zombies
-- [ ] I4 Dig for loot, hidden ammo caches, a trap door that drops you somewhere worth it
-- [ ] I5 A silly melee weapon that hits absurdly hard (the rubber chicken)
-- [ ] I6 A cabin you get locked into: board it up first, then hold out until the night is over
-- [ ] I7 A song of their own for the easter egg
+## J. Asked on December 30, 23:10 to 23:42 (he is asleep, work until done, test build only)
+- [ ] J1 One to four players in a lobby, own room code that stays the same, easy to join
+- [ ] J2 Runs better on weaker PCs (a friend is stuck at 60 fps) without looking worse
+- [ ] J3 Small dig spots at random places. Two shovels on every map, one is enough for the whole game
+- [ ] J4 One trap door at the front: fall in, find good things, a path leads to the bunker that is there
+- [ ] J5 Music easter egg: three teddy bears start a song. Placeholder song, own link in the settings
+- [ ] J6 Easter egg steps: only the carnival keeps a soul step. Bleeding trees (bow), the big gun (Stone of Iron), steam valves (pressure valve), cabin lock-in (woods, small), organ notes (replaces the easiest ticket), a hidden symbol on every map (saved for the buried town)
+- [ ] J7 Base story with a few radio lines. Agreed: soldiers walk home, Gatekeeper kept the road shut, C Company opened the old gate (nine down, ten knocked), the tenth is Mister Grin with his tickets, the stairs under the big top lead to the first town he took. More maps come later
+- [ ] J8 The way down to the buried town, ready to enter
+- [ ] J9 More perks (in the style of community perks) and more game modifiers
+- [ ] J10 Menu looks better and flows better, quality of life, looks and lighting
+- Cut: 4-wheeler, ammo caches, abilities. Later: funny melee weapon, tree fort, temple, finale, top-down and phone version
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

@@ -1,5 +1,6 @@
 /* The renderer, the camera and the three big lights */
 import { THREE } from '../core/lib.js';
+import { layered } from './shadows.js';
 import { bootSurface } from './surface.js';
 
 /* filled in by bootRenderer */
@@ -42,9 +43,10 @@ export function bootRenderer() {
   shadeM = new THREE.MeshBasicMaterial();
   shadeM.visible = false;
   const shadows = renderer.shadowMap.render;
+  let layers = null;
   renderer.shadowMap.render = (...a) => {
     shadeM.visible = true;
-    shadows(...a);
+    (layers = layers || layered(renderer, moon, shadows))(...a);
     shadeM.visible = false;
   };
   bootSurface();

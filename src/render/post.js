@@ -4,11 +4,12 @@ import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
 import { P, me, running } from '../core/state.js';
 import { GFX } from '../data/quality.js';
+import { timed } from './meter.js';
 import { cam, newPicture, renderer, scene } from './renderer.js';
 
 export function draw() {
   newPicture();
-  lens.off ? renderer.render(scene, cam) : lens.draw();
+  timed(lens.off ? () => renderer.render(scene, cam) : lens.draw);
 }
 
 /* filled in by bootPost */

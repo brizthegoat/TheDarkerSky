@@ -19,7 +19,8 @@ import { update } from '../player/update.js';
 import { knife } from '../player/viewmodel.js';
 import { ambience } from '../render/lighting.js';
 import { draw } from '../render/post.js';
-import { autoQuality } from '../render/quality.js';
+import { frameEnds, frameStarts, heldBack } from '../render/meter.js';
+import { autoQuality, showCost } from '../render/quality.js';
 import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
 import { hud } from '../ui/hud.js';
@@ -42,12 +43,15 @@ let groanT = 3;
 let idle = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  const began = performance.now();
+  frameStarts(now);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   frames++;
   fpsT += dt;
   if (fpsT >= 0.5) {
-    $('fps').textContent = Math.round(frames / fpsT) + ' fps';
+    $('fps').textContent = Math.round(frames / fpsT) + ' fps' + (running && !paused && heldBack() ? ' (screen limit)' : '');
+    if (!$('settings').hidden) showCost(frames / fpsT);
     if (running && !paused) autoQuality(frames / fpsT);
     frames = 0;
     fpsT = 0;
@@ -96,6 +100,7 @@ function frame(now) {
     setShN(shN + 1);
     draw();
   }
+  frameEnds(began);
 }
 
 /* filled in by bootLoop */

@@ -4,6 +4,7 @@ import { AREAS, area, setBaseFog } from '../core/state.js';
 import { GFX, LEVELS, PLANTS, SHADOWS } from '../data/quality.js';
 import { POOL } from './lighting.js';
 import { growPlants } from './plants.js';
+import { cost, could, heldBack, meter } from './meter.js';
 import { look } from './post.js';
 import { moon, renderer } from './renderer.js';
 
@@ -23,7 +24,6 @@ export let gfx = {
   fog: 1,
 };
 let level = 'high';
-let autoT = 0;
 let autoBad = 0;
 let autoGood = 0;
 let resScale = 1;
@@ -69,36 +69,60 @@ export function applyGfx() {
     localStorage.setItem('dn-gfx', JSON.stringify(gfx));
   } catch (e) {}
 }
-/* auto: when the frame rate stays low, lower the sharpness first, then the level. Climb back slowly */
+/* auto: when the frame rate stays low, lower the sharpness first, then the level. Climb back when there is time to spare,
+   also on a screen that never shows more than 60. A step up that did not work out is not tried again */
+const STEPS = [
+  ['high', 1],
+  ['medium', 1],
+  ['medium', 0.8],
+  ['low', 0.8],
+  ['low', 0.6],
+];
+let step = 0;
+let best = 0;
+let upAt = -1e9;
+let hadTime = 0;
+function go(n) {
+  step = n;
+  resScale = STEPS[n][1];
+  applyLevel(STEPS[n][0]);
+  autoBad = autoGood = 0;
+}
 export function autoQuality(fps) {
   if (gfx.quality !== 'auto' || document.hidden) return;
-  if (fps < 56) {
-    autoBad++;
-    autoGood = 0;
-  } else if (fps > 58) {
-    autoGood++;
-    autoBad = 0;
+  hadTime += 0.5;
+  const c = cost(),
+    /* no word from the graphics chip: only the frame rate to go by */
+    blind = !meter.gpu,
+    slow = fps < 56 && (blind || !heldBack()),
+    easy = blind ? fps > 58 : c < Math.min(meter.gap || 16, 16) * 0.5;
+  autoBad = slow ? autoBad + 1 : 0;
+  autoGood = easy ? autoGood + 1 : 0;
+  if (autoBad >= 4 && step < STEPS.length - 1) {
+    if (hadTime - upAt < 40) best = step + 1;
+    go(step + 1);
+  } else if (autoGood >= 24 && step > best) {
+    upAt = hadTime;
+    go(step - 1);
   }
-  if (autoBad >= 4) {
-    autoBad = 0;
-    if (level === 'high') applyLevel('medium');
-    else if (resScale > 0.85) {
-      resScale = 0.8;
-      applyLevel(level);
-    } else if (level === 'medium') applyLevel('low');
-    else if (resScale > 0.62) {
-      resScale = 0.6;
-      applyLevel(level);
-    }
-  }
-  if (autoGood >= 40 && fps > 85) {
-    autoGood = 0;
-    if (resScale < 1) {
-      resScale = 1;
-      applyLevel(level);
-    } else if (level === 'low') applyLevel('medium');
-    else if (level === 'medium' && fps > 110) applyLevel('high');
-  }
+}
+/* the line in the graphics settings */
+export function showCost(fps) {
+  const ms = v => v.toFixed(1) + ' ms';
+  $('perf').textContent =
+    'Right now: ' +
+    Math.round(fps) +
+    ' fps. Each picture takes the processor ' +
+    ms(meter.cpu) +
+    (meter.gpu ? ' and the graphics chip ' + ms(meter.gpu) : '') +
+    '. ' +
+    (heldBack()
+      ? 'This PC could do about ' +
+        could() +
+        ' fps. The screen sets the pace: raise its refresh rate in Windows Settings, System, Display, Advanced display.'
+      : meter.gpu > meter.cpu
+        ? 'The graphics chip is the slow part. Lower Sharpness or Lamps first.'
+        : 'The processor is the slow part. Close other programs and lower the view distance.');
 }
 
 export function bootQuality() {

@@ -215,9 +215,10 @@ export function bootMaterials() {
     ember: new THREE.MeshBasicMaterial({ color: 0xff6a1c, toneMapped: false }),
     redlit: new THREE.MeshBasicMaterial({ color: 0xf0301c, toneMapped: false }),
     rune: new THREE.MeshBasicMaterial({ color: 0x3fb4ea, toneMapped: false }),
-    needles: std({ map: needleTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 1, color: 0xb4a88c }),
-    tuft: std({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x55583f }),
-    deadTuft: std({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, color: 0x6e5c42 }),
+    /* leaves have no shine, and there are thousands of them behind each other: the cheap kind of light will do */
+    needles: new THREE.MeshLambertMaterial({ map: needleTex, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xb4a88c }),
+    tuft: new THREE.MeshLambertMaterial({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, color: 0x55583f }),
+    deadTuft: new THREE.MeshLambertMaterial({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, color: 0x6e5c42 }),
   };
   /* leaf cards are lit the same from both sides, otherwise half of them turn black */
   for (const m of [M.needles, M.tuft, M.deadTuft]) {

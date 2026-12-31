@@ -51,6 +51,8 @@ export function carryLamps(old, dx, dz) {
 }
 const UP = new THREE.Vector3(0, 1, 0);
 const boxAt = new THREE.Vector3();
+/* the middle of the box of shadows. It stays where it is until you are 5 m away from it */
+const boxOn = new THREE.Vector3(1e6, 0, 0);
 const sideways = new THREE.Vector3();
 const upward = new THREE.Vector3();
 export function ambience(dt, at) {
@@ -59,7 +61,8 @@ export function ambience(dt, at) {
   sky.position.set(at.x, 0, at.z);
   /* the shadow box follows the player by whole pixels of the shadow picture, so edges stand still while you walk */
   sunDir.set(a.sun[2], a.sun[3], a.sun[4]);
-  boxAt.set(Math.round(at.x / 2) * 2, 0, Math.round(at.z / 2) * 2);
+  if (Math.abs(at.x - boxOn.x) > 5 || Math.abs(at.z - boxOn.z) > 5) boxOn.set(at.x, 0, at.z);
+  boxAt.copy(boxOn);
   sideways.crossVectors(UP, sunDir).normalize();
   upward.crossVectors(sunDir, sideways).normalize();
   const px = (moon.shadow.camera.right * 2) / moon.shadow.mapSize.x;
