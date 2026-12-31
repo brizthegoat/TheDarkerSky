@@ -1136,7 +1136,15 @@ const high = await R(() => {
       p.god = true;
       p.yaw = Math.atan2(-(s.head[0] - s.foot[0]), -(s.head[1] - s.foot[1]));
       keys.forward = true;
-      for (let i = 0; i < 600 && p.y < s.y - 0.05; i++) update(1 / 60);
+      /* stairs with a turn: from corner to corner */
+      const way = s.path && !s.ladder ? s.path.slice(1) : null;
+      for (let i = 0, k = 0; i < 600 && p.y < s.y - 0.05; i++) {
+        if (way) {
+          if (k < way.length - 1 && Math.hypot(p.x - way[k][0], p.z - way[k][1]) < 0.4) k++;
+          p.yaw = Math.atan2(p.x - way[k][0], p.z - way[k][1]);
+        }
+        update(1 / 60);
+      }
       for (let i = 0; i < 12; i++) update(1 / 60);
       keys.forward = false;
       if (p.y < s.y - 0.05) bad.push(['no way up', a, n, p.x, p.y, p.z]);
@@ -1161,7 +1169,7 @@ const high = await R(() => {
     from = y => ({ x: h.x - 12, y, z: h.z }),
     east = { x: 1, y: 0, z: 0 };
   o.hill = groundAt({ x: h.x, z: h.z, y: h.h }, 0.3) > h.h - 0.1;
-  o.shot = hillStop(from(1), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
+  o.shot = hillStop(from(h.h * 0.6), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
   /* the valve is only there once the engine runs */
   setArea(1);
   if (!builds) rollBuilds();

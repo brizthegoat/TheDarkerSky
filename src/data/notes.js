@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.40',
+    'Mind the step',
+    'December 31, 2026',
+    [
+      'Your street: three of the larger houses have a normal staircase now, half as steep, with a landing and a turn. Upstairs is a hall and a bedroom with two doorways, so you can run a circle',
+      'The other two have a hatch and a ladder up to an open attic. Jump back in the hatch and you slide down the ladder',
+      'Zombies follow you round the turn, up the ladder, and get you on the landing too',
+      'The hills in the woods behind your house and in the war woods are wide and low, so the ground rolls. No more heaps in the middle of the path',
+      'Guns, perks, parts and doors are all where they were',
+    ],
+  ],
+  [
     '0.39',
     'Work it out yourself',
     'December 31, 2026',

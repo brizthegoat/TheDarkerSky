@@ -59,16 +59,20 @@ await R(() => {
 /* every staircase, up and down, walking and running, from all over the step */
 const stuck = await R(() => {
   const bad = [];
-  const walk = (from, to, y, sprint, there) => {
+  /* stops: the points to pass on the way */
+  const walk = (from, stops, y, sprint, there) => {
     const m = my();
     Object.assign(m, { x: from[0], z: from[1], y, down: false, dead: false });
     Object.assign(mv, { vx: 0, vz: 0, air: false, stance: 0, mantle: null });
     jumpV = 0;
     for (const k in keys) keys[k] = false;
-    m.yaw = Math.atan2(from[0] - to[0], from[1] - to[1]);
     keys.forward = true;
     keys.sprint = sprint;
-    for (let i = 0; i < 360; i++) {
+    let to = 0;
+    for (let i = 0; i < 420; i++) {
+      const q = stops[to];
+      if (to < stops.length - 1 && Math.hypot(m.x - q[0], m.z - q[1]) < 0.4) to++;
+      if (stops.length > 1 || !i) m.yaw = Math.atan2(m.x - stops[to][0], m.z - stops[to][1]);
       update(1 / 60);
       if (there(m)) return true;
     }
@@ -81,12 +85,15 @@ const stuck = await R(() => {
       const l = Math.hypot(s.head[0] - s.foot[0], s.head[1] - s.foot[1]),
         x = (s.head[0] - s.foot[0]) / l,
         z = (s.head[1] - s.foot[1]) / l;
-      for (const off of [-0.5, 0, 0.5])
+      for (const off of s.path && s.ladder ? [0] : [-0.5, 0, 0.5])
         for (const fast of [false, true]) {
           const top = [s.head[0] - z * off, s.head[1] + x * off],
             foot = [s.foot[0] - z * off - x * 0.3, s.foot[1] + x * off - z * 0.3];
-          if (!walk(foot, top, 0, fast, m => m.y > s.y - 0.05)) bad.push([n, i, 'up', off, fast]);
-          if (!walk(top, foot, s.y, fast, m => m.y < 0.35)) bad.push([n, i, 'down', off, fast]);
+          const turns = s.path && !s.ladder,
+            up = turns ? s.path.slice(1) : [top],
+            down = turns ? s.path.slice(0, -1).reverse() : [foot];
+          if (!walk(turns ? s.foot : foot, up, 0, fast, m => m.y > s.y - 0.05)) bad.push([n, i, 'up', off, fast, my().x, my().y, my().z]);
+          if (!walk(turns ? s.head : top, down, s.y, fast, m => m.y < 0.35)) bad.push([n, i, 'down', off, fast, my().x, my().y, my().z]);
         }
     });
   });
@@ -96,6 +103,56 @@ const stuck = await R(() => {
   return bad;
 });
 t.ok('every staircase, up and back down', !stuck.length, stuck);
+/* and the dead: from the street to whoever waits upstairs, on the stairs, or came down again */
+const chase = await R(() => {
+  const bad = [];
+  draft = 2;
+  setArea(0);
+  DOORS.forEach((d, i) => d.area === 0 && openDoor(i));
+  buildGrid();
+  AREAS[0].storeys.forEach((s, i) => {
+    const mid = s.path && !s.ladder ? s.path[3] : null,
+      wait = [
+        ['hall', s.head[0], s.head[1], s.y],
+        ['far corner', (s.x0 + s.x1) / 2 + 3.5, s.foot[1] < s.head[1] || s.ladder ? s.z0 + 1.6 : s.z1 - 1.6, s.y],
+        ...(mid ? [['landing', mid[0], mid[1], mid[2]]] : []),
+      ];
+    for (const [name, x, z, y] of wait) {
+      for (const k of [...Z.keys()]) dropZombie(k);
+      const m = Object.assign(my(), { x, z, y, god: false, hp: 1e6, down: false, dead: false, safe: 0 });
+      const q = addZombie(9000 + i, 0);
+      /* he starts in the room at the foot of the stairs */
+      Object.assign(q, { x: s.foot[0], z: s.foot[1], y: 0, rise: 0, st: 0, hp: 1e6, full: 1e6, speed: 2.4 });
+      const from = m.hp;
+      let hit = false;
+      for (let k = 0; k < 900 && !hit; k++) {
+        between = 1e9;
+        toSpawn = 0;
+        Object.assign(m, { x, z, y });
+        flow([m]);
+        hostStep(0.033);
+        hit = m.hp < from - 1;
+      }
+      if (!hit) bad.push([i, name, 'never got there', q.x.toFixed(1), q.y.toFixed(1), q.z.toFixed(1), 'wanted', x.toFixed(1), y, z.toFixed(1)]);
+      if (name !== 'hall') continue;
+      /* and down again after somebody who left */
+      Object.assign(m, { x: s.foot[0], z: s.foot[1], y: 0, hp: 1e6 });
+      hit = false;
+      for (let k = 0; k < 900 && !hit; k++) {
+        Object.assign(m, { x: s.foot[0], z: s.foot[1], y: 0 });
+        flow([m]);
+        hostStep(0.033);
+        hit = m.hp < 1e6 - 1;
+      }
+      if (!hit) bad.push([i, name, 'did not come down', q.x.toFixed(1), q.y.toFixed(1), q.z.toFixed(1)]);
+    }
+  });
+  for (const k of [...Z.keys()]) dropZombie(k);
+  Object.assign(my(), { god: true, hp: 100 });
+  place();
+  return bad;
+});
+t.ok('the dead find you upstairs, on the stairs, and down again', !chase.length, chase);
 
 const mods = await R(() => {
   const o = {},

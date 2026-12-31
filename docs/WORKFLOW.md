@@ -2,8 +2,8 @@
 
 **Now (December 31, 2026, 08:45):** everything on `docs/OWNER-LIST.md` is done except E (the buried town).
 
-- **Live game (`main`): 0.34.** Behind the Test button: **0.39** (lobby, film behind the menu, faster loading, coming back with your guns, quiet easter egg). All work is on branch `phase-7-list`
-- **Waiting for the owner:** he plays 0.39, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Live game (`main`): 0.34.** Behind the Test button: **0.40** (since 0.37: lobby, film behind the menu, faster loading, coming back with your guns, quiet easter egg, new stairs and hills). All work is on branch `phase-7-list`
+- **Waiting for the owner:** he plays 0.40, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
 - **Next after that:** the buried town (E). It waits until he is happy with everything before it. The way down is built (mine station under the big top), the town is not. Its name, Perdition, is a suggestion he has not answered
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
@@ -122,7 +122,7 @@ Measured with `tests/bench.mjs` and 24 zombies, 0.16 against 0.17 on the same ma
 - Publish a test build: commit, `git push origin phase-7-list`, `tools/builds.sh test phase-7-list`. Live only when the owner says promote: `tools/builds.sh live phase-7-list`. Then check `git show origin/main:builds.json` and the version in both `index.html` files.
 - Rollback points: 0.31 `e3358a8`, 0.23 `cc3fff7`, 0.20 `7e5f123`.
 - The maps roll shared dice (`sr()`). Anything new in a map goes in `aside(...)`, signs and fires too, or every map built after it moves. Compare the walls with the last version after touching a map.
-- Hills: `hills` in the map's `beginArea`, `skin()` for the ground and `settle()` last, so that what stands there goes up with them (`world/maps/land.js`). Upper floors: `world/maps/upstairs.js`, and a `storey()` with foot, head and hole of the stairs, or the dead cannot follow.
+- Hills: `hills` in the map's `beginArea`, `skin()` for the ground and `settle()` last, so that what stands there goes up with them (`world/maps/land.js`). Nothing you use may lie on a hill, and slopes stay under 8 degrees in the woods. Upper floors: `world/maps/upstairs.js`, and a `storey()` with foot, head and hole of the stairs, or the dead cannot follow. Stairs with a turn and ladders also need `path`, stairs you can wait on `well`, walls upstairs `gates`.
 - `tools/solids.mjs` writes walls for things in Funland that had none. Run it again after changing that map.
 - Tests: `PLAYWRIGHT=/path/to/playwright node tests/solo.mjs`, then `tests/coop.mjs`. One browser at a time, the machine runs out of memory otherwise.
 - How the owner wants reports: note it, fix it, list it. No proof pictures. Patch notes in the game with every version.

@@ -136,8 +136,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] M2 Where is the bow bench? Easier to see (0.39)
 - [x] M3 Easter egg steps do not say what to do. Only the guide in the menu does, and it is complete (0.39)
 - [x] M4 Mod menu: a step also does the steps before it, a side job only itself (0.39)
-- [ ] M5 Home: stairs less wide and steep, a turn, or attic ladders. Houses flow better inside, without moving much, and nothing you buy or find breaks
-- [ ] M6 Woods: hills flatter and natural, not a huge one in the path
+- [x] M5 Home: stairs less wide and steep, a turn, or attic ladders. Houses flow better inside, without moving much, and nothing you buy or find breaks (0.40)
+- [x] M6 Woods: hills flatter and natural, not a huge one in the path (0.40)
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town

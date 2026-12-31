@@ -24,3 +24,4 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Archway to the stairs | 2.2 m wide and 2.95 m high instead of a normal door | `o.two` in `house`, `world/maps/home.js` |
 | Restart game | Goes to the lobby, not straight into the next round one | `host` in `net/connection.js`, call `launch` there |
 | Graphics settings from the main menu | The real street is drawn behind that one page, so you see what a setting does | `streetShows` in `ui/backdrop.js` |
+| Stairs or ladder | Ladder and attic in the houses at (50, -45.6) and (-29, 6), stairs in the other three | `attic: true` in the house's line, `world/maps/home.js` |
