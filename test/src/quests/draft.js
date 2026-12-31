@@ -2,7 +2,7 @@
 import { maxHp } from '../economy/rules.js';
 import { drawDraftLetter } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName } from '../core/config.js';
+import { clue, cfg, keyName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import {
@@ -355,12 +355,15 @@ export function choose(n) {
     P.forEach((p, i) => p.on && enlist(i));
   } else {
     msg(
-      'You burn the letter. Find five parts and somebody who knows how to use them. Hold ' +
-        keyName(cfg.key.score) +
-        ' to see what is missing',
+      clue(
+        'You burn the letter. There has to be another way out of here',
+        'You burn the letter. Find five parts and somebody who knows how to use them. Hold ' +
+          keyName(cfg.key.score) +
+          ' to see what is missing',
+      ),
       7000,
     );
-    send({ t: 'say', m: 'You dodged the draft. Find five parts and build a way out' });
+    send({ t: 'say', m: clue('You burn the letter. There has to be another way out of here', 'You dodged the draft. Find five parts and build a way out') });
   }
 }
 /* what the army gives you: a rifle or something like it, and one perk */
@@ -398,7 +401,9 @@ export function takePart(pi) {
     'You got the ' +
     PARTS[q.i].name +
     '. ' +
-    (partsLeft() ? partsLeft() + ' left' : 'Across the street, a bolt slides back. Somebody is hiding in the tan house');
+    (partsLeft()
+      ? partsLeft() + ' left'
+      : clue('Across the street, a bolt slides back', 'Across the street, a bolt slides back. Somebody is hiding in the tan house'));
   msg(t, 4000);
   send({ t: 'say', m: t });
   send({ t: 'scrap', i: q.i });
@@ -410,7 +415,7 @@ export function useRig(pi) {
     setRigDone(true);
     S.crash(RIG.x, RIG.z);
     send({ t: 'say', m: 'The machine hums to life' });
-    msg('The machine hums to life. Step in when you are ready', 5000);
+    msg('The machine hums to life', 5000);
     return;
   }
   startTrip(2, 'teleport');

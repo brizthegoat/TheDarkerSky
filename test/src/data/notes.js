@@ -3,6 +3,21 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.39',
+    'Work it out yourself',
+    'December 31, 2026',
+    [
+      'Drop out and come back while the game runs: you get your guns with their upgrades, special ammo and bullets, your bombs, shield, perks and points back. Also when the connection just broke, and also under another name on the same PC',
+      'Benches, parts and doors no longer tell you what to do. You read what you see, and the rest is up to you',
+      'The line at the top, the map and the Tab screen keep quiet about the easter egg too',
+      'All of it is still in the guide in the menu, now with where every part, bench, lantern, shovel, bear and mark is, and with the shield and Nutcase',
+      'Want the help back? Settings, Screen, Easter egg help on screen. What everybody reads goes by the host',
+      'Every bench has a small lantern and its own drawing. The one for the bow, outside the ranger station, looks the part now',
+      'Mod menu: click any easter egg step and every step before it is done too. Side jobs have their own list and only do themselves',
+      'The chapel rope says so when it does not move yet',
+    ],
+  ],
+  [
     '0.38',
     'Meet me in the lobby',
     'December 31, 2026',

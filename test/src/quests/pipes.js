@@ -1,7 +1,7 @@
 /* Funland: the organ wagon plays a few notes, and wants them back. Shoot the pipes in the same order. Three times, and
    every time it is one note longer */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, fun, isHost, me, setToSpawn, toSpawn } from '../core/state.js';
@@ -36,12 +36,12 @@ export const ORGANPIPES = {
      n: the pipe that sounds right now, 0 for none, and it counts up by 8 so the same one twice is heard twice */
   fresh: () => ({ on: 0, r: 0, q: [], k: 0, p: 0, t: 0, n: 0 }),
   near: p => area === 3 && !fun.t[0] && now().on === 0 && Math.hypot(p.x - PIPES.at[0], p.z - PIPES.at[1] - 1) < 2.4,
-  prompt: () => pressTo() + 'wind up the organ. It plays, then you shoot the pipes in the same order',
+  prompt: () => pressTo() + 'wind up the organ' + clue('', '. It plays, then you shoot the pipes in the same order'),
   use() {
     const f = now();
     both('honk', ...PIPES.at);
     play(f);
-    tellAll('Listen first. Then shoot the pipes in the same order');
+    tellAll(clue('It wants to play with you', 'Listen first. Then shoot the pipes in the same order'));
   },
   goal: () =>
     area === 3 && now().on
@@ -66,7 +66,7 @@ export const ORGANPIPES = {
     } else if (f.t <= 0) {
       /* nobody answered */
       f.on = f.r = 0;
-      tellAll('The organ gives up on you. Wind it up again');
+      tellAll('The organ gives up on you' + clue('', '. Wind it up again'));
     }
   },
   reset() {

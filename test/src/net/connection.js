@@ -12,6 +12,7 @@ import { emit, msg, on } from '../core/events.js';
 import { cleanName, guestMessage, hostMessage } from './messages.js';
 import { lines, send, sendTo } from './send.js';
 import { maxHp } from '../economy/rules.js';
+import { kit } from '../player/inventory.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
 import { begin, comeBack, myName, plan, status } from '../ui/session.js';
@@ -46,9 +47,60 @@ const linkTo = code => location.origin + location.pathname + '?join=' + code;
 const showRoom = text => ($('code').textContent = text);
 const busy = on => ($('host').disabled = $('join').disabled = on);
 
+/* which browser this is, so the host knows you when you come back, also under another name. And which tab: when that one is
+   back, whatever it said before is over */
+function who() {
+  let id = '',
+    tab = '';
+  try {
+    tab = sessionStorage.getItem('dn-tab') || '';
+    if (!tab) sessionStorage.setItem('dn-tab', (tab = Math.random().toString(36).slice(2, 10)));
+    id = localStorage.getItem('dn-me') || '';
+    if (!id) localStorage.setItem('dn-me', (id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36)));
+  } catch (e) {}
+  return id + '.' + tab;
+}
+const hello = () => send({ t: 'name', n: myName(), id: who() });
+/* a friend: tell the host what you carry, whenever that changes */
+let carried = '';
+function tellKit() {
+  if (!running || isHost) return;
+  const k = kit(),
+    now = JSON.stringify(k);
+  if (now === carried) return;
+  carried = now;
+  send({ t: 'kit', k });
+}
+/* host: when each friend was last heard. They speak thirty times a second, once a second from a tab in the background */
+const heardAt = [0, 0, 0, 0],
+  SILENT = 5000;
+const silent = i => running && P[i].on && performance.now() - heardAt[i] > SILENT;
+/* host: a friend is gone */
+function gone(i) {
+  const c = lines[i];
+  lines[i] = null;
+  if (running) remember(P[i]);
+  P[i].on = P[i].hold = false;
+  P[i].rd = 0;
+  msg((P[i].name || 'Your friend') + ' left', 4000);
+  if (c && c.open) c.close();
+}
+/* host: a friend whose line broke can be back before the old line is known to be dead. Then the old one goes first */
+function meet(i, d) {
+  const id = String(d.id || ''),
+    name = cleanName(d.n).toLowerCase(),
+    same = p => (id && p.id && p.id.split('.')[0] === id.split('.')[0]) || (name && p.name.toLowerCase() === name);
+  P.forEach((p, k) => {
+    if (!k || k === i || !p.on || !same(p)) return;
+    if (p.id === id || silent(k)) return gone(k);
+    /* somebody else with that name, or the old line of the same one: a few seconds tell */
+    if (running) setTimeout(() => silent(k) && P[i].on && lines[i] && same(P[k]) && (gone(k), hostMessage(d, i)), SILENT + 1000);
+  });
+}
 /* host: a friend gets a place in the running game */
 function seat(i, name = '') {
   track[i].length = 0;
+  heardAt[i] = performance.now();
   Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
   if (name) P[i].name = name;
   P[i].hp = maxHp(P[i]);
@@ -97,7 +149,12 @@ export function host(old, tries = 0) {
   });
   peer.on('connection', c => {
     /* the first free place, or a kind word */
-    const i = P.findIndex((p, k) => k > 0 && !p.on && !(lines[k] && lines[k].open));
+    const free = () => P.findIndex((p, k) => k > 0 && !p.on && !(lines[k] && lines[k].open));
+    let i = free();
+    if (i < 0) {
+      P.forEach((p, k) => k && silent(k) && gone(k));
+      i = free();
+    }
     if (i < 0) {
       c.on('open', () => {
         c.send({ t: 'full' });
@@ -107,7 +164,12 @@ export function host(old, tries = 0) {
     }
     lines[i] = c;
     /* in the lobby there is nothing to say yet but your name */
-    c.on('data', d => lines[i] === c && d && (running || d.t === 'name') && hostMessage(d, i));
+    c.on('data', d => {
+      if (lines[i] !== c || !d || !(running || d.t === 'name')) return;
+      heardAt[i] = performance.now();
+      if (d.t === 'name') meet(i, d);
+      hostMessage(d, i);
+    });
     c.on('open', () => {
       if (!running) {
         Object.assign(P[i], newPlayer(i), { on: true });
@@ -118,12 +180,7 @@ export function host(old, tries = 0) {
       if (draft === 1) enlist(i);
     });
     c.on('close', () => {
-      if (lines[i] !== c) return;
-      lines[i] = null;
-      if (running) remember(P[i]);
-      P[i].on = P[i].hold = false;
-      P[i].rd = 0;
-      msg((P[i].name || 'Your friend') + ' left', 4000);
+      if (lines[i] === c) gone(i);
     });
   });
   peer.on('error', e => {
@@ -178,7 +235,7 @@ export function join(back) {
       if (page !== 'lobby') {
         clearTimeout(timer);
         setIsHost(false);
-        send({ t: 'name', n: myName() });
+        hello();
         showRoom(code);
         showPage('lobby');
         listen();
@@ -204,7 +261,9 @@ export function join(back) {
       setIsHost(false);
       P[0].on = P[i].on = true;
       begin(i);
-      send({ t: 'name', n: myName() });
+      /* the pistol everybody starts with is no news. Told now, it would replace what the host still has for us */
+      carried = JSON.stringify(kit());
+      hello();
       showRoom(code);
       $('resume').textContent = 'Jump in';
       status('The game is running. Click Jump in. Nothing can hurt you until you do.');
@@ -261,7 +320,7 @@ export function bootConnection() {
     }
     setTimeout(() => (b.textContent = 'Copy join link'), 2500);
   };
-  setInterval(() => (showCrew(), tellLobby()), 500);
+  setInterval(() => (showCrew(), tellLobby(), tellKit()), 500);
   if (p.host) host(p.host);
   else if (p.join) join(true);
   addEventListener('pagehide', () => page !== 'front' && isHost && send({ t: 'end' }));

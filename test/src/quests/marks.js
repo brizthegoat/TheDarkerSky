@@ -1,6 +1,6 @@
 /* One mark on every map, scratched into a wall. Only a flashlight brings it out. All four make the code for the door that
    leads down to the town */
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, my, torchOn, worldT } from '../core/state.js';
 import { GLYPHS, MARKS } from '../data/finds.js';
@@ -32,8 +32,8 @@ export const WALLMARKS = {
     both('stone', p.x, p.z);
     tellAll(
       marksFound() < 4
-        ? 'A mark: ' + GLYPHS[f.k[area]] + '. ' + marksFound() + ' of 4, one on every map'
-        : 'All four marks: ' + markNames().join(', ') + '. There is a door that knows them',
+        ? 'A mark: ' + GLYPHS[f.k[area]] + clue('', '. ' + marksFound() + ' of 4, one on every map')
+        : 'All four marks: ' + markNames().join(', ') + clue('', '. There is a door that knows them'),
     );
   },
   draw() {

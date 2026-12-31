@@ -72,7 +72,7 @@ import { workshopGo, workshopPay } from '../economy/workshop.js';
 import { send, sendTo } from './send.js';
 import { welcome } from './regulars.js';
 import { heard, sentAt } from './smoothing.js';
-import { buyAmmo, gotAmmo, scav, takeGun } from '../player/inventory.js';
+import { buyAmmo, gotAmmo, scav, takeGun, wearKit } from '../player/inventory.js';
 import { hurt, respawn } from '../player/players.js';
 import { shock, slamBlast } from '../player/powers.js';
 import { launch } from '../player/throwables.js';
@@ -170,7 +170,11 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'shock') shock(pi, clamp(+d.k || 0, 0, 1));
   else if (d.t === 'name') {
     p.name = cleanName(d.n);
-    if (welcome(p)) sendTo(pi, { t: 'say', m: 'Welcome back. You still have your points and perks' });
+    p.id = String(d.id || '').slice(0, 40);
+    if (welcome(p)) {
+      sendTo(pi, { t: 'kit', k: p.kit, p: p.perks });
+      sendTo(pi, { t: 'say', m: 'Welcome back. You still have your guns, perks and points' });
+    }
     p.hp = maxHp(p);
   } else if (d.t === 'box') {
     const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
@@ -178,6 +182,9 @@ export function hostMessage(d, pi = 1) {
       startRoll(id, pi);
       send({ t: 'roll', gun: id, by: pi });
     }
+  } else if (d.t === 'kit') {
+    /* only kept to be given back. A real one is a few hundred letters */
+    if (d.k && JSON.stringify(d.k).length < 1500) p.kit = d.k;
   } else if (d.t === 'took') {
     if (roll.by !== pi) return;
     roll.gun = null;
@@ -196,6 +203,7 @@ export function guestMessage(d) {
   if (d.t === 'lobby') return emit('host:lobby', d);
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo();
+  if (d.t === 'kit') return wearKit(d.k, d.p);
   if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
   if (d.t === 'banked') return banked();

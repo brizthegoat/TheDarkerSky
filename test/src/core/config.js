@@ -48,6 +48,8 @@ export const defaults = () => ({
   more: { key: {}, pad: {} },
   cross: { shape: 'cross', color: '#f0f3ee', size: 8, thick: 2, gap: 6, dot: false },
   count: false,
+  /* true: the game says what to do in the easter egg, as it did up to 0.38 */
+  clues: false,
   compass: true,
   fov: 75,
   shake: 1,
@@ -134,3 +136,6 @@ export function bootConfig() {
 
 /* how every line on the screen that wants the use key begins */
 export const pressTo = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+/* what somebody reads at a step of the easter egg: an atmosphere, or straight out what to do. What everybody hears goes by
+   the host's setting. The guide in the menu always says everything */
+export const clue = (quiet, plain) => (cfg.clues ? plain : quiet);

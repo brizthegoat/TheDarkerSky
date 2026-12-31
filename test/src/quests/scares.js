@@ -1,6 +1,7 @@
 /* The House of Sorrows: five of the dead wait inside the furniture. Once all five have jumped out, the ticket falls out of
    the last one's hiding place. A knife in one pays extra.
    fun.sc, one number for each: 0 waiting, 2 has been out. fun.tk: where the ticket lies. The host decides, everybody jumps */
+import { clue } from '../core/config.js';
 import { S } from '../audio/sounds.js';
 import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
@@ -67,7 +68,7 @@ export function scareTick(dt) {
     fun.tk = [s.at[0] + s.out[0] * 1.5, s.y, s.at[1] + s.out[1] * 1.5];
     falls = 1.5;
     both('bell', fun.tk[0], fun.tk[2]);
-    tellAll('All five frights. A ticket fell out where the last one was hiding');
+    tellAll(clue('Something flutters to the floor', 'All five frights. A ticket fell out where the last one was hiding'));
   });
   /* walk over it and it is yours */
   if (!fun.tk || fun.t[3] || (falls -= dt) > 0) return;

@@ -1,7 +1,7 @@
 /* After Mister Grin: the ring under the big top opens, and stairs lead down to a mine station. A round door that knows the
    four marks shuts off the line to the first town. The town itself is the next map */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { on } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, extra, fun, me, mv, my, setBaseFog, worldT } from '../core/state.js';
@@ -35,9 +35,12 @@ export const MINEWAY = {
     return f.d
       ? 'Far below, there are lights'
       : marksFound() < 4
-        ? 'A round door with four empty plates. It wants the four marks. You know ' +
-          marksFound() +
-          '. One is on every map, and only a flashlight shows it'
+        ? clue(
+            'A round door with four empty plates',
+            'A round door with four empty plates. It wants the four marks. You know ' +
+              marksFound() +
+              '. One is on every map, and only a flashlight shows it',
+          )
         : pressTo() + 'turn the plates to ' + markNames().join(', ');
   },
   use(p, pi) {

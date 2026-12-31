@@ -1,7 +1,7 @@
 /* The war woods: three trees bleed orange sap. The jar for the Thornwood Bow has to be filled from all three before the
    first cut dries up. The knife does it, and so does the use key */
 import { S } from '../audio/sounds.js';
-import { pressTo } from '../core/config.js';
+import { clue, pressTo } from '../core/config.js';
 import { on } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, extra, isHost, me, my, setToSpawn, toSpawn, worldT } from '../core/state.js';
@@ -20,16 +20,17 @@ const cuts = () => [0, 1, 2].filter(i => now().c & (1 << i)).length;
 export const BLEEDING = {
   key: 'tree',
   short: 'fill it from the three bleeding trees',
+  hush: 'It is empty',
   told: 'It is empty. Three trees in the south of these woods bleed: cut all three before the first one dries up',
   done: () => !!now().d,
   fresh: () => ({ c: 0, t: 0, d: 0 }),
   near: p => which(p) >= 0,
   prompt(p) {
     const i = which(p);
-    if (!jar()) return 'Hot orange sap runs out of the bark. A jar would hold it';
+    if (!jar()) return clue('Hot orange sap runs out of the bark', 'Hot orange sap runs out of the bark. A jar would hold it');
     return now().c & (1 << i)
-      ? 'Cut. ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' seconds left'
-      : pressTo() + 'cut the tree, or use the knife';
+      ? clue('It runs into the jar', 'Cut. ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' seconds left')
+      : pressTo() + clue('cut the bark', 'cut the tree, or use the knife');
   },
   use(p) {
     const f = now(),
@@ -39,12 +40,12 @@ export const BLEEDING = {
     f.c |= 1 << i;
     both('crack', p.x, p.z);
     setToSpawn(toSpawn + 3);
-    if (f.c !== 7) return tellAll(cuts() + ' of 3 trees. ' + (cuts() === 1 ? 'It is drying already, run' : 'One more'));
+    if (f.c !== 7) return tellAll(clue('It is drying already', cuts() + ' of 3 trees. ' + (cuts() === 1 ? 'It is drying already, run' : 'One more')));
     f.d = 1;
     builds[3].g[2] = 1;
     for (const q of P) if (q.on) gain(q, 750);
     both('wisp', p.x, p.z);
-    tellAll('The jar is full, and it is warm. With the yew limb and the cable it makes the Thornwood Bow');
+    tellAll(clue('The jar is full, and it is warm', 'The jar is full, and it is warm. With the yew limb and the cable it makes the Thornwood Bow'));
   },
   goal: () => (area === 2 && now().c && !now().d ? 'Cut the other bleeding trees: ' + cuts() + ' of 3, ' + Math.ceil(now().t) + ' s' : ''),
   marks: () => (area === 2 && jar() ? TREES.filter((_, i) => !(now().c & (1 << i))).map(q => ['Bleeding tree', ...q, 'J', '#ff9a30']) : []),
@@ -52,7 +53,7 @@ export const BLEEDING = {
     const f = now();
     if (!f.c || f.d || (f.t -= dt) > 0) return;
     f.c = f.t = 0;
-    tellAll('The first cut has dried up. All three again');
+    tellAll(clue('The sap in the jar has dried up', 'The first cut has dried up. All three again'));
   },
   draw() {
     if (area !== 2) return;

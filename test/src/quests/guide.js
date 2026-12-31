@@ -1,7 +1,11 @@
 /* What to do now, and the guide in the menu */
+import { cfg, keyName } from '../core/config.js';
 import { jarDone, jarGoal } from './souls.js';
-import { area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
-import { LOCKTIME, TREETIME } from '../data/finds.js';
+import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME } from '../data/finds.js';
+import { TITLES } from '../data/places.js';
+import { BUILDS } from './builds.js';
+import { OAK } from './oldoak.js';
 import { ironDone, ironGoal } from './biggun.js';
 import { findGoal } from './finds.js';
 import { lockDone } from './lockin.js';
@@ -10,12 +14,42 @@ import { DOORS } from '../world/doors.js';
 import { PARTS, partsLeft } from './draft.js';
 import { HIDEOUT } from './hideout.js';
 import { funGoal } from './funland.js';
-import { LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
+import { BENCH, LANTERNS, LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
 import { fusesGot } from './station9.js';
 
 /* ---------- what to do now ---------- */
+/* the line at the top: where you stand, not what to do */
+function mood() {
+  if (extra.f.lock.s === 1 && area === 2) return 'Live until morning';
+  if (area === 0) {
+    if (quest.st[1] === 2 && quest.st[2] < 2) return 'Something is waiting for you at home';
+    return draft === 2 && !goalText.away ? (rigDone ? 'It is humming in your backyard' : 'There has to be a way out of here') : 'Survive';
+  }
+  if (area === 2)
+    return quest.boss === 1
+      ? quest.ar > 0
+        ? 'Bullets do nothing to him'
+        : 'He bleeds now'
+      : quest.boss === 2
+        ? 'The way north is free'
+        : 'Something in these woods keeps the north shut';
+  if (area === 3) {
+    const n = fun.t.filter(Boolean).length;
+    return fun.s === 1
+      ? 'Survive the show'
+      : fun.s === 2
+        ? 'The laughing has stopped'
+        : n < 7
+          ? 'Step right up. ' + n + ' of 7 tickets'
+          : jarDone(0)
+            ? 'They are waiting for the show'
+            : 'Seven tickets, and the organ has no heart';
+  }
+  return quest.open ? 'Follow the music' : quest.wake > 0 ? 'The gate is waking' : 'Something is buried at the dig';
+}
 export function goalText(p) {
   if (!draft) return '';
+  if (!cfg.clues) return mood();
   if (quest.boss !== 1 && fun.s !== 1) {
     const t = jarGoal() || findGoal();
     if (t) return t;
@@ -71,6 +105,43 @@ export function goalText(p) {
   return 'Set the three stones in the gate at the dig';
 }
 /* ---------- the guide in the menu ---------- */
+/* where something is, in words: worked out from the map, so it stays right when things move. North is up on the map */
+function spot(a, [x, z]) {
+  let best = 1e9,
+    to = null;
+  for (const q of AREAS[a].pois) {
+    const d = Math.hypot(x - q[1], z - q[2]);
+    if (d < best) {
+      best = d;
+      to = q;
+    }
+  }
+  const dx = x - to[1],
+    dz = z - to[2],
+    ns = Math.abs(dz) > best * 0.38 ? (dz < 0 ? 'north' : 'south') : '',
+    ew = Math.abs(dx) > best * 0.38 ? (dx < 0 ? 'west' : 'east') : '',
+    n = to[0],
+    name =
+      n === 'Your house'
+        ? 'your house'
+        : n === 'Camp'
+          ? 'the camp'
+          : /^(St|The )/.test(n)
+            ? n.replace(/^The /, 'the ')
+            : 'the ' + (/ [A-Z]/.test(n) ? n : n[0].toLowerCase() + n.slice(1));
+  return best < 6 ? 'at ' + name : Math.round(best) + ' m ' + ns + ew + ' of ' + name;
+}
+const spots = (a, l) => l.map(q => spot(a, q)).join(', or ');
+/* the parts of something you build */
+const partList = i =>
+  BUILDS[i].parts
+    .filter(q => !q.vault)
+    .map(q => q.n[0].toUpperCase() + q.n.slice(1) + ': ' + spots(BUILDS[i].area, q.s) + '.')
+    .join(' ') +
+  ' The bench: ' +
+  spot(BUILDS[i].area, BUILDS[i].bench) +
+  ', with a small lantern on it.';
+const has3 = i => (builds && !builds[i].d ? builds[i].g.filter(q => q === 1).length + ' of 3' : '');
 export function guideSteps() {
   const got = parts.filter(q => q.got).length,
     d = draft,
@@ -84,8 +155,8 @@ export function guideSteps() {
     ],
     [
       'Dodge route: scrap five things for parts',
-      'Hold the score key to see what is missing. Each part is in one of three places, picked at random every game. ' +
-        PARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + '.').join(' '),
+      'Hold the score key to see what you have. Each part is in one of three places, picked at random every game. ' +
+        PARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + spots(0, q.spots) + '.').join(' '),
       d === 1 || got === 5 || goalText.away,
       d === 2 && !goalText.away ? got + ' of 5' : '',
     ],
@@ -102,6 +173,12 @@ export function guideSteps() {
       d === 1 || rigDone || goalText.away,
     ],
     [
+      'Side job: the barricade shield',
+      partList(0) + ' It stops hits from behind while it is on your back, and from the front when you raise it with ' + keyName(cfg.key.shield) + '. Everybody can take one, and a new one when it breaks.',
+      !!(builds && builds[0].d),
+      has3(0),
+    ],
+    [
       'THE WAR WOODS',
       'The road the dead take home. Black roots have grown over the passage they came through, and the Gatekeeper feeds them.',
       0,
@@ -109,26 +186,32 @@ export function guideSteps() {
     [
       'Build the Lamplighter',
       'Three things to scrap, each in one of two places. ' +
-        WPARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + '.').join(' ') +
-        ' Then use the bench in the lumber yard office. Every player can take one.',
+        WPARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + spots(2, q.spots) + '.').join(' ') +
+        ' Then build it at the bench in the lumber yard office, ' +
+        spot(2, BENCH) +
+        '. Everybody can take one. It lights lanterns and burns armor.',
       !!quest.built,
       quest.w.length && !quest.built ? 3 - wLeft() + ' of 3' : '',
     ],
     [
       'Light the four lanterns',
-      'Old lantern posts stand by the cabins, the lumber yard, the graveyard and the plane wreck. All four have to burn at the same time and each lasts ' +
+      'Carry the Lamplighter and press use on the old lantern posts: ' +
+        LANTERNS.map(q => spot(2, q)).join('; ') +
+        '. All four have to burn at the same time and each lasts ' +
         LANTIME +
         ' seconds, so open the fallen tree barricades first and split up.',
       !!quest.lit,
     ],
     [
       'Ring the chapel bell',
-      'The woods chapel is in the far west. Buy the doors and pull the rope by the entrance. It brings a crowd.',
+      'The woods chapel is in the far west. Buy the doors and pull the rope by the entrance. It only gives once all four lanterns are lit, and it brings a crowd.',
       !!quest.bell,
     ],
     [
       'The lock-in: one night in a cabin',
-      'A green lamp lights up over a cabin north west of the drop point. The crank for the generator lies on the table in there. Board up the windows first, get everybody inside, then take it: the door slams shut, and the only way in for them is through the windows. Hold out for ' +
+      'After the lanterns and the bell a green lamp lights up over the door of a cabin, ' +
+        spot(2, CABIN.door) +
+        '. The crank for the generator lies on the table in there. Board up the windows first, get everybody inside, then take it: the door slams shut, and the only way in for them is through the windows. Hold out for ' +
         LOCKTIME +
         ' seconds, until it gets light.',
       lockDone(),
@@ -144,15 +227,27 @@ export function guideSteps() {
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
+      'Side job: Nutcase',
+      'A peanut who runs into a crowd, swears at it and blows up after ten seconds. ' + partList(1) + ' The first three are free for everybody, after that 1,500 points.',
+      !!(builds && builds[1].d),
+      has3(1),
+    ],
+    [
       'Side job: build the Thornwood Bow',
-      'Three parts for the bench by the ranger station: a yew limb (farm), a steel cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is empty: three trees in the south of the woods bleed. Cut all three with the knife or the use key, within ' +
+      partList(3) +
+        ' It is the table with the thorny arrows, outside the station. The jar is empty when you find it: three dead trees bleed orange sap, ' +
+        TREES.map(q => spot(2, q)).join('; ') +
+        '. Cut all three with the knife or the use key, within ' +
         TREETIME +
-        ' seconds of the first cut. Then build the bow at the bench. The first one is free.',
+        ' seconds of the first cut, or the sap dries up and you start over. Then build the bow. The first one is free for everybody, after that 3,000 points.',
       !!(builds && builds[3].d),
+      has3(3),
     ],
     [
       'Side job: the hollow oak',
-      'Carry the Thornwood Bow to the dead oak that glows and hums by the drop point, step back and shoot the tree with it. It opens and gives everybody the Hollow Eye.',
+      'A dead oak glows and hums ' +
+        spot(2, OAK) +
+        '. Step back and shoot it with the Thornwood Bow. It opens, and everybody can take the Hollow Eye.',
       !!quest.oak,
     ],
     [
@@ -184,7 +279,9 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      'Three parts around the front: a brass horn (the bench in the tank works, or the altar of the ruined chapel), a bellows (the bar of the inn in the village, or the field kitchen) and a pressure valve (the vault of Station Nine). The valve is jammed: turn the three steam wheels in the tank works in the order on the note on the wall there. A wrong one brings a crowd. The bench is in camp. The first one is free for everybody.',
+      'Three parts around the front: a brass horn (on the bench in the tank works, or on the altar of the ruined chapel), a bellows (on the bar of the inn in the village, or in the field kitchen) and the pressure valve from the vault of Station Nine. The valve is jammed: turn the three steam wheels in the tank works in the order on the note on the wall there. A wrong one brings a crowd. The bench is in the camp, ' +
+        spot(1, BUILDS[2].bench) +
+        '. The first one is free for everybody.',
       !!(builds && builds[2] && builds[2].d),
       builds && builds[2] && !builds[2].d ? builds[2].g.filter(q => q === 1).length + ' of 3' : '',
     ],
@@ -230,7 +327,9 @@ export function guideSteps() {
     ],
     [
       'The four marks',
-      'One mark is scratched into a wall on every map, and only your flashlight brings it out. Press use to remember it. Known so far: ' +
+      'One mark is scratched into a wall on every map, and only your flashlight brings it out. Press use to remember it. ' +
+        MARKS.map((l, a) => TITLES[a] + ': ' + l.map(q => spot(a, q)).join(', or ') + '.').join(' ') +
+        ' Known so far: ' +
         markNames().join(', ') +
         '.',
       marksFound() === 4,
@@ -241,14 +340,18 @@ export function guideSteps() {
     ['LITTLE THINGS', 'Not part of the story, on every map.', 0],
     [
       'Dig',
-      'Two shovels stand around on every map, in different places every game. One is enough for good. Then dig up the patches of loose earth: points, ammo, power ups, guns, and sometimes somebody.',
+      'Two shovels stand around on every map, in different places every game. One is enough for good. ' +
+        SHOVELS.map((l, a) => TITLES[a] + ': two of these four, ' + l.map(q => spot(a, q)).join('; ') + '.').join(' ') +
+        ' Then dig up the patches of loose earth: points, ammo, power ups, guns, and sometimes somebody.',
       false,
     ],
     [
       'Three bears',
-      'Three small bears with red eyes sit on every map, and they hum when you are close. Press use on all three and there is music. You can set your own song in Settings, Sound.',
+      'Three small bears with red eyes sit on every map, and they hum when you are close. Press use on all three and there is music. ' +
+        BEARS.map((l, a) => TITLES[a] + ': ' + l.map(q => spot(a, q)).join('; ') + '.').join(' ') +
+        ' You can set your own song in Settings, Sound.',
       false,
     ],
-    ['A soft spot in the mud', "Rotten boards in no man's land, near the way to the chapel. Step on them.", !!extra.f.pit.o],
+    ['A soft spot in the mud', "Rotten boards in no man's land, near the way to the chapel, " + spot(1, PIT.at) + '. Step on them. A gun for everybody, money, and a crawl to Station Nine.', !!extra.f.pit.o],
   ];
 }

@@ -1,5 +1,6 @@
 /* The small things you come across: one list, so the use key, the line on the screen, the host's clock and the picture
    ask in one place. Each of them keeps its own state in extra.f, and the host decides */
+import { cfg } from '../core/config.js';
 import { P, extra } from '../core/state.js';
 import { BEARHUNT } from './bears.js';
 import { BIGGUN } from './biggun.js';
@@ -27,8 +28,8 @@ export function useFind(pi) {
   if (q && q.use) q.use(p, pi);
 }
 export const findGoal = () => ALL.reduce((t, q) => t || (q.goal && q.goal()) || '', '');
-/* what the map shows and a ping can name right now: [name, x, z, letter, color] */
-export const findMarks = () => (extra.f ? ALL.flatMap(q => (q.marks && q.marks()) || []) : []);
+/* what the map shows and a ping can name right now: [name, x, z, letter, color]. Without help only the patches of earth */
+export const findMarks = () => (extra.f ? ALL.filter(q => cfg.clues || q === DIGGING).flatMap(q => (q.marks && q.marks()) || []) : []);
 export const findTick = dt => ALL.forEach(q => q.tick && q.tick(dt));
 export const findDraw = dt => ALL.forEach(q => q.draw && q.draw(dt));
 export const findReset = () => ALL.forEach(q => q.reset && q.reset());
