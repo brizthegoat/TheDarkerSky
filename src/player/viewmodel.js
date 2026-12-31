@@ -390,6 +390,7 @@ export function shellOut() {
       'lamp',
       'revolver',
       'double',
+      'stub',
       'thumper',
       'cinder',
       'widow',

@@ -12,7 +12,7 @@ const holdB = new THREE.Vector3();
 const holdM = new THREE.Matrix4();
 const holdU = new THREE.Vector3(0, 1, 0);
 const holdO = new THREE.Vector3();
-const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'knife']);
+const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife']);
 export function holdGun(a, q) {
   const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
     k = id + (q.gunUp ? 1 : 0);
