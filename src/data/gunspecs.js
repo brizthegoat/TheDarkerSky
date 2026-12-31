@@ -1,8 +1,125 @@
 /* How each of the newer guns is put together: lengths, metals, magazines */
 
-/* f,b: receiver front and back. hg: handguard. bl,br: barrel length and radius */
+/* look: which family it is built like, see player/gunbody.js. end: what sits on the muzzle. f,b: receiver front and back. hg: handguard. bl,br: barrel length and radius */
 export const SPECS = {
+  pistol: {
+    auto: true,
+    f: 0.158,
+    b: 0.13,
+    h: 0.068,
+    w: 0.048,
+    m: 'metal',
+    hg: 0,
+    bl: 0.024,
+    br: 0.0105,
+    mag: 'grip',
+    mz: 0,
+    grip: -0.048,
+    stock: 'none',
+    slim: true,
+  },
+  smg: {
+    look: 'pressed',
+    round: true,
+    f: 0.16,
+    b: 0.17,
+    h: 0.07,
+    w: 0.05,
+    m: 'metal',
+    hg: 0,
+    bl: 0.24,
+    br: 0.0105,
+    shroud: true,
+    mag: 'stick',
+    mz: 0.07,
+    ml: 0.2,
+    grip: -0.11,
+    stock: 'wire',
+    end: 'plain',
+  },
+  rifle: {
+    look: 'stamped',
+    end: 'slant',
+    far: true,
+    f: 0.16,
+    b: 0.16,
+    h: 0.08,
+    w: 0.052,
+    m: 'metal',
+    hg: 0.22,
+    hm: 'grip',
+    bl: 0.27,
+    br: 0.0112,
+    mag: 'curve',
+    mz: 0.052,
+    grip: -0.1,
+    stock: 'wood',
+    gas: true,
+  },
+  shotgun: {
+    look: 'milled',
+    pump: true,
+    far: true,
+    end: 'plain',
+    f: 0.12,
+    b: 0.14,
+    h: 0.078,
+    w: 0.054,
+    m: 'worn',
+    hg: 0,
+    bl: 0.55,
+    br: 0.0152,
+    tubemag: true,
+    mag: 'none',
+    mz: 0,
+    grip: 0,
+    stock: 'rifle',
+    kind: 'shell',
+  },
+  ballista: {
+    look: 'milled',
+    far: true,
+    end: 'brake',
+    f: 0.16,
+    b: 0.16,
+    h: 0.058,
+    w: 0.046,
+    m: 'metal',
+    hg: 0.26,
+    hm: 'grip',
+    bl: 0.31,
+    br: 0.0112,
+    mag: 'none',
+    mz: 0.02,
+    grip: 0,
+    stock: 'rifle',
+    bolt: true,
+    kind: 'bolt',
+  },
+  lmg: {
+    look: 'heavy',
+    far: true,
+    end: 'cage',
+    f: 0.19,
+    b: 0.19,
+    h: 0.09,
+    w: 0.068,
+    m: 'metal',
+    hg: 0.14,
+    hm: 'dark',
+    bl: 0.36,
+    br: 0.0135,
+    mag: 'crate',
+    mz: 0.03,
+    grip: -0.13,
+    stock: 'wood',
+    kind: 'belt',
+    bipod: true,
+    carry: true,
+    gas: true,
+  },
   hornet: {
+    look: 'pressed',
     f: 0.13,
     b: 0.12,
     h: 0.07,
@@ -20,6 +137,8 @@ export const SPECS = {
     nose: 0.03,
   },
   dockside: {
+    look: 'milled',
+    end: 'brake',
     f: 0.17,
     b: 0.16,
     h: 0.075,
@@ -38,6 +157,8 @@ export const SPECS = {
     nose: 0.05,
   },
   garrison: {
+    far: true,
+    look: 'milled',
     f: 0.13,
     b: 0.15,
     h: 0.06,
@@ -54,6 +175,8 @@ export const SPECS = {
     gas: true,
   },
   viper: {
+    look: 'modern',
+    end: 'cage',
     f: 0.17,
     b: 0.15,
     h: 0.08,
@@ -72,6 +195,8 @@ export const SPECS = {
     nose: 0.05,
   },
   warden: {
+    look: 'modern',
+    end: 'cage',
     f: 0.2,
     b: 0.17,
     h: 0.085,
@@ -91,6 +216,8 @@ export const SPECS = {
     gas: true,
   },
   cattleman: {
+    far: true,
+    look: 'milled',
     f: 0.1,
     b: 0.13,
     h: 0.075,
@@ -109,13 +236,15 @@ export const SPECS = {
     kind: 'shell',
   },
   longfellow: {
+    look: 'milled',
+    end: 'brake',
     f: 0.16,
     b: 0.18,
     h: 0.065,
     w: 0.048,
     m: 'dark',
     hg: 0.24,
-    hm: 'olive',
+    hm: 'grip',
     bl: 0.4,
     br: 0.012,
     mag: 'none',
@@ -128,6 +257,7 @@ export const SPECS = {
     nose: 0.08,
   },
   double: {
+    look: 'milled',
     f: 0.07,
     b: 0.12,
     h: 0.075,
@@ -146,6 +276,7 @@ export const SPECS = {
     still: true,
   },
   sweeper: {
+    look: 'modern',
     f: 0.2,
     b: 0.16,
     h: 0.09,
@@ -164,6 +295,8 @@ export const SPECS = {
     vents: 4,
   },
   buzzcut: {
+    look: 'heavy',
+    end: 'cage',
     f: 0.26,
     b: 0.2,
     h: 0.1,
@@ -183,6 +316,7 @@ export const SPECS = {
     nose: 0.06,
   },
   thumper: {
+    look: 'modern',
     f: 0.09,
     b: 0.14,
     h: 0.08,
@@ -201,6 +335,8 @@ export const SPECS = {
     still: true,
   },
   triad: {
+    look: 'modern',
+    end: 'cage',
     f: 0.17,
     b: 0.2,
     h: 0.08,
@@ -219,6 +355,7 @@ export const SPECS = {
     nose: 0.05,
   },
   rivet: {
+    look: 'pressed',
     f: 0.18,
     b: 0.12,
     h: 0.1,
@@ -237,6 +374,7 @@ export const SPECS = {
     air: true,
   },
   widow: {
+    look: 'milled',
     f: 0.2,
     b: 0.16,
     h: 0.05,
@@ -255,6 +393,7 @@ export const SPECS = {
     still: true,
   },
   hammer: {
+    look: 'pressed',
     f: 0.14,
     b: 0.3,
     h: 0.07,
@@ -273,6 +412,7 @@ export const SPECS = {
     rocket: true,
   },
   cinder: {
+    look: 'pressed',
     f: 0.16,
     b: 0.15,
     h: 0.07,
@@ -290,6 +430,7 @@ export const SPECS = {
     tanks: true,
   },
   jester: {
+    look: 'pressed',
     f: 0.16,
     b: 0.17,
     h: 0.09,
@@ -309,6 +450,7 @@ export const SPECS = {
     bells: true,
   },
   lamp: {
+    look: 'pressed',
     f: 0.17,
     b: 0.15,
     h: 0.08,
@@ -326,6 +468,7 @@ export const SPECS = {
     globe: true,
   },
   coil: {
+    look: 'pressed',
     f: 0.18,
     b: 0.16,
     h: 0.085,
@@ -342,13 +485,14 @@ export const SPECS = {
     nose: 0.03,
   },
   mauler: {
+    auto: true,
     f: 0.15,
     b: 0.1,
     h: 0.062,
     w: 0.05,
     m: 'steel',
     hg: 0,
-    bl: 0.05,
+    bl: 0.02,
     br: 0.0135,
     mag: 'grip',
     mz: 0,
@@ -357,6 +501,8 @@ export const SPECS = {
     slim: true,
   },
   grease: {
+    look: 'pressed',
+    end: 'plain',
     f: 0.16,
     b: 0.17,
     h: 0.072,
@@ -374,6 +520,8 @@ export const SPECS = {
     round: true,
   },
   bulldog: {
+    look: 'modern',
+    end: 'cage',
     f: 0.2,
     b: 0.26,
     h: 0.088,
@@ -393,6 +541,8 @@ export const SPECS = {
     nose: 0.05,
   },
   hunter: {
+    look: 'milled',
+    end: 'plain',
     f: 0.17,
     b: 0.17,
     h: 0.07,
@@ -411,6 +561,8 @@ export const SPECS = {
     nose: 0.06,
   },
   slugger: {
+    look: 'modern',
+    end: 'brake',
     f: 0.17,
     b: 0.15,
     h: 0.084,
@@ -431,6 +583,7 @@ export const SPECS = {
     rail: true,
   },
   ironside: {
+    look: 'heavy',
     f: 0.2,
     b: 0.2,
     h: 0.09,
@@ -448,6 +601,8 @@ export const SPECS = {
     bipod: true,
   },
   boneyard: {
+    look: 'modern',
+    end: 'brake',
     f: 0.24,
     b: 0.22,
     h: 0.095,
@@ -469,6 +624,7 @@ export const SPECS = {
     brake: true,
   },
   frost: {
+    look: 'pressed',
     f: 0.17,
     b: 0.15,
     h: 0.076,
@@ -487,6 +643,7 @@ export const SPECS = {
     frost: true,
   },
   ripsaw: {
+    look: 'pressed',
     f: 0.19,
     b: 0.16,
     h: 0.08,
@@ -505,6 +662,7 @@ export const SPECS = {
     still: true,
   },
   gale: {
+    look: 'pressed',
     f: 0.17,
     b: 0.16,
     h: 0.085,
@@ -523,6 +681,7 @@ export const SPECS = {
     horn: true,
   },
   hollow: {
+    look: 'pressed',
     f: 0.15,
     b: 0.15,
     h: 0.09,
@@ -541,6 +700,7 @@ export const SPECS = {
     eye: true,
   },
   kettle: {
+    look: 'pressed',
     f: 0.17,
     b: 0.16,
     h: 0.07,
@@ -559,6 +719,7 @@ export const SPECS = {
     kettle: true,
   },
   thorn: {
+    look: 'milled',
     f: 0.12,
     b: 0.08,
     h: 0.05,
@@ -584,7 +745,7 @@ from_('bantam', 'hornet', {
   h: 0.06,
   w: 0.042,
   m: 'steel',
-  bl: 0.05,
+  bl: 0.015,
   mag: 'grip',
   grip: -0.035,
   fore: 0,
@@ -593,6 +754,7 @@ from_('bantam', 'hornet', {
   auto: true,
 });
 from_('nightjar', 'hornet', {
+  end: 'plain',
   f: 0.15,
   b: 0.14,
   h: 0.066,
@@ -607,6 +769,9 @@ from_('nightjar', 'hornet', {
   rail: true,
 });
 from_('harrow', 'triad', {
+  far: true,
+  look: 'stamped',
+  end: 'slant',
   f: 0.18,
   b: 0.18,
   h: 0.076,
@@ -632,8 +797,8 @@ from_('tallow', 'triad', {
   mag: 'box',
   vents: 3,
 });
-from_('whitlock', 'longfellow', { hm: 'grip', m: 'worn', hg: 0.34, bl: 0.24, scope: undefined, nose: 0.05 });
-from_('testament', 'hunter', { m: 'worn', hg: 0.3, bl: 0.2, br: 0.0135, scope: undefined, nose: 0.06 });
+from_('whitlock', 'longfellow', { far: true, end: 'plain', hm: 'grip', m: 'worn', hg: 0.34, bl: 0.24, scope: undefined, nose: 0.05 });
+from_('testament', 'hunter', { far: true, m: 'worn', hg: 0.3, bl: 0.2, br: 0.0135, scope: undefined, nose: 0.06 });
 from_('stub', 'double', { hg: 0.12, bl: 0.06, stock: 'sawn', b: 0.1 });
 from_('thresher', 'ironside', { m: 'dark', water: false, bl: 0.34, br: 0.0145, mag: 'drum', stock: 'solid', fins: 8 });
 from_('paymaster', 'hornet', {
@@ -642,7 +807,7 @@ from_('paymaster', 'hornet', {
   h: 0.07,
   w: 0.046,
   m: 'steel',
-  bl: 0.09,
+  bl: 0.035,
   br: 0.016,
   mag: 'grip',
   mz: 0.09,

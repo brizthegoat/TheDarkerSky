@@ -371,6 +371,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `avatars.js` The bodies you see for players, and the gun in their hands
 - `camera.js` Keeps the camera and the gun out of the walls
 - `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
+- `gunbody.js` What guns are made of, by family: receivers, handguards, stocks, grips, rails, muzzles, and the ray pistol
 - `gunmodels.js` Builds every gun's model
 - `gunskin.js` The black and fire finish of an upgraded gun
 - `interact.js` The use key: works out what is in front of you

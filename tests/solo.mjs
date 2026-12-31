@@ -2166,6 +2166,39 @@ const next = await R(() => {
 });
 t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Object.values(next).every(Boolean), next);
 
+/* every gun: a camo reaches it, it comes off again, and hands, sights and magazine are where the game expects them */
+const armory = await R(() => {
+  const bare = [],
+    stuck = [],
+    odd = [];
+  let most = 0;
+  for (const id in MODELS) {
+    const m = MODELS[id],
+      u = m.userData,
+      c = cloneGun(m),
+      before = [];
+    /* it may be wearing something from an earlier check */
+    dressGun(c, false, 0, m, 0);
+    c.traverse(o => o.isMesh && before.push([o, o.material]));
+    for (const camo of ['gold', 'woods', 'brick'].map(k => CAMOS.findIndex(q => q.id === k)).filter(k => k > 0)) {
+      dressGun(c, false, camo, m, 0);
+      let n = 0;
+      c.traverse(o => o.isMesh && (o.visible === false || o.material.customProgramCacheKey() === 'camo') && n++);
+      if (!n) bare.push(id + ' ' + CAMOS[camo].id);
+      dressGun(c, false, 0, m, 0);
+      if (before.some(([o, w]) => o.material !== w)) stuck.push(id);
+    }
+    if (!(u.sight > 0.03 && u.sight < 0.25 && u.muzzle < -0.1) || !u.lh || !u.rh || !Number.isFinite(u.rest.z + u.magAt.y + u.charge.x))
+      odd.push(id);
+    let t = 0;
+    m.traverse(o => o.isMesh && (t += (o.geometry.index || o.geometry.attributes.position).count / 3));
+    most = Math.max(most, t);
+  }
+  return { bare, stuck, odd, most: Math.round(most) };
+});
+t.ok('camos go on and off every gun', !armory.bare.length && !armory.stuck.length && !armory.odd.length, armory);
+console.log('  biggest gun: ' + armory.most + ' triangles');
+
 /* deep mud around the water costs you 15% of your speed, and the way beside it nothing */
 const bog = await R(() => {
   const o = {},

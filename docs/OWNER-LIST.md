@@ -188,9 +188,9 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
 ## S. Next patch, 0.47: the guns (December 31, 16:40 to 16:42)
-- [ ] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`
-- [ ] S2 The ray gun: his picture is the one from Call of Duty. That design is not ours to copy: make our own pulp ray gun with the same quality (worn paint, glowing core, dials)
-- [ ] S3 Camos must work on every gun afterwards. Check all of them
+- [x] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`
+- [x] S2 The ray gun: his picture is the one from Call of Duty. That design is not ours to copy: make our own pulp ray gun with the same quality (worn paint, glowing core, dials)
+- [x] S3 Camos must work on every gun afterwards. Check all of them
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it

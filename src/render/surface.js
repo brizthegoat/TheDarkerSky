@@ -112,6 +112,19 @@ export function bootSurface() {
       #endif
     #endif`,
   );
+  /* guns: paint wears off along the edges. How sharply the surface bends says where an edge is */
+  add(
+    'roughnessmap_fragment',
+    `#ifdef WORN
+      {
+        vec3 bentN = normalize( vNormal );
+        float bend_ = length( fwidth( bentN ) ) / max( length( fwidth( vViewPosition ) ), 1e-6 );
+        float rub_ = smoothstep( 95., 330., bend_ ) * smoothstep( .3, .85, diffuseColor.g / max( diffuse.g, .001 ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.6 + .12, rub_ );
+        roughnessFactor = mix( roughnessFactor, .34, rub_ );
+      }
+    #endif`,
+  );
   add(
     'normal_fragment_maps',
     `#if defined( STILL ) || defined( WET )
