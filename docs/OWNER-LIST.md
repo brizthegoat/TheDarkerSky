@@ -174,7 +174,7 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] P13 Pictures of a few other looks for the menu and HUD. Only pictures, no change in the game
 
 ## Q. Asked on December 31, 14:20
-- [ ] Q1 The menu and HUD keep their look. Only smooth them so they flow better. Show him a picture first, build it after his yes
+- [ ] Q1 The menu and HUD keep their look. Only smooth them so they flow better. Show him a picture first, build it after his yes The tidied version he was shown: `docs/ui-tidy.css`, not in the game
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
