@@ -1,11 +1,28 @@
 # Workflow
 
-**Tonight (December 30 to 31):** section J of `docs/OWNER-LIST.md`, top to bottom. Tick what is done there. The owner sleeps: make the call, note it in `docs/CHOICES.md`, one commit per feature, test build only.
+**Now (December 31, 2026, 08:45):** everything on `docs/OWNER-LIST.md` is done except E (the buried town).
 
-**In the game's test build:** 0.36 (section K). Left to do after it: what the owner says after playing.
+- **Live game (`main`): 0.34.** Behind the Test button: **0.36**. All work is on branch `phase-7-list`
+- **Waiting for the owner:** he plays 0.36, says what to fix, and says when it goes live. Live still has the bug that you cannot come back down the stairs
+- **Next after that:** the buried town (E). It waits until he is happy with everything before it. The way down is built (mine station under the big top), the town is not. Its name, Perdition, is a suggestion he has not answered
+- **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
+- **Nobody has played 0.35 or 0.36 on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
+- **Loose end:** the co-op check "monkey bombs: three parts" failed once on December 31 and passed in every run after it. Cause not found. Its `use()` moves the friend across the map, look there first
+- Decisions made for him, and how to swap each one: `docs/CHOICES.md`
 
-**Before:** the owner's list on branch `phase-7-list`. Live: 0.34 since December 30, 23:23. Behind the Test button: 0.34 (all of 0.32 and 0.33, and section H). Next: what the owner says after playing 0.34. The buried town (E) waits until he is happy with everything before it.
-**Live game (`main`): 0.34**. Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+Commits to go back to: `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+
+### How he likes to work
+- Short replies: what changed, what was tested, what he has to check. No code in the chat, no pictures as proof of a fix
+- Clear enough: decide, make it easy to swap, write it in `docs/CHOICES.md`. Hard to undo: ask first
+- Patch notes in the game with every version. He does not know GitHub, so explain before changing anything there
+- Reports from inside the game (F8): `gh issue list --search "[in game]"`
+
+### Things that cost time before
+- Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
+- `tools/checks.sh solo coop four finds fresh` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
+- `node tools/ask.mjs '() => ...'` runs code inside the game: the quickest way to find out why something happens
+- A check that fails now and then has a reason. Print what it saw before calling it slow
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 

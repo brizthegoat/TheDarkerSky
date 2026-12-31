@@ -276,6 +276,9 @@ node tests/architecture.mjs       rules on this page, no browser needed
 node tests/map-fingerprint.mjs    every wall, prop and color against 0.16
 node tests/solo.mjs               every mechanic once, one player
 node tests/coop.mjs               two players, the whole easter egg
+node tests/four.mjs               four players in one room
+node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
+node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
 node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 
