@@ -225,4 +225,6 @@ export const setModOpen = v => (modOpen = v);
 export const setPerkRule = v => (perkRule = v);
 export const setThird = v => (third = v);
 export const setHadPerks = v => (hadPerks = v);
+/* what the mod menu has switched on */
+export const cheat = { ammo: false, freeze: false, ghost: false, none: false };
 export const setExtra = v => (extra = v);

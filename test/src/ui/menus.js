@@ -8,6 +8,7 @@ import { NOTES } from '../data/notes.js';
 import { host, join } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
+import { showPerks } from './perklist.js';
 import { showSettings } from './settings.js';
 
 export function showGuide(on) {
@@ -70,6 +71,13 @@ export function pause() {
   setPaused(true);
   $('menu').hidden = false;
   for (const k in keys) keys[k] = false;
+}
+/* Escape goes one step back: out of the page you are on, and from the menu itself nowhere */
+export function stepBack() {
+  if (!$('settings').hidden) showSettings(false);
+  else if (!$('guide').hidden) showGuide(false);
+  else if (!$('perkpage').hidden) showPerks(false);
+  else if (!$('notes').hidden) showNotes(false);
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -134,10 +142,8 @@ export function bootMenus() {
   bootSwitch();
   $('guidebtn').onclick = () => showGuide(true);
   $('guidedone').onclick = () => showGuide(false);
-  $('guidebtn2').onclick = () => {
-    showSettings(false);
-    showGuide(true);
-  };
+  $('perksbtn').onclick = () => showPerks(true);
+  $('perksdone').onclick = () => showPerks(false);
   try {
     $('pname').value = localStorage.getItem('dn-name') || '';
   } catch (e) {}

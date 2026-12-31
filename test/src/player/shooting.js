@@ -5,7 +5,7 @@ import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
-import { AREAS, Z, area, fx, gunS, has, isHost, me, mv, my, walls } from '../core/state.js';
+import { AREAS, Z, area, cheat, fx, gunS, has, isHost, me, mv, my, walls } from '../core/state.js';
 import { CIGAR, SHINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -55,7 +55,7 @@ export function shoot() {
     if (gunS.res > 0) reload();
     return;
   }
-  gunS.mag--;
+  if (!cheat.ammo) gunS.mag--;
   /* the first shot is true, holding the trigger opens the cone up */
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));

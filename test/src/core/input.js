@@ -1,6 +1,6 @@
 /* Keyboard, mouse and controller */
 import { ping } from '../player/ping.js';
-import { ACTIONS, cfg } from './config.js';
+import { ACTIONS, bound, cfg } from './config.js';
 import { clamp } from './math.js';
 import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, third } from './state.js';
 import { nearBox } from '../economy/box.js';
@@ -22,7 +22,7 @@ import { funNear } from '../quests/funland.js';
 import { questNear } from '../quests/mainquest.js';
 import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
-import { pause } from '../ui/menus.js';
+import { pause, stepBack } from '../ui/menus.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
@@ -32,7 +32,7 @@ import { linkNear, truckNear } from '../world/travel.js';
 export function press(code, down, repeat) {
   let used = false;
   for (const [act] of ACTIONS) {
-    if (cfg.key[act] !== code) continue;
+    if (!bound('key', act).includes(code)) continue;
     used = true;
     keys[act] = down;
     if (act === 'dive') {
@@ -70,33 +70,35 @@ export function pad(dt) {
   if (!gp || paused) return out;
   const dz = v => (Math.abs(v) < 0.15 ? 0 : v),
     B = cfg.pad,
-    b = i => i >= 0 && !!(gp.buttons[i] && gp.buttons[i].pressed),
-    once = i => b(i) && !padPrev[i];
+    down = i => !!(gp.buttons[i] && gp.buttons[i].pressed),
+    b = act => bound('pad', act).some(down),
+    was = act => bound('pad', act).some(i => padPrev[i]),
+    once = act => b(act) && !was(act);
   out.x = dz(gp.axes[0] || 0);
   out.y = dz(gp.axes[1] || 0);
   look(dz(gp.axes[2] || 0) * 2.8 * cfg.stick * dt, dz(gp.axes[3] || 0) * 2.2 * cfg.stick * (cfg.invert ? -1 : 1) * dt);
-  out.fire = b(B.fire);
-  out.aim = b(B.aim);
-  out.sprint = b(B.sprint);
-  out.use = b(B.use);
-  out.jump = b(B.jump);
-  if (once(B.crouch)) crouch();
-  if (once(B.dive)) diveDown();
-  if (!b(B.dive) && padPrev[B.dive]) diveUp();
-  if (once(B.swap)) swapGun();
-  if (once(B.jump)) mv.wantJump = true;
-  padHold.use = b(B.use);
-  padHold.score = b(B.score);
-  padHold.melee = b(B.melee);
-  if (once(B.map)) toggleMap();
-  if (once(B.ping)) ping();
-  if (once(B.shield)) raiseShield();
-  if (once(B.nade)) throwIt('nade');
-  if (once(B.monkey)) throwIt('monkey');
-  if (once(B.melee)) melee();
-  if (once(B.view)) setThird(!third);
+  out.fire = b('fire');
+  out.aim = b('aim');
+  out.sprint = b('sprint');
+  out.use = b('use');
+  out.jump = b('jump');
+  if (once('crouch')) crouch();
+  if (once('dive')) diveDown();
+  if (!b('dive') && was('dive')) diveUp();
+  if (once('swap')) swapGun();
+  if (once('jump')) mv.wantJump = true;
+  padHold.use = b('use');
+  padHold.score = b('score');
+  padHold.melee = b('melee');
+  if (once('map')) toggleMap();
+  if (once('ping')) ping();
+  if (once('shield')) raiseShield();
+  if (once('nade')) throwIt('nade');
+  if (once('monkey')) throwIt('monkey');
+  if (once('melee')) melee();
+  if (once('view')) setThird(!third);
   if (B.use === B.reload) {
-    if (once(B.use)) {
+    if (once('use')) {
       if (
         nearCrate() ||
         nearBox() ||
@@ -121,8 +123,8 @@ export function pad(dt) {
       else reload();
     }
   } else {
-    if (once(B.use)) useOnce();
-    if (once(B.reload)) reload();
+    if (once('use')) useOnce();
+    if (once('reload')) reload();
   }
   padPrev = gp.buttons.map(x => x.pressed);
   return out;
@@ -131,11 +133,11 @@ export function pad(dt) {
 export function bootInput() {
   addEventListener('keydown', e => {
     if (modOpen) {
-      if (e.code === 'Escape' || e.code === cfg.key.mods) closeMods();
-      else if (e.code === cfg.key.swap && !/INPUT|SELECT/.test(e.target.tagName)) swapGun(true);
+      if (e.code === 'Escape' || bound('key', 'mods').includes(e.code)) closeMods();
+      else if (bound('key', 'swap').includes(e.code) && !/INPUT|SELECT/.test(e.target.tagName)) swapGun(true);
       return;
     }
-    if (e.code === 'Escape') return pause();
+    if (e.code === 'Escape') return paused ? stepBack() : pause();
     if (stopped()) return;
     if (press(e.code, true, e.repeat)) e.preventDefault();
   });

@@ -8,6 +8,7 @@ import {
   Z,
   area,
   between,
+  cheat,
   builds,
   draft,
   flowT,
@@ -85,13 +86,13 @@ export function hostStep(dt) {
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
   }
   up.length = 0;
-  for (const p of P) if (p.on && !p.dead && !p.down) up.push(p);
+  for (const p of P) if (p.on && !p.dead && !p.down && !cheat.ghost) up.push(p);
   const l_ = lures(),
     bait = l_.length ? l_.map(l => ({ x: l.p.x, z: l.p.z, y: l.p.y, lure: true })) : NOBAIT;
   steps++;
@@ -104,7 +105,7 @@ export function hostStep(dt) {
     setFlowT(0.3);
     flow(bait.length ? bait : up);
   }
-  for (const z of Z.values()) {
+  for (const z of cheat.freeze ? [] : Z.values()) {
     let t = null,
       best = 1e9;
     for (const p of bait.length ? bait : up) {

@@ -35,11 +35,22 @@ export const defaults = () => ({
   loudWorld: 1,
   stick: 1,
   invert: false,
+  /* extra keys and buttons for an action, next to the first one */
+  more: { key: {}, pad: {} },
+  cross: { shape: 'cross', color: '#f0f3ee', size: 8, thick: 2, gap: 6, dot: false },
+  count: false,
+  compass: true,
+  fov: 75,
+  shake: 1,
 });
+/* kept apart from the older settings, so an older build does not throw them away */
+const LATER = ['more', 'cross', 'count', 'compass', 'fov', 'shake'];
+export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {
   try {
     localStorage.setItem('dn-controls', JSON.stringify(cfg));
+    localStorage.setItem('dn-more', JSON.stringify(Object.fromEntries(LATER.map(k => [k, cfg[k]]))));
   } catch (e) {}
 };
 export const keyName = c =>
@@ -94,5 +105,8 @@ export function bootConfig() {
       Object.assign(cfg.pad, c.pad);
       for (const k of ['mouse', 'stick', 'invert', 'loud', 'loudGuns', 'loudWorld']) if (k in c) cfg[k] = c[k];
     }
+    const m = JSON.parse(localStorage.getItem('dn-more')) || {};
+    for (const k of LATER)
+      if (k in m && typeof m[k] === typeof cfg[k]) typeof m[k] === 'object' ? Object.assign(cfg[k], m[k]) : (cfg[k] = m[k]);
   } catch (e) {}
 }

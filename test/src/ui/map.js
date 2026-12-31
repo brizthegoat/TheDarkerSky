@@ -4,7 +4,7 @@ import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, mapOpen, me, my, setMapOpen, track, walls, extra } from '../core/state.js';
-import { perkIcon } from '../economy/perks.js';
+import { perkIcon } from '../render/perkart.js';
 import { glide } from '../net/smoothing.js';
 import { POOL } from '../render/lighting.js';
 import { M } from '../render/materials.js';
@@ -177,7 +177,7 @@ function marks(g, fn, k, rot) {
       d();
       g.restore();
     };
-  for (const q of a.perks) put_(q.x, q.z, () => g.drawImage(iconOf(q.i), -10 * k, -10 * k, 20 * k, 20 * k));
+  for (const q of a.perks) put_(q.x, q.z, () => g.drawImage(iconOf(q.i), -12 * k, -12 * k, 24 * k, 24 * k));
   const tag = (t, c) => {
     g.fillStyle = '#15120e';
     g.strokeStyle = c;

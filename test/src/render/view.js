@@ -1,4 +1,5 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { cfg } from '../core/config.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
@@ -116,7 +117,7 @@ export function render(dt) {
   mv.roll += ((p.pose === 1 ? 0.07 : -mv.strafe * 0.025 + Math.sin(mv.bob) * 0.012 * (mv.run || 0)) - mv.roll) * Math.min(1, dt * 9);
   cam.rotation.set(p.pitch + feel.viewX, p.yaw, mv.roll + feel.viewZ);
   cam.position.set(p.x + Math.cos(p.yaw) * bobX, eye, p.z - Math.sin(p.yaw) * bobX);
-  const fov = 75 + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
+  const fov = cfg.fov + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
   if (Math.abs(cam.fov - fov) > 0.05) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * (mv.ads > 0.02 ? 16 : 10));
     cam.updateProjectionMatrix();
@@ -228,9 +229,10 @@ export function render(dt) {
     gun.userData.lh.position.y -= q * 0.5;
   }
   if (mv.shake > 0) {
-    cam.rotation.x += rnd(-0.02, 0.02) * mv.shake;
-    cam.rotation.z += rnd(-0.025, 0.025) * mv.shake;
-    cam.position.y += rnd(-0.03, 0.03) * mv.shake;
+    const by = mv.shake * cfg.shake;
+    cam.rotation.x += rnd(-0.02, 0.02) * by;
+    cam.rotation.z += rnd(-0.025, 0.025) * by;
+    cam.position.y += rnd(-0.03, 0.03) * by;
   }
   thrownTick(dt);
   wonderTick(dt);
