@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.48',
+    'Last one down',
+    'December 31, 2026',
+    [
+      'When the last zombie of a round falls you hear it: old strings and a ghostly choir swell up and sink away over a low piano',
+      'When the next round starts they climb out of the dark and break off on two blows. Then the zombies come',
+      'Fixed: players who picked another soldier than the first one were invisible, to others and to themselves in third person',
+      'A zombie with nobody within 150 meters gives up and comes back up near somebody',
+      'The front runs faster and looks the same',
+    ],
+  ],
+  [
     '0.47',
     'Heavy metal',
     'December 31, 2026',

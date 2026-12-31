@@ -123,7 +123,7 @@ In `src/core/state.js`:
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
-| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
+| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
 | `slowBurn` | `setSlowBurn` | `zombies/attack.js`, `zombies/host.js` |
@@ -309,6 +309,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `engine.js` The sound card, and the simple noises everything is made of
 - `gunfire.js` Turns a gun's numbers into its shot
 - `organ.js` The steam organ in Funland
+- `rounds.js` What you hear when a round ends and when the next one starts
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
 - `voices.js` Zombie throats

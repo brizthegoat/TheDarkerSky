@@ -62,7 +62,10 @@ export function bootSurface() {
         sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb * mix( 1., .72, smoothstep( .02, .35, trod_ ) ), mud_, worn_ );
       #endif
       diffuseColor *= sampledDiffuseColor;
-      #ifdef BANK
+      #ifdef FLAT
+        /* the level part of the same earth: comes out exactly like a bank does where it is level, for far less work */
+        diffuseColor.rgb *= mix( 1.42, .92, soilDamp ) * vec3( .8, .68, .55 );
+      #elif defined( BANK )
         diffuseColor.rgb *= mix( 1.42, .92, soilDamp );
       #else
         diffuseColor.rgb *= mix( 1.75, 1.2, soilDamp );
@@ -238,7 +241,7 @@ export function still(m) {
     c.defines.STILL = '';
     if (m.userData.wet) c.defines.WET = m.userData.wet.toFixed(2);
     if (m.userData.soil) c.defines.SOIL = m.userData.soil.toFixed(2);
-    for (const k of ['bank', 'fray', 'puddle', 'mire']) if (m.userData[k]) c.defines[k.toUpperCase()] = '';
+    for (const k of ['bank', 'fray', 'puddle', 'mire', 'flat']) if (m.userData[k]) c.defines[k.toUpperCase()] = '';
     const t = trails.get(m);
     if (t) {
       c.defines.TRAIL = '';

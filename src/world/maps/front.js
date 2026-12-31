@@ -186,6 +186,8 @@ export function buildFront() {
     sun: [0xc4dcf0, 1.15, -26, 24, -30],
     sky: warSky,
     ash: 'rain',
+    /* the ground is cut into squares of this many meters */
+    tiles: 36,
     /* where it rains: not in the bunkers, the houses and the tents, and never under the ground */
     rain: (x, z) =>
       z < 60 &&
@@ -260,9 +262,23 @@ export function buildFront() {
     }
     g.computeVertexNormals();
     /* soaked by the rain */
+    /* most of it is level, and that part gets by with a much cheaper surface */
+    const n = g.attributes.normal,
+      level = [],
+      banks = [];
+    for (let i = 0, q = g.index.array; i < q.length; i += 3) {
+      const t = [q[i], q[i + 1], q[i + 2]];
+      (t.every(k => n.getY(k) > 0.9 && p.getY(k) < 1.4) ? level : banks).push(...t);
+    }
+    const flat_ = g.clone();
+    flat_.setIndex(level);
+    g.setIndex(banks);
+    put(flat_, tint(M.level, 0x99948f), 0, 0, 0);
     put(g, tint(M.mud, 0x99948f), 0, 0, 0);
-    const b = put(new THREE.PlaneGeometry(760, 760), M.mud, 0, -0.5, 0);
+    /* and far out, under everything: nothing of it is seen from close by, so it comes last of all */
+    const b = put(new THREE.PlaneGeometry(760, 760), M.level, 0, -0.5, 0);
     b.rotation.x = -Math.PI / 2;
+    b.castShadow = false;
   })();
   /* earth colliders, one per run in each row */
   MAP.forEach((row, r) => {

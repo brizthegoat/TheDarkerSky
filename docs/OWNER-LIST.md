@@ -187,6 +187,12 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
+## T. Asked on December 31, 17:29 to 17:44 (0.48)
+- [x] T1 Make the front faster, only that map ("do it just for that area"). The look stays
+- [x] T2 A sound when the last zombie of a round dies and one when the next round starts, in the mood of Black Ops 2 but our own (`audio/rounds.js`)
+- [x] T3 A zombie more than 150 m from everybody comes back near a player, without extra cost
+- [ ] T4 He has ElevenLabs connected (free plan) and made 4 takes of each round sound there. The files cannot be downloaded from here: he sends the ones he likes, then they replace the ones in `audio/rounds.js`. Free plan: check its rules on credit and commercial use
+
 ## S. Next patch, 0.47: the guns (December 31, 16:40 to 16:42)
 - [x] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`
 - [x] S2 The ray gun: his picture is the one from Call of Duty. That design is not ours to copy: make our own pulp ray gun with the same quality (worn paint, glowing core, dials)

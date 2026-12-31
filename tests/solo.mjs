@@ -2199,6 +2199,81 @@ const armory = await R(() => {
 t.ok('camos go on and off every gun', !armory.bare.length && !armory.stuck.length && !armory.odd.length, armory);
 console.log('  biggest gun: ' + armory.most + ' triangles');
 
+/* whichever soldier you pick, the body stands where the player stands */
+const bodies_ = await R(async () => {
+  const o = {},
+    was = [P[0].look, third],
+    v = new THREE.Vector3();
+  third = true;
+  for (const k of [1, 2, 3, 0]) {
+    P[0].look = k;
+    await new Promise(r => setTimeout(r, 500));
+    const a = avatars[0];
+    v.setFromMatrixPosition(a.skin.matrixWorld);
+    o['soldier' + k] = a.seat === k && a.skin.visible && a.root.visible && Math.hypot(v.x - P[0].x, v.z - P[0].z) < 1.5;
+  }
+  [P[0].look, third] = was;
+  return o;
+});
+t.ok('every soldier is where the player is', Object.values(bodies_).every(Boolean), bodies_);
+
+/* the end of a round is heard once, and walking off to another map is not the end of one */
+const toll = await R(async () => {
+  const o = { n: 0 },
+    keep = S.roundEnd,
+    frames_ = () => new Promise(r => setTimeout(r, 700)),
+    kept = [toSpawn, between, round, area];
+  S.roundEnd = () => o.n++;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  round = Math.max(1, round);
+  between = 1e6;
+  toSpawn = 0;
+  await frames_();
+  o.n = 0;
+  addZombie(81001);
+  await frames_();
+  o.early = o.n;
+  dropZombie(81001);
+  await frames_();
+  o.once = o.n;
+  await frames_();
+  o.still = o.n;
+  S.roundEnd = keep;
+  [toSpawn, between, round] = kept;
+  return o;
+});
+t.ok('the end of a round is heard once', toll.early === 0 && toll.once === 1 && toll.still === 1, toll);
+
+/* 150 m from everybody: back in line to come up near somebody. 120 m, or with a second player close: it stays */
+const lostOne = await R(() => {
+  const o = {},
+    p = P[0],
+    kept = [area, p.x, p.y, p.z, toSpawn, spawnT, brutes, between];
+  setArea(1);
+  for (const k of [...Z.keys()]) dropZombie(k);
+  const go = (x, kind) => {
+    Object.assign(p, { x: -100, y: 0, z: -20 });
+    const z = addZombie(82000 + Math.random() * 999, kind);
+    z.x = z.tx = -100 + x;
+    z.z = z.tz = -20;
+    toSpawn = 3;
+    spawnT = 1e6;
+    hostStep(0.02);
+    const gone = !Z.has(z.id);
+    dropZombie(z.id);
+    return [gone, toSpawn];
+  };
+  o.far = go(170).join() === 'true,4';
+  o.near = go(120).join() === 'false,3';
+  brutes = 0;
+  go(170, BRUTE);
+  o.brute = brutes === 1;
+  setArea(kept[0]);
+  [, p.x, p.y, p.z, toSpawn, spawnT, brutes, between] = kept;
+  return o;
+});
+t.ok('a zombie 150 m from everybody starts over closer by', Object.values(lostOne).every(Boolean), lostOne);
+
 /* deep mud around the water costs you 15% of your speed, and the way beside it nothing */
 const bog = await R(() => {
   const o = {},
