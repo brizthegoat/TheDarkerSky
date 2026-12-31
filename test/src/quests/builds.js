@@ -4,7 +4,7 @@ import { jarDone } from './souls.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, builds, freeMonkey, me, setBuilds, slots } from '../core/state.js';
+import { AREAS, P, area, builds, deep, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
@@ -89,24 +89,23 @@ export const BUILDS = [
       {
         n: 'brass horn',
         s: [
-          [39.2, 7.9],
-          [-30.6, 14.1],
+          [43.6, 4.9, 0.95],
+          [-46.4, 15.1, 1.32],
         ],
       },
       {
         n: 'bellows',
         s: [
-          [92.1, -36.7],
-          [-94, -18],
+          [95.3, -28.1, 1.11],
+          [-15.2, -17.5, 0.85],
         ],
       },
       {
         n: 'pressure valve',
         soul: 1,
-        s: [
-          [2, -12],
-          [-5.2, -54.3],
-        ],
+        /* behind the vault door: Station Nine hands it out, see station9.js */
+        vault: true,
+        s: [[71.4, 122.55, 0.62]],
       },
     ],
   },
@@ -183,7 +182,7 @@ export const buildNear = p => {
       s = builds[i];
     if (b.area !== area) continue;
     for (let k = 0; k < 3; k++)
-      if (!s.g[k]) {
+      if (!s.g[k] && !b.parts[k].vault) {
         const q = b.parts[k].s[s.s[k]];
         if (Math.hypot(p.x - q[0], p.z - q[1]) < 1.7) return { i, k };
       }
@@ -213,34 +212,37 @@ export function buildPrompt(p) {
       : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
   return u + 'take three Nutcase bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
 }
+/* host */
+export function takePart(pi, i, k) {
+  const p = P[pi],
+    b = BUILDS[i],
+    s = builds[i];
+  const soul = b.parts[k].soul;
+  s.g[k] = soul === undefined || jarDone(soul) ? 1 : 2;
+  gain(p, 150);
+  both('scrap', p.x, p.z);
+  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
+  const l = missB(i).length;
+  tellAll(
+    'You found the ' +
+      b.parts[k].n +
+      '. ' +
+      (l
+        ? l + ' more for the ' + b.name.toLowerCase()
+        : b.where
+          ? 'Take it to ' + b.where
+          : i
+            ? 'Take it to the bench by the cabins'
+            : 'Take it to the bench in your living room'),
+  );
+}
 export function useBuild(pi) {
   const p = P[pi],
     n = buildNear(p);
   if (!n || p.down || p.dead) return;
   const b = BUILDS[n.i],
     s = builds[n.i];
-  if (n.k >= 0) {
-    const soul = b.parts[n.k].soul;
-    s.g[n.k] = soul === undefined || jarDone(soul) ? 1 : 2;
-    gain(p, 150);
-    both('scrap', p.x, p.z);
-    if (s.g[n.k] === 2)
-      return tellAll('You found the ' + b.parts[n.k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
-    const l = missB(n.i).length;
-    tellAll(
-      'You found the ' +
-        b.parts[n.k].n +
-        '. ' +
-        (l
-          ? l + ' more for the ' + b.name.toLowerCase()
-          : b.where
-            ? 'Take it to ' + b.where
-            : n.i
-              ? 'Take it to the bench by the cabins'
-              : 'Take it to the bench in your living room'),
-    );
-    return;
-  }
+  if (n.k >= 0) return takePart(pi, n.i, n.k);
   if (!s.d) {
     if (missB(n.i).length) return;
     s.d = 1;
@@ -281,9 +283,9 @@ export function buildDraw() {
     const s = builds[i];
     b.parts.forEach((q, k) => {
       const m = partB[i][k],
-        [x, z] = q.s[s.s[k]];
-      m.visible = !s.g[k];
-      m.position.set(x, 0.02, z);
+        [x, z, y] = q.s[s.s[k]];
+      m.visible = !s.g[k] && (!q.vault || !!deep.p);
+      m.position.set(x, y || 0.02, z);
       m.rotation.y = k * 1.9 + 0.6;
     });
     benchB[i].visible = !!s.d;

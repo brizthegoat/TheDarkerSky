@@ -3,6 +3,25 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.33',
+    'High ground',
+    'December 30, 2026',
+    [
+      'Upper floors: the five larger houses on your street have stairs again. The signal house, the lookout and the inn at the front have two floors, and you can climb the ranger lookout tower. The dead follow you up',
+      'Hills at home, in the woods, at the front and in Funland. They stop bullets',
+      'Five new houses at the front, each with a reason to be there: a signal house, the count, a lookout, a field kitchen and the inn in St. Alban',
+      'The radio upstairs in the signal house calls down a power up for 1500 points, once a round',
+      'Two new wall guns at the front: the Longfellow in the lookout and the Cattleman in the inn',
+      'Station Nine is part of the way now: the pressure valve for the Gale Horn lies in its vault. The fuses stand on desks, benches and crates, and the horn and the bellows have proper places too',
+      'The front has a new, drawn map and mini map. Station Nine has a sheet of its own',
+      'The first time you get to a place at the front, a line under the mini map tells you what it was for',
+      'The war woods are much thicker, and the forest has grown up to the houses on your street',
+      'Thicker fog, and trees as far as you can see outside every map',
+      'The other maps get ready while you are in the menu, so the first walk through a passage stutters less',
+      'You can slide on upper floors and on hills',
+    ],
+  ],
+  [
     '0.32',
     'Teeth',
     'December 30, 2026',

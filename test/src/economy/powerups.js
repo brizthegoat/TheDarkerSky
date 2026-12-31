@@ -16,6 +16,7 @@ import { M } from '../render/materials.js';
 import { skullGeo } from '../render/people/person.js';
 import { scene } from '../render/renderer.js';
 import { canvasTex, std } from '../render/textures.js';
+import { hillAt } from '../world/hills.js';
 import { box, cyl, orb, put, rod, soft } from '../world/kit.js';
 import { cellAt, dist } from '../world/pathfinding.js';
 import { haloMat } from '../world/props.js';
@@ -276,7 +277,8 @@ function powerModel(t) {
   g.add(h);
   return g;
 }
-export function addDrop(x, z, t) {
+/* y: the floor it lies on, when that is not the ground */
+export function addDrop(x, z, t, y) {
   if (dist[cellAt(x, z)] < 0) return false;
   setDropLeft(dropLeft - 1);
   if (!t) {
@@ -285,7 +287,7 @@ export function addDrop(x, z, t) {
     let r = Math.random() * k.reduce((n, q) => n + odd(q), 0);
     t = k.find(q => (r -= odd(q)) <= 0) || k[0];
   }
-  drops.push({ id: newId(), t, x, z, left: 26 });
+  drops.push({ id: newId(), t, x, z, y: y > 1.6 ? y : 0, left: 26 });
   return true;
 }
 export function dropsTick(dt) {
@@ -340,7 +342,7 @@ export function dropTick(dt) {
       dropM.set(d.id, m);
       S.drop(d.x, d.z);
     }
-    m.position.set(d.x, 1.05 + Math.sin(worldT * 2.4 + d.id) * 0.09, d.z);
+    m.position.set(d.x, Math.max(d.y || 0, hillAt(d.x, d.z)) + 1.05 + Math.sin(worldT * 2.4 + d.id) * 0.09, d.z);
     m.rotation.y = worldT * 1.7;
     m.visible = d.left > 7 || Math.sin(d.left * (d.left < 3 ? 16 : 9)) > -0.2;
   }

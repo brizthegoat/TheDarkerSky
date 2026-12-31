@@ -306,7 +306,8 @@ export function guestMessage(d) {
       const n = +d.b[i];
       if (n >= 0) e.boards = n;
     });
-  if (Array.isArray(d.dr)) setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4] })));
+  if (Array.isArray(d.dr))
+    setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4], y: q[5] || 0 })));
   if (Array.isArray(d.pw)) Object.keys(pw).forEach((k, i) => (pw[k] = +d.pw[i] || 0));
   const seen = new Set();
   for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {

@@ -51,7 +51,7 @@ import { deepTick } from '../quests/station9.js';
 import { STEP, collide, groundAt, topAt } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
-import { hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
+import { around, hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
 import { bossTick } from '../quests/keeper.js';
 import { scareTick } from '../quests/scares.js';
 import { arrive, passTick } from '../world/travel.js';
@@ -214,6 +214,11 @@ export function hostStep(dt) {
         best = Math.hypot(s.x - z.x, s.z - z.z);
       }
       level = !!storeyOf(z);
+      const w = !s && level && around(z, t);
+      if (w) {
+        t = w;
+        best = Math.hypot(w.x - z.x, w.z - z.z);
+      }
     }
     const dx = t.x - z.x,
       dz = t.z - z.z;
@@ -233,7 +238,7 @@ export function hostStep(dt) {
     }
     const gz = groundAt(z, 0.3);
     z.y = z.y > gz ? Math.max(gz, z.y - 8 * dt) : gz;
-    const stop = t.stairs ? 0.3 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
+    const stop = t.stairs ? 0.12 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
       sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),

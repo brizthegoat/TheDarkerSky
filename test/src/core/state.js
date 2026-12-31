@@ -97,7 +97,7 @@ export let builds = null;
 export const freeMonkey = new Set();
 /* ---------- under the front: lifts, the dead engine, the vault and the hall trap ---------- */
 /* f: fuses 0 lying around, 1 carried by the team. p: engine running. t: seconds left on the trap. c: seconds until it can fire again */
-export let deep = { s: [0, 0, 0], f: [0, 0, 0], p: 0, t: 0, c: 0 };
+export let deep = { s: [0, 0, 0], f: [0, 0, 0], p: 0, t: 0, c: 0, r: -1 };
 /* the running show: t pause before the next act, n still to come, m act size, d until the next one, b the ringmaster is on */
 export const showNow = {};
 /* ---------- the fairground: rides you can sit on, tickets, prizes ---------- */

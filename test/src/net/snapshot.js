@@ -115,7 +115,7 @@ export function snapshot() {
     ts: toSpawn,
     bx: roll.at,
     b: AREAS[area].entries.map(e => e.boards).join(''),
-    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left)]),
+    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left), r2(d.y || 0)]),
     pw: Object.values(pw).map(r2),
     doors: DOORS.map(d => (d.open ? 1 : 0)),
   };
