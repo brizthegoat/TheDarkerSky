@@ -17,7 +17,7 @@ const LANE = {
   guns: 'shot dry magOut magIn rack shell lid equip swing butt unsheathe stab flesh thunder',
   blasts: 'blast shatter pop roots freeze hollow guns',
   zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp gasp',
-  voices: 'giggle',
+  voices: 'giggle hum',
 };
 export function bootSounds() {
   S = {
@@ -324,6 +324,44 @@ export function bootSounds() {
       N(0.3, 0.35, 0.3, 'lowpass', 1500, 300, 0.8, to);
     }),
     /* old stone taking a blow, with something electric behind it */
+    dig: quiet((x, z) => {
+      const to = from(x, z, 9);
+      N(0, 0.1, 0.55, 'bandpass', 2600, 900, 1.2, to);
+      N(0.03, 0.24, 0.5, 'lowpass', 1100, 240, 0.8, to);
+      N(0.3, 0.2, 0.22, 'bandpass', 1800, 700, 0.8, to);
+    }),
+    /* somebody small, humming */
+    hum: quiet((x, z) => {
+      const to = from(x, z, 5),
+        t = ac.currentTime;
+      [0, 3, 7, 6].forEach((n, i) => {
+        const o = ac.createOscillator(),
+          v = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.value = 330 * Math.pow(2, n / 12) * jit(1, 0.01);
+        env(v, t + i * 0.3, 0.05, 0.06, 0.26);
+        o.connect(v);
+        v.connect(to);
+        o.start(t + i * 0.3);
+        o.stop(t + i * 0.3 + 0.4);
+      });
+    }),
+    steam: quiet((x, z) => {
+      const to = from(x, z, 14);
+      N(0, 1.5, 0.9, 'highpass', 5200, 2600, 0.7, to, 0.04);
+      N(0, 0.9, 0.5, 'bandpass', 1800, 900, 1, to, 0.03);
+    }),
+    valve: quiet((x, z) => {
+      const to = from(x, z, 9);
+      for (const a of [0, 0.16, 0.34]) N(a, 0.13, 0.5, 'bandpass', jit(900, 0.2), jit(1500, 0.2), 9, to);
+      clack(0.5, 0.7, 0.5, to);
+    }),
+    cannon: quiet((x, z) => {
+      const to = from(x, z, 60);
+      thump(0, 0.9, 2.2, 95, 26, to);
+      N(0, 0.5, 1.6, 'lowpass', 2600, 200, 0.7, to);
+      N(0.1, 2.2, 0.5, 'lowpass', 700, 90, 0.7, to, 0.05);
+    }),
     crack: quiet((x, z) => {
       const to = from(x, z, 16);
       thump(0, 0.16, 1, 150, 52, to);

@@ -31,6 +31,7 @@ import {
 import { buildFrontHalls } from './front-halls.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
 import { tank } from './front-war.js';
+import { buildPit } from './pit.js';
 import { frontPosts } from './front-posts.js';
 import { settle } from './land.js';
 import { outside } from './thicker.js';
@@ -1103,6 +1104,7 @@ export function buildFront() {
     });
   })();
   aside(3301, frontPosts);
+  aside(3303, buildPit);
   /* a dead forest on the banks and behind them */
   aside(3302, () =>
     outside(

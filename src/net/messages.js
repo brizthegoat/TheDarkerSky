@@ -5,6 +5,8 @@ import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
 import { showPing } from '../player/ping.js';
+import { digs } from '../quests/digging.js';
+import { useFind } from '../quests/finds.js';
 import { soulFly, useJar } from '../quests/souls.js';
 import { useSnare } from '../quests/traps.js';
 import { shotHit } from '../zombies/elements.js';
@@ -177,7 +179,8 @@ export function hostMessage(d, pi = 1) {
     if (roll.by !== pi) return;
     roll.gun = null;
     send({ t: 'took' }, pi);
-  } else if (d.t === 'bump') bump(pi, d.id, d.kind);
+  } else if (d.t === 'find') useFind(pi);
+  else if (d.t === 'bump') bump(pi, d.id, d.kind);
   else if (d.t === 'fall') {
     if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
@@ -191,6 +194,8 @@ export function guestMessage(d) {
   if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
   if (d.t === 'banked') return banked();
+  if (d.t === 'dig') return digs(+d.x || 0, +d.z || 0);
+  if (d.t === 'song') return emit('song', String(d.u || '').slice(0, 300));
   if (d.t === 'roll') return shown[d.gun] && startRoll(d.gun, d.by | 0);
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
@@ -226,6 +231,10 @@ export function guestMessage(d) {
         'wisp',
         'gasp',
         'crack',
+        'steam',
+        'valve',
+        'cannon',
+        'note',
       ].includes(d.k) &&
       /* no place given, or the middle of the map: it is for everybody, wherever they are */
       (d.x || d.z ? S[d.k](+d.x || 0, +d.z || 0) : S[d.k](my().x + 1, my().z + 1))

@@ -1,6 +1,7 @@
 /* The use key: works out what is in front of you */
 import { TRAPS } from '../data/extras.js';
 import { bankNear, useBank } from '../economy/bank.js';
+import { findNear, useFind } from '../quests/finds.js';
 import { jarNear, useJar } from '../quests/souls.js';
 import { snareNear, useSnare } from '../quests/traps.js';
 import { S } from '../audio/sounds.js';
@@ -65,6 +66,7 @@ export function useOnce() {
     return takeGun(stashGun(sg));
   }
   if (area === 3 && !ride && fairNear(p) && !funNear(p)) return playFair();
+  if (findNear(p)) return isHost ? useFind(me) : send({ t: 'find' });
   if (jarNear(p) >= 0) return isHost ? useJar(me) : send({ t: 'jar' });
   const sn = snareNear(p);
   if (sn >= 0) {

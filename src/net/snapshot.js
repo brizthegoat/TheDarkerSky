@@ -66,7 +66,7 @@ export function snapshot() {
     fn: fun,
     ch: [cheat.freeze, cheat.ghost, cheat.none].map(q => (q ? 1 : 0)),
     ru: rulesOut(),
-    ex: { mo: extra.mo, sp: extra.sp, m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
+    ex: { f: extra.f, mo: extra.mo, sp: extra.sp, m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
     dp: Object.assign({}, deep, { t: r2(deep.t), c: r2(deep.c) }),
     run: runId,
     p: P.map(p => ({
@@ -86,6 +86,7 @@ export function snapshot() {
       vote: p.vote | 0,
       god: !!p.god,
       free: !!p.free,
+      spade: p.spade | 0,
       hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),

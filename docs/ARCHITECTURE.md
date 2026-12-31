@@ -134,15 +134,15 @@ In `src/core/state.js`:
 | `tripVia` | `setTripVia` | `net/messages.js`, `world/arrive.js`, `world/trips.js` |
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
-| `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js` |
+| `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
 | `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js` |
 | `tunnelOpen` | `setTunnelOpen` | `net/messages.js`, `world/travel.js` |
 | `upT` | `setUpT` | `economy/workshop.js` |
 | `builds` | `setBuilds` | `net/messages.js`, `quests/builds.js` |
-| `shade` | `setShade` | `quests/station9.js`, `render/view.js` |
+| `shade` | `setShade` | `quests/station9.js`, `render/view.js`, `quests/pit.js` |
 | `ride` | `setRide` | `quests/funland.js`, `quests/rides.js` |
 | `rideOn` | `setRideOn` | `quests/funland.js`, `quests/rides.js` |
 | `mapOpen` | `setMapOpen` | `ui/map.js` |
@@ -247,10 +247,12 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 59 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 62 types and the snapshot:
 
 - **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Host to one guest:** `you` (which of the four you are) · `full`
+- **Host to one guest:** `you` (which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Host to all:** `song` (the link the bears play)
+- **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 

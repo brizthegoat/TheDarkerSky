@@ -3,6 +3,7 @@ import { mates } from './mates.js';
 import { share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
+import { findNear, findPrompt } from '../quests/finds.js';
 import { jarNear, jarPrompt } from '../quests/souls.js';
 import { snareNear, snarePrompt } from '../quests/traps.js';
 import { markers } from './markers.js';
@@ -329,6 +330,7 @@ export function hud() {
   else if (ride) t = '';
   else if (funNear(p)) t = funPrompt(p);
   else if (fairNear(p)) t = fairPrompt(p);
+  else if (findNear(p)) t = findPrompt(p);
   else if (deepNear(p)) t = deepPrompt(p);
   else if (oakNear(p)) t = oakPrompt();
   else if (buildNear(p)) t = buildPrompt(p);

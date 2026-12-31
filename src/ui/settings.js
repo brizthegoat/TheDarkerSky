@@ -5,6 +5,7 @@ import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBi
 import { KINDS } from '../audio/engine.js';
 import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
+import { songVolume } from './song.js';
 import { arrange } from './layout.js';
 import { diff, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
@@ -270,6 +271,7 @@ export function bootSettings() {
     live('vol-' + k, v => {
       cfg.vol[k] = v;
       mix();
+      songVolume();
     });
   $('hudmove').onclick = () => arrange(true);
   $('invert').onchange = e => {

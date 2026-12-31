@@ -117,7 +117,9 @@ export let fun = {
 };
 /* m: lobby modifiers. j: soul pedestals, p 0 empty 1 filling 2 full 3 emptied, n souls in it, m souls it needs.
    tr: map traps, t seconds left, c seconds until it works again */
+/* f: everything in quests/finds.js, filled in there */
 export const newExtra = () => ({
+  f: null,
   m: [],
   /* the friend may use the mod menu */
   mo: 0,

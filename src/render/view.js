@@ -3,6 +3,7 @@ import { share } from '../economy/rules.js';
 import { leanOf } from '../quests/seats.js';
 import { rideDraw, seatNow } from '../quests/funland.js';
 import { cfg } from '../core/config.js';
+import { findDraw } from '../quests/finds.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
@@ -223,7 +224,7 @@ export function render(dt) {
   gun.position.x += Math.sin(mv.bob + 0.4) * 0.035 * mv.run;
   gun.position.y += Math.sin(mv.bob * 2 + 0.9) * 0.016 * mv.run;
   gun.rotation.y += Math.sin(mv.bob + 0.2) * 0.07 * mv.run;
-  gun.visible = gun.visible && !use_ && !(upT > 0) && !p.sh;
+  gun.visible = gun.visible && !use_ && !(upT > 0) && !p.sh && !(mv.digT > 0);
   shieldView(dt);
   {
     const sc = W().scope && mv.ads > 0.86 && !third;
@@ -264,6 +265,7 @@ export function render(dt) {
   boardWatch();
   deepDraw(dt);
   soulDraw(dt);
+  findDraw(dt);
   snareDraw(dt);
   funDraw(dt);
   useTick(dt);

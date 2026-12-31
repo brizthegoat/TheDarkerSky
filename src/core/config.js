@@ -36,7 +36,9 @@ export const defaults = () => ({
   mouse: 1,
   /* how loud: everything, then each kind */
   loud: 1,
-  vol: { steps: 1, guns: 1, blasts: 1, zombies: 1, world: 1, voices: 1 },
+  vol: { steps: 1, guns: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
+  /* the link the three bears play */
+  song: '',
   /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
   hud: {},
   stick: 1,

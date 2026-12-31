@@ -587,3 +587,34 @@ input[type='color'] {
   padding: 5px 12px;
 }
 
+
+.linkrow {
+  display: flex;
+  gap: 8px;
+}
+#songbox {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  z-index: 40;
+  width: 220px;
+  background: rgba(11, 16, 19, 0.86);
+  border-left: 3px solid var(--ember);
+}
+#songframe iframe {
+  display: block;
+  border: 0;
+  pointer-events: none;
+}
+.songline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 15px;
+}
+.songline button {
+  padding: 2px 10px;
+  font-size: 15px;
+}
