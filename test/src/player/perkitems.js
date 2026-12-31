@@ -123,7 +123,7 @@ export function bootPerkitems() {
   ITEMS = PERKS.map((q, i) => {
     const g = new THREE.Group(),
       h = new THREE.Group();
-    perkItem(i, h);
+    perkItem(i, h, 3);
     if (i === 1 || i === 5) {
       h.clear();
       cyl(0.0045, 0.0045, 0.075, M.white2, 0, 0, 0, h, 10);

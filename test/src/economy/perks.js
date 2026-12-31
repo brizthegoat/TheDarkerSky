@@ -8,8 +8,8 @@ import { TALL, box, building, collider, cyl, glowAt, group, orb, put, soft } fro
 import { halo, sign, std0 } from '../world/props.js';
 
 export const css = c => '#' + c.toString(16).padStart(6, '0');
-/* the thing itself, used on the shelf of the machine and in your hand */
-export function perkItem(i, p) {
+/* the thing itself, used on the shelf of the machine and in your hand. fine: how much rounder, for looking at it up close */
+export function perkItem(i, p, fine = 1) {
   const q = PERKS[i],
     cl = q.color,
     it = q.item;
@@ -17,16 +17,16 @@ export function perkItem(i, p) {
     if (it === 'cigar') {
       soft(0.08, 0.05, 0.05, M.wood, 0, -0.03, 0, p, 0.006);
       for (let k = 0; k < 3; k++) {
-        const c = cyl(0.008, 0.008, 0.08, M.dark, -0.02 + k * 0.02, 0.02, 0, p, 8);
-        cyl(0.0085, 0.0085, 0.01, M.yellow, -0.02 + k * 0.02, 0.035, 0, p, 8);
+        const c = cyl(0.008, 0.008, 0.08, M.dark, -0.02 + k * 0.02, 0.02, 0, p, 8 * fine);
+        cyl(0.0085, 0.0085, 0.01, M.yellow, -0.02 + k * 0.02, 0.035, 0, p, 8 * fine);
       }
     } else if (it === 'tin') {
-      cyl(0.045, 0.045, 0.028, tint(M.metal, cl), 0, -0.02, 0, p, 20);
-      cyl(0.046, 0.046, 0.01, M.paper, 0, 0, 0, p, 20);
+      cyl(0.045, 0.045, 0.028, tint(M.metal, cl), 0, -0.02, 0, p, 20 * fine);
+      cyl(0.046, 0.046, 0.01, M.paper, 0, 0, 0, p, 20 * fine);
     } else if (it === 'hookah') {
       orb(0.045, tint(M.glass, cl), 0, -0.03, 0, p, 1.1);
-      cyl(0.01, 0.012, 0.1, M.yellow, 0, 0.05, 0, p, 10);
-      cyl(0.024, 0.014, 0.02, M.metal, 0, 0.1, 0, p, 12);
+      cyl(0.01, 0.012, 0.1, M.yellow, 0, 0.05, 0, p, 10 * fine);
+      cyl(0.024, 0.014, 0.02, M.metal, 0, 0.1, 0, p, 12 * fine);
       orb(0.012, M.ember, 0, 0.115, 0, p);
       const t = put(new THREE.TorusGeometry(0.045, 0.005, 6, 18, 4), M.red, 0.035, 0.02, 0, p);
     } else {
@@ -34,43 +34,43 @@ export function perkItem(i, p) {
         sq = it === 'square',
         g_ = tint(M.glass, cl);
       if (sq) soft(0.06, 0.11, 0.045, g_, 0, -0.01, 0, p, 0.008);
-      else cyl(tall ? 0.026 : 0.036, tall ? 0.028 : 0.04, tall ? 0.16 : 0.1, g_, 0, 0, 0, p, 14);
+      else cyl(tall ? 0.026 : 0.036, tall ? 0.028 : 0.04, tall ? 0.16 : 0.1, g_, 0, 0, 0, p, 14 * fine);
       sq
         ? soft(0.05, 0.075, 0.036, M.meat, 0, -0.02, 0, p, 0.006)
-        : cyl(tall ? 0.022 : 0.032, tall ? 0.022 : 0.034, tall ? 0.1 : 0.06, tint(M.meat, cl), 0, -0.02, 0, p, 12);
+        : cyl(tall ? 0.022 : 0.032, tall ? 0.022 : 0.034, tall ? 0.1 : 0.06, tint(M.meat, cl), 0, -0.02, 0, p, 12 * fine);
       const y = sq ? 0.065 : tall ? 0.1 : 0.07;
-      cyl(0.011, 0.018, 0.04, g_, 0, y, 0, p, 12);
-      cyl(0.013, 0.013, 0.022, sq ? M.wood : M.black, 0, y + 0.028, 0, p, 10);
+      cyl(0.011, 0.018, 0.04, g_, 0, y, 0, p, 12 * fine);
+      cyl(0.013, 0.013, 0.022, sq ? M.wood : M.black, 0, y + 0.028, 0, p, 10 * fine);
       sq
         ? box(0.062, 0.05, 0.047, M.paper, 0, -0.01, 0, p)
-        : cyl(tall ? 0.0285 : 0.0405, tall ? 0.0285 : 0.0405, 0.05, M.paper, 0, -0.005, 0, p, 14);
+        : cyl(tall ? 0.0285 : 0.0405, tall ? 0.0285 : 0.0405, 0.05, M.paper, 0, -0.005, 0, p, 14 * fine);
     }
     return;
   }
   if (i === 0) {
-    cyl(0.035, 0.037, 0.15, tint(M.glass, 0x8a4a14), 0, 0, 0, p, 14);
-    cyl(0.033, 0.033, 0.1, M.meat, 0, -0.02, 0, p, 12);
-    cyl(0.012, 0.03, 0.05, tint(M.glass, 0x8a4a14), 0, 0.1, 0, p, 12);
-    cyl(0.014, 0.014, 0.03, M.black, 0, 0.135, 0, p, 10);
-    cyl(0.0375, 0.0375, 0.06, M.paper, 0, -0.005, 0, p, 14);
+    cyl(0.035, 0.037, 0.15, tint(M.glass, 0x8a4a14), 0, 0, 0, p, 14 * fine);
+    cyl(0.033, 0.033, 0.1, M.meat, 0, -0.02, 0, p, 12 * fine);
+    cyl(0.012, 0.03, 0.05, tint(M.glass, 0x8a4a14), 0, 0.1, 0, p, 12 * fine);
+    cyl(0.014, 0.014, 0.03, M.black, 0, 0.135, 0, p, 10 * fine);
+    cyl(0.0375, 0.0375, 0.06, M.paper, 0, -0.005, 0, p, 14 * fine);
   } else if (i === 1) {
     box(0.056, 0.088, 0.022, M.red, 0, -0.01, 0, p);
     box(0.057, 0.02, 0.023, M.white2, 0, 0.024, 0, p);
-    for (let k = 0; k < 3; k++) cyl(0.004, 0.004, 0.03, M.white2, -0.015 + k * 0.012, 0.045, 0, p, 8);
+    for (let k = 0; k < 3; k++) cyl(0.004, 0.004, 0.03, M.white2, -0.015 + k * 0.012, 0.045, 0, p, 8 * fine);
   } else if (i === 2) {
     soft(0.026, 0.1, 0.018, M.teal, 0, -0.01, 0, p, 0.006);
-    cyl(0.006, 0.009, 0.03, M.black, 0, 0.052, 0, p, 10);
+    cyl(0.006, 0.009, 0.03, M.black, 0, 0.052, 0, p, 10 * fine);
     box(0.008, 0.012, 0.019, M.rune, 0, 0.01, 0, p);
   } else if (i === 3) {
-    cyl(0.033, 0.035, 0.12, M.green, 0, -0.02, 0, p, 14);
-    cyl(0.013, 0.03, 0.05, M.green, 0, 0.065, 0, p, 12);
-    cyl(0.014, 0.014, 0.012, M.yellow, 0, 0.095, 0, p, 10);
-    cyl(0.0355, 0.0355, 0.045, M.paper, 0, -0.02, 0, p, 14);
+    cyl(0.033, 0.035, 0.12, M.green, 0, -0.02, 0, p, 14 * fine);
+    cyl(0.013, 0.03, 0.05, M.green, 0, 0.065, 0, p, 12 * fine);
+    cyl(0.014, 0.014, 0.012, M.yellow, 0, 0.095, 0, p, 10 * fine);
+    cyl(0.0355, 0.0355, 0.045, M.paper, 0, -0.02, 0, p, 14 * fine);
   } else {
-    cyl(0.042, 0.042, 0.11, M.glass, 0, 0, 0, p, 16);
-    cyl(0.039, 0.039, 0.08, tint(M.glass, 0xd8e0f0), 0, -0.01, 0, p, 14);
-    cyl(0.034, 0.04, 0.018, M.glass, 0, 0.062, 0, p, 14);
-    cyl(0.037, 0.037, 0.02, M.metal, 0, 0.08, 0, p, 14);
+    cyl(0.042, 0.042, 0.11, M.glass, 0, 0, 0, p, 16 * fine);
+    cyl(0.039, 0.039, 0.08, tint(M.glass, 0xd8e0f0), 0, -0.01, 0, p, 14 * fine);
+    cyl(0.034, 0.04, 0.018, M.glass, 0, 0.062, 0, p, 14 * fine);
+    cyl(0.037, 0.037, 0.02, M.metal, 0, 0.08, 0, p, 14 * fine);
   }
 }
 /* the open bar modifier: everything is half price */
