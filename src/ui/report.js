@@ -171,7 +171,11 @@ export function bootReport() {
       body += '\n\n(cut here: paste the rest from the clipboard)';
       navigator.clipboard && navigator.clipboard.writeText(full).catch(() => {});
     }
-    window.open(PAGE + '?title=' + encodeURIComponent('[in game] ' + clean(title)) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+    window.open(
+      PAGE + '?title=' + encodeURIComponent('[in game] ' + clean(title)) + '&body=' + encodeURIComponent(body),
+      '_blank',
+      'noopener',
+    );
     l.forEach(q => (q.sent = true));
     keep();
     show();
