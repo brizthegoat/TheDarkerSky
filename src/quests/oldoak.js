@@ -2,7 +2,7 @@
    and the ash in the gate at the dig that only a gale blows out */
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
-import { AREAS, P, area, isHost, me, quest, slots, worldT } from '../core/state.js';
+import { AREAS, P, area, builds, isHost, me, quest, slots, worldT } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
 import { send } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
@@ -13,10 +13,22 @@ import { haloMat } from '../world/props.js';
 
 export const OAK = [-1.9, 41.3];
 const DIG = [0, -49];
-const near = p => area === 2 && Math.hypot(p.x - OAK[0], p.z - OAK[1]) < 2.1;
+const near = p => area === 2 && Math.hypot(p.x - OAK[0], p.z - OAK[1]) < 3.4;
 export const oakNear = near;
 export function oakPrompt() {
-  if (!quest.oak) return 'A dead oak, grown shut around something that hums. Wood like this only listens to its own thorns';
+  if (!quest.oak) {
+    if (slots.some(s => s.id === 'thorn')) return 'Something hums inside this oak. Step back and shoot it with the Thornwood Bow';
+    const b = builds && builds[3],
+      miss = b ? ['yew limb', 'steel cable', 'jar of sap'].filter((_, i) => b.g[i] !== 1) : [];
+    return (
+      'Something hums inside this dead oak. Only an arrow from the Thornwood Bow opens it. ' +
+      (b && b.d
+        ? 'The bow is ready on the bench by the ranger station'
+        : miss.length
+          ? 'Still missing for the bow: ' + miss.join(', ')
+          : 'You have every part. Build the bow on the bench by the ranger station')
+    );
+  }
   if (slots.some(s => s.id === 'hollow')) return 'You already carry the Hollow Eye';
   return 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to take the Hollow Eye';
 }
@@ -28,7 +40,7 @@ export function useOak(pi) {
 }
 /* host: an arrow has taken root here */
 export function questThorn(at) {
-  if (!isHost || area !== 2 || quest.oak || Math.hypot(at.x - OAK[0], at.z - OAK[1]) > 2.6) return;
+  if (!isHost || area !== 2 || quest.oak || Math.hypot(at.x - OAK[0], at.z - OAK[1]) > 3.2) return;
   quest.oak = 1;
   both('stone', OAK[0], OAK[1]);
   tellAll('The oak splits down the middle. An eye opens inside it. Everyone can take it');
@@ -42,7 +54,8 @@ export function questWind(at) {
 }
 export function oakDraw() {
   plug.visible = !quest.clear;
-  shut.visible = !quest.oak;
+  shut.visible = hum.visible = !quest.oak;
+  hum.material.opacity = 0.35 + Math.sin(worldT * 2.4) * 0.2;
   prize.visible = !!quest.oak;
   prize.position.y = 1.15 + Math.sin(worldT * 1.6) * 0.05;
   prize.rotation.y = worldT * 0.6;
@@ -52,6 +65,7 @@ export function oakDraw() {
 let plug;
 let shut;
 let prize;
+let hum;
 
 export function bootOak() {
   const oak = new THREE.Group(),
@@ -77,6 +91,11 @@ export function bootOak() {
   for (const s of [-1, 1])
     for (let i = 0; i < 7; i++) rod(-0.35, 0.6 + i * 0.36, s * 0.62, 0.35, 0.85 + i * 0.36 - (i % 2) * 0.45, s * 0.62, 0.12, M.bark, shut);
   AREAS[2].group.add(shut);
+  /* light in the cracks, so nobody takes it for any other dead tree */
+  hum = new THREE.Sprite(haloMat(0x7a5cff));
+  hum.position.set(x, 1.7, z);
+  hum.scale.set(2.6, 3.6, 1);
+  AREAS[2].group.add(hum);
   prize = cloneGun(MODELS.hollow);
   for (let i = prize.children.length; i--;)
     if (prize.children[i].name === 'arm' || prize.children[i].isSprite) prize.remove(prize.children[i]);

@@ -4,10 +4,29 @@ import { S } from '../audio/sounds.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
-import { AREAS, P, Z, area, deep, me, mv, my, setBaseFog, setShade, setShadeT, setToSpawn, slots, toSpawn, worldT } from '../core/state.js';
+import {
+  AREAS,
+  P,
+  Z,
+  area,
+  builds,
+  deep,
+  round,
+  me,
+  mv,
+  my,
+  setBaseFog,
+  setShade,
+  setShadeT,
+  setToSpawn,
+  slots,
+  toSpawn,
+  worldT,
+} from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { BRUTE, KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
+import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, arcM, cloneGun } from '../player/gunmodels.js';
@@ -18,22 +37,25 @@ import { M } from '../render/materials.js';
 import { hemi, moon, scene } from '../render/renderer.js';
 import { box, cyl, orb, put, rod } from '../world/kit.js';
 import { FUSEBOX, LIFTS, VAULT, brass_ } from '../world/maps/front-outer.js';
+import { RADIO } from '../world/maps/front-posts.js';
 import { DEEP } from '../world/maps/front.js';
 import { haloMat } from '../world/props.js';
+import { takePart } from './builds.js';
 import { hitZ } from '../zombies/damage.js';
 
+/* spares, kept where spares are kept: on desks, benches and crates. The third number is how high */
 export const FUSES = [
   [
-    [-66, 111.4],
-    [-53, 120.6],
+    [-60.8, 115.6, 0.82],
+    [-14.4, 106.4, 0.82],
   ],
   [
-    [14, 105.2 + 2],
-    [62, 117],
+    [14.3, 106.4, 0.82],
+    [60, 121.6, 1],
   ],
   [
-    [52, 139.6],
-    [20, 143.4],
+    [58.4, 146, 0.82],
+    [18.6, 146, 0.92],
   ],
 ];
 export const TRAP = [0, 107.2];
@@ -47,14 +69,22 @@ const fuseNear = p =>
   area === 1 ? FUSES.findIndex((q, i) => !deep.f[i] && Math.hypot(p.x - q[deep.s[i]][0], p.z - q[deep.s[i]][1]) < 1.6) : -1;
 const boxNear2 = p => area === 1 && Math.hypot(p.x - FUSEBOX[0], p.z - FUSEBOX[1]) < 1.8;
 const vaultNear = p => area === 1 && Math.hypot(p.x - VAULT[0], p.z - VAULT[1]) < 1.9;
+/* upstairs in the signal house */
+const radioNear = p => area === 1 && p.y > 2 && Math.hypot(p.x - RADIO[0], p.z - RADIO[1]) < 1.7;
+const RADIOCOST = 1500;
 const trapNear = p => area === 1 && Math.hypot(p.x - TRAP[0], p.z - TRAP[1]) < 1.6;
-export const deepNear = p => !!liftAt(p) || fuseNear(p) >= 0 || boxNear2(p) || vaultNear(p) || trapNear(p);
+export const deepNear = p => !!liftAt(p) || fuseNear(p) >= 0 || boxNear2(p) || vaultNear(p) || trapNear(p) || radioNear(p);
+/* the Gale Horn's valve waits behind the vault door, with the gun */
+const vaultPart = () => !!builds && !builds[2].g[2];
+const SUPPLIES = [-71.2, -16.2];
 export const fusesGot = () => deep.f.filter(Boolean).length;
 export function deepPrompt(p) {
   const u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ',
     l = liftAt(p);
   if (l) return u + (l.down ? 'ride the lift down' : 'ride the lift up');
   if (fuseNear(p) >= 0) return u + 'take the fuse';
+  if (radioNear(p))
+    return deep.r === round ? 'Only static. Try again next round' : u + 'call for supplies: ' + RADIOCOST + ' points, once a round';
   if (boxNear2(p))
     return deep.p
       ? 'The engine is running'
@@ -63,9 +93,11 @@ export function deepPrompt(p) {
         : u + 'put the fuses in and start the engine';
   if (vaultNear(p))
     return deep.p
-      ? slots.some(s => s.id === 'coil')
-        ? 'You already carry a Storm coil'
-        : u + 'take a Storm coil'
+      ? vaultPart()
+        ? u + 'take the pressure valve'
+        : slots.some(s => s.id === 'coil')
+          ? 'You already carry a Storm coil'
+          : u + 'take a Storm coil'
       : 'A sealed vault. It wants power from the engine room';
   return deep.p
     ? deep.t > 0
@@ -99,9 +131,19 @@ export function useDeep(pi) {
     both('zap');
     setToSpawn(toSpawn + 10);
     for (const q of P) if (q.on) gain(q, 2000);
-    tellAll('The engine turns over. Light runs through the halls, and the vault in the armory unlocks');
+    tellAll('The engine turns over. Light runs through the halls, and the vault in the armory unlocks. There is a pressure valve in it');
     return;
   }
+  if (radioNear(p)) {
+    if (deep.r === round) return;
+    if (p.points < RADIOCOST) return say(pi, 'You need ' + RADIOCOST + ' points');
+    if (!addDrop(...SUPPLIES)) return;
+    p.points -= RADIOCOST;
+    deep.r = round;
+    both('zap');
+    return tellAll('Somebody still answers. Supplies are down outside the signal house');
+  }
+  if (vaultNear(p) && deep.p && vaultPart()) return takePart(pi, 2, 2);
   if (vaultNear(p)) {
     if (deep.p) pi === me ? takeGun('coil') : send({ t: 'gift', gun: 'coil' });
     return;
@@ -154,7 +196,7 @@ export function deepDraw(dt) {
   fuseM.forEach((m, i) => {
     const q = FUSES[i][deep.s[i]];
     m.visible = !deep.f[i];
-    m.position.set(q[0], 0.05 + Math.sin(worldT * 2 + i) * 0.03, q[1]);
+    m.position.set(q[0], q[2], q[1]);
   });
   fuseIn.forEach(m => (m.visible = !!deep.p));
   vaultGun.visible = !!deep.p;
@@ -206,7 +248,7 @@ export function bootStation9() {
   });
   fuseIn = FUSES.map((_, i) => {
     const g = new THREE.Group();
-    g.position.set(FUSEBOX[0] - 0.55 + i * 0.55, 1.2, 130.78);
+    g.position.set(FUSEBOX[0] - 0.55 + i * 0.55, 1.2, FUSEBOX[2] + 0.1);
     cyl(0.07, 0.07, 0.36, M.lamp, 0, 0.2, 0, g, 14);
     for (const y of [0.02, 0.38]) cyl(0.085, 0.085, 0.08, brass_, 0, y, 0, g, 14);
     g.visible = false;

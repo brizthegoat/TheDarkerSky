@@ -19,6 +19,7 @@ export function carveOut(X0, X1, Z0, Z1) {
     w.splice(i, 1, ...left);
   }
 }
+export const hillish = o => isTree(o) || o.material === M.bark;
 const isTree = o => o.material === M.needles || (o.isGroup && o.children.some(c => c.material === M.needles));
 /* take away what stands in a place. inside(x, z, margin) says where that is. onlyTrees: leave the rest standing */
 export function clearOut(inside, onlyTrees) {
@@ -71,5 +72,17 @@ export function gapInFence(x0, x1, z) {
     const k = Math.max(l, r);
     o.scale.x = k / q.width;
     o.position.x = l > r ? a + k / 2 : b - k / 2;
+  }
+}
+/* no grass through the floorboards. rects: [x0, x1, z0, z1]. Clumps are sheets of four corners in one big piece */
+export function mow(rects) {
+  for (const o of building.group.children) {
+    if (!o.isMesh || !o.material.map || o.material.map !== M.tuft.map || o.position.x || o.position.z) continue;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i + 3 < p.count; i += 4) {
+      const x = (p.getX(i) + p.getX(i + 1)) / 2,
+        z = (p.getZ(i) + p.getZ(i + 1)) / 2;
+      if (rects.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])) for (let k = 0; k < 4; k++) p.setXYZ(i + k, x, -3, z);
+    }
   }
 }

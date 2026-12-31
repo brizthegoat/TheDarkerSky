@@ -880,6 +880,14 @@ body::after {
   font-size: 17px;
   font-weight: 600;
 }
+#why {
+  width: 190px;
+  margin-top: 3px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #cfc4a6;
+}
 #leftover {
   width: 190px;
   text-align: center;
@@ -894,4 +902,11 @@ body::after {
 }
 .boardfoot h3 {
   display: none;
+}
+#hpnum {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #cfd3c8;
+  font-variant-numeric: tabular-nums;
 }

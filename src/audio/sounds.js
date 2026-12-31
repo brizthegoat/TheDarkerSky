@@ -15,8 +15,8 @@ export let S;
 const LANE = {
   steps: 'step jump land slam slide',
   guns: 'shot dry magOut magIn rack shell lid equip swing butt unsheathe stab flesh thunder',
-  blasts: 'blast pop roots freeze hollow guns',
-  zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp',
+  blasts: 'blast shatter pop roots freeze hollow guns',
+  zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp gasp',
   voices: 'giggle',
 };
 export function bootSounds() {
@@ -54,10 +54,9 @@ export function bootSounds() {
         return;
       }
       if (id === 'lamp') {
-        N(0, 0.5, 0.7, 'bandpass', 500, 2400, 1.4, to, 0.04);
-        thump(0, 0.45, 0.9, 95, 42, to);
-        for (let i = 0; i < 6; i++) N(0.05 + i * 0.05, 0.09, 0.25, 'bandpass', jit(900, 0.4), 500, 7, to);
-        N(0.05, 1.1, 0.45, 'lowpass', 1500, 200, 1, wet);
+        N(0, 0.2, 0.42, 'bandpass', 500, 1700, 1.4, to, 0.03);
+        thump(0, 0.14, 0.45, 120, 60, to);
+        clack(0.02, 0.12, 0.8, to);
         return;
       }
       const q = GUNFIRE[id] ? [id, 1] : ['pistol', 1],
@@ -232,6 +231,12 @@ export function bootSounds() {
       for (let i = 0; i < 5; i++) N(0.03 + Math.random() * 0.2, 0.018, 0.3, 'bandpass', 900 + Math.random() * 2200, 900, 5, to);
       thump(0, 0.1, 0.6, 170, 70, to);
     }),
+    /* springs under a mat: v is how fast it throws you */
+    boing: quiet((x, z, v = 5) => {
+      const to = from(x, z, 10);
+      thump(0, 0.24, 0.5, 60 + v * 4, 130 + v * 12, to);
+      N(0.02, 0.2, 0.25, 'bandpass', jit(900, 0.15), 1900, 9, to);
+    }),
     clang: quiet((x, z) => {
       const to = x === undefined ? null : from(x, z, 10);
       clack(0, 0.4, 0.42, to);
@@ -299,6 +304,32 @@ export function bootSounds() {
       thump(0, 0.5, 0.8, 120, 34, to);
       N(0, 0.6, 0.7, 'bandpass', 1400, 260, 1, to);
       for (let i = 0; i < 7; i++) N(0.05 + Math.random() * 0.5, 0.12, 0.3, 'bandpass', jit(1100, 0.5), 600, 8, to);
+    }),
+    /* one breath through a rubber mask, right at your ear, and a low note under it */
+    gasp: quiet((x, z) => {
+      const to = from(x, z, 9);
+      N(0, 0.42, 1.5, 'bandpass', 900, 2300, 3, to, 0.12);
+      N(0.5, 0.75, 1.2, 'bandpass', 1300, 380, 3.5, to, 0.05);
+      for (let i = 0; i < 5; i++) thump(0.5 + i * 0.05, 0.03, 0.25, 190, 120, to);
+      thump(0, 1.3, 0.9, 58, 41, to);
+      throat({ dur: 0.6, f: [310, 270, 160], vol: 0.5, breath: 1.2, rough: 22, growl: 0.4, size: 0.9, att: 0.05 }, to);
+    }),
+    /* a lantern breaking: glass, then fire catching */
+    shatter: quiet((x, z) => {
+      const to = from(x, z, 10);
+      for (let i = 0; i < 11; i++)
+        N(Math.random() * 0.13, 0.05 + Math.random() * 0.09, 0.32, 'bandpass', jit(5200, 0.45), jit(3800, 0.4), 11, to);
+      N(0, 0.05, 0.6, 'highpass', 4200, 3000, 0.8, to);
+      N(0.03, 0.42, 0.55, 'lowpass', 700, 1700, 0.8, to, 0.08);
+      N(0.3, 0.35, 0.3, 'lowpass', 1500, 300, 0.8, to);
+    }),
+    /* old stone taking a blow, with something electric behind it */
+    crack: quiet((x, z) => {
+      const to = from(x, z, 16);
+      thump(0, 0.16, 1, 150, 52, to);
+      N(0, 0.06, 1, 'bandpass', 1700, 700, 1, to);
+      for (let i = 0; i < 6; i++) N(0.03 + Math.random() * 0.2, 0.03, 0.4, 'bandpass', jit(2100, 0.5), 900, 5, to);
+      N(0.02, 0.25, 0.3, 'highpass', 4200, 2600, 2, to);
     }),
     ping: quiet(() => {
       for (const [t, f] of [

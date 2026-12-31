@@ -1,4 +1,5 @@
 /* Floors, walls and what you can stand on */
+import { hillAt } from './hills.js';
 import { storeyOf } from './storeys.js';
 import { clamp } from '../core/math.js';
 import { AREAS, area, walls } from '../core/state.js';
@@ -30,7 +31,7 @@ export function wallsNear(x, z) {
 
 export const STEP = 0.45;
 export function groundAt(p, r) {
-  let g = 0;
+  let g = hillAt(p.x, p.z);
   for (const w of wallsNear(p.x, p.z)) {
     if (w.h <= g || w.h > p.y + STEP) continue;
     const dx = p.x - clamp(p.x, w.x0, w.x1),

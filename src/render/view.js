@@ -1,4 +1,7 @@
 /* Draws one frame: camera, gun in hand, players, zombies */
+import { share } from '../economy/rules.js';
+import { leanOf } from '../quests/seats.js';
+import { rideDraw, seatNow } from '../quests/funland.js';
 import { cfg } from '../core/config.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
@@ -79,6 +82,8 @@ function effects(dt) {
   tracerTick(dt);
   bladeTick(dt);
 }
+/* how high the hips are on somebody who stands, less what is under them when they sit */
+const HIPS = 0.86;
 const prevPos = [
   { x: 0, z: 0 },
   { x: 0, z: 0 },
@@ -91,6 +96,7 @@ export function render(dt) {
   setShadeT(shadeT - dt);
   setShade(clamp(shade + (trip > 0 || shadeT > 1.2 ? dt * 1.1 : -dt * 0.9), 0, 1));
   drawShade();
+  rideDraw(dt);
   const p = my(),
     speed = Math.hypot(mv.vx, mv.vz),
     walking = !mv.air && p.pose !== 1 && p.pose !== 2 && !p.down && !p.dead ? Math.min(speed / 7, 1) : 0;
@@ -107,7 +113,21 @@ export function render(dt) {
     mv.leanX = (mv.leanX || 0) + (side - (mv.leanX || 0)) * Math.min(1, dt * 7);
     mv.leanZ = (mv.leanZ || 0) + (ahead - (mv.leanZ || 0)) * Math.min(1, dt * 7);
   }
-  const height = p.dead ? 6 : p.down ? 0.6 : p.pose === 2 ? 0.6 : p.pose === 4 ? 0.45 : p.pose === 1 ? 0.95 : p.pose === 3 ? 1.15 : 1.65;
+  const height = p.dead
+    ? 6
+    : p.down
+      ? 0.6
+      : p.pose === 2
+        ? 0.6
+        : p.pose === 4
+          ? 0.45
+          : p.pose === 1
+            ? 0.95
+            : p.pose === 3
+              ? 1.15
+              : p.pose === 5
+                ? 0.78
+                : 1.65;
   mv.eye += (height - mv.eye) * Math.min(1, dt * 12);
   const calm = 1 - mv.ads * 0.85,
     bobY = (0.5 - 0.5 * Math.cos(mv.bob * 2)) * (0.045 + 0.03 * (mv.run || 0)) * walking * calm,
@@ -262,7 +282,7 @@ export function render(dt) {
     mv.foot = 0;
     if (p.pose !== 4) S.step(mv.sprint);
   }
-  if (p.hp < (hud.hp || 0) - 8) {
+  if (p.hp < (hud.hp || 0) - share(8)) {
     S.ouch();
     /* a hit knocks you away from whoever landed it */ let n = null,
       b = 2.4;
@@ -284,7 +304,7 @@ export function render(dt) {
   }
   hud.hp = p.hp;
   mv.beat = (mv.beat || 0) - dt;
-  if (p.hp < 45 && !p.dead && mv.beat <= 0) {
+  if (p.hp < share(45) && !p.dead && mv.beat <= 0) {
     mv.beat = 0.85;
     S.heart();
   }
@@ -304,7 +324,8 @@ export function render(dt) {
   avatars.forEach((a, i) => {
     const q = P[i];
     a.root.visible = q.on && !q.dead && (i !== me || third);
-    let s = i === me ? q : glide(track[i]) || q,
+    const seat = q.down || q.dead ? null : seatNow(i);
+    let s = seat || (i === me ? q : glide(track[i]) || q),
       r = a.root.position,
       raw = Math.hypot(s.x - prevPos[i].x, s.z - prevPos[i].z) / Math.max(dt, 0.001);
     /* nobody runs this far in one frame: they went to another map */
@@ -330,12 +351,22 @@ export function render(dt) {
       a.twist = (a.twist || 0) + (tw - (a.twist || 0)) * Math.min(1, dt * 9);
       a.low = q.pose === 3 || q.down;
     }
-    animate(a, q.down ? 0 : Math.min(a.sp, 7), dt, false, 0, true);
+    a.sit = seat ? (seat.straddle ? 2 : 1) : 0;
+    animate(a, q.down || seat ? 0 : Math.min(a.sp, 7), dt, false, 0, true);
     const lift = q.down ? 0.3 : q.pose === 2 || q.pose === 4 ? s.y + 0.25 : s.y;
     r.y += (lift - r.y) * Math.min(1, dt * (i === me ? 18 : 16));
     const tilt = q.down ? 1.4 : q.pose === 2 || q.pose === 4 ? -1.45 : q.pose === 1 ? 0.9 : 0;
     a.tilt = (a.tilt || 0) + (tilt - (a.tilt || 0)) * Math.min(1, dt * 12);
     a.root.rotation.set(a.tilt, a.yaw + (a.twist || 0), 0, 'YXZ');
+    if (seat) {
+      /* hips on the seat, leaning the way it leans */
+      a.tilt = a.twist = 0;
+      a.root.quaternion.copy(leanOf(seat, seat.yaw));
+      r.set(0, -HIPS, 0).applyQuaternion(seat.lean);
+      r.x += seat.x;
+      r.y += seat.y;
+      r.z += seat.z;
+    }
     r.y -= 0;
     a.body && (a.body.position.y = -(a.crouch || 0) * 0.42);
     if (i === me) {
@@ -396,6 +427,7 @@ export function render(dt) {
     }
     const sway = Math.sin(z.c.phase * 0.5);
     z.rise = Math.max(0, (z.rise || 0) - dt);
+    z.c.root.visible = !(z.gone > 0);
     z.c.root.position.set(z.x, z.y + (isHost ? z.lift || 0 : 0) - z.rise * 1.3, z.z);
     z.climb = (z.climb || 0) + ((z.act === 2 ? 1 : 0) - (z.climb || 0)) * Math.min(1, dt * 9);
     z.kd += ((z.down ? 1 : 0) - z.kd) * Math.min(1, dt * 9);

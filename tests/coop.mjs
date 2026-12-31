@@ -80,6 +80,27 @@ await H(() => {
   draft = 0;
   P[0].vote = P[1].vote = 0;
 });
+/* ---- the mod menu for the others ---- */
+await G(() => openMods());
+t.ok('the friend has no mod menu until the host says so', !(await G(() => modOpen)));
+await H(() => (extra.mo = 1));
+await until(G, () => extra.mo);
+await G(() => {
+  openMods();
+  [...$('modlist').querySelectorAll('button')].find(q => q.textContent === '+1,000 points').click();
+});
+const rich0 = await H(() => P[1].points);
+t.ok('then a click there is for the friend', await until(H, n => P[1].points >= n + 1000 || P[1].points >= 1500, rich0));
+await G(() => closeMods());
+const mine0 = await H(() => P[0].points);
+await H(() => {
+  const q = [...$('modlist').querySelectorAll('button')].find(q => q.textContent === '+1,000 points');
+  q.click();
+  q.click();
+});
+await wait(300);
+t.ok('a double click of the host is only for the friend', (await H(n => P[0].points === n, mine0)) && (await H(() => P[1].points >= 2500)));
+await H(() => (extra.mo = 0));
 /* stand somewhere, wait until the host agrees, press use */
 const use = async (F, x, z) => {
   await F(
@@ -291,9 +312,11 @@ const box_ = await H(() => FUSEBOX);
 await use(H, box_[0], box_[1]);
 const vault = await H(() => VAULT);
 await use(G, vault[0], vault[1]);
+const valve = await until(H, () => builds[2].g[2] > 0);
+await use(G, vault[0], vault[1]);
 t.ok(
-  'three fuses, the engine, a Storm coil from the vault',
-  (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil'))),
+  'three fuses, the engine, the valve and a Storm coil from the vault',
+  valve && (await H(() => deep.p === 1)) && (await G(() => slots.some(s => s.id === 'coil'))),
 );
 await quiet();
 await H(() => (P[0].points = 5000));
@@ -366,6 +389,25 @@ for (let r = 0; r < 3; r++) {
   if (r === 0) t.ok('rides carry you', riding);
   await F(() => (keys.use = false));
 }
+/* the friend sits in a seat on this screen too, not next to it */
+await G(() => {
+  setRide(null);
+  startRide(4);
+});
+t.ok(
+  'your friend sits in the same seat on your screen',
+  await until(
+    H,
+    () => {
+      const q = P[1].rd && P[1].rd[0] === 4 && seatNow(1);
+      return !!q && P[1].pose === 5 && Math.abs(avatars[1].root.position.x - q.x) < 1 && Math.abs(avatars[1].root.position.z - q.z) < 1;
+    },
+    undefined,
+    12000,
+  ),
+);
+await G(() => (ride.t = 99));
+await wait(300);
 await H(() => [1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
 await G(() => {
   for (let i = 0; i < 10; i++) {

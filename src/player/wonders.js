@@ -1,16 +1,17 @@
 /* What the wonder weapons let loose: the gale, the hollow, the plague and the thorns.
    Everybody draws them, the host decides who dies */
+import { hillAt } from '../world/hills.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { P, Z, area, isHost, me, mv, my, round, walls } from '../core/state.js';
 import { BRUTE, KEEPER, zScale, zWide } from '../data/zombies.js';
 import { questThorn, questWind } from '../quests/oldoak.js';
-import { addBit, bits, fireball } from '../render/explosions.js';
+import { addBit, bits, elBurst, fireball } from '../render/explosions.js';
 import { M } from '../render/materials.js';
 import { give, take } from '../render/pool.js';
 import { scene } from '../render/renderer.js';
-import { collide } from '../world/collision.js';
+import { collide, groundAt } from '../world/collision.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
@@ -76,7 +77,7 @@ export function wonderModel(k) {
   return g;
 }
 const blocked = p =>
-  p.y < 0.05 ||
+  p.y < 0.05 + hillAt(p.x, p.z) ||
   walls.some(w => p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1 && p.y > w.y0 && p.y < (w.shot === undefined ? w.h : w.shot));
 const touching = p => {
   for (const z of Z.values()) if (Math.hypot(z.x - p.x, z.z - p.z) < 0.75 * zWide(z) && p.y < z.y + 2 * zScale(z)) return true;
@@ -166,22 +167,26 @@ export function wonderEnd(t) {
     questThorn(t.p);
   } else if (t.k === 'lantern') {
     /* it bursts, and what spills out goes on burning */
-    fireball(t.p, 3.4);
-    S.blast(t.p.x, t.p.z);
-    const d = Math.hypot(my().x - t.p.x, my().z - t.p.z);
-    mv.shake = Math.max(mv.shake || 0, clamp(0.8 - d / 18, 0, 0.7));
-    patches.push({ k: 'flames', x: t.p.x, y: t.p.y > 1.6 ? 0 : t.p.y, z: t.p.z, t: 0, life: 4.5, by: t.by, up: t.up, area, beat: 0.4 });
+    fireball(t.p, 2.2);
+    elBurst(t.p.x, Math.max(0, t.p.y - 0.8), t.p.z, 3.2, 1);
+    S.shatter(t.p.x, t.p.z);
+    patches.push({ k: 'flames', x: t.p.x, y: groundAt(t.p, 0.1), z: t.p.z, t: 0, life: 6, by: t.by, up: t.up, area, beat: 0.4 });
     if (!isHost) return;
     for (const z of [...Z.values()]) {
       const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
       if (q > 3.8) continue;
-      z.burn = 5;
-      z.by = t.by;
+      kindle(z, t);
       hitZ(z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
     }
   }
 }
 const patches = [];
+/* lamp oil sticks: it burns longer and hotter than anything else in the game */
+function kindle(z, q) {
+  z.burn = Math.max(z.burn || 0, 6);
+  z.hot = q.up > 1 ? 4 : 2.5;
+  z.by = q.by;
+}
 /* sick for a moment, then they burst and pass it on. gen: how many bodies it has come through */
 export function infect(z, by, up, gen) {
   if (z.sick) return;
@@ -196,7 +201,7 @@ export function wonderTick(dt) {
       q.g.rotation.y += dt * 0.5;
     } else if (Math.random() < dt * 34 && bits.length < 100) {
       const a = rnd(0, TAU),
-        r = Math.sqrt(Math.random()) * 2.3;
+        r = Math.sqrt(Math.random()) * 2.7;
       addBit(
         v_.set(q.x + Math.cos(a) * r, q.y + 0.25, q.z + Math.sin(a) * r),
         mistTex,
@@ -217,9 +222,8 @@ export function wonderTick(dt) {
     q.beat = 0.4;
     if (q.k === 'flames') {
       for (const z of [...Z.values()])
-        if (Math.hypot(z.x - q.x, z.z - q.z) < 2.7) {
-          z.burn = 3;
-          z.by = q.by;
+        if (Math.hypot(z.x - q.x, z.z - q.z) < 3.1) {
+          kindle(z, q);
           if (z.kind >= KEEPER) hitZ(z, 90 * q.up, P[q.by], 60, false, 'fire');
         }
       continue;

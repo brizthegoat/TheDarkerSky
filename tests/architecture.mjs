@@ -136,13 +136,13 @@ t.ok(
   [...sent].every(m => handled.has(m)),
   [...sent].filter(m => !handled.has(m)),
 );
-t.ok('56 messages and the snapshot, all in the docs', handled.size === 57 && [...handled].every(m => arch.includes('`' + m + '`')), [
+t.ok('57 messages and the snapshot, all in the docs', handled.size === 58 && [...handled].every(m => arch.includes('`' + m + '`')), [
   handled.size,
   ...[...handled].filter(m => !arch.includes('`' + m + '`')),
 ]);
 t.ok(
   'saved settings keep their names',
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
-    'dn-back,dn-bank,dn-controls,dn-diff,dn-gfx,dn-mods,dn-more,dn-name,dn-perkrule,dn-runs,dn-seen',
+    'dn-back,dn-bank,dn-controls,dn-diff,dn-gfx,dn-mods,dn-more,dn-name,dn-perkrule,dn-rules,dn-runs,dn-seen',
 );
 t.end();

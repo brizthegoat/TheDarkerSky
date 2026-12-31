@@ -1,8 +1,10 @@
 /* Map 2: the war woods */
+import { settle, skin } from './land.js';
+import { thicken } from './thicker.js';
 import { rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { sr } from '../../core/rng.js';
+import { aside, sr } from '../../core/rng.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, ironTex, std } from '../../render/textures.js';
@@ -267,7 +269,12 @@ export function buildWoods() {
     ],
     spawn: [0, 38, 0],
     fog: 0x33403f,
-    density: 0.021,
+    density: 0.026,
+    hills: [
+      { x: -25, z: 17, rx: 9, rz: 7, h: 2.3 },
+      { x: 22, z: 14, rx: 8, rz: 7, h: 2 },
+      { x: 8, z: -24, rx: 9, rz: 7, h: 2.5 },
+    ],
     hemi: [0x9db0ac, 0x2a2e24, 1.25],
     sun: [0xb4c8c4, 0.8, -22, 34, -20],
     sky: woodSky,
@@ -752,6 +759,14 @@ export function buildWoods() {
     [16, 16, 22, 0.12],
   ])
     mist(x, z, s, 0x9fb4ae, o);
+  /* thicker than it was: more trunks to lose somebody between, and nothing but forest behind the thorns */
+  aside(4401, () => {
+    const floor_ = (x, z) =>
+      wAt(Math.floor((x - WX) / 4), Math.floor((z - WZ) / 4)) === ',' && !indoors(x, z) && !(Math.abs(x) < 9 && z > 30);
+    thicken(150, [-92, 92, -58, 34], floor_, wTrees, 3);
+    skin(M.leaf, 6);
+    settle();
+  });
   /* no branches through anybody's roof */
   const HUTS = [
     ['cabin', -46, 3, 7.4, 6],

@@ -4,8 +4,7 @@ import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
-import { TALL, box, collider, cyl, group, orb, profile, put, rod, soft } from '../kit.js';
-import { sign } from '../props.js';
+import { TALL, box, collider, cyl, group, orb, put, rod, soft } from '../kit.js';
 
 /* one letter is 4 m: # earth, . trench, , open ground, c chapel, w tank works, b camp, x dig, digits are blocked paths */
 const MAP0 = [
@@ -175,52 +174,6 @@ export const cross = (x, z, h) => {
     cyl(0.2, 0.2, 0.015, M.army, 0, 1.17, 0, g, 14);
   }
 };
-export function tank(x, z, ry, dead) {
-  const g = group(x, z, ry),
-    m = dead ? M.rust : tint(M.army, 0x7a7060),
-    hull = [
-      [-3.6, 0.9],
-      [-3.2, 0.15],
-      [1.4, 0],
-      [3.4, 1.1],
-      [3.7, 1.9],
-      [3.1, 2.5],
-      [-1.2, 2.35],
-      [-3.4, 1.7],
-    ];
-  profile(
-    hull.map(p => [p[0] * 0.93, p[1] * 0.88 + 0.15]),
-    1.9,
-    m,
-    g,
-    0.04,
-  );
-  for (const s of [-1, 1]) {
-    const t = profile(hull, 0.62, m, g, 0.04);
-    t.position.z = s * 1.25;
-    for (let i = 0; i < hull.length; i++) {
-      const a = hull[i],
-        b = hull[(i + 1) % hull.length],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        n = Math.max(1, Math.round(l / 0.36));
-      for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n,
-          p = box(0.3, 0.07, 0.68, M.black, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s * 1.25, g);
-        p.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
-      }
-    }
-    soft(1.7, 1, 0.7, m, 0.3, 1.35, s * 1.85, g, 0.12);
-    const b = cyl(0.1, 0.13, 1.9, M.black, 1.7, 1.35, s * 1.95, g, 12);
-    b.rotation.z = Math.PI / 2;
-    for (let i = 0; i < 8; i++) orb(0.035, M.black, -0.45 + i * 0.2, 1.8, s * 2.2, g);
-  }
-  soft(1.3, 0.75, 1.5, m, 1.5, 2.65, 0, g, 0.08);
-  for (const s of [-0.35, 0.35]) box(0.04, 0.12, 0.36, M.black, 2.16, 2.75, s, g);
-  cyl(0.08, 0.08, 1, M.rust, -1.8, 2.6, 0.4, g).rotation.z = Math.PI / 2;
-  sign(['IRON', 'MARGOT'], 1.1, 0.5, '#3b4129', '#cfc7a4', -1.4, 1.2, 1.6, 0, g);
-  const a = Math.abs(Math.cos(ry)) > 0.7;
-  collider(a ? 7.2 : 4.3, 0, 2.4, a ? 4.3 : 7.2, x, z, TALL);
-}
 /* ---- no man's land ---- */
 export const crater = (x, z, r) => {
   const w = cyl(r * 0.72, r * 0.72, 0.012, M.wet, x, 0.02, z, null, 20);

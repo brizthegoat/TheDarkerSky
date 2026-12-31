@@ -1,4 +1,5 @@
 /* Accept or dodge, the five parts, the gun cases and the teleporter */
+import { maxHp } from '../economy/rules.js';
 import { drawDraftLetter } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
@@ -373,7 +374,7 @@ export function enlist(i) {
     const k = free[(Math.random() * free.length) | 0];
     p.perks |= 1 << k;
     p.order.push(k);
-    if (k === 0) p.hp = 200;
+    if (k === 0) p.hp = maxHp(p);
   }
   if (i === me) takeGun(g);
   else send({ t: 'gift', gun: g });

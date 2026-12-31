@@ -1,4 +1,6 @@
 /* Map 0: your house, the street and the woods behind it */
+import { settle, skin } from './land.js';
+import { thicken, roomFor, outside } from './thicker.js';
 import { model } from '../../render/models.js';
 import { rock } from '../../render/models.js';
 import { buildRuin } from './ruin.js';
@@ -6,7 +8,7 @@ import { beam } from '../../render/surface.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, clamp } from '../../core/math.js';
 import { aside, sr } from '../../core/rng.js';
-import { walls } from '../../core/state.js';
+import { mv, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, std } from '../../render/textures.js';
@@ -34,6 +36,7 @@ import {
   soft,
 } from '../kit.js';
 import { carveOut, clearOut, gapInFence } from './cut.js';
+import { UP, deck, flight, onFloor, rails, storey, upperWall } from './upstairs.js';
 import { streetTraces } from './traces.js';
 import { curb, leftBehind, liveIn, washing } from './lived-in.js';
 import {
@@ -499,6 +502,83 @@ const bball = (x, z, ry) => {
 /* ---- the other houses, all open to go in. f = 1: front looks toward -z, f = -1: toward +z. m = -1 flips the floor plan ---- */
 /* where the neighbors live, for whoever furnishes the rooms afterwards */
 const HOUSES = [];
+/* the stairs start here and end there, counted from the middle of the house towards the back */
+const STAIRS = 1.2,
+  HEAD = 3.4;
+/* the upper floor of the larger houses: a landing at the back, a big bedroom to the street, a corner for whoever lived there */
+function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
+  const hw = W / 2,
+    bk = D / 2,
+    li = o.lit || [],
+    paper = tint(M.paintA, [0xb8a890, 0x9aa8a0, 0xa89aa0][Math.abs(Math.round(x)) % 3]),
+    s = f * m;
+  deck(
+    [
+      [X(-hw), X(hw), Y(-bk), Y(1.75)],
+      [X(-hw), X(-1.2), Y(1.75), Y(bk)],
+      [X(1.6), X(hw), Y(1.75), Y(bk)],
+      [X(-1.2), X(1.6), Y(HEAD), Y(bk)],
+    ],
+    M.floor,
+    M.plaster,
+  );
+  const win = (c, k) => [X(c), 1.2, 0.75, 2.05, k];
+  upperWall(
+    'x',
+    Y(-bk),
+    X(-hw),
+    X(hw),
+    H,
+    [-3.4, 0, 3.4].map((c, k) => win(c, li.includes(k) ? 2 : 1)),
+    f,
+    wallM,
+    paper,
+    trim,
+  );
+  upperWall('x', Y(bk), X(-hw), X(hw), H, [win(-3.4, 1), win(3.5, 1)], -f, wallM, paper, trim);
+  upperWall('z', X(-hw), Y(-bk), Y(bk), H, [], s, wallM, paper, trim);
+  upperWall('z', X(hw), Y(-bk), Y(bk), H, [], -s, wallM, paper, trim);
+  floor(W, D, M.plaster, x, z, H - 0.02, 3).rotation.x = Math.PI / 2;
+  rails(
+    [
+      [X(-1.2), Y(1.75), X(1.6), Y(1.75)],
+      [X(-1.2), Y(1.75), X(-1.2), Y(HEAD - 0.1)],
+      [X(1.6), Y(1.75), X(1.6), Y(HEAD - 0.1)],
+    ],
+    M.dark,
+  );
+  const lo = (a, b) => [Math.min(a, b), Math.max(a, b)];
+  storey({
+    x0: Math.min(X(-hw), X(hw)),
+    x1: Math.max(X(-hw), X(hw)),
+    z0: Math.min(Y(-bk), Y(bk)),
+    z1: Math.max(Y(-bk), Y(bk)),
+    foot: [X(0.5), Y(1.05)],
+    head: [X(0.2), Y(3.9)],
+    hole: [...lo(X(-1.2), X(1.6)), ...lo(Y(1.75), Y(HEAD))],
+  });
+  onFloor(UP, () => {
+    flat(3.2, 2.4, M.rug, X(-1.6), Y(-2), 0.015);
+    bed(X(-hw + 1), Y(-2.9), 1.5, 2.1, f > 0 ? Math.PI : 0, o.quilt || M.linen);
+    model('classicnightstand_01', 0.5, 0.55, 0.4, X(-hw + 2.2), 0, Y(-bk + 0.45), f > 0 ? 0 : Math.PI);
+    model('gothiccabinet_01', 1.2, 2.1, 0.55, X(-hw + 0.5), 0, Y(0.5), (s * Math.PI) / 2);
+    collider(0.6, 0, 2.1, 1.2, X(-hw + 0.5), Y(0.5), TALL);
+    shelf(X(hw - 0.42), Y(-0.6), 1.2, (s * Math.PI) / 2, 5);
+    model('armchair_01', 0.95, 0, 0, X(hw - 1.1), 0, Y(-3.3), f > 0 ? -0.7 : Math.PI - 0.7);
+    collider(0.8, 0, 0.8, 0.8, X(hw - 1.1), Y(-3.3));
+    model('vintage_suitcase', 0.7, 0, 0, X(2.6), 0, Y(1.1), 0.5);
+    for (let i = 0; i < 3; i++) model('cardboard_box_01', 0.5, 0, 0, X(hw - 0.6 - (i % 2) * 0.55), i === 2 ? 0.4 : 0, Y(bk - 0.6), i * 0.7);
+    collider(1.2, 0, 0.7, 0.6, X(hw - 0.85), Y(bk - 0.6));
+    /* someone kept watch at the back window */
+    model('wooden_crate_01', 0.6, 0, 0, X(-3.4), 0, Y(bk - 0.65), 0.2);
+    collider(0.6, 0, 0.5, 0.6, X(-3.4), Y(bk - 0.65));
+    for (let i = 0; i < 9; i++)
+      cyl(0.008, 0.008, 0.04, M.yellow, X(-3.9 + sr() * 1.2), 0.01, Y(bk - 1.3 + sr() * 0.5)).rotation.set(1.57, 0, sr() * 6);
+    for (let i = 0; i < 6; i++) flat(0.2, 0.28, M.paper, X(-2 + sr() * 5), Y(-3.6 + sr() * 4.6), 0.02 + i * 0.001, sr() * 6);
+    glowAt(X(0), 2.1, Y(-1), 0xffb870, 0.6, 10, 0.15);
+    glowAt(X(0.2), 2, Y(3.9), 0x9ab0c8, 0.5, 8);
+  });
+}
 function house(x, z, f, o) {
   const g = group(x, z, f > 0 ? 0 : Math.PI),
     W = o.w || 11,
@@ -581,13 +661,10 @@ function house(x, z, f, o) {
   fl(-hw, 0.9, -1.2, bk, M.carpet, 2);
   fl(1.6, 0.9, hw, bk, M.floor, 3);
   fl(-1.2, 0.9, 1.6, bk, M.tileB, 1.6);
-  {
-    const c = floor(W, D, M.plaster, x, z, 3.06, 3);
-    c.rotation.x = Math.PI / 2;
-  }
-  /* upstairs, roof and trim: outside only */
-  if (S > 1) box(W, H - HH, D, wallM, 0, (H + HH) / 2, 0, g);
-  collider(W + 0.2, HH, 9, D + 0.2, x, z, TALL);
+  if (o.two) aside(9100 + Math.round(x), () => aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }));
+  else floor(W, D, M.plaster, x, z, 3.06, 3).rotation.x = Math.PI / 2;
+  /* roof and trim */
+  collider(W + 0.2, o.two ? H : HH, 9.5, D + 0.2, x, z, TALL);
   gable(0, 0, W, D, Math.max(H, HH), o.rise || 2.6, tint(M.shingle, o.roof), wallM, g);
   for (const s of [-1, 1]) box(0.16, H, 0.16, trim, s * hw, H / 2, -bk - 0.12, g);
   box(0.9, 2.6, 0.8, M.brick, hw - 1.6, H + 1.3, 1.4, g);
@@ -597,10 +674,7 @@ function house(x, z, f, o) {
       const zz = -bk - 0.03,
         wy = 4.6,
         on = li.includes(k);
-      box(1.42, 1.52, 0.08, trim, wx, wy, zz, g);
-      box(1.2, 1.3, 0.1, on ? M.lit : M.pane, wx, wy, zz - 0.02, g).castShadow = false;
-      box(0.05, 1.3, 0.13, trim, wx, wy, zz - 0.02, g);
-      box(1.2, 0.05, 0.13, trim, wx, wy, zz - 0.02, g);
+      if (on) glowAt(X(wx), wy, Y(-bk + 1), 0xffb870, 0.5, 7);
       if (o.shut) for (const s of [-1, 1]) box(0.36, 1.4, 0.06, tint(M.white, o.shut), wx + s * 0.92, wy, zz - 0.02, g);
     });
   if (o.shut)
@@ -729,23 +803,9 @@ function house(x, z, f, o) {
   collider(1.1, 0, 1.9, 0.5, X(-1.9), Y(4), TALL);
   /* bathroom, or the stairs with everything the owners could throw down them */
   if (o.two) {
-    for (let i = 0; i < 8; i++) box(2.5, 0.2 + i * 0.24, 0.34, M.wood, X(0.2), (0.2 + i * 0.24) / 2, Y(2.1 + i * 0.31));
-    collider(2.6, 0, 9, 2.6, X(0.2), Y(3.3), TALL);
-    for (let i = 0; i < 4; i++) {
-      const q = soft(
-        0.9,
-        0.5,
-        0.6,
-        [M.dark, M.cloth, M.wood, M.linen][i],
-        X(-0.4 + (i % 2) * 1.1),
-        0.6 + i * 0.42,
-        Y(2.3 + i * 0.3),
-        null,
-        0.05,
-      );
-      q.rotation.set(sr() - 0.5, sr() * 2, sr() - 0.5);
-    }
-    for (let i = 0; i < 4; i++) box(2.2, 0.18, 0.05, M.wood, X(0.2), 1.1 + i * 0.36, Y(2.0)).rotation.z = (sr() - 0.5) * 0.6;
+    /* the barricade that used to lie on the stairs rolled this often */
+    for (let i = 0; i < 16; i++) sr();
+    flight('z', Y(STAIRS), Y(HEAD), X(0.2), 2.5, M.wood, M.dark);
   } else {
     soft(1.9, 0.5, 0.8, M.white2, X(0.2), 0.27, Y(4.0), null, 0.1);
     collider(1.9, 0, 0.52, 0.8, X(0.2), Y(4));
@@ -983,7 +1043,11 @@ export function buildHome() {
     bounds: [-70, 70, -52, 51],
     spawn: [-0.4, 10, 0.95],
     fog: 0x414e55,
-    density: 0.019,
+    density: 0.0235,
+    hills: [
+      { x: -18.5, z: 38, rx: 7, rz: 6.5, h: 1.9 },
+      { x: 9, z: 30, rx: 6.5, rz: 5.5, h: 1.4 },
+    ],
     hemi: [0xa3b4be, 0x302e28, 0.72],
     sun: [0xb4c6d2, 0.85, -18, 38, -30],
     sky: nightSky,
@@ -1739,7 +1803,20 @@ export function buildHome() {
   {
     const x = -32,
       z = -37.6;
-    cyl(1.5, 1.5, 0.05, M.black, x, 0.7, z, null, 24);
+    /* the mat gives when you land on it */
+    const mat = group(x, z, 0, 0.7);
+    mat.userData.live = true;
+    cyl(1.5, 1.5, 0.05, M.black, 0, 0, 0, mat, 24);
+    let give = 0,
+      since = 9;
+    building.ticks.push((t, dt) => {
+      if (mv.mat) {
+        give = mv.mat;
+        mv.mat = since = 0;
+      }
+      since += dt;
+      mat.position.y = 0.7 - give * 0.3 * Math.exp(-since * 5) * Math.cos(since * 24);
+    });
     put(new THREE.TorusGeometry(1.5, 0.06, 6, 28), M.blue, x, 0.72, z).rotation.x = Math.PI / 2;
     for (let i = 0; i < 6; i++)
       rod(
@@ -2247,5 +2324,20 @@ export function buildHome() {
   ]);
   washing(9, 6, 14.6, 6);
   streetTraces(HOUSES, building.group);
+  /* the woods have come up to the houses: behind both rows and in the gaps between them */
+  aside(2202, () => {
+    const near = (x, z) => !roomFor(x, z, 1.9);
+    outside(26, [-66, 66, -49.5, -42.6], near, 0.25, 3);
+    outside(90, [-84, 84, -74, -51.5], () => false, 0.12, 2.9);
+    outside(46, [-84, -30.5, 3.5, 24], near, 0.2, 3);
+    outside(46, [30.5, 84, 3.5, 24], near, 0.2, 3);
+    outside(24, [-92, -69, -50, 4], () => false, 0.2, 3.2);
+    outside(24, [69, 92, -50, 4], () => false, 0.2, 3.2);
+    clearOut((x, z) => HOUSES.some(h => Math.abs(x - h.x) < h.hw + 0.2 && Math.abs(z - h.z) < 4.7), true);
+    /* and out onto the lawns */
+    thicken(16, [-64, 64, -16.5, -2.5], (x, z) => Math.abs(x) > 17 && Math.abs(x) < 64 && z < -2, trees, 5);
+    skin(M.grass, 6.5);
+    settle();
+  });
   endArea();
 }

@@ -20,7 +20,7 @@ export const ACTIONS = [
   ['reload', 'Reload', 'KeyR', 2],
   ['use', 'Use / revive', 'KeyE', 2],
   ['nade', 'Grenade', 'KeyG', 5],
-  ['monkey', 'Monkey bomb', 'KeyT', 14],
+  ['monkey', 'Nutcase bomb', 'KeyT', 14],
   ['score', 'Score and objective (hold)', 'Tab', 12],
   ['shield', 'Raise or lower the shield', 'KeyX', 15],
   ['ping', 'Ping what you look at', 'Mouse1', -1],
@@ -48,9 +48,11 @@ export const defaults = () => ({
   compass: true,
   fov: 75,
   shake: 1,
+  /* false: the game goes on while you look at another window */
+  tabPause: true,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {

@@ -1,4 +1,5 @@
 /* What the host tells the friend thirty times a second */
+import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
@@ -32,6 +33,7 @@ import {
   tripVia,
   tunnelOpen,
   extra,
+  cheat,
   voteT,
 } from '../core/state.js';
 import { VERSION } from '../core/version.js';
@@ -62,7 +64,9 @@ export function snapshot() {
     sk: skipped,
     bl: builds,
     fn: fun,
-    ex: { m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
+    ch: [cheat.freeze, cheat.ghost, cheat.none].map(q => (q ? 1 : 0)),
+    ru: rulesOut(),
+    ex: { mo: extra.mo, sp: extra.sp, m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
     dp: Object.assign({}, deep, { t: r2(deep.t), c: r2(deep.c) }),
     run: runId,
     p: P.map(p => ({
@@ -78,7 +82,10 @@ export function snapshot() {
       bleed: p.bleed | 0,
       on: p.on,
       pose: p.pose,
+      rd: p.rd || 0,
       vote: p.vote | 0,
+      god: !!p.god,
+      free: !!p.free,
       hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),
@@ -98,14 +105,20 @@ export function snapshot() {
       r2(z.z),
       r2(z.yaw),
       r2(z.y + (z.lift || 0)),
-      (z.down ? 1 : 0) | (z.act << 1) | (z.web > 0 ? 8 : 0) | (z.burn > 0 ? 16 : 0) | (z.cold > 0 ? 32 : 0) | (z.sick ? 64 : 0),
+      (z.down ? 1 : 0) |
+        (z.act << 1) |
+        (z.web > 0 ? 8 : 0) |
+        (z.burn > 0 ? 16 : 0) |
+        (z.cold > 0 ? 32 : 0) |
+        (z.sick ? 64 : 0) |
+        (z.gone > 0 ? 128 : 0),
       r2(z.rise),
       z.kind,
     ]),
     ts: toSpawn,
     bx: roll.at,
     b: AREAS[area].entries.map(e => e.boards).join(''),
-    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left)]),
+    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left), r2(d.y || 0)]),
     pw: Object.values(pw).map(r2),
     doors: DOORS.map(d => (d.open ? 1 : 0)),
   };

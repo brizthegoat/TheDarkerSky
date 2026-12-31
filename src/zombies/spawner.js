@@ -8,7 +8,6 @@ import {
   area,
   bag,
   brutes,
-  diff,
   newId,
   round,
   setBrutes,
@@ -22,13 +21,14 @@ import {
   me,
   quest,
 } from '../core/state.js';
-import { DIFF } from '../data/difficulty.js';
+import { RULES, maxHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, SCREAMER, SMOKER, WAYS } from '../data/zombies.js';
 import { both, tellAll } from '../net/tell.js';
 import { send } from '../net/send.js';
 import { dirt, spray } from '../render/effects.js';
 import { GUNS } from '../data/guns.js';
 import { takeGun } from '../player/inventory.js';
+import { hillAt } from '../world/hills.js';
 import { pathAt } from '../world/pathfinding.js';
 import { addZombie } from './zombies.js';
 
@@ -46,9 +46,9 @@ export const special = n => n % 6 === 0 && n <= 30 && !(area === 2 && quest.boss
 export function startRound(n) {
   setRound(n);
   const players = P.filter(p => p.on).length;
-  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * DIFF[diff].count * (hasMod('crowd') ? 1.8 : 1)));
+  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * RULES.count * (hasMod('crowd') ? 1.8 : 1)));
   setBrutes(
-    Math.max(n >= 5 + DIFF[diff].later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
+    Math.max(n >= 5 + RULES.later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
   );
   for (const p of P) if (p.on && n > 1) p.nades = 1;
   send({ t: 'nades' });
@@ -69,7 +69,7 @@ export function startRound(n) {
       p.paid = 0;
       if (p.dead || (p.down && !(p.selfUp > 0))) {
         p.dead = p.down = false;
-        p.hp = 100;
+        p.hp = maxHp(p);
         p.respawn = true;
       }
     }
@@ -116,7 +116,7 @@ export function spawnZombie() {
       break;
     }
   }
-  const D = DIFF[diff],
+  const D = RULES,
     late = Math.max(1, round - D.later);
   let kind = NORMAL;
   if (brutes > 0 && round >= 5) {
@@ -167,12 +167,14 @@ export function spawnZombie() {
     zb.yaw = Math.atan2(-s.c.nx, -s.c.nz);
   } else {
     at(s.x + rnd(-0.3, 0.3), s.z + rnd(-0.3, 0.3));
+    zb.y = hillAt(zb.x, zb.z);
     zb.rise = 1.3;
   }
   zb.hp = (60 + round * 22 * D.grow) * D.hp * (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
-  if (kind === SMOKER) zb.puff = rnd(3, 6);
+  if (kind === SMOKER) zb.puff = rnd(1.5, 4);
   zb.full = zb.hp;
-  if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout')) spray(new THREE.Vector3(zb.x, 0.1, zb.z), dirt, 14, 1.6);
+  if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout'))
+    spray(new THREE.Vector3(zb.x, 0.1 + Math.max(0, zb.y), zb.z), dirt, 14, 1.6);
   /* the crowd is always mixed: shamblers, walkers, from round 5 some that run and from round 10 some that sprint */
   const r_ = Math.random(),
     fast = late >= 10 ? Math.min(0.12 + 0.04 * (late - 10), 0.42) : 0,
@@ -186,8 +188,13 @@ export function spawnZombie() {
             ? rnd(0.65, 0.85)
             : rnd(0.9, 1.3) + Math.min(late * 0.045, 0.55);
   zb.speed =
-    (kind === BRUTE ? 1.05 + Math.min(round * 0.05, 1.1) : kind === SCREAMER ? rnd(4.7, 5.4) : kind === SMOKER ? rnd(2.5, 3.3) : pace) *
-    D.speed;
+    (kind === BRUTE
+      ? 1.05 + Math.min(round * 0.05, 1.1)
+      : kind === SCREAMER
+        ? rnd(4.7, 5.4)
+        : kind === SMOKER
+          ? rnd(1.15, 1.6) + Math.min(round * 0.012, 0.4)
+          : pace) * D.speed;
   if (kind === SCREAMER || kind === BRUTE) {
     const deep = kind === BRUTE ? 3 : 2;
     S.roar(zb.x, zb.z, deep);

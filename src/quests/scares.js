@@ -1,5 +1,6 @@
-/* The House of Sorrows: five of the dead wait inside the furniture. Put a knife in all five and they pay you for it.
-   fun.sc, one number for each: 0 waiting, 1 out, 2 knifed. The host decides, everybody jumps */
+/* The House of Sorrows: five of the dead wait inside the furniture. Once all five have jumped out, the ticket falls out of
+   the last one's hiding place. A knife in one pays extra.
+   fun.sc, one number for each: 0 waiting, 2 has been out. fun.tk: where the ticket lies. The host decides, everybody jumps */
 import { S } from '../audio/sounds.js';
 import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
@@ -19,27 +20,27 @@ export const SCARES = [
   { at: [50.8, 36.9], y: 0, out: [0, -1] },
   { at: [34.3, 30], y: 0, out: [1, 0] },
 ];
-const REACH = 3.3,
-  AGAIN = 35;
-const rest = [0, 0, 0, 0, 0],
-  who = [null, null, null, null, null];
-const near = (p, s) => p.on && !p.down && !p.dead && !p.hold && Math.abs(p.y - s.y) < 1.2 && Math.hypot(p.x - s.at[0], p.z - s.at[1]) < REACH;
+const REACH = 3.6,
+  KNIFED = 1000;
+/* a moment to see it fall before anybody can pick it up */
+let falls = 0;
+const who = [null, null, null, null, null];
+const near = (p, s) =>
+  p.on && !p.down && !p.dead && !p.hold && Math.abs(p.y - s.y) < 1.2 && Math.hypot(p.x - s.at[0], p.z - s.at[1]) < REACH;
 /* host */
 export function scareTick(dt) {
   if (area !== 3) return;
   SCARES.forEach((s, i) => {
-    if (fun.sc[i] === 2) return;
-    if (fun.sc[i] === 1) {
-      const z = who[i];
-      if (z && Z.has(z.id)) return;
-      if (z && z.knifed) return done(i, z.by_ || 0);
-      /* somebody shot him. He is back in there before long */
-      fun.sc[i] = 0;
-      rest[i] = AGAIN;
-      return;
+    const old = who[i];
+    if (old && !Z.has(old.id)) {
+      who[i] = null;
+      const p = P[old.by_ || 0];
+      if (old.knifed && p.on) {
+        gain(p, KNIFED);
+        both('bell', s.at[0], s.at[1]);
+      }
     }
-    rest[i] -= dt;
-    if (rest[i] > 0 || !P.some(p => near(p, s))) return;
+    if (fun.sc[i] || !P.some(p => near(p, s))) return;
     const z = addZombie(newId(), NORMAL);
     z.x = z.tx = s.at[0] + s.out[0] * 0.7;
     z.z = z.tz = s.at[1] + s.out[1] * 0.7;
@@ -50,20 +51,32 @@ export function scareTick(dt) {
     z.stag = 0.45;
     z.scare = i;
     who[i] = z;
-    fun.sc[i] = 1;
+    fun.sc[i] = 2;
+    const left = fun.sc.filter(q => !q).length;
+    if (left)
+      return tellAll(
+        [
+          '',
+          'Four of five. One more is hiding',
+          'Three of five frights',
+          'Two of five frights',
+          'One of five frights. Four more are hiding in here',
+        ][left],
+      );
+    if (fun.t[3]) return;
+    fun.tk = [s.at[0] + s.out[0] * 1.5, s.y, s.at[1] + s.out[1] * 1.5];
+    falls = 1.5;
+    both('bell', fun.tk[0], fun.tk[2]);
+    tellAll('All five frights. A ticket fell out where the last one was hiding');
   });
-}
-function done(i, by) {
-  fun.sc[i] = 2;
-  both('bell', SCARES[i].at[0], SCARES[i].at[1]);
-  const left = fun.sc.filter(q => q !== 2).length;
-  if (left)
-    return tellAll(
-      ['', 'One more is still hiding', 'Two are still hiding', 'Three are still hiding', 'Four more like him are hiding in here'][left],
-    );
-  for (const p of P) if (p.on) gain(p, 5000);
-  tellAll('Five frights, five knives. The house is quiet, and it pays: 5,000 points');
-  emit('ticket', 3, by);
+  /* walk over it and it is yours */
+  if (!fun.tk || fun.t[3] || (falls -= dt) > 0) return;
+  const i = P.findIndex(
+    p => p.on && !p.down && !p.dead && Math.abs(p.y - fun.tk[1]) < 1.5 && Math.hypot(p.x - fun.tk[0], p.z - fun.tk[2]) < 1.3,
+  );
+  if (i < 0) return;
+  fun.tk = 0;
+  emit('ticket', 3, i);
 }
 /* everybody: the jump, and the things that hang from the ceiling */
 const before = [0, 0, 0, 0, 0];
@@ -72,7 +85,7 @@ export function scareDraw(dt) {
   const p = my();
   fun.sc.forEach((v, i) => {
     const s = SCARES[i];
-    if (v === 1 && before[i] === 0) {
+    if (v && !before[i]) {
       const d = Math.hypot(p.x - s.at[0], p.z - s.at[1]);
       S.scare(s.at[0], s.at[1]);
       if (d < 7 && Math.abs(p.y - s.y) < 1.5) {

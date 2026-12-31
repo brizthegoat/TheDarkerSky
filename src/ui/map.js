@@ -8,18 +8,138 @@ import { perkIcon } from '../render/perkart.js';
 import { glide } from '../net/smoothing.js';
 import { POOL } from '../render/lighting.js';
 import { M } from '../render/materials.js';
-import { hemi, moon, renderer, scene, torch } from '../render/renderer.js';
-import { BOX, CRATE } from '../world/areas.js';
+import { cam, hemi, moon, renderer, scene, torch } from '../render/renderer.js';
+import { BOX, CRATE, setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
-import { ceilM, ceilR } from '../world/maps/front-kit.js';
+import { MAP, MX, MZ } from '../world/maps/front-kit.js';
+import { PASSES, inPass } from '../world/maps/passages.js';
 import { CELL, NX, NZ, blocked, buildGrid, dist, flow } from '../world/pathfinding.js';
 
 /* ---------- the map: a real picture of the area from straight above, taken once ---------- */
 export const maps = [];
+/* the front is mud from end to end, and a picture of mud tells you nothing. It gets a drawn map, like the one on the table
+   in camp, on two sheets: the lines, and Station Nine under them */
+const DEEPZ = 92;
+const GROUND = {
+  ',': '#a8956c',
+  '.': '#7f6c4c',
+  b: '#94825c',
+  c: '#9d968a',
+  w: '#8d8474',
+  x: '#8c9a98',
+  k: '#8b9180',
+  u: '#8b9180',
+  v: '#6f7f86',
+};
+function drawSheet(a, b, s) {
+  const e = document.createElement('canvas'),
+    g = e.getContext('2d'),
+    X = x => (x - b[0]) * s,
+    Y = z => (z - b[2]) * s;
+  e.width = Math.round((b[1] - b[0]) * s);
+  e.height = Math.round((b[3] - b[2]) * s);
+  g.fillStyle = '#2b251c';
+  g.fillRect(0, 0, e.width, e.height);
+  /* earth: short strokes, as on an old field map */
+  g.strokeStyle = 'rgba(120,100,68,.22)';
+  g.lineWidth = 1.5;
+  for (let y = 0, i = 0; y < e.height; y += 13, i++)
+    for (let x = (i % 2) * 15; x < e.width; x += 30) {
+      const q = Math.sin(x * 12.9 + y * 7.1) * 4;
+      g.beginPath();
+      g.moveTo(x + q, y + q);
+      g.lineTo(x + q + 9, y + q - 5);
+      g.stroke();
+    }
+  const cell = (r, c) => (MAP[r] || '')[c] || '#',
+    kind = (r, c) => {
+      const k = cell(r, c);
+      return k >= '0' && k <= '9' ? (r > 39 ? 'u' : '.') : k;
+    };
+  const rows = [];
+  for (let r = 0; r < MAP.length; r++) for (let c = 0; c < MAP[r].length; c++) if (kind(r, c) !== '#') rows.push([r, c]);
+  for (const [r, c] of rows) {
+    g.fillStyle = GROUND[kind(r, c)] || GROUND['.'];
+    g.fillRect(X(MX + c * 4) - 0.5, Y(MZ + r * 4) - 0.5, 4 * s + 1, 4 * s + 1);
+  }
+  g.fillStyle = GROUND['.'];
+  const q = { x: 0, z: 0 };
+  for (q.z = b[2]; q.z < b[3]; q.z += 0.5)
+    for (q.x = -12; q.x < 12; q.x += 0.5)
+      if (cell(Math.floor((q.z - MZ) / 4), Math.floor((q.x - MX) / 4)) === '#' && PASSES.some(w => w.at[1] && inPass(w, 1, q)))
+        g.fillRect(X(q.x), Y(q.z), s / 2 + 1, s / 2 + 1);
+  /* hills: rings */
+  for (const m of a.hills || [])
+    for (const k of [0.92, 0.66, 0.38]) {
+      g.beginPath();
+      g.ellipse(X(m.x), Y(m.z), m.rx * k * s, m.rz * k * s, 0, 0, TAU);
+      g.fillStyle = 'rgba(214,190,138,.16)';
+      g.fill();
+      g.strokeStyle = 'rgba(74,54,30,.55)';
+      g.lineWidth = 1.6;
+      g.stroke();
+    }
+  /* what stands there: trees are rings, low things light, walls black */
+  for (const w of a.walls) {
+    if (w.y0 > 1 || w.slab || w.z0 > b[3] || w.z1 < b[2]) continue;
+    const wide = w.x1 - w.x0,
+      deep_ = w.z1 - w.z0;
+    if (wide >= 4 && deep_ === 4 && w.h === 9) continue;
+    if (Math.abs(wide - 0.6) < 0.01 && Math.abs(deep_ - 0.6) < 0.01 && w.h >= 9) {
+      g.beginPath();
+      g.arc(X((w.x0 + w.x1) / 2), Y((w.z0 + w.z1) / 2), 0.75 * s, 0, TAU);
+      g.strokeStyle = '#3d3f28';
+      g.lineWidth = 2.4;
+      g.stroke();
+      continue;
+    }
+    g.fillStyle = w.h > 2.45 ? '#1d1711' : 'rgba(66,48,28,.55)';
+    g.fillRect(X(w.x0), Y(w.z0), Math.max(2, wide * s), Math.max(2, deep_ * s));
+  }
+  /* houses with a floor above */
+  for (const f of a.storeys || []) {
+    g.strokeStyle = '#1d1711';
+    g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      const u = X((f.hole || [f.x0, f.x1])[0]) + (i / 6) * ((f.hole || [f.x0, f.x1])[1] - (f.hole || [f.x0, f.x1])[0]) * s;
+      g.lineWidth = 1.2;
+      g.strokeRect(u, Y((f.hole || [0, 0, f.z0, f.z1])[2]), 2, ((f.hole || [0, 0, f.z0, f.z1])[3] - (f.hole || [0, 0, f.z0, f.z1])[2]) * s);
+    }
+  }
+  /* the edge of the earth, inked */
+  g.strokeStyle = '#17120c';
+  g.lineWidth = 4;
+  g.lineCap = 'round';
+  for (const [r, c] of rows)
+    for (const [dr, dc, u0, v0, u1, v1] of [
+      [-1, 0, 0, 0, 1, 0],
+      [1, 0, 0, 1, 1, 1],
+      [0, -1, 0, 0, 0, 1],
+      [0, 1, 1, 0, 1, 1],
+    ]) {
+      if (kind(r + dr, c + dc) !== '#') continue;
+      const mx = MX + (c + (u0 + u1) / 2) * 4 + dc * 0.6,
+        mz = MZ + (r + (v0 + v1) / 2) * 4 + dr * 0.6;
+      if (PASSES.some(w => w.at[1] && inPass(w, 1, { x: mx, z: mz }))) continue;
+      g.beginPath();
+      g.moveTo(X(MX + (c + u0) * 4), Y(MZ + (r + v0) * 4));
+      g.lineTo(X(MX + (c + u1) * 4), Y(MZ + (r + v1) * 4));
+      g.stroke();
+    }
+  return { c: e, s, b };
+}
+let under = null;
+/* the sheet you are on */
+const sheet = () => (area === 1 && my().z > DEEPZ && under ? under : maps[area]);
 export function takeMap(n) {
+  if (n === 1) {
+    maps[1] = drawSheet(AREAS[1], [-134, 134, -80, 62], 7);
+    under = drawSheet(AREAS[1], [-82, 82, 98, 186], 9);
+    return;
+  }
   const a = AREAS[n],
     b = a.bounds,
-    s = n === 1 ? 4.6 : n === 2 ? 7 : 9,
+    s = n === 2 ? 7 : 9,
     w = Math.round((b[1] - b[0]) * s),
     h = Math.round((b[3] - b[2]) * s),
     rt = new THREE.WebGLRenderTarget(w, h);
@@ -49,15 +169,9 @@ export function takeMap(n) {
   const shown_ = a.group.visible;
   a.group.visible = true;
   a.group.traverse(o => {
-    if (
-      o.isSprite ||
-      o.isPoints ||
-      (o.isMesh &&
-        (o.material === M.needles || o.material === ceilM || o.material === ceilR || o.material.blending === THREE.AdditiveBlending))
-    )
-      hide_(o);
+    if (o.isSprite || o.isPoints || (o.isMesh && (o.material === M.needles || o.material.blending === THREE.AdditiveBlending))) hide_(o);
   });
-  a.chunks.forEach(q => (q.visible = q.material !== M.needles && q.material !== ceilM && q.material !== ceilR));
+  a.chunks.forEach(q => (q.visible = q.material !== M.needles));
   scene.fog = null;
   hemi.intensity = 2.6;
   moon.intensity = 0.5;
@@ -108,7 +222,7 @@ export function takeMap(n) {
       if (q >= 0) walls.splice(q, 1);
     }
     buildGrid();
-    flow([{ x: a.spawn[0], z: a.spawn[1] }, ...(n === 1 ? [{ x: 0, z: 112 }] : [])]);
+    flow([{ x: a.spawn[0], z: a.spawn[1] }]);
     g.fillStyle = 'rgba(6,7,6,.6)';
     for (let j = 0; j < NZ; j += 2)
       for (let i = 0; i < NX; i += 2) {
@@ -133,6 +247,32 @@ export function takeMap(n) {
     flow(P.filter(p => p.on));
   }
   maps[n] = { c: e, s, b };
+}
+/* while everybody is still in the menu: go through the other maps once, so their pictures are taken and the graphics card
+   has seen everything in them. Walking into one later has nothing left to load */
+let look = 0;
+export function readyMaps() {
+  const n = 1 + Math.floor(look / 5),
+    turn = look % 5;
+  if (n >= AREAS.length) return;
+  look++;
+  const home = area,
+    a = AREAS[n];
+  setArea(n);
+  if (!turn) takeMap(n);
+  else {
+    const c = cam.clone(),
+      seen = a.chunks.map(q => q.visible);
+    c.far = 400;
+    c.updateProjectionMatrix();
+    c.position.set(a.spawn[0], 1.7, a.spawn[1]);
+    c.rotation.set(0, (turn * Math.PI) / 2, 0);
+    c.updateMatrixWorld();
+    a.chunks.forEach(q => (q.visible = true));
+    renderer.render(scene, c);
+    a.chunks.forEach((q, i) => (q.visible = seen[i]));
+  }
+  setArea(home);
 }
 const icons_ = {};
 const iconOf = i => {
@@ -211,7 +351,7 @@ function marks(g, fn, k, rot) {
 export function miniMap() {
   const c = $('mini'),
     g = c.getContext('2d'),
-    m = maps[area],
+    m = sheet(),
     N = c.width,
     R = N / 2;
   if (!m) {
@@ -262,7 +402,7 @@ export function miniMap() {
   g.stroke();
 }
 export function bigMap() {
-  const m = maps[area],
+  const m = sheet(),
     c = $('bigmap');
   if (!m) return;
   const k = Math.min((innerWidth * 0.92) / m.c.width, (innerHeight * 0.78) / m.c.height),
@@ -279,9 +419,22 @@ export function bigMap() {
   marks(g, f, u, 0);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
+  const placed = [];
+  g.lineJoin = 'round';
   for (const [t, x, z] of AREAS[area].pois || []) {
-    const [a, b] = f(x, z);
+    if (x < m.b[0] || x > m.b[1] || z < m.b[2] || z > m.b[3]) continue;
     g.font = 'bold ' + Math.round(15 * u) + 'px Impact, Haettenschweiler, sans-serif';
+    const wide = g.measureText(t.toUpperCase()).width / 2 + 5,
+      tall = 9 * u;
+    let [a, b] = f(x, z);
+    a = Math.min(w - wide, Math.max(wide, a));
+    /* names make room for each other */
+    const at = b;
+    for (const d of [0, 1, -1, 2, -2, 3]) {
+      b = at + d * tall * 1.9;
+      if (!placed.some(q => Math.abs(q[0] - a) < q[2] + wide && Math.abs(q[1] - b) < tall * 1.8)) break;
+    }
+    placed.push([a, b, wide]);
     g.lineWidth = 4;
     g.strokeStyle = 'rgba(0,0,0,.8)';
     g.strokeText(t.toUpperCase(), a, b);

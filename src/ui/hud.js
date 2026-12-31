@@ -1,4 +1,5 @@
 /* Everything on screen while you play */
+import { share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
 import { jarNear, jarPrompt } from '../quests/souls.js';
@@ -40,14 +41,13 @@ import { GUNS } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
-import { boxCost, boxName, nearBox } from '../economy/box.js';
+import { boxCost, STAY, boxName, nearBox } from '../economy/box.js';
 import { perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, upPrompt } from '../economy/workshop.js';
 import { W, gunCap, inHand } from '../player/inventory.js';
-import { maxHp } from '../player/players.js';
 import { nearCrate } from '../player/reload.js';
 import { fairNear, fairPrompt } from '../quests/fair.js';
 import { oakNear, oakPrompt } from '../quests/oldoak.js';
@@ -114,7 +114,7 @@ export function hudTick(dt) {
   $('myname').textContent = p.name || 'You';
   $('hpbar').style.width = f * 100 + '%';
   $('hpbar').style.background = f > 0.5 ? '#dfe4de' : f > 0.25 ? '#e8823f' : '#d4402c';
-  $('hpnum').textContent = p.down ? 'DOWN' : Math.ceil(hp);
+  $('hpnum').textContent = p.down ? 'DOWN' : Math.ceil(hp) + ' / ' + Math.round(mx);
   if (hudTick.pts !== undefined && p.points !== hudTick.pts) {
     const d = p.points - hudTick.pts,
       e = document.createElement('div');
@@ -290,7 +290,7 @@ export function hud() {
           : '';
     }
   }
-  $('hurt').style.opacity = p.down ? 0.8 : clamp((100 - p.hp) / 110, 0, 1);
+  $('hurt').style.opacity = p.down ? 0.8 : clamp(1 - p.hp / share(100), 0, 1);
   if (hud.perks !== p.perks) {
     hud.perks = p.perks;
     $('perks').innerHTML = PERKS.map((q, i) =>
@@ -396,15 +396,23 @@ export function hud() {
       ': 50 points each';
   else if (nearBox())
     t =
-      roll.gun === 'doll' && roll.t <= 8
+      roll.gun === 'doll' && roll.t <= STAY
         ? ''
         : roll.gun
           ? roll.by !== me
-            ? roll.t <= 8
+            ? roll.t <= STAY
               ? (P[1 - me].name || 'Your friend') + ' got the ' + boxName(roll.gun)
               : (P[1 - me].name || 'Your friend') + ' is using the box'
-            : roll.t <= 8
-              ? 'Press ' + keyName(cfg.key.use) + ' to take the ' + boxName(roll.gun)
+            : roll.t <= STAY
+              ? 'Press ' +
+                keyName(cfg.key.use) +
+                ' to take the ' +
+                boxName(roll.gun) +
+                ', ' +
+                keyName(cfg.key.shield) +
+                ' (or ' +
+                padName(cfg.pad.shield) +
+                ') to let it go'
               : ''
           : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
   else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';

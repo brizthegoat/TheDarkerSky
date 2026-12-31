@@ -6,9 +6,9 @@ import { sr } from '../../core/rng.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, grime, std } from '../../render/textures.js';
-import { door } from '../doors.js';
+import { LADDERS, door } from '../doors.js';
 import { entry } from '../entries.js';
-import { TALL, box, collider, cyl, glowAt, group, lamp, orb, profile, prop, put, rod, soft } from '../kit.js';
+import { TALL, box, building, collider, cyl, glowAt, group, lamp, orb, profile, prop, put, rod, soft } from '../kit.js';
 import { cot } from './front-kit.js';
 import { bed, bottle, flat, gable, picture, plant, plate, shelf, sofa } from './home.js';
 import { logs, shack, wx, wz } from './woods-kit.js';
@@ -480,7 +480,7 @@ export function buildWoodsPlaces() {
     for (const s of [-1, 1]) box(0.4, 0.6, 0.3, M.metal, x - 4.7, 0.3 + 0, z - 2 + s * 0.5);
     perkMachine(7, x - 7.6, z - 1.6, -Math.PI / 2);
   }
-  /* lookout tower: you can stand under it, not climb it. The ladder has lost its bottom half */
+  /* lookout tower: up the ladder on its east side. They climb it too */
   {
     const x = 74.2,
       z = 2;
@@ -503,15 +503,32 @@ export function buildWoodsPlaces() {
     box(4.6, 0.2, 4.6, M.wood, x, 9, z);
     for (const s of [-1, 1]) {
       box(3.6, 1, 0.1, M.wood, x, 9.6, z + s * 1.75);
-      box(0.1, 1, 3.6, M.wood, x + s * 1.75, 9.6, z);
+      if (s < 0) box(0.1, 1, 3.6, M.wood, x + s * 1.75, 9.6, z);
+      else for (const t of [-1, 1]) box(0.1, 1, 1.1, M.wood, x + s * 1.75, 9.6, z + t * 1.2);
       for (const t of [-1, 1]) box(0.14, 2.3, 0.14, M.dark, x + s * 1.7, 10.2, z + t * 1.7);
     }
     gable(x, z, 4.4, 4.4, 11.3, 1.3, M.shingle, M.dark, null, 0.4);
     glowAt(x, 10.4, z, 0xffd9a0, 0.6, 8);
     halo(x, 10.5, z, 2.4, 0xffd9a0);
-    for (let y = 3.4; y < 9; y += 0.4) rod(x + 1.75, y, z - 0.3, x + 1.75, y, z + 0.3, 0.02, M.metal);
-    rod(x + 1.75, 3.2, z - 0.3, x + 1.6, 9, z - 0.3, 0.025, M.metal);
-    rod(x + 1.75, 3.2, z + 0.3, x + 1.6, 9, z + 0.3, 0.025, M.metal);
+    for (let y = 0.3; y < 9.2; y += 0.36) rod(x + 2.4, y, z - 0.3, x + 2.4, y, z + 0.3, 0.02, M.metal);
+    for (const s of [-0.3, 0.3]) rod(x + 2.4, 0, z + s, x + 2.4, 10, z + s, 0.028, M.metal);
+    LADDERS.push({ x: x + 2.75, z, nx: 1, nz: 0, top: 9.1, area: 2 });
+    collider(4.6, 8.9, 9.1, 4.6, x, z, { slab: true });
+    for (const s of [-1, 1]) {
+      collider(3.6, 9.1, 10.2, 0.14, x, z + s * 1.78, { noClimb: true });
+      if (s < 0) collider(0.14, 9.1, 10.2, 3.6, x + s * 1.78, z, { noClimb: true });
+      else for (const t of [-1, 1]) collider(0.14, 9.1, 10.2, 1.1, x + s * 1.78, z + t * 1.2, { noClimb: true });
+    }
+    building.storeys = (building.storeys || []).concat({
+      x0: x - 2.3,
+      x1: x + 2.3,
+      z0: z - 2.3,
+      z1: z + 2.3,
+      y: 9.1,
+      foot: [x + 2.85, z],
+      head: [x + 1.2, z],
+      ladder: true,
+    });
   }
   {
     const x = 88,

@@ -132,13 +132,13 @@ Each machine stands in one place in the whole game.
 1. **The draft.** A letter opens at the start; hold to choose. Accept: truck to the woods, a free gun and a perk. Dodge: stay home. The truck stays for sale until the teleporter is built.
 2. **Teleporter (home, dodge).** Five parts scrapped from real things, each in one of three places. Put together at the frame in the backyard, then step in. Three gun cases with random guns.
 3. **Barricade shield (home).** Car door, hand truck, window bars, then the bench in the living room.
-4. **Monkey bombs (woods).** Wind-up monkey, cymbals, dynamite, then the bench by the cabins. First set free, then 1,500.
+4. **Nutcase bombs (woods).** Helmet, boots, dynamite, then the bench by the cabins. First set free, then 1,500.
 5. **The Lamplighter (woods).** Lens, burner, coil, then the bench in the lumber yard office. Everyone can take one.
 6. **The Gatekeeper (woods).** Four lanterns burning at once (80 seconds each) and the chapel bell, then the generator. He is weak to the Lamplighter. His death leaves the Stone of Ash and max ammo, pays 3,000 and a perk, and opens the black roots.
 7. **Stone of Iron (front).** An explosion next to the fallen bell in the chapel.
 8. **Stone of Hearth (home).** Once the Stone of Iron is in hand, search the fireplace, then pick it up.
 9. **The gate (front).** Set three stones, then hold out 75 seconds. It counts only while someone stands near. It pays 5,000. Everyone has to be there to leave.
-10. **Station Nine (front).** Three fuses, then the engine: 2,000 points, a Storm coil from the vault, and the trap in the great hall.
+10. **Station Nine (front).** Three fuses, then the engine: 2,000 points, the pressure valve for the Gale Horn, a Storm coil from the vault, and the trap in the great hall.
 11. **Seven tickets (Funland).** Three on rides, three hidden, one for shooting all ten ducks. Two buy everyone a perk.
 12. **The show (Funland).** All seven tickets, then the drum: three acts, then Mister Grin and his pies. The Jester cannon for everyone, 5,000 points, max ammo.
 
@@ -158,7 +158,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`, `dn-rules`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by
@@ -201,3 +201,18 @@ These names never change, or people lose their settings: `dn-name`, `dn-controls
 - Funland is overgrown (`world/maps/overgrown.js`): grass, weeds, ivy, trees. Paths, rides and everything you can use stay clear
 - Wall guns hang on wooden racks with a small price tag, no chalk rings. Guns in the box, on walls and on other players are life size
 - No big writing on fences: the owner found it out of place
+
+## Added on the owner's list (0.33)
+- Upper floors you walk up to: five houses on the street, the signal house, the lookout and the inn at the front, the ranger tower by ladder. Zombies follow up the stairs and round the hole in the floor (`world/storeys.js`)
+- Hills on every map (`world/hills.js`). They carry whatever stands on them and stop bullets
+- Station Nine gives the pressure valve: three fuses, the engine, then the vault. The valve comes out before the Storm coil
+- The radio upstairs in the signal house: a power up for 1500, once a round
+- The front has a drawn map on two sheets. `WHY` in `data/places.js`: one line for each place, once per game
+- The other maps are drawn once while the menu is open (`readyMaps` in `ui/map.js`)
+
+## Added on the owner's list (0.34)
+- Seats: `quests/seats.js` works out every seat from the ride itself. `P.rd` is [ride, seat, how far] and goes over the wire, so both screens put everybody in the same seat. Pose 5 is sitting
+- Bumper cars are two rubber rings each (`quests/thrills.js`). The friend's car pushes and is not pushed: their own screen moves it
+- Difficulty is `RULES` in `economy/rules.js`, filled from `DIFF` and turned by hand with `TUNE`. Health is never a fixed number: use `maxHp`, `share` and `blow`
+- Five frights: each counts when he jumps out, the ticket drops after the fifth, 1,000 for each one knifed
+- `ui/update.js` looks for a newer version every two and a half minutes

@@ -13,5 +13,5 @@ export function tellAll(t) {
 }
 export const both = (k, ...a) => {
   S[k](...a);
-  send({ t: 'sfx', k });
+  send({ t: 'sfx', k, x: a[0], z: a[1] });
 };

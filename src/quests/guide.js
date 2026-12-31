@@ -55,6 +55,10 @@ export function goalText(p) {
   if (quest.st[0] < 2) return 'Go back to the woods graveyard for the Stone of Ash';
   if (quest.st[2] < 2) return 'Take the tunnel in camp home and search the fireplace';
   if (!jarDone(2)) return 'Take the Stone of Iron to the pedestal in the ruined chapel';
+  if (!quest.clear && builds && !builds[2].d && !builds[2].g[2] && builds[2].g[0] && builds[2].g[1])
+    return deep.p
+      ? 'Take the pressure valve from the vault in the armory of Station Nine'
+      : 'The Gale Horn needs a valve from Station Nine. Take a bunker lift down and find fuses for the engine: ' + fusesGot() + ' of 3';
   if (!quest.clear)
     return 'Blow the ash out of the gate at the dig with the Gale Horn. Its parts are around the front, the bench is in camp';
   return 'Set the three stones in the gate at the dig';
@@ -126,8 +130,13 @@ export function guideSteps() {
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
+      'Side job: build the Thornwood Bow',
+      'Three parts for the bench by the ranger station: a yew limb (farm), a steel cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: set it down on the pedestal at the crossroads, kill near it until it is full and take it back. Then build the bow at the bench. The first one is free.',
+      !!(builds && builds[3].d),
+    ],
+    [
       'Side job: the hollow oak',
-      'Build the Thornwood Bow at the bench by the ranger station: a yew limb (farm), a cable (plane wreck) and a jar of sap (quarry or graveyard). The jar is dead at first: fill it on the pedestal at the crossroads by killing near it. Then fire it at the dead oak by the drop point. It opens and gives everybody the Hollow Eye.',
+      'Carry the Thornwood Bow to the dead oak that glows and hums by the drop point, step back and shoot the tree with it. It opens and gives everybody the Hollow Eye.',
       !!quest.oak,
     ],
     [
@@ -147,8 +156,8 @@ export function guideSteps() {
       '',
     ],
     [
-      'Side job: Station Nine',
-      'Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses lie in the halls below. Put them in the panel in the engine room for 2000 points, a Storm coil from the armory vault and a trap in the great hall.',
+      'Power up Station Nine',
+      'The Gale Horn needs a pressure valve, and it lies in a vault under the front. Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses stand on desks, benches and crates below. Put them in the panel in the engine room, then open the vault in the armory. It pays 2000 points and holds a Storm coil too.',
       !!deep.p,
       deep.p ? '' : fusesGot() + ' of 3',
     ],
@@ -159,7 +168,7 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      "Three parts around the front, each in one of two places: a brass horn (tank works or ruined chapel), a bellows (ruined village or west field) and a pressure valve (no man's land or the field workshop). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.",
+      'Three parts around the front: a brass horn (the bench in the tank works, or the altar of the ruined chapel), a bellows (the bar of the inn in the village, or the field kitchen) and a pressure valve (the vault of Station Nine). Charge the valve on the pedestal in the tank works: only headshots count. The bench is in camp. The first one is free for everybody.',
       !!(builds && builds[2] && builds[2].d),
       builds && builds[2] && !builds[2].d ? builds[2].g.filter(q => q === 1).length + ' of 3' : '',
     ],
@@ -178,7 +187,7 @@ export function guideSteps() {
     ['HOLLOW PINES FUNLAND', 'The tickets lead here. Mister Grin hands them out, and nobody who takes one stays dead.', 0],
     [
       'Earn the seven tickets',
-      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Knife the five that jump out at you in the House of Sorrows, one is upstairs, for 5,000 points on top. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
+      'The ticket office at the north end of the midway shows what is left. Ride the carousel and the Screamer: each stops once with a ticket in reach. Ring the strongman bell. Set off all five frights in the House of Sorrows, one is upstairs: the ticket falls out where the last one was hiding. Each one you knife pays 1,000 points. Clear the balloon stall. Run over eight of the dead with a bumper car. Shoot every duck.',
       fun.t.every(Boolean),
       fun.t.filter(Boolean).length + ' of 7',
     ],

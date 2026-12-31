@@ -436,7 +436,20 @@ export function buildHaunted() {
     web(53.3, y + 3, 8.3, 1, 1, 1.4);
     web(62.7, y + 3, 37.7, -1, -1, 1.4);
   }
-  building.storeys = (building.storeys || []).concat({ x0: XA, x1: X1, z0: Z0, z1: Z1, y: UP, foot: [62, 27.55], head: [62, 20.9] });
+  building.storeys = (building.storeys || []).concat({
+    x0: XA,
+    x1: X1,
+    z0: Z0,
+    z1: Z1,
+    y: UP,
+    foot: [62, 27.55],
+    head: [62, 20.9],
+    hole: [61.1, 63, 21.6, 27.6],
+    gates: [
+      [ZA, 57],
+      [ZB, 57],
+    ],
+  });
 
   /* ---- the front: a face as high as the house. You walk in through the mouth ---- */
   {

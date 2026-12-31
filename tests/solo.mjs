@@ -830,7 +830,13 @@ const wonder = await R(() => {
       s = builds[i];
     for (let k = 0; k < 3; k++) {
       [P[0].x, P[0].z] = b.parts[k].s[s.s[k]];
-      useBuild(0);
+      if (b.parts[k].vault) {
+        /* Station Nine hands this one out */
+        deep.p = 1;
+        [P[0].x, P[0].z] = VAULT;
+        useDeep(0);
+        deep.p = 0;
+      } else useBuild(0);
     }
     /* what drinks souls is tested on its own */
     for (let k = 0; k < 3; k++) if (s.g[k] === 2) s.g[k] = 1;
@@ -961,6 +967,343 @@ const mine_ = await R(() => {
 });
 t.ok('foliage, flashlight, volumes, button pairs, moving the HUD', Object.values(mine_).every(Boolean), mine_);
 
+/* 0.32: reach, smoke soldiers, the box, fire, bosses */
+const teeth = await R(() => {
+  const o = {},
+    p = my();
+  draft = 2;
+  setArea(3);
+  between = 1e9;
+  toSpawn = 0;
+  const clean = () => {
+    for (const k of [...Z.keys()]) dropZombie(k);
+    thrown.length = 0;
+  };
+  const fresh = (x, z) => {
+    clean();
+    Object.assign(p, {
+      x,
+      z,
+      y: 0,
+      hp: 100,
+      safe: 0,
+      hitT: 0,
+      god: false,
+      down: false,
+      dead: false,
+      on: true,
+      hold: false,
+      perks: 0,
+      shield: 0,
+    });
+    pw.skin = pw.insta = 0;
+    p.wasX = p.wasZ = undefined;
+    p.fast = 0;
+  };
+  /* run past one who reaches for you: nothing. Stand in front of him: a hit */
+  const Zq = 0;
+  fresh(-6, Zq + 0.75);
+  let z = addZombie(9001, 0);
+  Object.assign(z, { x: 0, z: Zq, y: 0, rise: 0, hp: 1e6, speed: 1 });
+  for (let i = 0; i < 100; i++) {
+    p.x += 7.2 * 0.02;
+    hostStep(0.02);
+  }
+  o.ranPast = p.hp === 100;
+  fresh(0, Zq + 0.75);
+  z = addZombie(9002, 0);
+  Object.assign(z, { x: 0, z: Zq, y: 0, rise: 0, hp: 1e6, speed: 1 });
+  for (let i = 0; i < 80; i++) hostStep(0.02);
+  o.stoodStill = p.hp < 100;
+  /* a smoke soldier goes, cannot be hit, and comes back close by */
+  fresh(0, -14);
+  p.yaw = 0;
+  p.god = true;
+  z = addZombie(9003, SMOKER);
+  Object.assign(z, { x: 0, z: -23, y: 0, rise: 0, hp: 500, speed: 1.2, puff: 0.1 });
+  flow([p]);
+  for (let i = 0; i < 12; i++) hostStep(0.02);
+  o.gone = z.gone > 0;
+  hitZ(z, 1e5, p, 0, false, '');
+  o.untouched = Z.has(9003);
+  for (let i = 0; i < 100 && z.gone > 0; i++) hostStep(0.02);
+  o.behind = Math.hypot(z.x - p.x, z.z - p.z) < 4.4;
+  /* hot lead */
+  fresh(0, 0);
+  p.god = true;
+  z = addZombie(9004, 0);
+  Object.assign(z, { x: 0, z: -5, hp: 1e6 });
+  pw.hot = 10;
+  damage(0, 9004, 10, false, 'pistol');
+  o.hot = z.burn > 0;
+  pw.hot = 0;
+  /* a lantern sets him alight, hotter than bullets do */
+  z.burn = z.hot = 0;
+  launch({ k: 'lantern', x: 0, y: 1.2, z: -4.2, vx: 0, vy: 0, vz: -20, by: 0 });
+  for (let i = 0; i < 20; i++) thrownTick(0.02);
+  o.lantern = z.burn > 0 && z.hot > 1;
+  /* the gate at the dig takes the blows, not the air in front of it */
+  setArea(1);
+  fresh(0, -30);
+  p.god = true;
+  quest.boss = 2;
+  quest.wake = 30;
+  z = addZombie(9005, 0);
+  Object.assign(z, { x: 1, z: -46, y: 0, rise: 0, hp: 1e6, speed: 2 });
+  for (let i = 0; i < 260; i++) hostStep(0.02);
+  o.gate = z.z < -49.3 && quest.wake < 34;
+  o.at = z.z;
+  quest.wake = 0;
+  /* the Gatekeeper uses every one of his tricks */
+  setArea(2);
+  fresh(36, -24);
+  p.god = true;
+  z = addZombie(9006, KEEPER);
+  Object.assign(z, { x: 36, z: -34, y: 0, rise: 0, hp: 1e6, max: 2e6, speed: 1.9 });
+  const seen = new Set();
+  for (let i = 0; i < 9000 && seen.size < 5; i++) {
+    bossTick(0.02);
+    if (z.move) seen.add(z.move.k);
+    if (i % 60 === 0) {
+      thrown.length = 0;
+      p.z = z.z;
+      p.x = z.x + (i % 180 ? 6 : 12);
+      for (const k of [...Z.keys()]) if (k !== 9006) dropZombie(k);
+    }
+  }
+  o.tricks = seen.size === 5;
+  /* the box lets go of what you do not want */
+  setArea(0);
+  fresh(BOX.x, BOX.z + 1.4);
+  p.god = true;
+  startRoll('rifle', 0);
+  for (let i = 0; i < 60; i++) rollTick(0.1);
+  o.waits = roll.gun === 'rifle' && roll.t > 15 && canDrop();
+  press('KeyX', true);
+  press('KeyX', false);
+  o.letGo = !roll.gun;
+  clean();
+  place();
+  return o;
+});
+t.ok(
+  'reach, smoke soldiers, fire, the gate, boss tricks, the box',
+  Object.entries(teeth).every(([k, v]) => k === 'at' || v),
+  teeth,
+);
+
+/* 0.33: upper floors, the tower, hills, Station Nine's vault, the radio */
+const high = await R(() => {
+  const o = {},
+    p = my(),
+    bad = [];
+  draft = 2;
+  between = 1e9;
+  toSpawn = 0;
+  const clean = () => {
+    for (const k of [...Z.keys()]) dropZombie(k);
+  };
+  const stand = (x, z, y) => {
+    clean();
+    Object.assign(p, {
+      x,
+      z,
+      y,
+      hp: 100,
+      safe: 0,
+      hurtT: 0,
+      god: false,
+      down: false,
+      dead: false,
+      on: true,
+      hold: false,
+      perks: 0,
+      shield: 0,
+    });
+    mv.air = false;
+    mv.mantle = null;
+    mv.vx = mv.vz = 0;
+    mv.stance = 0;
+  };
+  AREAS.forEach((A, a) => {
+    if (!A.storeys) return;
+    setArea(a);
+    DOORS.forEach((d, i) => d.area === a && openDoor(i));
+    buildGrid();
+    A.storeys.forEach((s, n) => {
+      /* up on foot, or by the ladder */
+      stand(s.foot[0], s.foot[1], 0);
+      p.god = true;
+      p.yaw = Math.atan2(-(s.head[0] - s.foot[0]), -(s.head[1] - s.foot[1]));
+      keys.forward = true;
+      for (let i = 0; i < 600 && p.y < s.y - 0.05; i++) update(1 / 60);
+      for (let i = 0; i < 12; i++) update(1 / 60);
+      keys.forward = false;
+      if (p.y < s.y - 0.05) bad.push(['no way up', a, n, p.x, p.y, p.z]);
+      /* and he comes after you */
+      const q = { x: s.x0 + (s.x1 - s.x0) * 0.8, z: s.z0 + (s.z1 - s.z0) * 0.25, y: s.y };
+      for (let i = 0; i < 4; i++) collide(q, 0.4);
+      stand(q.x, q.z, s.y);
+      const z = addZombie(9100, 0);
+      Object.assign(z, { x: s.foot[0], z: s.foot[1], y: 0, rise: 0, hp: 1e6, speed: 2 });
+      for (let i = 0; i < 1600 && p.hp >= 100; i++) {
+        Object.assign(p, q);
+        hostStep(0.02);
+      }
+      if (p.hp >= 100) bad.push(['never came', a, n, z.x, z.y, z.z]);
+    });
+  });
+  clean();
+  o.floors = !bad.length;
+  o.bad = bad;
+  setArea(2);
+  const h = AREAS[2].hills[0],
+    from = y => ({ x: h.x - 12, y, z: h.z }),
+    east = { x: 1, y: 0, z: 0 };
+  o.hill = groundAt({ x: h.x, z: h.z, y: h.h }, 0.3) > h.h - 0.1;
+  o.shot = hillStop(from(1), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
+  /* the valve is only there once the engine runs */
+  setArea(1);
+  if (!builds) rollBuilds();
+  const kept = [...builds[2].g],
+    was = deep.p;
+  builds[2].g.fill(0);
+  deep.p = 0;
+  stand(VAULT[0], VAULT[1], 0);
+  useDeep(0);
+  o.locked = !builds[2].g[2];
+  deep.p = 1;
+  useDeep(0);
+  o.valve = builds[2].g[2] > 0;
+  builds[2].g = kept;
+  /* the radio */
+  stand(...RADIO, UP);
+  p.points = 2000;
+  drops.length = 0;
+  flow([{ x: -96, z: -20 }]);
+  useDeep(0);
+  useDeep(0);
+  o.radio = drops.length === 1 && p.points === 500;
+  drops.length = 0;
+  deep.p = was;
+  takeMap(1);
+  o.map = maps[1].c.width > 1000;
+  Object.assign(p, { god: true, hp: 100 });
+  setArea(0);
+  place();
+  return o;
+});
+t.ok(
+  'upper floors, the tower, hills, the vault, the radio, the drawn map',
+  Object.entries(high).every(([k, v]) => k === 'bad' || v),
+  high,
+);
+
+/* 0.34: seats, bumper cars, the frights, the trampoline, the numbers */
+const seated = await R(() => {
+  const o = {},
+    p = my();
+  const go = (n, dt = 1 / 60, each) => {
+    for (let i = 0; i < n; i++) {
+      update(dt);
+      rideDraw(dt);
+      ambience(dt, cam.position);
+      if (each) each();
+    }
+  };
+  draft = 2;
+  between = 1e9;
+  toSpawn = 0;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  Object.assign(p, { god: true, down: false, dead: false, hold: false, on: true, y: 0 });
+  P[1].on = false;
+  setArea(3);
+  /* on the saddle, in every frame */
+  [p.x, p.z] = RIDES[0].at;
+  startRide(0);
+  let off = 0;
+  const v = new THREE.Vector3();
+  go(200, 1 / 60, () => {
+    if (!ride) return;
+    AREAS[3].horses[ride.s].updateWorldMatrix(true, false);
+    v.set(0, 1.49, 0.14).applyMatrix4(AREAS[3].horses[ride.s].matrixWorld);
+    off = Math.max(off, Math.hypot(v.x - p.x, v.y - p.y, v.z - p.z));
+  });
+  o.saddle = off < 0.02 && p.pose === 5 ? true : off;
+  ride.t = 99;
+  go(1);
+  o.stands = !ride && p.pose === 0 && !p.rd;
+  /* the bumper car: rolls straight, turns while it rolls, stops at the wall, throws the others about */
+  [p.x, p.z] = RIDES[6].at;
+  p.y = 0;
+  startRide(6);
+  go(2);
+  const a = ride.far,
+    x0 = p.x;
+  keys.forward = true;
+  go(70);
+  o.straight = p.x > x0 + 4 && Math.abs(ride.far - a) < 0.4;
+  keys.left = true;
+  const b = ride.far;
+  go(40);
+  o.turns = Math.abs(ride.far - b) > 0.6;
+  keys.left = false;
+  go(260);
+  keys.forward = false;
+  o.inside = Math.abs(p.x - DERBY.x) < DERBY.w / 2 - 0.4 && Math.abs(p.z - DERBY.z) < DERBY.d / 2 - 0.4;
+  ride.t = 99;
+  go(1);
+  /* five frights, then the ticket lies there, and you pick it up */
+  fun.t[3] = 0;
+  fun.sc = [0, 0, 0, 0, 0];
+  fun.tk = 0;
+  for (const s of SCARES) {
+    Object.assign(p, { x: s.at[0] + s.out[0] * 2.6, z: s.at[1] + s.out[1] * 2.6, y: s.y });
+    scareTick(0.02);
+  }
+  o.frights = Array.isArray(fun.tk) && !fun.t[3];
+  if (o.frights) Object.assign(p, { x: fun.tk[0], y: fun.tk[1], z: fun.tk[2] });
+  scareTick(2);
+  o.ticket = fun.t[3] === 1 && !fun.tk;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  /* the trampoline: up, up again, and quiet in the end */
+  setArea(0);
+  Object.assign(p, { x: TRAMP.x, z: TRAMP.z, y: 2.2, god: false, hp: 100 });
+  mv.air = true;
+  mv.vx = mv.vz = 0;
+  jumpV = 0;
+  let ups = 0,
+    was = 0;
+  for (let i = 0; i < 900; i++) {
+    update(1 / 60);
+    if (jumpV > 1 && was <= 0) ups++;
+    was = jumpV;
+  }
+  o.bounce = ups >= 2 && !mv.air && p.hp === 100 ? true : [ups, mv.air, p.hp, p.x, p.y, p.z];
+  /* the numbers */
+  setRules('normal', { body: 300, hit: 100 });
+  p.perks = 0;
+  p.hp = maxHp(p);
+  Object.assign(p, { safe: 0, hitT: 0, shield: 0 });
+  pw.skin = 0;
+  strike(p, null);
+  o.numbers = maxHp(p) === 300 && p.hp === 200;
+  const l = rulesOut();
+  setRules('hard');
+  const hard = RULES.hit;
+  rulesIn(l);
+  o.told = hard === 30 && RULES.hit === 100;
+  setRules('normal');
+  Object.assign(p, { god: true, hp: 100 });
+  place();
+  return o;
+});
+t.ok(
+  'seats, bumper cars, frights, trampoline, difficulty numbers',
+  Object.values(seated).every(v => v === true),
+  seated,
+);
+
 /* nothing you pick up or build may sit on top of something else you use */
 const clash = await R(() => {
   const out = [],
@@ -970,7 +1313,7 @@ const clash = await R(() => {
   BUILDS.forEach((b, i) => {
     setArea(b.area);
     p.y = 0;
-    for (const [n, x, z] of [['bench', ...b.bench], ...b.parts.flatMap(q => q.s.map(s => [q.n, ...s]))])
+    for (const [n, x, z] of [['bench', ...b.bench], ...b.parts.filter(q => !q.vault).flatMap(q => q.s.map(s => [q.n, ...s]))])
       for (let a = 0; a < 8; a++) {
         p.x = x + Math.cos(a * 0.785) * (i ? 1 : 0.5);
         p.z = z + Math.sin(a * 0.785) * (i ? 1 : 0.5);
@@ -1061,6 +1404,8 @@ const park = await R(() => {
   z.z = p.z;
   z.hp = z.max = z.full = 200;
   z.speed = 0.01;
+  /* a blast only takes the legs now and then. Not in here */
+  z.show = true;
   keys.forward = true;
   step(60);
   keys.forward = false;
@@ -1088,6 +1433,9 @@ const park = await R(() => {
     return paid && fun.g[i].t === 0 && p.points >= 750 + g.n * 60 + 1200;
   });
   o.games = o.games.every(Boolean) || o.games;
+  /* a lucky drop from a moment ago would double the numbers */
+  for (const k in pw) pw[k] = 0;
+  drops.length = 0;
   p.points = 1000;
   [p.x, p.z] = [STRIKER[0], STRIKER[1] + 1.2];
   useFair(0, 0.99);
@@ -1111,7 +1459,8 @@ const park = await R(() => {
   const kinds = new Set();
   let boss = null,
     most = 0;
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 3200; i++) {
+    if (i > 1500 && ['pie', 'ring', 'balloon'].every(k => kinds.has(k))) break;
     step(1);
     boss = [...Z.values()].find(q => q.kind === RINGER);
     for (const t of thrown) kinds.add(t.k);

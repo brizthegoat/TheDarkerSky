@@ -5,7 +5,7 @@ import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
-import { AREAS, Z, area, cheat, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
+import { AREAS, Z, area, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
 import { CIGAR, SHINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -20,6 +20,7 @@ import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
 import { cam } from '../render/renderer.js';
+import { hillStop } from '../world/hills.js';
 import { shotHit } from '../zombies/elements.js';
 
 /* ---------- shooting ---------- */
@@ -55,7 +56,7 @@ export function shoot() {
     if (gunS.res > 0) reload();
     return;
   }
-  if (!cheat.ammo && !(pw.rage > 0)) gunS.mag--;
+  if (!my().free && !(pw.rage > 0)) gunS.mag--;
   /* the first shot is true, holding the trigger opens the cone up */
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
@@ -109,8 +110,10 @@ export function shoot() {
       if (Math.abs(hx * e.nz - hz * e.nx) < e.w / 2 && hy > e.y0 - 0.1 && hy < e.y1 + 0.1) wall = Math.max(wall, q + 2);
     }
     if (ray.direction.y < 0) wall = Math.min(wall, -ray.origin.y / ray.direction.y);
+    wall = Math.min(wall, hillStop(ray.origin, ray.direction, wall));
     const hits = [];
     for (const z of Z.values()) {
+      if (z.gone > 0) continue;
       let best = wall,
         head = false;
       const S_ = zScale(z),

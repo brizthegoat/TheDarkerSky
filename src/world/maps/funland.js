@@ -1,4 +1,6 @@
 /* Map 3: Hollow Pines Funland */
+import { settle, skin } from './land.js';
+import { outside } from './thicker.js';
 import { model, relief } from '../../render/models.js';
 import { board, buildRides } from './funland-rides.js';
 import { HAUNTED_ROLLS, buildHaunted, burn } from './haunted.js';
@@ -74,7 +76,7 @@ const horse = (g, m) => {
   const real = model('horse_statue_01', 0, 1.35, 0, 0, 0.62, 0, Math.PI / 2, g, carved(m));
   if (real) {
     soft(0.42, 0.07, 0.46, M.red, 0, 1.45, 0.02, g, 0.03);
-    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.05, g, 10);
+    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.36, g, 10);
     return;
   }
   soft(0.3, 0.42, 1.05, m, 0, 1.05, 0, g, 0.14);
@@ -92,7 +94,7 @@ const horse = (g, m) => {
   soft(0.34, 0.08, 0.46, M.red, 0, 1.29, 0.02, g, 0.03);
   soft(0.05, 0.4, 0.1, M.yellow, 0, 1.5, -0.32, g, 0.02);
   rod(0, 1.1, 0.5, 0, 0.55, 0.78, 0.05, M.yellow, g);
-  cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.05, g, 10);
+  cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.36, g, 10);
 };
 /* ---- ferris wheel ---- */
 export const FER = [38, -37];
@@ -187,7 +189,12 @@ export function buildFunland() {
     bounds: [-70, 70, -116, 84],
     spawn: [0, 49, 0],
     fog: 0x322d38,
-    density: 0.0125,
+    density: 0.0155,
+    hills: [
+      { x: 10, z: -102, rx: 9, rz: 6.5, h: 1.9 },
+      { x: 48, z: 49, rx: 9, rz: 6, h: 1.7 },
+      { x: -42, z: 49, rx: 10, rz: 5.5, h: 1.5 },
+    ],
     hemi: [0xa8a4b0, 0x322a2c, 0.95],
     sun: [0xc4bcd2, 0.85, -22, 34, 20],
     sky: funSky,
@@ -664,6 +671,11 @@ export function buildFunland() {
   building.links = [{ x: 0, z: 53.5, to: 1, via: 'gate', pass: true, arr: [0, 46.5, 0] }];
   aside(6161, overgrow);
   parkTraces(building.group);
+  aside(7702, () => {
+    outside(130, [-104, 104, -146, 92], (x, z) => (Math.abs(x) < 69 && z > -115 && z < 59) || (Math.abs(x) < 12 && z > 40), 0.25, 3.4);
+    skin(M.leaf, 9);
+    settle();
+  });
   buildPassages(3);
   endArea();
 }

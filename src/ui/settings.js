@@ -1,4 +1,5 @@
 /* Controls and game settings screens */
+import { bootTune, newDifficulty } from './tune.js';
 import { MODIFIERS, TOGETHER } from '../data/extras.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS } from '../audio/engine.js';
@@ -65,6 +66,7 @@ function drawSettings() {
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
+  $('tabpause').checked = cfg.tabPause;
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
@@ -224,6 +226,7 @@ export function bootSettings() {
   live('fov', v => (cfg.fov = v));
   live('shaking', v => (cfg.shake = v));
   live('compasson', v => (cfg.compass = v));
+  live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
   for (const [id, k] of [
     ['xshape', 'shape'],
@@ -282,11 +285,13 @@ export function bootSettings() {
     $(id).onchange = e => {
       setDiff(e.target.value);
       $('diff').value = $('diff2').value = diff;
+      newDifficulty();
       try {
         localStorage.setItem('dn-diff', diff);
       } catch (x) {}
     };
   }
+  bootTune();
   try {
     setPerkRule(localStorage.getItem('dn-perkrule') || 'last');
   } catch (e) {}

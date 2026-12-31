@@ -178,7 +178,7 @@ export function buildLot(bulbs) {
         for (const s of [-1, 1]) box(0.56, 0.4, 0.06, M.dark, 0, -4.28, s * 0.75, c);
       } else {
         soft(0.5, 0.08, 0.6, tint(M.paint, [0x7a2a22, 0x2f5560, 0x8a7030][i % 3]), 0, -4.5, 0, c, 0.03);
-        soft(0.08, 0.5, 0.6, tint(M.paint, [0x7a2a22, 0x2f5560, 0x8a7030][i % 3]), -0.24, -4.24, 0, c, 0.03);
+        soft(0.5, 0.6, 0.08, tint(M.paint, [0x7a2a22, 0x2f5560, 0x8a7030][i % 3]), 0, -4.2, 0.28, c, 0.03);
       }
       bake(c);
       swingG.seats.push(c);

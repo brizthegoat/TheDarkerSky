@@ -1,4 +1,5 @@
 /* Main menu, pausing, patch notes and guide screens */
+import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
@@ -168,6 +169,7 @@ function sure(id, go) {
 }
 export function bootMenus() {
   bootSwitch();
+  bootUpdate();
   $('guidebtn').onclick = () => showGuide(true);
   $('guidedone').onclick = () => showGuide(false);
   $('perksbtn').onclick = () => showPerks(true);

@@ -2,8 +2,8 @@
 import { cfg } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, Z, area, mapOpen, me, my, toSpawn } from '../core/state.js';
-import { TITLES } from '../data/places.js';
+import { AREAS, P, Z, area, draft, mapOpen, me, my, runId, toSpawn } from '../core/state.js';
+import { TITLES, WHY } from '../data/places.js';
 import { pings } from '../player/ping.js';
 import { passAt } from '../world/maps/passages.js';
 import { PCOL, seenAt } from './map.js';
@@ -88,8 +88,29 @@ export function whereAmI(p) {
   }
   return best < 34 ? name : TITLES[area];
 }
+const been = new Set();
+let here = '',
+  since = 0,
+  until = 0;
+/* the first time in a game that you stay somewhere for a moment: what it was for */
+function whyHere(name) {
+  const now = performance.now();
+  if (name !== here) {
+    here = name;
+    since = now;
+  }
+  const k = runId + name;
+  if (WHY[name] && draft && now - since > 1500 && now > until && !been.has(k)) {
+    been.add(k);
+    put($('why'), WHY[name]);
+    until = now + 9000;
+  }
+  $('why').hidden = now > until;
+}
 export function placeTick() {
-  put($('place'), whereAmI(my()));
+  const name = whereAmI(my());
+  put($('place'), name);
+  whyHere(name);
   const n = $('leftover');
   n.hidden = !cfg.count;
   if (cfg.count) put(n, toSpawn + Z.size + ' left');

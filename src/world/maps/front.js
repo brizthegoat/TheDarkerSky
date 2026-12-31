@@ -3,7 +3,7 @@ import { rock } from '../../render/models.js';
 import { S } from '../../audio/sounds.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { sr } from '../../core/rng.js';
+import { aside, sr } from '../../core/rng.js';
 import { mv, paused, running, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
@@ -29,7 +29,12 @@ import {
   soft,
 } from '../kit.js';
 import { buildFrontHalls } from './front-halls.js';
-import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tank, tent } from './front-kit.js';
+import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
+import { tank } from './front-war.js';
+import { frontPosts } from './front-posts.js';
+import { settle } from './land.js';
+import { outside } from './thicker.js';
+import { moundsAt } from '../hills.js';
 import { buildFrontOuter } from './front-outer.js';
 import { HILLS, flat, mug, post } from './home.js';
 import { trenchTraces } from './traces.js';
@@ -124,32 +129,45 @@ export function buildFront() {
     name: 'front',
     bare: 'mud',
     pois: [
-      ['Gun battery', -78, -42],
+      ['Gun battery', -79, -41],
       ['West bunker', -118, -46],
-      ['West field', -96, -18],
+      ['West field', -94, -20],
+      ['The count', -121, -9],
+      ['Signal house', -69, -9.5],
       ['Command bunker', -116, 20],
-      ['Ruined village', 94, -40],
-      ['Airship', 98, -14],
+      ['St. Alban', 82, -39],
+      ['The inn', 92.5, -30],
+      ['Airship', 99, -13],
       ['Hospital bunker', 92, 20],
       ['Deep barracks', -62, 114],
       ['Great hall', 0, 114],
       ['Armory', 62, 114],
       ['Engine room', -58, 142],
+      ['Workshops', 0, 142],
       ['Laboratory', 60, 142],
       ['The cavern', 0, 166],
-      ['Field workshop', -10.5, -50],
+      ['Field workshop', -10.5, -51],
       ['Camp', 0, 34],
       ['Chapel', -38, 14],
       ['Tank works', 38, 14],
-      ["No man's land", 0, -12],
-      ['The dig', 0, -46],
+      ['Field kitchen', -15.5, -18.5],
+      ['Lookout', 12.5, -5.5],
+      ["No man's land", 2, -13],
+      ['The dig', 1, -44],
     ],
     title: 'The front',
     war: true,
     bounds: [-137, 137, -82, 190],
     spawn: [0, 35.5, 0],
+    hills: [
+      { x: 30, z: -10, rx: 9, rz: 6, h: 1.9 },
+      { x: -32, z: -19.5, rx: 6.5, rz: 5, h: 1.5 },
+      { x: -112, z: -20, rx: 7, rz: 5.5, h: 1.8 },
+      { x: -78, z: -22, rx: 8, rz: 5, h: 1.6 },
+      { x: 122.5, z: -18, rx: 5.5, rz: 5.5, h: 1.5 },
+    ],
     fog: 0x56473d,
-    density: 0.0135,
+    density: 0.0165,
     hemi: [0xaa9c90, 0x2e241c, 0.75],
     sun: [0xf2c09a, 1.05, -26, 24, -30],
     sky: warSky,
@@ -214,6 +232,7 @@ export function buildFront() {
         d <= 0 ? 0 : Math.min(1, d) * 2.55 + (d > 1 ? n + 0.2 : n * 0.5) + Math.sin(x * 0.12) * Math.min(far, 14) * 0.14 + far * 0.05,
         z + (d > 1 ? (sr() - 0.5) * 0.5 : 0),
       );
+      if (d <= 0) p.setY(i, moundsAt(building.hills, x, z));
       uv.setXY(i, x / 5, z / 5);
       /* the passages run through the earth here */
       if (inTheWay(1, x, z, 0.8)) p.setXYZ(i, x, -0.2, z);
@@ -1083,6 +1102,23 @@ export function buildFront() {
       }
     });
   })();
+  aside(3301, frontPosts);
+  /* a dead forest on the banks and behind them */
+  aside(3302, () =>
+    outside(
+      150,
+      [-168, 168, -92, 72],
+      (x, z) => {
+        if (inTheWay(1, x, z, 3)) return true;
+        for (const a of [-3, 0, 3])
+          for (const b of [-3, 0, 3]) if (mapAt(Math.floor((x + a - MX) / 4), Math.floor((z + b - MZ) / 4)) !== '#') return true;
+        return false;
+      },
+      1,
+      4.2,
+    ),
+  );
+  settle();
   liveIn([
     ['bunker', -127.8, -108.2, -51.8, -36.2, false, 2],
     ['bunker', -127.8, -104.2, 8.2, 23.8, false, 2],
@@ -1094,6 +1130,11 @@ export function buildFront() {
     ['bunker', -27.8, -4.2, 132.2, 151.8, false, 2],
     ['bunker', 4.2, 27.8, 132.2, 151.8, false, 2],
     ['bunker', 40.2, 71.8, 132.2, 151.8, false, 2],
+    ['shed', -73.2, -64.8, -12.9, -7.6, false],
+    ['shed', -124.2, -117.8, -11.7, -6.8, false],
+    ['cabin', 7.8, 17.2, -8.7, -4, false],
+    ['cabin', -18.7, -12.3, -21, -16, false],
+    ['living', 88.3, 96.7, -31.4, -27.2, false],
   ]);
   trenchTraces();
   buildPassages(1);

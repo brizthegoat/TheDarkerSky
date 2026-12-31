@@ -1,24 +1,24 @@
-/* Shield and monkey bomb parts and benches */
+/* Shield and Nutcase parts and benches */
 import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, builds, freeMonkey, me, setBuilds, slots } from '../core/state.js';
+import { AREAS, P, area, builds, deep, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { shieldModel } from '../player/shieldmodel.js';
-import { nadeModel } from '../player/throwables.js';
+import { nadeModel, nutcase } from '../player/throwables.js';
 import { M, tint } from '../render/materials.js';
 import { canvasTex, std } from '../render/textures.js';
-import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { buildGrid } from '../world/pathfinding.js';
-import { crate, haloMat } from '../world/props.js';
+import { haloMat } from '../world/props.js';
 
-/* ---------- things you build: the shield in your living room, the monkey bombs in the woods ---------- */
+/* ---------- things you build: the shield in your living room, Nutcase in the woods ---------- */
 export const BUILDS = [
   {
     area: 0,
@@ -51,19 +51,19 @@ export const BUILDS = [
   },
   {
     area: 2,
-    name: 'Monkey bombs',
+    name: 'Nutcase bombs',
     bench: [-37.4, 16.4, Math.PI],
     cost: 1500,
     parts: [
       {
-        n: 'wind-up monkey',
+        n: 'little steel helmet',
         s: [
           [-32, 2],
           [24, 6],
         ],
       },
       {
-        n: 'brass cymbals',
+        n: 'pair of tiny boots',
         s: [
           [-86, 8],
           [82, -17],
@@ -89,24 +89,23 @@ export const BUILDS = [
       {
         n: 'brass horn',
         s: [
-          [39.2, 7.9],
-          [-30.6, 14.1],
+          [43.6, 4.9, 0.95],
+          [-46.4, 15.1, 1.32],
         ],
       },
       {
         n: 'bellows',
         s: [
-          [92.1, -36.7],
-          [-94, -18],
+          [95.3, -28.1, 1.11],
+          [-15.2, -17.5, 0.85],
         ],
       },
       {
         n: 'pressure valve',
         soul: 1,
-        s: [
-          [2, -12],
-          [-5.2, -54.3],
-        ],
+        /* behind the vault door: Station Nine hands it out, see station9.js */
+        vault: true,
+        s: [[71.4, 122.55, 0.62]],
       },
     ],
   },
@@ -183,7 +182,7 @@ export const buildNear = p => {
       s = builds[i];
     if (b.area !== area) continue;
     for (let k = 0; k < 3; k++)
-      if (!s.g[k]) {
+      if (!s.g[k] && !b.parts[k].vault) {
         const q = b.parts[k].s[s.s[k]];
         if (Math.hypot(p.x - q[0], p.z - q[1]) < 1.7) return { i, k };
       }
@@ -202,13 +201,40 @@ export function buildPrompt(p) {
     s = builds[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
-  if (!s.d) return missB(i).length ? b.name + '. Still missing: ' + missB(i).join(', ') : u + 'build the ' + b.name.toLowerCase();
+  if (!s.d)
+    return missB(i).length
+      ? (i === 1 ? 'A peanut with a bad temper. He wants his ' : b.name + '. Still missing: ') + missB(i).join(', ')
+      : u + (i === 1 ? 'dress Nutcase and arm him' : 'build the ' + b.name.toLowerCase());
   if (i === 0) return p.shield >= 100 ? 'Your shield is in one piece. ' + keyName(cfg.key.shield) + ' raises it' : u + 'take a shield';
   if (b.gun)
     return slots.some(q => q.id === b.gun)
       ? 'You already carry the ' + b.name
       : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
-  return u + 'take three monkey bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+  return u + 'take three Nutcase bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+}
+/* host */
+export function takePart(pi, i, k) {
+  const p = P[pi],
+    b = BUILDS[i],
+    s = builds[i];
+  const soul = b.parts[k].soul;
+  s.g[k] = soul === undefined || jarDone(soul) ? 1 : 2;
+  gain(p, 150);
+  both('scrap', p.x, p.z);
+  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
+  const l = missB(i).length;
+  tellAll(
+    'You found the ' +
+      b.parts[k].n +
+      '. ' +
+      (l
+        ? l + ' more for the ' + b.name.toLowerCase()
+        : b.where
+          ? 'Take it to ' + b.where
+          : i
+            ? 'Take it to the bench by the cabins'
+            : 'Take it to the bench in your living room'),
+  );
 }
 export function useBuild(pi) {
   const p = P[pi],
@@ -216,28 +242,7 @@ export function useBuild(pi) {
   if (!n || p.down || p.dead) return;
   const b = BUILDS[n.i],
     s = builds[n.i];
-  if (n.k >= 0) {
-    const soul = b.parts[n.k].soul;
-    s.g[n.k] = soul === undefined || jarDone(soul) ? 1 : 2;
-    gain(p, 150);
-    both('scrap', p.x, p.z);
-    if (s.g[n.k] === 2)
-      return tellAll('You found the ' + b.parts[n.k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
-    const l = missB(n.i).length;
-    tellAll(
-      'You found the ' +
-        b.parts[n.k].n +
-        '. ' +
-        (l
-          ? l + ' more for the ' + b.name.toLowerCase()
-          : b.where
-            ? 'Take it to ' + b.where
-            : n.i
-              ? 'Take it to the bench by the cabins'
-              : 'Take it to the bench in your living room'),
-    );
-    return;
-  }
+  if (n.k >= 0) return takePart(pi, n.i, n.k);
   if (!s.d) {
     if (missB(n.i).length) return;
     s.d = 1;
@@ -246,7 +251,7 @@ export function useBuild(pi) {
       b.gun
         ? 'The ' + b.name + ' is finished. Everyone can take one from the bench'
         : n.i
-          ? 'The monkeys are wired to blow. Everyone can take some'
+          ? 'Nutcase is dressed, armed and very angry. Everyone can take some of him'
           : 'The shield is built. Everyone can take one. ' + 'Raise it with X',
     );
     return;
@@ -278,9 +283,9 @@ export function buildDraw() {
     const s = builds[i];
     b.parts.forEach((q, k) => {
       const m = partB[i][k],
-        [x, z] = q.s[s.s[k]];
-      m.visible = !s.g[k];
-      m.position.set(x, 0.02, z);
+        [x, z, y] = q.s[s.s[k]];
+      m.visible = !s.g[k] && (!q.vault || !!deep.p);
+      m.position.set(x, y || 0.02, z);
       m.rotation.y = k * 1.9 + 0.6;
     });
     benchB[i].visible = !!s.d;
@@ -363,18 +368,13 @@ export function bootBuilds() {
           cyl(0.105, 0.105, 0.03, M.rust, 0, 0.26, 0, g, 18);
         }
       } else {
-        if (k === 0) {
-          const m = nadeModel('monkey');
-          m.scale.setScalar(1.9);
+        /* his things, big enough to find */
+        if (k < 2) {
+          const m = new THREE.Group();
+          nutcase(m, k ? 'boots' : 'helmet');
+          m.scale.setScalar(2.4);
+          m.position.y = k ? 0 : -0.72;
           g.add(m);
-          crate(0, 0, 0.001);
-        }
-        if (k === 1) {
-          for (const s of [-1, 1]) {
-            const c = cyl(0.2, 0.2, 0.012, brass, s * 0.16, 0.14 + (s > 0 ? 0.05 : 0), 0, g, 26);
-            c.rotation.z = s * 0.4;
-            orb(0.03, M.red, s * 0.16, 0.18 + (s > 0 ? 0.05 : 0), 0, g);
-          }
         }
         if (k === 2) {
           for (let n = 0; n < 7; n++)
@@ -422,6 +422,14 @@ export function bootBuilds() {
     } else {
       done.scale.setScalar(0.62);
       done.position.set(0, 0.9, 0.02);
+    }
+    if (i === 1) {
+      /* he sits there from the start, in nothing but his shell */
+      const n = new THREE.Group();
+      nutcase(n, 'body');
+      n.scale.setScalar(1.6);
+      n.position.set(0.05, 0.86, 0);
+      g.add(n);
     }
     done.visible = false;
     g.add(done);

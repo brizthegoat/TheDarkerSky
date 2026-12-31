@@ -8,34 +8,12 @@ import { door } from '../doors.js';
 import { entry } from '../entries.js';
 import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, orb, prop, put, rod, soft } from '../kit.js';
-import { concD, concrete, cot, crater, cross, cx, cz, rockM, tank, tent } from './front-kit.js';
+import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
+import { against, car, furnish, howitzer, olivePaint, tank } from './front-war.js';
 import { bed, bottle, flat, mug, plate, post, shelf, sofa } from './home.js';
 import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
 /* ---- past the old lines ---- */
-const elite = (x, z, ry, w) => {
-  /* howitzer */ const g = group(x, z, ry);
-  for (const s of [-1, 1]) {
-    const t = put(new THREE.TorusGeometry(0.62, 0.09, 9, 26), M.dark, s * 0.85, 0.7, 0, g);
-    t.rotation.y = Math.PI / 2;
-    for (let i = 0; i < 8; i++)
-      rod(s * 0.85, 0.7, 0, s * 0.85, 0.7 + Math.sin(i * 0.785) * 0.6, Math.cos(i * 0.785) * 0.6, 0.028, M.dark, g);
-    cyl(0.14, 0.14, 0.3, M.black, s * 0.85, 0.7, 0, g, 14).rotation.z = Math.PI / 2;
-    rod(s * 0.3, 0.55, 0.2, s * 0.75, 0.12, 3, 0.075, M.army, g);
-  }
-  box(1.7, 0.16, 0.3, M.army, 0, 0.7, 0, g);
-  const b = cyl(0.12, 0.17, 3.4, M.metal, 0, 1.35, -1.1, g, 20);
-  b.rotation.x = -Math.PI / 2 + 0.28;
-  soft(0.44, 0.4, 1.3, M.army, 0, 1.05, 0.3, g, 0.05);
-  const sh = box(1.9, 1, 0.06, M.army, 0, 1.3, -0.35, g);
-  sh.rotation.x = -0.2;
-  collider(2.4, 0, 1.5, 2.6, x, z);
-  for (let i = 0; i < 5; i++) {
-    const q = cyl(0.08, 0.08, 0.5, brass_, x + 1.9 + i * 0.2, 0.09, z + 1.4 + (i % 2) * 0.3, null, 12);
-    q.rotation.x = Math.PI / 2;
-    q.rotation.z = sr();
-  }
-};
 /* the village that used to be here */
 function ruin(x, z, w, d, o) {
   const m = tint(M.stone, o.c || 0xa08d78),
@@ -87,9 +65,10 @@ const bunk = (x, z, ry) => {
   collider(a ? 2.1 : 0.85, 0, 1.9, a ? 0.85 : 2.1, x, z, TALL);
 };
 const locker = (x, z, ry, n) => {
+  [x, z] = against(x, z, ry, 0.23);
   const g = group(x, z, ry);
   for (let i = 0; i < n; i++) {
-    box(0.48, 1.9, 0.45, M.army, i * 0.5 - (n - 1) * 0.25, 0.95, 0, g);
+    box(0.48, 1.9, 0.45, olivePaint(), i * 0.5 - (n - 1) * 0.25, 0.95, 0, g);
     for (const y of [1.5, 1.58, 1.66]) box(0.26, 0.02, 0.01, M.black, i * 0.5 - (n - 1) * 0.25, y, 0.23, g);
     box(0.03, 0.1, 0.02, M.chrome, i * 0.5 - (n - 1) * 0.25 + 0.16, 1.05, 0.235, g);
   }
@@ -114,8 +93,9 @@ const strip = (x, z, y, p_) => {
   if (under) onMains(1, l);
 };
 const radioSet = (x, z, ry) => {
+  [x, z] = against(x, z, ry, 0.25);
   const g = group(x, z, ry);
-  box(1.6, 1.8, 0.5, M.army, 0, 0.9, 0, g);
+  box(1.6, 1.8, 0.5, olivePaint(), 0, 0.9, 0, g);
   for (let i = 0; i < 8; i++) {
     const c = cyl(0.09, 0.09, 0.02, M.paper, -0.55 + (i % 4) * 0.36, 1.25 + (i >> 2) * 0.3, 0.26, g, 16);
     c.rotation.x = Math.PI / 2;
@@ -127,6 +107,7 @@ const radioSet = (x, z, ry) => {
   collider(a ? 1.6 : 0.5, 0, 1.8, a ? 0.5 : 1.6, x, z, TALL);
 };
 function ammoShelf(x, z, ry) {
+  [x, z] = against(x, z, ry, 0.26);
   const g = group(x, z, ry);
   for (const y of [0.4, 0.95, 1.5]) {
     box(2.4, 0.05, 0.5, M.metal, 0, y, 0, g);
@@ -182,7 +163,8 @@ export const engine = (x, z) => {
   cyl(0.2, 0.2, 2, M.rust, -2, 2.8, 0.6, g, 14);
   collider(6.4, 0, 3, 2.8, x, z, TALL);
 };
-export const FUSEBOX = [-60, 131.2];
+/* where you stand, and in the third place how deep the clips sit. Filled in when the wall is known */
+export const FUSEBOX = [-70, 133, 132.4];
 /* laboratory: things in tanks */
 const tankG = (x, z, c) => {
   cyl(0.75, 0.8, 0.5, M.black, x, 0.25, z, null, 24);
@@ -240,7 +222,7 @@ export function buildFrontOuter() {
     [-79, -45, -0.1],
     [-71, -43, 0.1],
   ]) {
-    elite(x, z, a);
+    howitzer(x, z, a, brass_);
     sandbags(x, z - 3, 4.4, 3, 0);
   }
   for (let i = 0; i < 3; i++) crate(-84 + i * 7, -37.6, 0.9, M.army);
@@ -295,6 +277,8 @@ export function buildFrontOuter() {
   under(-104, -15, 0, 1, 2.7);
   fire(-105, 2.3, -15.3, 1.5, 2);
   tank(-72, -32.5, 0.2, true);
+  /* an armored car that never made it across */
+  car(-88, -14, 0.5);
   for (const [x, z, l, a] of [
     [-114, -20, 4, 0],
     [-90, -24, 4, 0],
@@ -430,7 +414,7 @@ export function buildFrontOuter() {
   ammoShelf(-120, -37.6, Math.PI);
   strip(-118, -44, 2.95);
   strip(-124, -44, 2.95, 0.7);
-  wallGun('hammer', -114.2, -51.78, 0, 3500);
+  wallGun('hammer', ...against(-114.2, -51.78, 0, 0), 0, 3500);
   /* command bunker */
   {
     const x = -116,
@@ -463,7 +447,7 @@ export function buildFrontOuter() {
     soft(0.12, 0.2, 0.06, M.red, 83 + i * 4, 1.75, 14.6, null, 0.03);
   }
   sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 91, 2, 12.3, 0);
-  wallGun('triad', 88, 27.76, Math.PI, 2000);
+  wallGun('triad', ...against(88, 27.76, Math.PI, 0), Math.PI, 2000);
   for (const pr of LIFTS)
     for (const [x, z, ry] of pr) {
       const g = group(x, z, ry);
@@ -540,7 +524,7 @@ export function buildFrontOuter() {
   crate(67, 122, 1, M.army);
   strip(58, 114, 3.4);
   strip(66, 114, 3.4);
-  wallGun('rivet', 57, 122.96 - 0.7, Math.PI, 2200);
+  wallGun('rivet', ...against(57, 122.96 - 0.7, Math.PI, 0), Math.PI, 2200);
   engine(-64, 136);
   engine(-56, 146.6);
   strip(-66, 142, 3.4);
@@ -554,10 +538,24 @@ export function buildFrontOuter() {
     barrel(x, z, sr() < 0.5 ? M.rust : M.army);
   radioSet(-49, 150.8, Math.PI);
   {
-    const g = group(FUSEBOX[0], 130.5, 0);
-    box(2.2, 1.7, 0.4, M.army, 0, 1.35, 0, g);
-    box(1.9, 1.4, 0.04, M.black, 0, 1.35, 0.2, g);
-    sign(['MAIN ENGINE', 'FUSES'], 1.2, 0.34, '#1a1714', '#e6d9b4', 0, 2.4, 0.1, 0, g);
+    /* the switchboard: a steel cabinet on the wall, doors open, three empty clips */
+    const [x, z] = against(FUSEBOX[0], FUSEBOX[1], 0, 0.14),
+      g = group(x, z, 0);
+    FUSEBOX[1] = z + 0.6;
+    FUSEBOX[2] = z + 0.1;
+    box(2.2, 1.5, 0.28, olivePaint(), 0, 1.35, 0, g);
+    box(1.96, 1.28, 0.04, M.black, 0, 1.35, 0.13, g);
+    for (const s of [-1, 1]) {
+      const d = box(1.08, 1.48, 0.04, olivePaint(), s * 1.6, 1.35, 0.26, g);
+      d.rotation.y = s * -0.45;
+      box(0.05, 0.2, 0.05, M.chrome, s * 1.92, 1.35, 0.44, g);
+    }
+    for (let i = 0; i < 3; i++) {
+      for (const y of [0.02, 0.38]) box(0.2, 0.08, 0.05, brass_, -0.55 + i * 0.55, 1.2 + y, 0.16, g);
+      orb(0.028, M.redlit, -0.55 + i * 0.55, 1.82, 0.16, g);
+    }
+    for (let i = 0; i < 5; i++) rod(-0.8 + i * 0.4, 2.1, 0, -0.9 + i * 0.45, 3.5, -0.05, 0.025, i % 2 ? M.black : M.rust, g);
+    sign(['MAIN ENGINE', 'FUSES'], 1.2, 0.34, '#1a1714', '#e6d9b4', 0, 2.32, 0.12, 0, g);
   }
   /* workshops between */
   for (const s of [-1, 1]) {
@@ -647,6 +645,7 @@ export function buildFrontOuter() {
     glowAt(x, 3, z - 2, 0x5fc8ff, 1.6, 15, 0.2);
   }
   for (const x of [-50, -20, 16, 48]) lantern(x, 2.2, 155.6, 1, 11);
+  furnish(brass_);
   /* how they get in */
   for (const [x, z] of [
     [-98, -24],
@@ -679,7 +678,7 @@ export function buildFrontOuter() {
     [-20, 138],
     [20, 138],
     [56, 150],
-    [72, 147],
+    [70, 147],
     [-56, 166],
     [-30, 159],
     [-6, 168.5],

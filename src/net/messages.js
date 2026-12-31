@@ -1,4 +1,6 @@
 /* Every message in both directions */
+import { blow } from '../economy/rules.js';
+import { heardRules } from '../ui/tune.js';
 import { cripple } from '../zombies/zombies.js';
 import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
@@ -32,6 +34,7 @@ import {
   setDeep,
   setDiff,
   setDraft,
+  cheat,
   setVoteT,
   setDrops,
   setFun,
@@ -114,12 +117,14 @@ export function hostMessage(d) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.pose = d.pose | 0;
+      p.rd = d.rd || 0;
       heard(track[1], sentAt(d.n), d.x, d.y, d.z, d.yaw);
     }
   } else if (d.t === 'hit') {
     if (Number.isFinite(d.dmg)) shotHit(1, d.id, clamp(d.dmg, 0, 4000), !!d.head, d.g, ELEMENTS[d.e] ? d.e : 0);
   } else if (d.t === 'shot') shotFx(1, d.gun);
   else if (d.t === 'bolt') heardBolt(d);
+  else if (d.t === 'mod') emit('mod:asked', d.i | 0, d.who | 0);
   else if (d.t === 'vote') vote(1, d.k);
   else if (d.t === 'door') buyDoor(1);
   else if (d.t === 'truck') rideTruck(1);
@@ -144,7 +149,7 @@ export function hostMessage(d) {
   else if (d.t === 'fun') useFun(1);
   else if (d.t === 'ticket') takeTicket(d.i | 0, 1);
   else if (d.t === 'duck') hitDuck(d.i | 0, 1);
-  else if (d.t === 'pied') hurt(1, clamp(+d.k || 18, 0, 40));
+  else if (d.t === 'pied') hurt(1, clamp(+d.k || blow(18), 0, 700));
   else if (d.t === 'fair') useFair(1, d.k);
   else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, 1);
   else if (d.t === 'up') workshopPay(1, !!d.re);
@@ -160,7 +165,7 @@ export function hostMessage(d) {
     if (roll.by === 1) roll.gun = null;
   } else if (d.t === 'bump') bump(1, d.id, d.kind);
   else if (d.t === 'fall') {
-    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 100));
+    if (Number.isFinite(d.d)) hurt(1, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
     if (buyAmmo(1)) send({ t: 'ammo' });
   }
@@ -190,8 +195,25 @@ export function guestMessage(d) {
   if (d.t === 'throw') return launch(d);
   if (d.t === 'sfx')
     return (
-      ['lighter', 'stone', 'bell', 'zap', 'scrap', 'clang', 'equip', 'zap', 'bell', 'pop', 'giggle', 'honk'].includes(d.k) &&
-      S[d.k](my().x + 1, my().z + 1)
+      [
+        'lighter',
+        'stone',
+        'bell',
+        'zap',
+        'scrap',
+        'clang',
+        'equip',
+        'zap',
+        'bell',
+        'pop',
+        'giggle',
+        'honk',
+        'wisp',
+        'gasp',
+        'crack',
+      ].includes(d.k) &&
+      /* no place given, or the middle of the map: it is for everybody, wherever they are */
+      (d.x || d.z ? S[d.k](+d.x || 0, +d.z || 0) : S[d.k](my().x + 1, my().z + 1))
     );
   if (d.t === 'boom') {
     fireball(new THREE.Vector3(+d.x || 0, +d.y || 0, +d.z || 0), 4);
@@ -234,12 +256,14 @@ export function guestMessage(d) {
     setQuest(d.q);
     setW(w);
   }
+  if (Array.isArray(d.ch)) [cheat.freeze, cheat.ghost, cheat.none] = d.ch.map(Boolean);
   haze.on = d.hz ? 1 : 0;
   goalText.away = !!d.aw;
   setRigDone(!!d.rig);
   setTunnelOpen(!!d.tn);
   setLastWar(d.lw | 0);
   if (DIFF[d.df]) setDiff(d.df);
+  heardRules(d.ru);
   setSkipped(d.sk | 0);
   if (d.fn && Array.isArray(d.fn.t) && Array.isArray(d.fn.g) && d.fn.g.length === 3 && d.fn.p && d.fn.w8) setFun(d.fn);
   if (d.dp && Array.isArray(d.dp.f) && Array.isArray(d.dp.s)) setDeep(d.dp);
@@ -274,7 +298,7 @@ export function guestMessage(d) {
   d.p.forEach((s, i) => {
     const p = P[i];
     if (i === me) {
-      const { x, y, z, yaw, pose, sh, gun, gunUp, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);
@@ -286,7 +310,8 @@ export function guestMessage(d) {
       const n = +d.b[i];
       if (n >= 0) e.boards = n;
     });
-  if (Array.isArray(d.dr)) setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4] })));
+  if (Array.isArray(d.dr))
+    setDrops(d.dr.filter(q => POWERS[q[1]]).map(q => ({ id: q[0], t: q[1], x: q[2], z: q[3], left: q[4], y: q[5] || 0 })));
   if (Array.isArray(d.pw)) Object.keys(pw).forEach((k, i) => (pw[k] = +d.pw[i] || 0));
   const seen = new Set();
   for (const [id, x, z, yaw, y, dn, rise, kind] of d.z) {
@@ -305,6 +330,7 @@ export function guestMessage(d) {
     zb.webbed = !!(dn & 8);
     zb.iced = !!(dn & 32);
     zb.ill = !!(dn & 64);
+    zb.gone = dn & 128 ? 1 : 0;
     zb.lit = !!(dn & 16);
     zb.ty = y;
     zb.tx = x;
