@@ -59,11 +59,11 @@ export function compass() {
     }
     g.fill();
   };
-  const o = P[1 - me];
-  if (o.on && !o.dead) {
-    const s = seenAt(1 - me);
-    mark(s.x, s.z, o.down ? '#ff6a4a' : PCOL[1 - me], true);
-  }
+  P.forEach((o, i) => {
+    if (i === me || !o.on || o.dead) return;
+    const s = seenAt(i);
+    mark(s.x, s.z, o.down ? '#ff6a4a' : PCOL[i], true);
+  });
   pings.forEach((q, i) => q && q.area === area && mark(q.x, q.z, q.hot ? '#ff6a4a' : PCOL[i]));
   g.globalAlpha = 1;
   g.fillStyle = '#ffb14a';

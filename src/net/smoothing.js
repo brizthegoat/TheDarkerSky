@@ -5,13 +5,14 @@ import { clamp } from '../core/math.js';
 /* Remote players and zombies are drawn a tenth of a second in the past, gliding between the positions we were sent.
    Send times travel with each message, so uneven delivery does not show up as stutter. */
 const LAG = 110;
-let clockOff = null;
-export function sentAt(n) {
+/* everybody's computer has its own clock */
+const clocks = [null, null, null, null];
+export function sentAt(n, who = 0) {
+  const clockOff = clocks[who];
   const now = performance.now();
   if (!Number.isFinite(n)) return now;
   const o = now - n;
-  clockOff = clockOff === null || o < clockOff || o > clockOff + 400 ? o : clockOff + (o - clockOff) * 0.01;
-  return n + clockOff;
+  return n + (clocks[who] = clockOff === null || o < clockOff || o > clockOff + 400 ? o : clockOff + (o - clockOff) * 0.01);
 }
 export function heard(b, t, x, y, z, yaw) {
   const l = b[b.length - 1];

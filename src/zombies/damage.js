@@ -13,7 +13,7 @@ import { BRANDY, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
 import { cripple, removeZombie } from './zombies.js';
 
@@ -84,7 +84,7 @@ export function hitZ(z, dmg, p, reward, head, how) {
     if (p.perks & BRANDY) p.hp = Math.min(maxHp(p), p.hp + share(14));
     if (p.perks & CHEW && Math.random() < 0.16) {
       const i = P.indexOf(p);
-      i === me ? scav() : send({ t: 'scav' });
+      i === me ? scav() : sendTo(i, { t: 'scav' });
     }
     if (head) p.heads = (p.heads | 0) + 1;
     if (hasMod('leech')) p.hp = Math.min(maxHp(p), how === 'fists' ? 1e9 : p.hp + share(25));

@@ -101,6 +101,15 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] H5 A small pop up for people who are playing when a new version is live: refresh to get it
 - [x] H6 Five frights in the House of Sorrows does not work right. The ticket should drop once all five have been set off
 
+## I. From the first plan (December 29), never built. Asked for again on December 30, 22:55
+- [ ] I1 Four players in one game
+- [ ] I2 Four characters with different abilities: Medic, Mechanic, Brute, Scout
+- [ ] I3 A 4-wheeler in the woods: build it, fuel it, repair it, run over zombies
+- [ ] I4 Dig for loot, hidden ammo caches, a trap door that drops you somewhere worth it
+- [ ] I5 A silly melee weapon that hits absurdly hard (the rubber chicken)
+- [ ] I6 A cabin you get locked into: board it up first, then hold out until the night is over
+- [ ] I7 A song of their own for the easter egg
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)

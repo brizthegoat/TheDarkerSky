@@ -1,4 +1,5 @@
 /* Truck, tunnel, teleporter, walking and the gate */
+import { share } from '../economy/rules.js';
 import { S } from '../audio/sounds.js';
 import {
   AREAS,
@@ -21,12 +22,13 @@ import {
   toSpawn,
   trip,
   tunnelOpen,
+  me,
 } from '../core/state.js';
 import { say } from '../net/tell.js';
 import { enlist } from '../quests/draft.js';
 import { goalText } from '../quests/guide.js';
 import { questReset } from '../quests/mainquest.js';
-import { arrivalSpot, enterArea, slip } from './arrive.js';
+import { arrivalSpot, enterArea, slip, standAt } from './arrive.js';
 import { PASSES, deepIn, farIn, inPass, other } from './maps/passages.js';
 import { DOORS, openDoor } from './doors.js';
 import { TRUCK } from './maps/home.js';
@@ -54,7 +56,7 @@ export function arrive(n) {
     if (p.on) {
       if (p.down) {
         p.down = false;
-        p.hp = 60;
+        p.hp = share(60);
       }
       p.safe = 6;
       p.revive = 0;
@@ -62,15 +64,17 @@ export function arrive(n) {
   for (const t of thrown) t.fuse = 0;
   enterArea(n);
   const s = arrivalSpot();
-  P[1].x = s[0] + 0.8;
-  P[1].z = s[1];
-  P[1].y = 0;
+  P.forEach((p, i) => {
+    if (i === me) return;
+    [p.x, p.z] = standAt(s, i);
+    p.y = 0;
+  });
   setSpawnT(8);
   if (n) setLastWar(n);
 }
 /* host, every tick: whoever walks past the grate in the middle of a passage takes everybody to the other map. Not
    while somebody can still see daylight at the end that is about to close */
-const last = [0, 0];
+const last = [0, 0, 0, 0];
 export function passTick() {
   const q = PASSES.find(q => q.at[area] && P.some(p => p.on && !p.dead && inPass(q, area, p)));
   if (!q) return;
@@ -95,7 +99,6 @@ export function passTick() {
 passTick.to = -1;
 function walkOver(q, n) {
   const from = area,
-    o = P[1],
     follows = Z.size;
   if (!slip(n)) return;
   setDrops([]);
@@ -103,8 +106,11 @@ function walkOver(q, n) {
   goalText.away = true;
   setToSpawn(toSpawn + follows - Z.size);
   for (const t of thrown) t.fuse = 0;
-  o.x += q.at[n][0] - q.at[from][0];
-  o.z += q.at[n][1] - q.at[from][1];
+  P.forEach((o, i) => {
+    if (i === me) return;
+    o.x += q.at[n][0] - q.at[from][0];
+    o.z += q.at[n][1] - q.at[from][1];
+  });
   setSpawnT(4);
   setLastWar(n);
   /* nobody gets shut in: the way you are walking is open at both ends */
@@ -123,7 +129,7 @@ export function rideLink(pi) {
     p.points -= 1000;
     setTunnelOpen(true);
     S.crash(l.x, l.z);
-    say(1 - pi, 'The tunnel home is open');
+    P.forEach((q, i) => i !== pi && q.on && say(i, 'The tunnel home is open'));
     /* opening it and crawling in are two different things */
     return say(pi, 'The tunnel is clear. Use it again to go home');
   }

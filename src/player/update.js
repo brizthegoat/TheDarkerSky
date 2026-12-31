@@ -7,7 +7,7 @@ import { clamp } from '../core/math.js';
 import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw } from '../core/state.js';
 import { VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { W } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
@@ -24,10 +24,12 @@ export function update(dt) {
     p.respawn = false;
     respawn();
   }
-  if (isHost && P[1].respawn) {
-    P[1].respawn = false;
-    send({ t: 'respawn' });
-  }
+  if (isHost)
+    for (let i = 1; i < P.length; i++)
+      if (P[i].respawn) {
+        P[i].respawn = false;
+        sendTo(i, { t: 'respawn' });
+      }
   const g_ = pad(dt);
   const up = !p.down && !p.dead;
   let mx = 0,

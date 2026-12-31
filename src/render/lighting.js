@@ -138,7 +138,8 @@ export function bootLighting() {
     new THREE.SphereGeometry(260, 32, 20),
     new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false }),
   );
-  sky.renderOrder = -1;
+  /* last, so it is only painted where nothing stands in front of it */
+  sky.renderOrder = 1;
   scene.add(sky);
   ashGeo = new THREE.BufferGeometry();
   for (let i = 0; i < ASH * 3; i++) ashPos[i] = Math.random() * 30;

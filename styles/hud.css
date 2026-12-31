@@ -910,3 +910,11 @@ body::after {
   color: #cfd3c8;
   font-variant-numeric: tabular-nums;
 }
+
+.mate + .mate {
+  margin-top: 7px;
+}
+.mate .row span:last-child {
+  font-size: 16px;
+  font-weight: 600;
+}

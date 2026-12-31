@@ -1,6 +1,6 @@
 /* Guns on walls */
 import { AREAS, P, area, me, slots } from '../core/state.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 
@@ -15,7 +15,7 @@ export function buyWall(pi, half) {
   if (p.points < c) return;
   p.points -= c;
   if (pi === me) takeGun(g.id);
-  else send({ t: 'gift', gun: g.id });
+  else sendTo(pi, { t: 'gift', gun: g.id });
 }
 
 export function bootWallguns() {

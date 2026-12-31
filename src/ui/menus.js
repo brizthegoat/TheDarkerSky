@@ -3,7 +3,7 @@ import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
-import { P, isHost, keys, modOpen, paused, running, setMPrev, setPaused } from '../core/state.js';
+import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, join, leaveGame, restartGame } from '../net/connection.js';
@@ -72,7 +72,7 @@ export function resume() {
 export function pause() {
   if (!running || modOpen) return;
   setPaused(true);
-  if (P[1].on)
+  if (others(me).length)
     status(
       isHost
         ? 'Paused. The game waits for you, for everybody.'

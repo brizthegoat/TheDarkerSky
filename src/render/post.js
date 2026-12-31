@@ -4,9 +4,10 @@ import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
 import { P, me, running } from '../core/state.js';
 import { GFX } from '../data/quality.js';
-import { cam, renderer, scene } from './renderer.js';
+import { cam, newPicture, renderer, scene } from './renderer.js';
 
 export function draw() {
+  newPicture();
   lens.off ? renderer.render(scene, cam) : lens.draw();
 }
 

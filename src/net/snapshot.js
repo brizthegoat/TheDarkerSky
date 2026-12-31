@@ -1,4 +1,4 @@
-/* What the host tells the friend thirty times a second */
+/* What the host tells the others thirty times a second */
 import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
 import { inHand } from '../player/inventory.js';

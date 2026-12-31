@@ -84,10 +84,7 @@ function effects(dt) {
 }
 /* how high the hips are on somebody who stands, less what is under them when they sit */
 const HIPS = 0.86;
-const prevPos = [
-  { x: 0, z: 0 },
-  { x: 0, z: 0 },
-];
+const prevPos = [0, 1, 2, 3].map(() => ({ x: 0, z: 0 }));
 let zf = 0;
 export let shN = 0;
 export function render(dt) {

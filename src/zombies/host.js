@@ -37,6 +37,7 @@ import {
   toSpawn,
   trip,
   tripTo,
+  crew,
 } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
 import { BEER } from '../data/perks.js';
@@ -102,7 +103,7 @@ export function hostStep(dt) {
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(24 + 4 * crew(), 8 + round * 2) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
@@ -299,9 +300,8 @@ export function hostStep(dt) {
     }
     boardUp(p, dt);
     if (p.down) {
-      const o = P[1 - i];
-      const helping = o.on && !o.down && !o.dead && o.using && Math.hypot(o.x - p.x, o.z - p.z) < 2.2;
-      if (helping) {
+      const o = P.find((q, k) => k !== i && q.on && !q.down && !q.dead && q.using && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
+      if (o) {
         p.revive += dt / (o.perks & BEER ? 1.5 : 3);
         if (p.revive >= 1) {
           o.revs = (o.revs | 0) + 1;

@@ -51,12 +51,14 @@ export function holdGun(a, q) {
   g.position.copy(holdA).add(holdB);
 }
 
+/* the color of everybody's clothes, by seat */
+const COATS = [0xe8e2d4, 0x8fa6c4, 0xd09a7c, 0xa9c48a];
 /* filled in by bootAvatars */
 export let avatars;
 
 export function bootAvatars() {
   /* id -> zombie */
-  avatars = [person(0xffffff), person(0xd9a48c)];
+  avatars = COATS.map(person);
   on('area:slip', (dx, dz) => {
     for (const a of avatars) {
       a.root.position.x += dx;

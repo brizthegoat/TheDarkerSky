@@ -36,7 +36,7 @@ import { msg } from '../core/events.js';
 import { stopped } from '../core/hold.js';
 import { PERKS } from '../data/perks.js';
 import { gain } from '../economy/points.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
@@ -377,7 +377,7 @@ export function enlist(i) {
     if (k === 0) p.hp = maxHp(p);
   }
   if (i === me) takeGun(g);
-  else send({ t: 'gift', gun: g });
+  else sendTo(i, { t: 'gift', gun: g });
 }
 export const partNear = p =>
   area === 0 && draft > 0

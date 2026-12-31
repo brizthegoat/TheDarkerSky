@@ -457,9 +457,11 @@ function dress(c) {
     hips: bone('Hips'),
   });
   if (c.zombie && c.kind === KEEPER) zombieBody(c);
-  else wear(c, c.tint === 0xffffff ? 0 : 1);
+  else wear(c, CASTWEAR.has(c.tint) ? 0 : 1);
 }
 
+/* who wears the lighter coat */
+const CASTWEAR = new Set([0xe8e2d4, 0xa9c48a]);
 /* filled in by bootPerson */
 let eyeMat;
 let Z_MAT;

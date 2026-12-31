@@ -1,4 +1,5 @@
 /* The host's mod menu */
+import { say } from '../net/tell.js';
 import { maxHp } from '../economy/rules.js';
 import { $, el } from '../core/dom.js';
 import {
@@ -38,7 +39,7 @@ import { GUNS } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
 import { POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { gotAmmo, takeGun } from '../player/inventory.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
@@ -55,6 +56,7 @@ export function openMods() {
   setPaused(true);
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
+  whoFor();
   refresh();
   document.exitPointerLock();
 }
@@ -79,7 +81,7 @@ export function mod(label, fn, shared, own) {
     act = who => {
       if (isHost || own) run(n, who);
       else send({ t: 'mod', i: n, who });
-      if (isHost && who !== me && !shared) send({ t: 'say', m: (P[me].name || 'The host') + ' gave you: ' + label });
+      if (isHost && who !== me && !shared) say(who, (P[me].name || 'The host') + ' gave you: ' + label);
       refresh();
       setTimeout(refresh, 250);
     },
@@ -96,10 +98,10 @@ export function mod(label, fn, shared, own) {
     if (t) {
       clearTimeout(t);
       t = null;
-      const o = 1 - me;
-      if (!P[o].on) return note(': nobody else is here');
-      act(o);
-      note(': given to ' + (P[o].name || 'your friend'));
+      const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
+      if (!to.length) return note(': nobody else is here');
+      to.forEach(act);
+      note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
     } else
       t = setTimeout(() => {
         t = null;
@@ -109,6 +111,22 @@ export function mod(label, fn, shared, own) {
   };
   into.appendChild(b);
   return b;
+}
+/* who a double click is for: one friend, or -1 for all of them */
+let target = -1;
+function whoFor() {
+  const e = $('modwho'),
+    l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on);
+  if (!l.some(([i]) => i === target)) target = -1;
+  e.parentNode.hidden = l.length < 2;
+  e.textContent = '';
+  for (const [v, t] of [[-1, 'All my friends'], ...l.map(([i, p]) => [i, p.name || 'Friend'])]) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = t;
+    e.appendChild(o);
+  }
+  e.value = target;
 }
 /* a group you can fold. Everything made after it goes inside */
 let into = null;
@@ -196,7 +214,7 @@ function givePerk(p, k, on) {
   else p.order = p.order.filter(q => q !== k);
 }
 /* host only: into your own hands, or over the wire */
-const giveGun = (i, id) => (i === me ? takeGun(id) : send({ t: 'gift', gun: id }));
+const giveGun = (i, id) => (i === me ? takeGun(id) : sendTo(i, { t: 'gift', gun: id }));
 
 export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
@@ -236,7 +254,7 @@ export function bootModmenu() {
   );
   mod('+1,000 points', i => (P[i].points += 1000));
   mod('+10,000 points', i => (P[i].points += 10000));
-  mod('Max ammo', i => (i === me ? gotAmmo() : send({ t: 'ammo' })));
+  mod('Max ammo', i => (i === me ? gotAmmo() : sendTo(i, { t: 'ammo' })));
   mod('Full health', i => (P[i].hp = maxHp(P[i])));
   mod('Get back up', i => {
     const p = P[i];
@@ -308,12 +326,13 @@ export function bootModmenu() {
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
   all('Find all shield parts', () => builds && builds[0].g.fill(1));
   all('Find all Nutcase and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
-  on('mod:asked', (i, who) => {
+  on('mod:asked', (i, who, from) => {
     const q = does[i];
-    if (!q || q.own || !extra.mo || (who !== 0 && who !== 1)) return;
+    if (!q || q.own || !extra.mo || !P[who] || !P[who].on || !P[from]) return;
     if (i === shareAt()) return;
     run(i, who);
   });
+  $('modwho').onchange = e => (target = +e.target.value);
   $('modfind').oninput = find;
   /* typing here is not playing */
   $('modfind').onkeydown = e => e.stopPropagation();

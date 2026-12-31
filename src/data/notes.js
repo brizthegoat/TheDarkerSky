@@ -2,6 +2,7 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
+  ['0.35', 'Four of you', 'December 30, 2026', ['NOTES35']],
   [
     '0.34',
     'Stay in your seat',

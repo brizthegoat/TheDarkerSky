@@ -273,11 +273,12 @@ export function endArea() {
       ni += a.index ? a.index.count : a.attributes.position.count;
     }
     const pos = new Float32Array(nv * 3),
-      nor = new Float32Array(nv * 3),
+      /* packed small: a direction needs no more than a byte each way, and the graphics chip reads less */
+      nor = new Int8Array(nv * 4),
       uv = new Float32Array(nv * 2),
       idx = new Uint32Array(ni),
       mixed = list.some(o => o.material !== list[0].material),
-      col = mixed ? new Float32Array(nv * 3) : null;
+      col = mixed ? new Uint16Array(nv * 4) : null;
     let pv = 0,
       pi = 0;
     for (const o of list) {
@@ -290,11 +291,18 @@ export function endArea() {
         v.fromBufferAttribute(p, i)
           .applyMatrix4(o.matrixWorld)
           .toArray(pos, (pv + i) * 3);
-        v.fromBufferAttribute(n, i)
-          .applyMatrix3(nm)
-          .normalize()
-          .toArray(nor, (pv + i) * 3);
-        if (mixed) o.material.color.toArray(col, (pv + i) * 3);
+        v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
+        const q = (pv + i) * 4;
+        nor[q] = Math.round(v.x * 127);
+        nor[q + 1] = Math.round(v.y * 127);
+        nor[q + 2] = Math.round(v.z * 127);
+        if (mixed) {
+          const c = o.material.color;
+          col[q] = c.r * 65535;
+          col[q + 1] = c.g * 65535;
+          col[q + 2] = c.b * 65535;
+          col[q + 3] = 65535;
+        }
         if (u) {
           uv[(pv + i) * 2] = u.getX(i);
           uv[(pv + i) * 2 + 1] = u.getY(i);
@@ -307,12 +315,12 @@ export function endArea() {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     let m = list[0].material;
     if (mixed) {
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
       const k = finish(m);
       if (!painted.has(k)) {
         const q = m.clone();

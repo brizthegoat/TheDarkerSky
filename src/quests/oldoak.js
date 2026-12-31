@@ -4,7 +4,7 @@ import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, isHost, me, quest, slots, worldT } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
@@ -36,7 +36,7 @@ export function useOak(pi) {
   const p = P[pi];
   if (!quest.oak || !near(p) || p.down || p.dead) return;
   if (pi === me) takeGun('hollow');
-  else send({ t: 'gift', gun: 'hollow' });
+  else sendTo(pi, { t: 'gift', gun: 'hollow' });
 }
 /* host: an arrow has taken root here */
 export function questThorn(at) {

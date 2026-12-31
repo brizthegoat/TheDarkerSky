@@ -32,7 +32,7 @@ await H(() => {
   paused = false;
   $('menu').hidden = true;
   audioStart();
-  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  lines[1] = { open: true, send: o => toOther(JSON.stringify(o)) };
   Object.assign(P[1], newPlayer(1), { on: true, god: true });
   P[0].god = true;
 });
@@ -45,7 +45,7 @@ await G(() => {
   paused = false;
   $('menu').hidden = true;
   audioStart();
-  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  lines[0] = { open: true, send: o => toOther(JSON.stringify(o)) };
   send({ t: 'name', n: myName() });
 });
 t.ok('both see each other', (await until(H, () => P[1].name === 'Buddy')) && (await until(G, () => P[0].name === 'Host')));

@@ -6,7 +6,7 @@ import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, builds, deep, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
@@ -267,14 +267,14 @@ export function useBuild(pi) {
       p.points -= b.cost;
     }
     s.o |= bit;
-    pi === me ? takeGun(b.gun) : send({ t: 'gift', gun: b.gun });
+    pi === me ? takeGun(b.gun) : sendTo(pi, { t: 'gift', gun: b.gun });
   } else {
     if (freeMonkey.has(pi)) {
       if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
       p.points -= b.cost;
     }
     freeMonkey.add(pi);
-    pi === me ? takeGun('monkey') : send({ t: 'gift', gun: 'monkey' });
+    pi === me ? takeGun('monkey') : sendTo(pi, { t: 'gift', gun: 'monkey' });
   }
 }
 export function buildDraw() {

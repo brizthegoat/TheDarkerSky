@@ -27,7 +27,7 @@ import { GFX } from '../data/quality.js';
 import { BRUTE, KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, arcM, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
@@ -115,7 +115,7 @@ export function useDeep(pi) {
   if (l) {
     const [x, z, ry] = l.to,
       g = [x + Math.sin(ry) * 2.3, z + Math.cos(ry) * 2.3, ry + Math.PI];
-    pi === me ? warp(g) : ((p.x = g[0]), (p.z = g[1]), send({ t: 'warp', g }));
+    pi === me ? warp(g) : ((p.x = g[0]), (p.z = g[1]), sendTo(pi, { t: 'warp', g }));
     return;
   }
   if (i >= 0) {
@@ -145,7 +145,7 @@ export function useDeep(pi) {
   }
   if (vaultNear(p) && deep.p && vaultPart()) return takePart(pi, 2, 2);
   if (vaultNear(p)) {
-    if (deep.p) pi === me ? takeGun('coil') : send({ t: 'gift', gun: 'coil' });
+    if (deep.p) pi === me ? takeGun('coil') : sendTo(pi, { t: 'gift', gun: 'coil' });
     return;
   }
   if (trapNear(p) && deep.p && deep.t <= 0 && deep.c <= 0) {

@@ -62,10 +62,16 @@ export function seatAt(o, k, s, u, t) {
     /* up and down with the track */
     o.lean.setFromAxisAngle(axis.set(Math.cos(o.yaw), 0, -Math.sin(o.yaw)), Math.asin(Math.max(-1, Math.min(1, d.y))));
   } else if (k === 3) {
-    o.x = TOWER[0] + (s ? 0.95 : 0);
+    o.x = TOWER[0] + [0, 0.95, -0.95][s % 3];
     o.z = TOWER[1] + 1.47;
     o.y = TOWERFOOT + towerAt(u) + 0.33;
     o.yaw = Math.PI;
+    if (s > 2) {
+      /* the fourth sits round the corner */
+      o.x = TOWER[0] + 1.47;
+      o.z = TOWER[1];
+      o.yaw = -Math.PI / 2;
+    }
   } else if (k === 4) {
     const a = (s / 12) * TAU - t * SPIN,
       h = swingTilt(t),
@@ -99,8 +105,8 @@ export function sit(p, r, t) {
   r.yw = q.yaw;
 }
 const mine = newSeat();
-const seats = [newSeat(), newSeat()],
-  shown = [0, 0];
+const seats = [0, 1, 2, 3].map(newSeat),
+  shown = [null, null, null, null];
 /* what somebody is riding, as [ride, seat, how far], or null. Checked, because the friend's comes over the wire */
 export const ridingOf = p =>
   Array.isArray(p.rd) && p.rd.length === 3 && p.rd.every(Number.isFinite) && p.rd[0] >= 0 && p.rd[0] <= 6 ? p.rd : null;
