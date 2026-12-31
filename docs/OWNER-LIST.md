@@ -101,7 +101,86 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] H5 A small pop up for people who are playing when a new version is live: refresh to get it
 - [x] H6 Five frights in the House of Sorrows does not work right. The ticket should drop once all five have been set off
 
+## J. Asked on December 30, 23:10 to 23:42 (he is asleep, work until done, test build only)
+- [x] J1 One to four players in a lobby, own room code that stays the same, easy to join
+- [x] J2 Runs better on weaker PCs (a friend is stuck at 60 fps) without looking worse
+- [x] J3 Small dig spots at random places. Two shovels on every map, one is enough for the whole game
+- [x] J4 One trap door at the front: fall in, find good things, a path leads to the bunker that is there
+- [x] J5 Music easter egg: three teddy bears start a song. Placeholder song, own link in the settings
+- [x] J6 Easter egg steps: only the carnival keeps a soul step. Bleeding trees (bow), the big gun (Stone of Iron), steam valves (pressure valve), cabin lock-in (woods, small), organ notes (replaces the easiest ticket), a hidden symbol on every map (saved for the buried town)
+- [x] J7 Base story with a few radio lines. Agreed: soldiers walk home, Gatekeeper kept the road shut, C Company opened the old gate (nine down, ten knocked), the tenth is Mister Grin with his tickets, the stairs under the big top lead to the first town he took. More maps come later
+- [x] J8 The way down to the buried town, ready to enter
+- [x] J9 More perks (in the style of community perks) and more game modifiers
+- [x] J10 Menu looks better and flows better, quality of life, looks and lighting
+- [x] J11 More guns in the box and on the walls. Upgrades weaker, in several levels. Zombies keep getting harder after round 20
+- [x] J12 Gas mask rounds: fog a bit darker and denser, for their rounds only
+- [x] J13 Voice lines: only the script, nothing in the game yet (`docs/STORY.md`)
+- [x] J14 Bug reports from inside the game that can be read later: GitHub issues titled "[in game]" (`gh issue list --search "[in game]"`)
+- Cut: 4-wheeler, ammo caches, abilities. Later: funny melee weapon, tree fort, temple, finale, top-down and phone version
+
+## K. Asked on December 31, 07:08 to 07:15
+- [x] K1 Main menu wider and more compact, less scrolling
+- [x] K2 More game modifiers, for fun and for a challenge
+- [x] K3 Changing the difficulty moves the sliders, so the differences show
+- [x] K4 A load bar, and no more loading once it is full
+- [x] K5 Stairs: you could go up in some houses but not back down
+
+## L. Asked on December 31, 09:11 to 09:19 (0.38)
+- [x] L1 The page lags badly while it loads
+- [x] L2 A short clip behind the menu instead of the real map, and the background is visible again
+- [x] L3 Host first, then a lobby with difficulty and modifiers where friends join, then Start game
+- [x] L4 Host and join look alike, and it is clear which button is which
+
+## M. Asked on December 31, 10:00 to 10:07
+- [x] M1 Leave and come back into a running game: keep guns, perks and points (0.39)
+- [x] M2 Where is the bow bench? Easier to see (0.39)
+- [x] M3 Easter egg steps do not say what to do. Only the guide in the menu does, and it is complete (0.39)
+- [x] M4 Mod menu: a step also does the steps before it, a side job only itself (0.39)
+- [x] M5 Home: stairs less wide and steep, a turn, or attic ladders. Houses flow better inside, without moving much, and nothing you buy or find breaks (0.40)
+- [x] M6 Woods: hills flatter and natural, not a huge one in the path (0.40)
+
+## N. Asked on December 31, 11:34 (0.41)
+- [x] N1 Hills on every map normal and natural (front and Funland; woods and home were 0.40)
+- [x] N2 Better player models: quality soldiers, close to how it was
+- [x] N3 First boss: the armor takes a while, the Lamplighter's flames burn it off, afterwards the Lamplighter does nothing to him
+
+## O. His answers on December 31, 11:44
+- [x] O1 Everybody picks a soldier in the lobby (0.41)
+- [x] O2 Recoil a bit stronger, climbing and with its patterns (0.41)
+- [x] O3 Guns feel different, each has a reason. Workshop changes what some do: more bullets per burst, tighter or wider shot (0.41)
+- [x] O4 Achievements you unlock over time, some of them secret, saved in the browser. They unlock gun camos (0.42)
+- [x] O5 A page in the menu to customize every gun: camos unlocked for each gun separately
+- [x] O6 A bit of design work on how the guns look (goes with O5)
+- [x] O7 Melee weapons: frying pan and trench shovel (0.43)
+- [ ] O8 Next big thing before the town: polish the four maps we have
+- [ ] O9 For the town (E): strongman you free from jail, hedge maze, mine maze, saloon with a piano that plays, bank you blow open, ghost that steals points
+- [x] O10 Town name: **Hollow Creek** (December 31, 13:13)
+- Difficulty: he has not played enough to say
+
+## P. Asked on December 31, 13:13 (all of it for 0.44)
+- [x] P1 Locked camos show a lock
+- [x] P2 Attachments you unlock: red dot sight, larger magazine, grips for less recoil
+- [x] P3 I: inspect the gun in your hands, tilt it and look at it
+- [x] P4 Nutcase no longer comes from the box, only from building him. Refill at his bench for 3,000 once he is built
+- [x] P5 Hit markers in the style of Black Ops 2, with a headshot sound
+- [x] P6 Storm coil: hold for 3 seconds to charge, let go to shoot, every shot. Same attack, spreads further
+- [x] P7 Bleed out: you leave a drop only you can take. Guns and equipment back, half of the perks
+- [x] P8 Home easter egg: after building, the teleporter needs power. A lever in your house, a circuit box on a house across the street, throw the switch
+- [x] P9 More camos, with small effects and glows, and one that makes the gun look built from toy bricks
+- [x] P10 Floors, walls and tables in one building do not share a texture
+- [x] P11 More model swaps: what looks old and random should match the rest
+- [x] P12 A timer you can switch on and off, time for every step, also on the leaderboard
+- [x] P14 Where the game said Draft Night it says The Darker Sky
+- [x] P13 Pictures of a few other looks for the menu and HUD. Only pictures, no change in the game
+
+## Q. Asked on December 31, 14:20
+- [x] Q1 New look for all menus after his two pictures (`docs/ui-plan/his-*.jpg`, December 31, 14:46): Host and Join as folder tabs, Modifiers, Difficulty and Best runs as closed boxes that open over the street, icons, name top right. He said yes at 14:57 (0.45)
+- [x] Q2 The camo page has the heading "This gun" twice
+- [x] Q3 Left side a bit thinner, settings longer and not so wide, guide about as wide as the mod menu (0.45)
+- [x] Q4 Friends in the lobby open the modifiers and vote, the host has the say (0.45)
+
 ## E. Next map: the buried town (answers from December 30, after A to D)
+- **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)
 - Helper: the carnival strongman, locked up in the town

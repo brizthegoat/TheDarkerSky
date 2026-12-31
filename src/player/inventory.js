@@ -1,21 +1,52 @@
 /* Guns you carry, ammo and reloading */
 import { S } from '../audio/sounds.js';
 import { cfg, keyName } from '../core/config.js';
-import { P, bag, fx, gunS, has, hasMod, modOpen, mv, my, paused, setGunS, setSlot, setSlots, slot, slots } from '../core/state.js';
+import {
+  P,
+  bag,
+  fx,
+  gunS,
+  has,
+  hasMod,
+  modOpen,
+  mv,
+  my,
+  paused,
+  setGunS,
+  setHadPerks,
+  setSlot,
+  setSlots,
+  slot,
+  slots,
+  stashOpen,
+  stashTaken,
+} from '../core/state.js';
 import { msg } from '../core/events.js';
-import { GUNS } from '../data/guns.js';
 import { MULE } from '../data/perks.js';
-import { UPG } from '../data/upgrades.js';
+import { ELEMENTS } from '../data/extras.js';
+import { GUNS } from '../data/guns.js';
+import { LEVELS_, gunAt } from '../data/upgrades.js';
+import { fitted } from '../data/fittings.js';
+import { fitOf } from './feats.js';
 import { setSkin } from './gunskin.js';
 import { CRATE } from '../world/areas.js';
 
 export const ammo = (id, up) => {
-  const q = (up ? UPG : GUNS)[id];
-  return { id, up: !!up, el: hasMod('loaded') ? 1 + ((Math.random() * 4) | 0) : 0, mag: q.mag, res: q.res };
+  const q = mine(id, up);
+  return { id, up: +up || 0, el: hasMod('loaded') ? 1 + ((Math.random() * 4) | 0) : 0, mag: q.mag, res: q.res };
 };
-export const W = () => (gunS.up ? UPG : GUNS)[gunS.id];
+/* your own guns: with what you bolted on */
+const kept = new Map();
+export function mine(id, up) {
+  const bits = fitOf(id);
+  if (!bits) return gunAt(id, up);
+  const k = id + (up | 0) + '/' + bits;
+  if (!kept.has(k)) kept.set(k, fitted(gunAt(id, up), bits));
+  return kept.get(k);
+}
+export const W = () => mine(gunS.id, gunS.up);
 /* what others see in your hands */
-export const inHand = () => (mv.blade ? 'knife' : gunS.id);
+export const inHand = () => (mv.blade ? mv.tool : gunS.id);
 export function equip(i) {
   mv.blade = false;
   setSlot(i);
@@ -70,7 +101,7 @@ export function gotAmmo(quiet_) {
   bag.nade = 4;
   if (bag.monkey) bag.monkey = 3;
   for (const g_ of slots) {
-    const q = (g_.up ? UPG : GUNS)[g_.id];
+    const q = mine(g_.id, g_.up);
     g_.mag = q.mag;
     g_.res = q.res;
   }
@@ -78,6 +109,36 @@ export function gotAmmo(quiet_) {
     msg('Ammo refilled');
     S.magIn();
   }
+}
+
+/* everything you carry, small enough to send. The host keeps it in case you drop out */
+export const kit = () => ({
+  g: slots.map(q => [q.id, q.up, q.el, q.mag, q.res]),
+  s: slot,
+  n: bag.nade,
+  m: bag.monkey,
+  c: [...stashTaken],
+});
+const whole = (v, most) => Math.max(0, Math.min(most, v | 0));
+/* back in the game: the same guns, the same bombs, and the perks are not drunk all over again */
+export function wearKit(k, perks) {
+  my().perks = perks | 0;
+  setHadPerks(my().perks);
+  if (!k || !Array.isArray(k.g)) return;
+  const l = k.g
+    .filter(q => Array.isArray(q) && GUNS[q[0]])
+    .slice(0, gunCap())
+    .map(([id, up, el, mag, res]) => {
+      const u = whole(up, LEVELS_.length),
+        q = mine(id, u);
+      return { id, up: u, el: whole(el, ELEMENTS.length - 1), mag: whole(mag, q.mag), res: whole(res, q.res) };
+    });
+  if (!l.length) return;
+  setSlots(l);
+  equip(whole(k.s, l.length - 1));
+  bag.nade = whole(k.n, 4);
+  bag.monkey = whole(k.m, 3);
+  if (Array.isArray(k.c)) for (const i of k.c) (stashTaken.add(i | 0), stashOpen.add(i | 0));
 }
 
 export function bootInventory() {

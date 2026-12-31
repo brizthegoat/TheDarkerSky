@@ -1,5 +1,6 @@
 /* The renderer, the camera and the three big lights */
 import { THREE } from '../core/lib.js';
+import { layered } from './shadows.js';
 import { bootSurface } from './surface.js';
 
 /* filled in by bootRenderer */
@@ -10,6 +11,21 @@ export let cam;
 export let hemi;
 export let moon;
 export let torch;
+
+/* how far away the near side of something is. Pieces of a map (cr: how wide) know their own middle */
+let stamp = 0;
+function farOf(o) {
+  if (o.sortAt === stamp) return o.sortFar;
+  o.sortAt = stamp;
+  const u = o.userData,
+    e = o.matrixWorld.elements,
+    at = cam.matrixWorld.elements,
+    x = (u.cr === undefined ? e[12] : u.cx) - at[12],
+    z = (u.cr === undefined ? e[14] : u.cz) - at[14];
+  return (o.sortFar = Math.max(0, Math.sqrt(x * x + z * z) - (u.cr || 0) * 0.6));
+}
+/* call it before every picture */
+export const newPicture = () => stamp++;
 
 export function bootRenderer() {
   /* ---------- scene ---------- */
@@ -27,12 +43,22 @@ export function bootRenderer() {
   shadeM = new THREE.MeshBasicMaterial();
   shadeM.visible = false;
   const shadows = renderer.shadowMap.render;
+  let layers = null;
   renderer.shadowMap.render = (...a) => {
     shadeM.visible = true;
-    shadows(...a);
+    (layers = layers || layered(renderer, moon, shadows))(...a);
     shadeM.visible = false;
   };
   bootSurface();
+  /* nearest things first, so what they hide is never painted. Things about equally far go by material */
+  renderer.setOpaqueSort(
+    (a, b) =>
+      a.groupOrder - b.groupOrder ||
+      a.renderOrder - b.renderOrder ||
+      (farOf(a.object) >> 2) - (farOf(b.object) >> 2) ||
+      a.material.id - b.material.id ||
+      a.id - b.id,
+  );
   scene = new THREE.Scene();
   scene.matrixAutoUpdate = false;
   scene.background = new THREE.Color(0x0b111a);

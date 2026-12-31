@@ -1,0 +1,42 @@
+# Choices made while the owner was away
+
+Each one is its own commit, or a value in one place, so it can be swapped.
+
+| What | Chosen | To swap it |
+|---|---|---|
+| GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
+| Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
+| Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
+| Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |
+| Frying pan and shovel | A pan on every map, the shovel is the one you dig with. Both for the whole game | `data/blades.js` |
+| Bleeding out | Perks are gone unless the host's rule is keep. The drop gives half of them back (rounded up) and all guns. 2 minutes once you are up. When the whole team falls everybody leaves one | `economy/graves.js` |
+| Attachments | Kills per gun: 30, 120, 60, 180, 90, 150. Not in a mod menu game | `data/fittings.js` |
+| Nutcase | The first set is free when you build him, a refill is 3,000 | `cost` in `quests/builds.js` |
+| Storm coil | 3 s to charge, 3 jumps of 6 m at 60% each | `hold`, `jump` in `data/guns.js` |
+| Power switch | The lever lies in one of three spots in your house, picked per game | `LEVERS`, `BOXED` in `data/finds.js` |
+| Timer | Off at the start. Names a step only once it is done, unless the help is on | `ui/stopwatch.js`, `quests/clock.js` |
+| Woods in a room | Furniture picks one of five woods by where it stands | `carpenter` in `render/woods.js` |
+| Achievements | 51, 13 secret. Not in a game where anybody touched the mod menu, and you must have been there for at least half of the rounds | `data/feats.js`, `fair` in `player/feats.js` |
+| Camos | 7 per gun (25, 75, 150, 250 kills, 40 and 100 headshots, gold at 400 and 150), 17 from achievements | `data/camos.js`, the paint in `render/camo.js` |
+| Recoil | One and a half times what it was, about half settles by itself | `KICK`, `SETTLES` in `player/feel.js`, `sway` in `ROLES`, `data/guns.js` |
+| What guns are for | Small ones weaker far away, heavy bullets stop, machine guns go through two | `ROLES` in `data/guns.js` |
+| What the workshop changes | 21 guns get something of their own | `TRICKS` in `data/upgrades.js` |
+| Losing the connection | The game tries to get back in by itself for a minute, and you keep points and perks | `lost` in `net/connection.js` |
+| Soul steps | Only the heart of the organ keeps souls | `JARS` in `data/extras.js`, `needs` in `quests/builds.js` |
+| Times and places of the new steps | Trees 26 s, cabin 60 s, organ 3, 4 and 5 notes | `data/finds.js` |
+| Shovel | Everybody takes their own, for the whole game. New patches every round, at most 7 at once | `DIGNOW`, `DIGODDS` in `data/finds.js` |
+| Bears | A set of three on every map, any set plays the song. No text on the screen, they hum. The host's link counts | `BEARS` in `data/finds.js`, `quests/bears.js` |
+| Trap door | One, in the south west of no man's land. A gun for everybody once, 1,500 points once, max ammo once | `PIT`, `PITGUNS`, `PITPAY` in `data/finds.js` |
+| The town's door | Four marks, one on each map, flashlight only. Behind it the cart stops: the town is the next map. Its name is a suggestion: Hollow Creek | `quests/mine.js` |
+| Reed's lines | Written, switched off | `SPOKEN` in `data/story.js` |
+| Upgrades | 5,000, 7,500 and 12,000 points for 1.45, 1.9 and 2.45 times the damage. It was one level with 2.2 | `LEVELS_` in `data/upgrades.js` |
+| Zombie health | From round 10 on 3.5% more per round on top, no end. Hits 1% harder per round after 20, at most half again | `zombieHp`, `harder` in `economy/rules.js` |
+| Smoke rounds | Fog 1.75 times as thick and darker, moon and sky dimmer | `smokeRound` in `render/lighting.js` |
+| Bug reports | A prefilled GitHub issue. Friends' reports go to the host first. The project is public, so posts are too | `ui/report.js` |
+| Leaves | Cheaper light, looks nearly the same | `needles`, `tuft`, `deadTuft` in `render/materials.js` |
+| Difficulty and sliders | Another difficulty resets every slider, also the ones you moved | `newDifficulty` in `ui/tune.js` |
+| New modifiers | 23, each one `hasMod('name')` where it acts. Take the line out of the list and it is gone | `MODGROUPS` in `data/extras.js` |
+| Archway to the stairs | 2.2 m wide and 2.95 m high instead of a normal door | `o.two` in `house`, `world/maps/home.js` |
+| Restart game | Goes to the lobby, not straight into the next round one | `host` in `net/connection.js`, call `launch` there |
+| Graphics settings from the main menu | The real street is drawn behind that one page, so you see what a setting does | `streetShows` in `ui/backdrop.js` |
+| Stairs or ladder | Ladder and attic in the houses at (50, -45.6) and (-29, 6), stairs in the other three | `attic: true` in the house's line, `world/maps/home.js` |

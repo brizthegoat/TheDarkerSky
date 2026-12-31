@@ -1,12 +1,14 @@
 /* Controls and game settings screens */
+import { showTimer } from './stopwatch.js';
 import { bootTune, newDifficulty } from './tune.js';
-import { MODIFIERS, TOGETHER } from '../data/extras.js';
+import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS } from '../audio/engine.js';
 import { mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
+import { songVolume } from './song.js';
 import { arrange } from './layout.js';
-import { diff, perkRule, setDiff, setPerkRule } from '../core/state.js';
+import { diff, keys, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
 function drawSettings() {
@@ -18,7 +20,8 @@ function drawSettings() {
     p.appendChild(n);
     return n;
   };
-  for (const t of ['Action', 'Keyboard / mouse', 'Controller']) add('b', t, list);
+  /* two rows next to each other on a wide screen, so two sets of heads. The second set hides on a narrow one */
+  for (const t of ['Action', 'Keyboard / mouse', 'Controller', 'Action', 'Keyboard / mouse', 'Controller']) add('b', t, list);
   for (const [act, label] of ACTIONS) {
     add('span', label, list);
     for (const kind of ['key', 'pad']) {
@@ -63,9 +66,15 @@ function drawSettings() {
   $('stick').value = cfg.stick;
   $('invert').checked = cfg.invert;
   $('fov').value = cfg.fov;
+  $('tapaim').checked = cfg.tapAim;
+  $('taprun').checked = cfg.tapRun;
+  $('fpson').checked = cfg.fps;
+  $('timeron').checked = cfg.timer;
+  showTimer(cfg.timer);
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
+  $('clueson').checked = cfg.clues;
   $('tabpause').checked = cfg.tabPause;
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
@@ -100,6 +109,7 @@ function assign(kind, act, value, slot) {
 }
 /* the crosshair, in the game and in the picture on the settings page */
 export function drawCross() {
+  $('fps').hidden = !cfg.fps;
   const x = cfg.cross;
   for (const e of [$('cross'), $('crosstry')])
     for (const [k, v] of [
@@ -159,39 +169,6 @@ export function showSettings(on) {
   if (on) drawSettings();
 }
 
-/* lobby modifiers: the host picks them before the game, they hold for everybody */
-const picked = new Set();
-export const chosen = () => [...picked];
-function bootModifiers() {
-  try {
-    for (const k of JSON.parse(localStorage.getItem('dn-mods')) || []) if (MODIFIERS.some(q => q[0] === k)) picked.add(k);
-  } catch (e) {}
-  const count = () => {
-    $('modcount').textContent = picked.size ? picked.size + ' on' : '';
-    $('modboth').textContent = TOGETHER.filter(q => picked.has(q[0]) && picked.has(q[1]))
-      .map(q => q[2] + ': ' + q[3])
-      .join('. ');
-  };
-  for (const [k, name, does] of MODIFIERS) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = '<b></b><span></span>';
-    b.firstChild.textContent = name;
-    b.lastChild.textContent = does;
-    const show = () => b.setAttribute('aria-pressed', picked.has(k));
-    b.onclick = () => {
-      picked.has(k) ? picked.delete(k) : picked.add(k);
-      show();
-      count();
-      try {
-        localStorage.setItem('dn-mods', JSON.stringify(chosen()));
-      } catch (e) {}
-    };
-    show();
-    $('modpick').appendChild(b);
-  }
-  count();
-}
 export function bootSettings() {
   bootModifiers();
   addEventListener('keydown', e => capture(e, e.code), true);
@@ -223,11 +200,23 @@ export function bootSettings() {
       f(e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value);
       saveCfg();
     });
+  live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
+  live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
+  live('timeron', showTimer);
+  live('fpson', v => {
+    cfg.fps = v;
+    $('fps').hidden = !v;
+  });
+  $('full').onclick = () => {
+    const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (r && r.catch) r.catch(() => {});
+  };
   live('fov', v => (cfg.fov = v));
   live('shaking', v => (cfg.shake = v));
   live('compasson', v => (cfg.compass = v));
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
+  live('clueson', v => (cfg.clues = v));
   for (const [id, k] of [
     ['xshape', 'shape'],
     ['xcolor', 'color'],
@@ -270,6 +259,7 @@ export function bootSettings() {
     live('vol-' + k, v => {
       cfg.vol[k] = v;
       mix();
+      songVolume();
     });
   $('hudmove').onclick = () => arrange(true);
   $('invert').onchange = e => {

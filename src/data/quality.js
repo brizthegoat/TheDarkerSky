@@ -10,9 +10,9 @@ export const LEVELS = {
 /* far: up to here zombies throw one. shadow: pixels of the shadow picture. every: frames between two of them */
 export const SHADOWS = {
   off: { far: 0, shadow: 512, every: 8 },
-  low: { far: 7, shadow: 1024, every: 3 },
-  medium: { far: 15, shadow: 1536, every: 2 },
-  high: { far: 24, shadow: 2048, every: 2 },
+  low: { far: 7, shadow: 1024, every: 2 },
+  medium: { far: 15, shadow: 1536, every: 1 },
+  high: { far: 24, shadow: 2048, every: 1 },
   ultra: { far: 45, shadow: 4096, every: 1 },
 };
 /* how much of the grass on the maps is drawn. Over 1 more of it grows between */

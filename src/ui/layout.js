@@ -1,8 +1,9 @@
 /* Where the pieces of the screen sit and how big they are. cfg.hud keeps [x, y, size, shown] for each piece that is not
    where it was made: x and y in hundredths of the window. The page for it lies over the whole screen: drag, scroll, done */
+import { mateRow } from './mates.js';
 import { cfg, saveCfg } from '../core/config.js';
 import { $ } from '../core/dom.js';
-import { P, running } from '../core/state.js';
+import { running } from '../core/state.js';
 
 /* id, name, what to show in it while you arrange and it is empty */
 const PIECES = [
@@ -12,7 +13,7 @@ const PIECES = [
   ['goal', 'Objective', 'What to do next'],
   ['perks', 'Perks', 'Perks'],
   ['vitals', 'Health and points', ''],
-  ['mates', 'Friend', ''],
+  ['mates', 'Friends', ''],
   ['weapon', 'Gun and ammo', ''],
   ['stambox', 'Stamina', ''],
   ['powers', 'Power ups', 'Double points 30'],
@@ -20,6 +21,7 @@ const PIECES = [
   ['msg', 'Messages', 'Round 5'],
   ['boss', 'Boss bar', ''],
   ['fps', 'Frame counter', ''],
+  ['timer', 'Timer', ''],
 ];
 const HOME = [0, 0, 1, 1];
 /* ready made layouts. A piece that is not named stays where it was made */
@@ -117,10 +119,7 @@ function pretend() {
   keep($('hud'), 'hidden', false);
   for (const id of ['mates', 'boss', 'minibox']) keep($(id), 'hidden', false);
   for (const [id, , text] of PIECES) if (text && !$(id).textContent && !$(id).children.length) keep($(id), 'textContent', text);
-  if (!P[1].on) {
-    keep($('matename'), 'textContent', 'Friend');
-    keep($('matestate'), 'textContent', '500');
-  }
+  if (!$('mates').children.length) mateRow($('mates'), { name: 'Friend', points: 500, hp: 1 }, 1);
   if (!$('bossname').textContent) keep($('bossname'), 'textContent', 'Boss');
   if (!running) {
     keep($('myname'), 'textContent', 'You');

@@ -70,6 +70,33 @@ const NAMES = {
   stone_fire_pit: [0.95, 0],
   tree_stump_01: [1, 0],
 };
+/* the mirror comes with white glass, made for scenes with real reflections. Here it is old silver: dark, blotchy, blind at the edges */
+function silvered(map) {
+  const s = 256,
+    c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.drawImage(map.image, 0, 0, s, s);
+  const d = g.getImageData(0, 0, s, s),
+    q = d.data;
+  for (let i = 0; i < q.length; i += 4) {
+    const hi = Math.max(q[i], q[i + 1], q[i + 2]),
+      lo = Math.min(q[i], q[i + 1], q[i + 2]);
+    if (hi < 110 || hi - lo > hi * 0.16) continue;
+    const x = (i / 4) % s,
+      y = (i / 4 / s) | 0,
+      blot = Math.sin(x * 0.11 + Math.sin(y * 0.07) * 2) * Math.sin(y * 0.09 + Math.sin(x * 0.05) * 2),
+      k = 0.2 + 0.05 * blot + (blot > 0.72 ? 0.07 : 0);
+    q[i] *= k * 0.92;
+    q[i + 1] *= k;
+    q[i + 2] *= k * 1.04;
+  }
+  g.putImageData(d, 0, 0);
+  const t = map.clone();
+  t.image = c;
+  t.needsUpdate = true;
+  return t;
+}
 const ready = new Map();
 const PATIENCE = 12000;
 export async function loadModels() {
@@ -89,7 +116,12 @@ export async function loadModels() {
       ready.set(name, {
         geo,
         size: b.getSize(new THREE.Vector3()),
-        mat: std({ map: m.material.map, normalMap: m.material.normalMap, roughness: NAMES[name][0], metalness: NAMES[name][1] }),
+        mat: std({
+          map: name === 'ornate_mirror_01' ? silvered(m.material.map) : m.material.map,
+          normalMap: m.material.normalMap,
+          roughness: NAMES[name][0],
+          metalness: NAMES[name][1],
+        }),
       });
     };
   await Promise.race([Promise.allSettled(Object.keys(NAMES).map(one)), late]);

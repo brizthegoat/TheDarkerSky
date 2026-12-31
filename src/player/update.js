@@ -1,13 +1,15 @@
 /* One step of your own player: input to movement to trigger */
+import { cfg } from '../core/config.js';
 import { knifeTick, melee } from './melee.js';
+import { BLADES } from '../data/blades.js';
 import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { pad } from '../core/input.js';
 import { clamp } from '../core/math.js';
-import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw } from '../core/state.js';
-import { VAPE } from '../data/perks.js';
+import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw, hasMod, bag } from '../core/state.js';
+import { SHINE, VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { W } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
@@ -17,6 +19,34 @@ import { shoot } from './shooting.js';
 import { rideTick } from '../quests/rides.js';
 import { collide } from '../world/collision.js';
 
+/* the bomb squad modifier: seconds since the last free grenade */
+let bombT = 0;
+/* a gun that has to fill up first: hold, and it goes off when you let go. Too early, and it all leaks away */
+let hum = 0;
+function windUp(dt, on) {
+  const w = W();
+  if (!w.hold) return void (fx.charge = 0);
+  const full = fx.charge >= 1;
+  if (on && gunS.mag > 0) {
+    fx.look = 0;
+    fx.charge = Math.min(1, (fx.charge || 0) + dt / (w.hold * (has(SHINE) ? 0.75 : 1) * (hasMod('trigger') ? 0.55 : 1)));
+    if (!full && fx.charge >= 1) S.full();
+    if ((hum -= dt) < 0) {
+      hum = 0.17;
+      S.wind(fx.charge);
+    }
+    mv.shake = Math.max(mv.shake || 0, fx.charge * 0.07);
+    return;
+  }
+  if (on && !mv.shotHeld) {
+    mv.shotHeld = true;
+    shoot();
+  }
+  if (full && !on && !paused && !fx.reload && !mv.swapT && !mv.blade && gunS.mag > 0 && !my().down && !my().dead) {
+    fx.charge = 0;
+    shoot();
+  } else fx.charge = Math.max(0, (fx.charge || 0) - dt * 2.5);
+}
 export function update(dt) {
   const p = my();
   if (ride && rideTick(p, dt)) return;
@@ -24,10 +54,16 @@ export function update(dt) {
     p.respawn = false;
     respawn();
   }
-  if (isHost && P[1].respawn) {
-    P[1].respawn = false;
-    send({ t: 'respawn' });
+  if (hasMod('bombs') && !paused && (bombT += dt) > 8) {
+    bombT = 0;
+    bag.nade = Math.min(4, bag.nade + 1);
   }
+  if (isHost)
+    for (let i = 1; i < P.length; i++)
+      if (P[i].respawn) {
+        P[i].respawn = false;
+        sendTo(i, { t: 'respawn' });
+      }
   const g_ = pad(dt);
   const up = !p.down && !p.dead;
   let mx = 0,
@@ -42,6 +78,8 @@ export function update(dt) {
     mz /= len;
   }
   mv.strafe = mx;
+  /* a run you switched on ends when you stop */
+  if (cfg.tapRun && len < 0.2) keys.sprint = false;
   /* pulling the trigger ends a sprint. The gun has to come up before it fires */
   const wantFire = (keys.fire || g_.fire) && !mv.blade && !p.sh,
     wantRun = up && len > 0.2 && !keys.aim && !g_.aim && !wantFire && !!(keys.sprint || g_.sprint);
@@ -66,7 +104,7 @@ export function update(dt) {
       : p.dead
         ? 9
         : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : 4.8 + 2.4 * mv.rush) *
-          (p.down || p.dead ? 1 : (mv.blade ? 1.06 : W().move) * (has(VAPE) ? 1.09 : 1)),
+          (p.down || p.dead ? 1 : (mv.blade ? BLADES[mv.tool].run : W().move) * (has(VAPE) ? 1.09 : 1) * (hasMod('swift') ? 1.22 : 1)),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
   let tx = (mx * c + mz * s) * sp,
@@ -167,6 +205,7 @@ export function update(dt) {
     bash();
   }
   const trigger = !!(keys.fire || g_.fire);
+  windUp(dt, trigger && !paused && up && !over && !fx.reload && !use_ && !(upT > 0) && !p.sh && !mv.swapT && !mv.blade && mv.melee <= 0.15);
   if (!trigger) mv.shotHeld = false;
   if (mv.blade && trigger && !paused && !(mv.melee > 0)) melee();
   knifeTick(dt, up);
@@ -184,6 +223,7 @@ export function update(dt) {
     mv.melee <= 0.15 &&
     !mv.blade &&
     !(mv.run > 0.4) &&
+    !W().hold &&
     (W().auto || !mv.shotHeld)
   ) {
     mv.shotHeld = true;

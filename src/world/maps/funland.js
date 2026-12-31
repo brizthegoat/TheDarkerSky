@@ -35,6 +35,8 @@ import { brass_ } from './front-outer.js';
 import { HILLS, flat } from './home.js';
 import { overgrow } from './overgrown.js';
 import { parkTraces } from './traces.js';
+import { perkMachine } from '../../economy/perks.js';
+import { buildMine } from './mine.js';
 import { buildPassages } from './passages.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
 
@@ -186,14 +188,15 @@ export function buildFunland() {
       ['Bumper cars', 34, -72],
       ['Shooting stalls', -25, -106],
     ],
-    bounds: [-70, 70, -116, 84],
+    bounds: [-70, 70, -116, 119],
     spawn: [0, 49, 0],
     fog: 0x322d38,
     density: 0.0155,
+    /* wide and low: a fairground on a meadow. Nothing you use may lie on one */
     hills: [
-      { x: 10, z: -102, rx: 9, rz: 6.5, h: 1.9 },
-      { x: 48, z: 49, rx: 9, rz: 6, h: 1.7 },
-      { x: -42, z: 49, rx: 10, rz: 5.5, h: 1.5 },
+      { x: 10, z: -102, rx: 11, rz: 7.5, h: 0.65 },
+      { x: 48, z: 49, rx: 10, rz: 7, h: 0.6 },
+      { x: -42, z: 49, rx: 11, rz: 6.5, h: 0.55 },
     ],
     hemi: [0xa8a4b0, 0x322a2c, 0.95],
     sun: [0xc4bcd2, 0.85, -22, 34, 20],
@@ -675,6 +678,12 @@ export function buildFunland() {
     outside(130, [-104, 104, -146, 92], (x, z) => (Math.abs(x) < 69 && z > -115 && z < 59) || (Math.abs(x) < 12 && z > 40), 0.25, 3.4);
     skin(M.leaf, 9);
     settle();
+  });
+  aside(7704, buildMine);
+  aside(7705, () => {
+    wallGun('nightjar', 36, 8.18, 0, 1600);
+    perkMachine(16, -12, -55.2, 0);
+    perkMachine(19, 27.5, 41.3, Math.PI);
   });
   buildPassages(3);
   endArea();

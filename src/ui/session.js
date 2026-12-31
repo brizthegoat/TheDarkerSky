@@ -4,6 +4,8 @@ import { $ } from '../core/dom.js';
 import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
 import { respawn } from '../player/players.js';
+import { showPage } from './lobby.js';
+import { myLook } from './looks.js';
 
 export function status(t) {
   $('status').textContent = t;
@@ -29,16 +31,13 @@ export function plan() {
 export function begin(i) {
   setMe(i);
   P[i].name = myName();
+  P[i].look = myLook();
   try {
     localStorage.setItem('dn-name', P[i].name);
   } catch (e) {}
   setRunning(true);
   for (const p of P) p.hp = maxHp(p);
   respawn();
-  $('lobby').hidden = true;
-  $('resume').hidden = false;
   $('hud').hidden = false;
-  $('hosting').hidden = i > 0;
-  $('leave').hidden = false;
-  $('leave').textContent = i ? 'Leave game' : 'End game';
+  showPage('game');
 }

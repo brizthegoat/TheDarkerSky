@@ -11,7 +11,7 @@ export let hiss = null;
 export let master = null;
 export let crush = null;
 /* one lane for each volume slider. While a sound of some kind is made, dry, wet and blast_ are the ends of its lane */
-export const KINDS = ['steps', 'guns', 'blasts', 'zombies', 'world', 'voices'];
+export const KINDS = ['steps', 'guns', 'hits', 'blasts', 'zombies', 'world', 'voices', 'music'];
 export const lanes = {};
 export function openLanes() {
   const ends = [dry, wet, blast_];

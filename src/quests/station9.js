@@ -1,7 +1,7 @@
 /* Lifts, fuses, vault and trap under the front */
 import { on } from '../core/events.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { rnd } from '../core/math.js';
 import {
@@ -27,7 +27,7 @@ import { GFX } from '../data/quality.js';
 import { BRUTE, KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, arcM, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
@@ -89,7 +89,10 @@ export function deepPrompt(p) {
     return deep.p
       ? 'The engine is running'
       : fusesGot() < 3
-        ? 'The engine needs three fuses. You have ' + fusesGot()
+        ? clue(
+            'An engine the size of a house. Three sockets, ' + (fusesGot() ? 'and you can fill ' + fusesGot() : 'all empty'),
+            'The engine needs three fuses. You have ' + fusesGot(),
+          )
         : u + 'put the fuses in and start the engine';
   if (vaultNear(p))
     return deep.p
@@ -98,7 +101,7 @@ export function deepPrompt(p) {
         : slots.some(s => s.id === 'coil')
           ? 'You already carry a Storm coil'
           : u + 'take a Storm coil'
-      : 'A sealed vault. It wants power from the engine room';
+      : clue('A sealed vault. The lock is dead', 'A sealed vault. It wants power from the engine room');
   return deep.p
     ? deep.t > 0
       ? ''
@@ -115,14 +118,14 @@ export function useDeep(pi) {
   if (l) {
     const [x, z, ry] = l.to,
       g = [x + Math.sin(ry) * 2.3, z + Math.cos(ry) * 2.3, ry + Math.PI];
-    pi === me ? warp(g) : ((p.x = g[0]), (p.z = g[1]), send({ t: 'warp', g }));
+    pi === me ? warp(g) : ((p.x = g[0]), (p.z = g[1]), sendTo(pi, { t: 'warp', g }));
     return;
   }
   if (i >= 0) {
     deep.f[i] = 1;
     gain(p, 250);
     both('scrap', p.x, p.z);
-    tellAll('You found a fuse. ' + fusesGot() + ' of 3 for the engine under the front');
+    tellAll('You found a fuse' + clue('', '. ' + fusesGot() + ' of 3 for the engine under the front'));
     return;
   }
   if (boxNear2(p)) {
@@ -131,7 +134,10 @@ export function useDeep(pi) {
     both('zap');
     setToSpawn(toSpawn + 10);
     for (const q of P) if (q.on) gain(q, 2000);
-    tellAll('The engine turns over. Light runs through the halls, and the vault in the armory unlocks. There is a pressure valve in it');
+    tellAll(
+      'The engine turns over. Light runs through the halls' +
+        clue('', ', and the vault in the armory unlocks. There is a pressure valve in it'),
+    );
     return;
   }
   if (radioNear(p)) {
@@ -145,7 +151,7 @@ export function useDeep(pi) {
   }
   if (vaultNear(p) && deep.p && vaultPart()) return takePart(pi, 2, 2);
   if (vaultNear(p)) {
-    if (deep.p) pi === me ? takeGun('coil') : send({ t: 'gift', gun: 'coil' });
+    if (deep.p) pi === me ? takeGun('coil') : sendTo(pi, { t: 'gift', gun: 'coil' });
     return;
   }
   if (trapNear(p) && deep.p && deep.t <= 0 && deep.c <= 0) {

@@ -1,7 +1,35 @@
 # Workflow
 
-**Now:** the owner's list in `docs/OWNER-LIST.md`, on branch `phase-7-list`. Live: 0.31. Behind the Test button: 0.34 (all of 0.32 and 0.33, and section H). Next: what the owner says after playing 0.34. The buried town (E) waits until he is happy with everything before it.
-**Live game (`main`): 0.31**. Commits to go back to: `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+**Now (December 31, 2026, evening):** section P of `docs/OWNER-LIST.md` is done (0.44). Open: O8, O9 and E (the buried town).
+
+- **Live game (`main`): 0.45**, promoted by the owner on December 31, 15:36 (it was 0.34 before). No test build right now. In it since 0.34: (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
+- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. The menus follow his two pictures in `docs/ui-plan`, the look is in `styles/glass.css`. Show him a picture before changing the UI again. The HUD in the game is unchanged
+- **Waiting for the owner:** he plays 0.45 and says what to fix. **He asked for a refresher of what is left and wants to confirm before the next work starts**
+- **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
+- **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
+- **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
+- **Solved:** the co-op check "monkey bombs: three parts" failed now and then because a dig spot lay on Nutcase's helmet and took the use key. `tests/finds.mjs` now measures that no find lies on a part, bench, wall gun or perk
+- Decisions made for him, and how to swap each one: `docs/CHOICES.md`
+
+Commits to go back to: `668f681` (`main` before 0.45 went live), `4145eb2` (0.34), `e3358a8` (0.31), `cc3fff7` (0.23), `006ac37` (0.22), `7e5f123` (0.20), `3e51291` (0.19), `4423a23` (0.18), `9dbf7e6` (0.17), `ce1748e` (0.16). `main` changes only when the owner says to promote.
+
+### How he likes to work
+- Short replies: what changed, what was tested, what he has to check. No code in the chat, no pictures as proof of a fix
+- Clear enough: decide, make it easy to swap, write it in `docs/CHOICES.md`. Hard to undo: ask first
+- Patch notes in the game with every version. He does not know GitHub, so explain before changing anything there
+- Reports from inside the game (F8): `gh issue list --search "[in game]"`
+
+### Things that cost time before
+- Text at a step of the easter egg goes through `clue(quiet, plain)`: quiet is what everybody reads, plain is for Settings, Screen, Easter egg help. What to do belongs in `quests/guide.js`
+- Never copy the camera with what hangs on it (`cam.clone()`): three.js writes every texture out as a PNG. That was half of the loading time in 0.36
+- The menu shows `assets/menu.webm`. When the street in front of the house changes, film it again: `tools/backdrop.mjs` (12 minutes)
+- Achievement and camo ids are saved in people's browsers, and friends send camos by number: never rename one, add new ones at the end
+- The easter egg steps are one list, `quests/steps.js`: mod menu buttons, timer and best runs read it. A new step goes where it belongs, but old best runs then shift by one, so add at the end if you can
+- Tests from a script outside `tests/`: `PLAYWRIGHT` has to be exported in every new shell
+- Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
+- `tools/checks.sh solo coop four finds fresh lobby` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
+- `node tools/ask.mjs '() => ...'` runs code inside the game: the quickest way to find out why something happens
+- A check that fails now and then has a reason. Print what it saw before calling it slow
 
 Starting a fresh chat? Read this, `docs/MUST-KEEP.md` and `docs/ARCHITECTURE.md`, then only the files the step needs.
 
@@ -98,7 +126,7 @@ Measured with `tests/bench.mjs` and 24 zombies, 0.16 against 0.17 on the same ma
 - Publish a test build: commit, `git push origin phase-7-list`, `tools/builds.sh test phase-7-list`. Live only when the owner says promote: `tools/builds.sh live phase-7-list`. Then check `git show origin/main:builds.json` and the version in both `index.html` files.
 - Rollback points: 0.31 `e3358a8`, 0.23 `cc3fff7`, 0.20 `7e5f123`.
 - The maps roll shared dice (`sr()`). Anything new in a map goes in `aside(...)`, signs and fires too, or every map built after it moves. Compare the walls with the last version after touching a map.
-- Hills: `hills` in the map's `beginArea`, `skin()` for the ground and `settle()` last, so that what stands there goes up with them (`world/maps/land.js`). Upper floors: `world/maps/upstairs.js`, and a `storey()` with foot, head and hole of the stairs, or the dead cannot follow.
+- Hills: `hills` in the map's `beginArea`, `skin()` for the ground and `settle()` last, so that what stands there goes up with them (`world/maps/land.js`). Nothing you use may lie on a hill, and slopes stay under 8 degrees in the woods. Upper floors: `world/maps/upstairs.js`, and a `storey()` with foot, head and hole of the stairs, or the dead cannot follow. Stairs with a turn and ladders also need `path`, stairs you can wait on `well`, walls upstairs `gates`.
 - `tools/solids.mjs` writes walls for things in Funland that had none. Run it again after changing that map.
 - Tests: `PLAYWRIGHT=/path/to/playwright node tests/solo.mjs`, then `tests/coop.mjs`. One browser at a time, the machine runs out of memory otherwise.
 - How the owner wants reports: note it, fix it, list it. No proof pictures. Patch notes in the game with every version.

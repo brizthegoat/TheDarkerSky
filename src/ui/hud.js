@@ -1,11 +1,13 @@
 /* Everything on screen while you play */
+import { mates } from './mates.js';
 import { share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
+import { findNear, findPrompt } from '../quests/finds.js';
 import { jarNear, jarPrompt } from '../quests/souls.js';
 import { snareNear, snarePrompt } from '../quests/traps.js';
 import { markers } from './markers.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { msg } from '../core/events.js';
 import { TAU, clamp } from '../core/math.js';
@@ -36,13 +38,16 @@ import {
   runId,
   shade,
   trip,
+  hasMod,
+  extra,
 } from '../core/state.js';
+import { BLADES } from '../data/blades.js';
 import { GUNS } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
 import { boxCost, STAY, boxName, nearBox } from '../economy/box.js';
-import { perkNear } from '../economy/perks.js';
+import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
@@ -88,8 +93,7 @@ function readAhead() {
   if (n > 0 && !maps[n]) takeMap(n);
 }
 export function hudTick(dt) {
-  const p = my(),
-    o = P[1 - me];
+  const p = my();
   if (!maps[area] && (mapWait += dt) > 0.4) {
     mapWait = 0;
     takeMap(area);
@@ -125,14 +129,7 @@ export function hudTick(dt) {
     while ($('pops').children.length > 6) $('pops').firstChild.remove();
   }
   hudTick.pts = p.points;
-  const m = $('mates');
-  m.hidden = !o.on;
-  if (o.on) {
-    $('matename').textContent = o.name || (me ? 'Host' : 'Friend');
-    $('matehp').style.width = (Math.max(0, o.hp) / maxHp(o)) * 100 + '%';
-    $('matehp').style.background = o.down ? '#d4402c' : '#8fb3c0';
-    $('matestate').textContent = o.dead ? 'Dead until next round' : o.down ? 'DOWN' : o.hold && me === 0 ? 'Paused' : o.points;
-  }
+  mates();
   markers();
 }
 /* ---------- round counter: scratched in blood, tallies up to ten and then numbers ---------- */
@@ -263,16 +260,17 @@ function showPrompt(t) {
   add('span', cost[3]);
 }
 export function hud() {
+  /* modifiers that change the screen itself */
+  for (const k of ['bare', 'film']) if (document.body.classList.contains(k) !== hasMod(k)) document.body.classList.toggle(k);
   $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;
   $('stam').style.width = mv.stam + '%';
   $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
-  const p = my(),
-    o = P[1 - me];
+  const p = my();
   tally(round, dt_());
   $('points').textContent = p.points;
   {
     const e = !mv.blade && ELEMENTS[gunS.el];
-    $('gunname').textContent = mv.blade ? 'Combat knife' : W().name + (e ? '  ' + e.name : '');
+    $('gunname').textContent = mv.blade ? BLADES[mv.tool].name : W().name + (e ? '  ' + e.name : '');
     $('gunname').style.color = e ? e.color : '';
   }
   $('mag').textContent = mv.blade ? '' : gunS.mag;
@@ -303,17 +301,19 @@ export function hud() {
     .join('   ');
   $('goal').textContent = goalText(p);
   bagIcons(p);
+  /* a friend on the floor within reach */
+  const o = P.find((q, i) => i !== me && q.on && q.down && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
   let t = '';
   if (over) t = 'Everyone went down. Restarting at round ' + Math.max(1, round) + '...';
   else if (p.dead) t = 'You bled out. You come back next round.';
   else if (p.down)
     t =
       p.selfUp > 0
-        ? 'The lager kicks in. Getting up in ' + Math.ceil(p.selfUp) + '...'
+        ? 'Getting back up in ' + Math.ceil(p.selfUp) + '...'
         : p.revive > 0
           ? 'Being revived ' + Math.round(p.revive * 100) + '%'
           : 'You are down: ' + Math.ceil(p.bleed) + 's';
-  else if (o.on && o.down && Math.hypot(o.x - p.x, o.z - p.z) < 2.2)
+  else if (o)
     t =
       o.revive > 0
         ? 'Reviving ' + Math.round(o.revive * 100) + '%'
@@ -321,7 +321,7 @@ export function hud() {
   else if (doorNear(p) >= 0) {
     const d = DOORS[doorNear(p)];
     t = d.quest
-      ? 'Black roots, thick as a leg. They answer to something in the graveyard'
+      ? clue('Black roots, thick as a leg', 'Black roots, thick as a leg. They answer to something in the graveyard')
       : 'Press ' + keyName(cfg.key.use) + ' to open the ' + d.name + ': ' + d.cost + ' points';
   } else if (partNear(p)) t = 'Press ' + keyName(cfg.key.use) + ' to ' + PARTS[partNear(p).i].verb;
   else if (stashNear(p) >= 0)
@@ -335,6 +335,7 @@ export function hud() {
   else if (ride) t = '';
   else if (funNear(p)) t = funPrompt(p);
   else if (fairNear(p)) t = fairPrompt(p);
+  else if (findNear(p)) t = findPrompt(p);
   else if (deepNear(p)) t = deepPrompt(p);
   else if (oakNear(p)) t = oakPrompt();
   else if (buildNear(p)) t = buildPrompt(p);
@@ -346,12 +347,20 @@ export function hud() {
   else if (manNear(p)) t = manPrompt(p);
   else if (rigNear(p))
     t = partsLeft()
-      ? 'A half built machine. ' + partsLeft() + ' parts missing'
+      ? clue('The start of a machine...', 'A half built machine. ' + partsLeft() + ' parts missing')
       : !quest.bp && !rigDone
-        ? 'All the parts, and no idea which goes where. The man in the tan house across the street might know'
+        ? clue(
+            'The start of a machine. You have the pieces, and no idea which goes where',
+            'All the parts, and no idea which goes where. The man in the tan house across the street might know',
+          )
         : rigDone
           ? 'Press ' + keyName(cfg.key.use) + ' to step in'
-          : 'Press ' + keyName(cfg.key.use) + ' to put it together';
+          : extra.f.amp.m
+            ? clue(
+                'Everything is in its place. It still needs power',
+                'It still needs power. The lever is in your house, the circuit box across the street',
+              )
+            : 'Press ' + keyName(cfg.key.use) + ' to put it together';
   else if (linkNear(p) >= 0) {
     const l = AREAS[area].links[linkNear(p)];
     t = !tunnelOpen
@@ -384,7 +393,11 @@ export function hud() {
   else if (perkNear(p)) {
     const q = PERKS[perkNear(p).i];
     t =
-      p.perks & (1 << perkNear(p).i) ? '' : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + q.cost + ' points';
+      p.perks & (1 << perkNear(p).i)
+        ? ''
+        : hasMod('sober')
+          ? q.name + ': empty. It was last call'
+          : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
   } else if (entryNear(p))
     t =
       'Hold ' +
@@ -401,8 +414,8 @@ export function hud() {
         : roll.gun
           ? roll.by !== me
             ? roll.t <= STAY
-              ? (P[1 - me].name || 'Your friend') + ' got the ' + boxName(roll.gun)
-              : (P[1 - me].name || 'Your friend') + ' is using the box'
+              ? (P[roll.by].name || 'Your friend') + ' got the ' + boxName(roll.gun)
+              : (P[roll.by].name || 'Your friend') + ' is using the box'
             : roll.t <= STAY
               ? 'Press ' +
                 keyName(cfg.key.use) +

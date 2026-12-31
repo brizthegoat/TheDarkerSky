@@ -1,12 +1,12 @@
 /* Shield and Nutcase parts and benches */
-import { JARS } from '../data/extras.js';
-import { jarDone } from './souls.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { BLEEDING } from './bleeding.js';
+import { VALVES } from './valves.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, builds, deep, freeMonkey, me, setBuilds, slots } from '../core/state.js';
+import { AREAS, P, area, builds, deep, bag, freeMonkey, me, setBuilds, slots } from '../core/state.js';
 import { gain } from '../economy/points.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
 import { MODELS, brass, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
@@ -23,6 +23,8 @@ export const BUILDS = [
   {
     area: 0,
     name: 'Barricade shield',
+    /* what the bench looks like to somebody who does not know */
+    tease: 'Leather straps and a box of bolts. Somebody was tired of getting bitten',
     bench: [0.6, 11.9, -Math.PI / 2],
     cost: 0,
     parts: [
@@ -52,8 +54,9 @@ export const BUILDS = [
   {
     area: 2,
     name: 'Nutcase bombs',
+    tease: 'A peanut with a bad temper, and nothing to wear',
     bench: [-37.4, 16.4, Math.PI],
-    cost: 1500,
+    cost: 3000,
     parts: [
       {
         n: 'little steel helmet',
@@ -81,6 +84,7 @@ export const BUILDS = [
   {
     area: 1,
     name: 'Gale Horn',
+    tease: 'A stand for something heavy. The wind blows toward it, even in here',
     gun: 'gale',
     bench: [7.4, 34.1, 0],
     where: 'the bench in camp',
@@ -102,7 +106,7 @@ export const BUILDS = [
       },
       {
         n: 'pressure valve',
-        soul: 1,
+        needs: VALVES,
         /* behind the vault door: Station Nine hands it out, see station9.js */
         vault: true,
         s: [[71.4, 122.55, 0.62]],
@@ -112,6 +116,7 @@ export const BUILDS = [
   {
     area: 2,
     name: 'Thornwood Bow',
+    tease: 'Wood shavings, and three arrows with thorns for heads. Nothing here to shoot them with',
     gun: 'thorn',
     bench: [73.9, 9.5, Math.PI / 2],
     where: 'the bench by the ranger station',
@@ -133,7 +138,7 @@ export const BUILDS = [
       },
       {
         n: 'jar of sap',
-        soul: 0,
+        needs: BLEEDING,
         s: [
           [76.1, -24.7],
           [41.4, -24.9],
@@ -145,7 +150,53 @@ export const BUILDS = [
 export const rollBuilds = () => {
   setBuilds(BUILDS.map(b => ({ s: b.parts.map(q => (Math.random() * q.s.length) | 0), g: [0, 0, 0], d: 0, o: 0 })));
 };
-function flatPaper(g) {
+/* what is drawn on the blueprint of each bench */
+const DRAWINGS = [
+  c => {
+    c.strokeRect(80, 50, 96, 150);
+    c.beginPath();
+    c.arc(100, 214, 14, 0, TAU);
+    c.arc(156, 214, 14, 0, TAU);
+    c.moveTo(80, 120);
+    c.lineTo(176, 120);
+  },
+  c => {
+    c.beginPath();
+    c.arc(128, 90, 38, 0.6, 2.54, true);
+    c.arc(128, 170, 48, 3.7, 5.72, true);
+    c.moveTo(150, 52);
+    c.lineTo(176, 28);
+    c.moveTo(70, 62);
+    c.lineTo(186, 62);
+  },
+  c => {
+    c.beginPath();
+    c.moveTo(40, 118);
+    c.lineTo(120, 108);
+    c.quadraticCurveTo(180, 96, 214, 50);
+    c.lineTo(214, 206);
+    c.quadraticCurveTo(180, 160, 120, 148);
+    c.lineTo(40, 138);
+    c.closePath();
+  },
+  c => {
+    c.beginPath();
+    c.moveTo(96, 30);
+    c.quadraticCurveTo(210, 128, 96, 226);
+    c.lineTo(96, 30);
+    c.moveTo(50, 128);
+    c.lineTo(214, 128);
+    c.lineTo(196, 116);
+    c.moveTo(214, 128);
+    c.lineTo(196, 140);
+    for (const y of [70, 100, 156, 186]) {
+      const x = 153 - Math.abs(y - 128) * 0.42;
+      c.moveTo(x, y);
+      c.lineTo(x + 18, y - 10);
+    }
+  },
+];
+function flatPaper(g, draw) {
   const q = new THREE.Mesh(
     new THREE.PlaneGeometry(0.42, 0.3),
     std({
@@ -161,12 +212,7 @@ function flatPaper(g) {
         }
         c.globalAlpha = 1;
         c.lineWidth = 4;
-        c.strokeRect(80, 50, 96, 150);
-        c.beginPath();
-        c.arc(100, 214, 14, 0, TAU);
-        c.arc(156, 214, 14, 0, TAU);
-        c.moveTo(80, 120);
-        c.lineTo(176, 120);
+        draw(c);
         c.stroke();
       }),
     }),
@@ -190,17 +236,18 @@ export const buildNear = p => {
   }
   return null;
 };
-/* a part with a soul number is only half of it: it has to be filled at its pedestal first. 2 is carried and empty */
+/* a part that needs something is only half of it: 2 is carried, but not ready yet */
 const missB = i =>
   BUILDS[i].parts
     .filter((q, k) => builds[i].g[k] !== 1)
-    .map(q => q.n + (builds[i].g[BUILDS[i].parts.indexOf(q)] === 2 ? ' (fill it at ' + JARS[q.soul].where + ')' : ''));
+    .map(q => q.n + (builds[i].g[BUILDS[i].parts.indexOf(q)] === 2 ? ' (' + q.needs.short + ')' : ''));
 export function buildPrompt(p) {
   const { i, k } = buildNear(p),
     b = BUILDS[i],
     s = builds[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
+  if (!s.d && !cfg.clues) return missB(i).length ? b.tease : u + 'put the pieces together';
   if (!s.d)
     return missB(i).length
       ? (i === 1 ? 'A peanut with a bad temper. He wants his ' : b.name + '. Still missing: ') + missB(i).join(', ')
@@ -210,18 +257,20 @@ export function buildPrompt(p) {
     return slots.some(q => q.id === b.gun)
       ? 'You already carry the ' + b.name
       : u + 'take the ' + b.name + ': ' + (s.o & (1 << P.indexOf(p)) ? b.cost + ' points' : 'free');
-  return u + 'take three Nutcase bombs: ' + (freeMonkey.has(P.indexOf(p)) ? b.cost + ' points' : 'first set free');
+  if (bag.monkey >= 3) return 'You carry all the Nutcase you can';
+  return freeMonkey.has(P.indexOf(p)) ? u + 'fill up on Nutcase: ' + b.cost + ' points' : u + 'take three Nutcase bombs: first set free';
 }
 /* host */
 export function takePart(pi, i, k) {
   const p = P[pi],
     b = BUILDS[i],
     s = builds[i];
-  const soul = b.parts[k].soul;
-  s.g[k] = soul === undefined || jarDone(soul) ? 1 : 2;
+  const needs = b.parts[k].needs;
+  s.g[k] = !needs || needs.done() ? 1 : 2;
   gain(p, 150);
   both('scrap', p.x, p.z);
-  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + ', but there is no life in it. Set it down on ' + JARS[soul].where);
+  if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + clue(needs.hush, needs.told));
+  if (!cfg.clues) return tellAll('You found the ' + b.parts[k].n);
   const l = missB(i).length;
   tellAll(
     'You found the ' +
@@ -267,14 +316,15 @@ export function useBuild(pi) {
       p.points -= b.cost;
     }
     s.o |= bit;
-    pi === me ? takeGun(b.gun) : send({ t: 'gift', gun: b.gun });
+    pi === me ? takeGun(b.gun) : sendTo(pi, { t: 'gift', gun: b.gun });
   } else {
+    if ((pi === me ? bag.monkey : p.kit ? p.kit.m : 0) >= 3) return;
     if (freeMonkey.has(pi)) {
       if (p.points < b.cost) return say(pi, 'You need ' + b.cost + ' points');
       p.points -= b.cost;
     }
     freeMonkey.add(pi);
-    pi === me ? takeGun('monkey') : send({ t: 'gift', gun: 'monkey' });
+    pi === me ? takeGun('monkey') : sendTo(pi, { t: 'gift', gun: 'monkey' });
   }
 }
 export function buildDraw() {
@@ -409,7 +459,57 @@ export function bootBuilds() {
     rod(-0.55, 0.98, 0.2, -0.55, 0.98, 0.36, 0.012, M.chrome, g);
     rod(0.35, 0.91, -0.1, 0.6, 0.91, 0.1, 0.014, M.metal, g);
     soft(0.1, 0.05, 0.05, M.black, 0.33, 0.92, -0.12, g, 0.01);
-    flatPaper(g);
+    flatPaper(g, DRAWINGS[i]);
+    /* a small lantern, so you find the table in the dark */
+    {
+      const glow = new THREE.MeshBasicMaterial({ color: 0xffb45a, toneMapped: false });
+      cyl(0.07, 0.08, 0.03, M.dark, 0.6, 0.91, 0.16, g, 12);
+      cyl(0.045, 0.045, 0.13, glow, 0.6, 0.99, 0.16, g, 12);
+      cyl(0.03, 0.08, 0.05, M.dark, 0.6, 1.08, 0.16, g, 12);
+      for (const s of [-1, 1]) rod(0.6 + s * 0.06, 0.92, 0.16, 0.6 + s * 0.06, 1.06, 0.16, 0.006, M.dark, g);
+      const h = new THREE.Sprite(haloMat(0xffa040));
+      h.scale.set(1.5, 1.5, 1);
+      h.position.set(0.6, 1.0, 0.16);
+      g.add(h);
+    }
+    if (i === 3) {
+      /* the bowyer's: arrows with thorns for heads, a stave that split, shavings, and brambles up the legs */
+      for (let k = 0; k < 3; k++) {
+        const x = -0.28 + k * 0.09;
+        rod(x, 0.9, -0.24, x + 0.03, 1.62, -0.2 + k * 0.02, 0.009, M.wood, g);
+        cyl(0.001, 0.022, 0.12, M.bark, x + 0.032, 1.67, -0.2 + k * 0.02, g, 8);
+      }
+      let last = [-0.62, 0.3, -0.16];
+      for (let k = 1; k < 7; k++) {
+        const y = 0.3 + k * 0.24,
+          at = [-0.62 - Math.sin((k / 6) * Math.PI) * 0.24, y, -0.16];
+        rod(...last, ...at, 0.024 - Math.abs(k - 3) * 0.003, M.bark, g);
+        last = at;
+      }
+      for (const [x, z] of [
+        [0.66, 0.22],
+        [-0.66, 0.22],
+      ])
+        for (let k = 0; k < 14; k++) {
+          const a = k * 0.9,
+            y = 0.03 + k * 0.055,
+            u = [x + Math.cos(a) * 0.07, y, z + Math.sin(a) * 0.07],
+            v = [x + Math.cos(a + 0.9) * 0.07, y + 0.055, z + Math.sin(a + 0.9) * 0.07];
+          rod(...u, ...v, 0.012, M.bark, g);
+          rod(...u, x + Math.cos(a) * 0.14, y + 0.03, z + Math.sin(a) * 0.14, 0.005, M.bark, g);
+        }
+      for (let k = 0; k < 9; k++) {
+        const c = put(
+          new THREE.TorusGeometry(0.025, 0.006, 5, 10, 4.4),
+          M.wood,
+          -0.1 + ((k * 37) % 50) / 100,
+          0.915,
+          0.05 + ((k * 23) % 20) / 100,
+          g,
+        );
+        c.rotation.set(Math.PI / 2, 0, k);
+      }
+    }
     const done = b.gun ? cloneGun(MODELS[b.gun]) : i ? nadeModel('monkey') : shieldModel();
     if (b.gun) {
       for (let k = done.children.length; k--;)

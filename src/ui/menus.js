@@ -3,14 +3,17 @@ import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
-import { P, isHost, keys, modOpen, paused, running, setMPrev, setPaused } from '../core/state.js';
+import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me } from '../core/state.js';
+import { on } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
-import { host, join, leaveGame, restartGame } from '../net/connection.js';
+import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
+import { showArmory } from './armory.js';
 import { arrange, arranging } from './layout.js';
 import { showPerks } from './perklist.js';
+import { showReport } from './report.js';
 import { status } from './session.js';
 import { showSettings } from './settings.js';
 
@@ -56,6 +59,7 @@ export function resume() {
   if (!ac) audioStart();
   ac.resume();
   setPaused(false);
+  $('resume').textContent = 'Resume';
   $('menu').hidden = true;
   const el_ = renderer.domElement;
   let r;
@@ -72,7 +76,7 @@ export function resume() {
 export function pause() {
   if (!running || modOpen) return;
   setPaused(true);
-  if (P[1].on)
+  if (others(me).length)
     status(
       isHost
         ? 'Paused. The game waits for you, for everybody.'
@@ -89,7 +93,9 @@ export function stepBack() {
   else if (!$('settings').hidden) showSettings(false);
   else if (!$('guide').hidden) showGuide(false);
   else if (!$('perkpage').hidden) showPerks(false);
+  else if (!$('armory').hidden) showArmory(false);
   else if (!$('notes').hidden) showNotes(false);
+  else if (!$('reportpage').hidden) showReport(false);
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -167,6 +173,14 @@ function sure(id, go) {
     }, 3000);
   };
 }
+/* the front page has two folders: make a room, or go into one */
+function showWay(k) {
+  $('front').dataset.way = k;
+  for (const b of $('waytabs').children) {
+    b.className = b.dataset.way === k ? 'on' : '';
+    b.setAttribute('aria-selected', String(b.dataset.way === k));
+  }
+}
 export function bootMenus() {
   bootSwitch();
   bootUpdate();
@@ -180,12 +194,48 @@ export function bootMenus() {
   addEventListener(
     'keydown',
     e => {
-      if (e.target === $('pname')) e.stopImmediatePropagation();
+      if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !/^(range|checkbox)$/.test(e.target.type) && e.code !== 'Escape')
+        e.stopImmediatePropagation();
     },
     true,
   );
+  /* somebody with a link or a code to go back to: their way is the marked one */
+  on('menu:join', () => {
+    $('wayjoin').className = 'way asked';
+    showWay('join');
+  });
+  for (const b of $('waytabs').children) b.onclick = () => showWay(b.dataset.way);
+  for (const b of $('paneltabs').children)
+    b.onclick = () => {
+      /* one at a time, and a click on the open one closes it */
+      const open = b.className !== 'on';
+      for (const q of $('paneltabs').children) {
+        q.className = open && q === b ? 'on' : '';
+        q.setAttribute('aria-expanded', String(open && q === b));
+      }
+      $('panel').className = open ? 'open' : '';
+      for (const q of $('panel').querySelectorAll('section')) q.hidden = !open || q.dataset.panel !== b.dataset.panel;
+    };
+  const line = () => {
+    $('online').textContent = navigator.onLine === false ? 'Offline' : 'Online';
+    $('online').className = navigator.onLine === false ? 'off' : '';
+  };
+  addEventListener('online', line);
+  addEventListener('offline', line);
+  line();
+  /* Enter does what the big button does */
+  for (const [box, go] of [
+    ['pname', () => $($('front').dataset.way).click()],
+    ['roomcode', () => $('host').click()],
+    ['joincode', () => $('join').click()],
+  ])
+    $(box).addEventListener('keyup', e => e.key === 'Enter' && go());
   $('host').onclick = () => host();
   $('join').onclick = () => join();
+  $('launch').onclick = () => {
+    launch();
+    resume();
+  };
   sure('restart', restartGame);
   sure('leave', leaveGame);
   $('resume').onclick = resume;

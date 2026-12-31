@@ -130,8 +130,8 @@ const guns = await R(async () => {
   return out;
 });
 t.ok(
-  '40 guns, plain and upgraded, all use ammo',
-  guns.length === 80 && guns.every(g => g[1] === 1),
+  'every gun, plain and upgraded, all use ammo',
+  guns.length > 90 && guns.every(g => g[1] === 1),
   guns.filter(g => g[1] !== 1),
 );
 t.ok(
@@ -383,8 +383,8 @@ const buy = await R(() => {
   return o;
 });
 t.ok(
-  '13 perk machines, every wall gun, box, ammo and doors sell',
-  Object.keys(buy).filter(k => k.startsWith('perk')).length === 13 && Object.values(buy).flat().every(Boolean),
+  'every perk machine, wall gun, box, ammo and doors sell',
+  Object.keys(buy).filter(k => k.startsWith('perk')).length === 20 && Object.values(buy).flat().every(Boolean),
   buy,
 );
 t.ok(
@@ -407,7 +407,7 @@ t.ok(
 );
 const powers = await R(() => {
   const o = {};
-  for (const k in POWERS) {
+  for (const k in FALLS) {
     place();
     flow([P[0]]);
     dropLeft = 9;
@@ -453,6 +453,33 @@ const dodge = await R(async () => {
   p.x = RIG.x;
   p.z = RIG.z + 0.5;
   useRig(0);
+  /* built, and dead: the lever from the house, the box across the street, and the switch */
+  o.noPower = !rigDone && extra.f.amp.m === 1;
+  const [lx, lz] = LEVERS[extra.f.amp.s];
+  buildGrid();
+  flow([{ x: 0, z: 7 }]);
+  o.levers = LEVERS.every(
+    q =>
+      pathAt(q[0], q[1]) >= 0 ||
+      [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(d => pathAt(q[0] + d[0], q[1] + d[1]) >= 0),
+  );
+  p.x = lx;
+  p.z = lz;
+  useFind(0);
+  o.lever = extra.f.amp.l === 1;
+  p.x = BOXED[0];
+  p.z = BOXED[2] + 0.7;
+  o.reachBox = pathAt(p.x, p.z + 0.4) >= 0;
+  useFind(0);
+  o.onBox = extra.f.amp.l === 2 && !rigDone;
+  useFind(0);
+  p.x = RIG.x;
+  p.z = RIG.z + 0.5;
   o.built = rigDone;
   p.x = TRUCK.x;
   p.z = TRUCK.z;
@@ -694,6 +721,32 @@ const hands = await R(() => {
   step(60);
   o.kick = top > from + 0.02 && p.pitch < top;
   p.pitch = 0;
+  /* guns are not all the same: near and far, what stops them, and what the workshop changes */
+  o.reach = reach(GUNS.smg, 5) === 1 && reach(GUNS.smg, 40) === 0.5 && reach(GUNS.rifle, 80) === 1;
+  z = dummy(73e4 + 1, 6);
+  damage(0, z.id, 1, false, 'warden');
+  const held = z.stag > 0;
+  z.stag = 0;
+  damage(0, z.id, 1, false, 'warden');
+  o.stop = held && z.stag === 0;
+  dropZombie(z.id);
+  o.tricks_ =
+    [0, 1, 2, 3].map(u => gunAt('triad', u).burst).join() === '3,4,5,6' &&
+    gunAt('pistol', 1).burst === 3 &&
+    gunAt('shotgun', 3).spread < GUNS.shotgun.spread * 0.6 &&
+    gunAt('double', 3).spread > GUNS.double.spread * 1.3 &&
+    gunAt('revolver', 1).auto;
+  /* the burst really leaves the barrel, through the trigger */
+  slots = [ammo('triad', 3)];
+  equip(0);
+  step(40);
+  const full = gunS.mag;
+  keys.fire = true;
+  step(2);
+  keys.fire = false;
+  step(60);
+  o.burst = full - gunS.mag === 6;
+  p.pitch = 0;
   const e = AREAS[0].entries.findIndex(e => e.boards > 0);
   AREAS[0].entries[e].boards = 2;
   step(60);
@@ -714,6 +767,118 @@ const hands = await R(() => {
   return o;
 });
 t.ok('butt, knife, freezing, recoil, boards, tunnel in two presses', Object.values(hands).every(Boolean), hands);
+
+/* achievements and camos */
+const feat = await R(() => {
+  const o = {},
+    b = feats();
+  Object.assign(b, { s: {}, g: {}, got: {}, w: {} });
+  extra.h = 0;
+  Object.assign(P[0], { down: false, dead: false });
+  slots = [ammo('smg')];
+  equip(0);
+  const kill = (n, head) => {
+    for (let i = 0; i < n; i++) {
+      const z = addZombie(74e4 + i, 0);
+      Object.assign(z, { x: 6, z: -12, hp: 1, full: 100 });
+      damage(0, z.id, 900, head, 'smg');
+    }
+  };
+  kill(24, false);
+  o.notYet = with_('smg')[0] === 24 && camoShare('smg', 1) < 1;
+  wearCamo(['smg'], 1);
+  o.locked = camoOf('smg') === 0;
+  kill(1, true);
+  o.earned = camoShare('smg', 1) === 1 && camoShare('rifle', 1) === 0 && b.s.kills === 25 && b.s.heads === 1;
+  wearCamo(['smg'], 1);
+  render(0.001);
+  let painted = 0;
+  MODELS.smg.traverse(q => q.isMesh && q.material.customProgramCacheKey() === 'camo' && painted++);
+  o.painted = painted > 0;
+  extra.h = 1;
+  kill(5, false);
+  o.modMenu = with_('smg')[0] === 25;
+  extra.h = 0;
+  wearCamo(['smg'], 0);
+  painted = 0;
+  MODELS.smg.traverse(q => q.isMesh && q.material.customProgramCacheKey() === 'camo' && painted++);
+  o.offAgain = painted === 0;
+  o.saved = JSON.parse(localStorage.getItem('dn-feats')).g.smg[0] === 25;
+  /* every achievement can be reached, and every camo hangs on one that exists */
+  o.real = CAMOS.every(q => !q.feat || REAL.some(f => f.id === q.feat)) && REAL.every(f => f.goal > 0 && f.of({}) === 0);
+  o.all = new Set(REAL.map(f => f.id)).size === REAL.length;
+  showArmory(true);
+  o.page = $('armguns').children.length === Object.keys(GUNS).length && $('armcamos').querySelectorAll('button').length === CAMOS.length;
+  showArmory(false);
+  Object.assign(b, { s: {}, g: {}, got: {}, w: {} });
+  for (const k of [...Z.keys()]) dropZombie(k);
+  return o;
+});
+t.ok('achievements and camos: counted, locked, worn, not with the mod menu', Object.values(feat).every(Boolean), feat);
+
+/* the shovel and the frying pan */
+const cooking = await R(() => {
+  const o = {},
+    p = P[0],
+    hold = () => {
+      keys.melee = true;
+      for (let i = 0; i < 30; i++) update(0.02);
+      keys.melee = false;
+      for (let i = 0; i < 40; i++) update(0.02);
+    },
+    row = () => {
+      for (const k of [...Z.keys()]) dropZombie(k);
+      return [-0.7, 0, 0.7].map((x, i) => {
+        const z = addZombie(75e4 + i, 0);
+        return Object.assign(z, { x: p.x + x, z: p.z - 1.7, y: p.y, hp: 5000, full: 5000 });
+      });
+    };
+  setArea(0);
+  place();
+  Object.assign(p, { spade: 0, pan: 0, down: false, dead: false, x: PANS[0][0], z: 1.6, y: 0, perks: 0, order: [] });
+  draft = 2;
+  paused = over = false;
+  extra.h = 1;
+  o.sees = findNear(p) && findPrompt(p).includes('frying pan');
+  useFind(0);
+  o.has = p.pan === 1 && !findNear(p);
+  Object.assign(p, { x: 0, z: -21, yaw: 0 });
+  hold();
+  o.panFirst = mv.blade && mv.tool === 'pan';
+  p.spade = 1;
+  hold();
+  const a = mv.tool;
+  hold();
+  const c = mv.tool;
+  hold();
+  o.goesRound = new Set([a, c, mv.tool]).size === 3 || [a, c, mv.tool].join();
+  o.goesRound = o.goesRound === true;
+  mv.tool = 'spade';
+  mv.blade = true;
+  mv.melee = 0;
+  p.x = 0;
+  p.z = -21;
+  let l = row();
+  melee();
+  o.wide = l.every(z => z.hp < 5000);
+  mv.tool = 'pan';
+  mv.melee = 0;
+  l = row();
+  melee();
+  o.one = l.filter(z => z.hp < 5000).length === 1 && l.some(z => z.stag > 1.5);
+  mv.blade = false;
+  equip(slot);
+  o.away = !mv.blade;
+  for (const k of [...Z.keys()]) dropZombie(k);
+  p.spade = p.pan = 0;
+  extra.h = 0;
+  return o;
+});
+t.ok(
+  'frying pan and trench shovel: found, taken out in turn, one hits hard, one hits wide',
+  Object.values(cooking).every(Boolean),
+  cooking,
+);
 
 /* 0.19 */
 const look = await R(() => {
@@ -1072,6 +1237,51 @@ const teeth = await R(() => {
     }
   }
   o.tricks = seen.size === 5;
+  /* his armor against the real Lamplighter, thrown from a few steps away */
+  {
+    for (const k of [...Z.keys()]) if (k !== 9006) dropZombie(k);
+    thrown.length = 0;
+    quest.boss = 1;
+    quest.ar = 1;
+    Object.assign(z, { hp: 1e4, max: 1e4, arm: 5500, armMax: 5500, burn: 0, oil: 0, coat: 0, move: null, x: 36, z: -30 });
+    const lamp = () => launch({ k: 'lantern', up: 0, x: z.x, y: 1.6, z: z.z + 4, vx: 0, vy: 0, vz: -27, by: 0 });
+    damage(0, z.id, 5000, true, 'rifle');
+    const rings = z.arm === 5500 && z.hp === 1e4;
+    let shots = 0,
+      secs = 0;
+    for (; z.arm > 0 && secs < 60; secs += 0.05) {
+      if (secs >= shots * 0.8) (lamp(), shots++);
+      thrownTick(0.05);
+      wonderTick(0.05);
+      if (z.arm > 0) oilTick(z, 0.05);
+    }
+    const kept = z.hp === 1e4;
+    for (let i = 0; i < 200; i++) {
+      if (i % 20 === 0) lamp();
+      thrownTick(0.05);
+      wonderTick(0.05);
+    }
+    const lampNothing = z.hp === 1e4 && !(z.burn > 0) && !(z.oil > 0);
+    damage(0, z.id, 1000, false, 'pistol');
+    const o_ = addZombie(9007, 0);
+    Object.assign(o_, { x: z.x + 1.5, z: z.z, y: 0, rise: 0, hp: 200, full: 200 });
+    lamp();
+    for (let i = 0; i < 20; i++) (thrownTick(0.05), wonderTick(0.05));
+    o.lampSays = [
+      rings,
+      kept,
+      lampNothing,
+      z.hp < 1e4,
+      !Z.has(9007),
+      shots >= 10 && shots <= 22,
+      secs > 7 && secs < 20,
+      shots,
+      +secs.toFixed(1),
+    ];
+    o.lamp = o.lampSays.every(Boolean);
+    quest.boss = 2;
+    quest.ar = 0;
+  }
   /* the box lets go of what you do not want */
   setArea(0);
   fresh(BOX.x, BOX.z + 1.4);
@@ -1136,7 +1346,15 @@ const high = await R(() => {
       p.god = true;
       p.yaw = Math.atan2(-(s.head[0] - s.foot[0]), -(s.head[1] - s.foot[1]));
       keys.forward = true;
-      for (let i = 0; i < 600 && p.y < s.y - 0.05; i++) update(1 / 60);
+      /* stairs with a turn: from corner to corner */
+      const way = s.path && !s.ladder ? s.path.slice(1) : null;
+      for (let i = 0, k = 0; i < 600 && p.y < s.y - 0.05; i++) {
+        if (way) {
+          if (k < way.length - 1 && Math.hypot(p.x - way[k][0], p.z - way[k][1]) < 0.4) k++;
+          p.yaw = Math.atan2(p.x - way[k][0], p.z - way[k][1]);
+        }
+        update(1 / 60);
+      }
       for (let i = 0; i < 12; i++) update(1 / 60);
       keys.forward = false;
       if (p.y < s.y - 0.05) bad.push(['no way up', a, n, p.x, p.y, p.z]);
@@ -1161,7 +1379,7 @@ const high = await R(() => {
     from = y => ({ x: h.x - 12, y, z: h.z }),
     east = { x: 1, y: 0, z: 0 };
   o.hill = groundAt({ x: h.x, z: h.z, y: h.h }, 0.3) > h.h - 0.1;
-  o.shot = hillStop(from(1), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
+  o.shot = hillStop(from(h.h * 0.6), east, 40) < 12 && hillStop(from(5), east, 40) > 40;
   /* the valve is only there once the engine runs */
   setArea(1);
   if (!builds) rollBuilds();
@@ -1470,7 +1688,8 @@ const park = await R(() => {
     if (i % 200 < 60) p.z = 34;
     else p.z = 27;
   }
-  o.tricks = ['pie', 'ring', 'balloon'].every(k => kinds.has(k)) || [...kinds];
+  /* he picks them at random */
+  o.tricks = kinds.size > 2 || [...kinds];
   o.troupe = most >= 7;
   if (boss) removeZombie(boss.id);
   for (const k of [...Z.keys()]) dropZombie(k);
@@ -1549,8 +1768,8 @@ const mods = await R(() => {
   openMods();
   const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
   const n = l.length;
-  /* the easter egg steps open one at a time */
-  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length > 1) return 0;
+  /* every easter egg step can be picked. tests/fresh.mjs clicks them all */
+  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length < 10) return 0;
   for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;
@@ -1663,43 +1882,16 @@ const more = await R(() => {
     };
   rollBuilds();
   extra.j = newExtra().j;
-  /* the sap: find it, set it down, feed it, take it */
-  setArea(2);
-  goTo(0);
-  o.empty = !/Press/.test(jarPrompt(p));
-  const sap = BUILDS[3].parts[2].s[builds[3].s[2]];
-  Object.assign(p, { x: sap[0], z: sap[1] });
-  useBuild(0);
-  o.raw = builds[3].g[2] === 2;
-  goTo(0);
-  useJar(0);
-  o.placed = extra.j[0].p === 1 && extra.j[0].m === 12;
-  kill(JARS[0].at[0] + 30, JARS[0].at[1]);
-  o.farDoesNot = extra.j[0].n === 0;
-  for (let i = 0; i < 12; i++) kill(JARS[0].at[0] + 4, JARS[0].at[1]);
-  o.full = extra.j[0].p === 2;
-  for (let i = 0; i < 60; i++) soulDraw(0.05);
-  useJar(0);
-  o.sap = builds[3].g[2] === 1 && extra.j[0].p === 3;
-  /* the valve takes headshots only */
-  setArea(1);
-  builds[2].g[2] = 2;
-  goTo(1);
-  useJar(0);
-  kill(JARS[1].at[0] + 3, JARS[1].at[1], false);
-  const body = extra.j[1].n;
-  kill(JARS[1].at[0] + 3, JARS[1].at[1], true);
-  o.headsOnly = body === 0 && extra.j[1].n === 1;
   /* the heart leaks */
   setArea(3);
   const t = fun.t.slice();
   fun.t.fill(1);
-  goTo(3);
+  goTo(0);
   useJar(0);
-  for (let i = 0; i < 5; i++) kill(JARS[3].at[0] + 3, JARS[3].at[1]);
+  for (let i = 0; i < 5; i++) kill(JARS[0].at[0] + 3, JARS[0].at[1]);
   Object.assign(p, { x: 0, z: 46 });
   tick(200);
-  o.leaks = extra.j[3].n < 5;
+  o.leaks = extra.j[0].n < 5;
   fun.t.splice(0, 7, ...t);
   /* traps: every lever and what it does */
   o.traps = TRAPS.every((q, i) => {
@@ -1738,7 +1930,7 @@ const more = await R(() => {
   useBank();
   o.away = slots.length === 1 && JSON.parse(localStorage.getItem('dn-bank')).gun.id === 'rifle';
   useBank();
-  o.again = slots.length === 2 && gunS.id === 'rifle' && gunS.el === 2 && gunS.up;
+  o.again = slots.length === 2 && gunS.id === 'rifle' && gunS.el === 2 && !!gunS.up;
   /* special ammo */
   o.ammo = [1, 2, 3, 4].map(el => {
     const l = [0, 1, 2].map(i => {
@@ -1857,6 +2049,123 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.44: attachments, charging, inspecting, what you leave behind, the stopwatch */
+const next = await R(() => {
+  const o = {},
+    p = P[0],
+    b = feats();
+  extra.h = 0;
+  over = false;
+  setArea(0);
+  p.dead = p.down = false;
+  p.god = true;
+  /* attachments: earned with kills on that gun, one per slot, and they change its numbers */
+  slots = [ammo('smg')];
+  equip(0);
+  const plain = GUNS.smg.mag;
+  b.g.smg = [0, 0];
+  boltOn('smg', 0, 1);
+  o.fitLocked = fitOf('smg') === 0;
+  b.g.smg = [200, 0];
+  boltOn('smg', 0, 1);
+  boltOn('smg', 1, 1);
+  boltOn('smg', 2, 1);
+  o.oneSight = fitOf('smg') === 6;
+  o.longer = W().mag === Math.round(plain * 1.5);
+  boltOn('smg', 1, 0);
+  boltOn('smg', 2, 0);
+  o.off = W().mag === plain;
+  /* the coil: no shot before it is let go, and a full charge */
+  slots = [ammo('coil')];
+  equip(0);
+  mv.swapT = 0;
+  mv.sprint = false;
+  const had = gunS.mag;
+  keys.fire = true;
+  for (let i = 0; i < 40; i++) update(0.05);
+  o.charging = gunS.mag === had && fx.charge > 0.4 && fx.charge < 1;
+  for (let i = 0; i < 40; i++) update(0.05);
+  o.full = gunS.mag === had && fx.charge === 1;
+  keys.fire = false;
+  update(0.05);
+  o.letGo = gunS.mag === had - 1 && fx.charge < 1;
+  keys.fire = true;
+  for (let i = 0; i < 10; i++) update(0.05);
+  keys.fire = false;
+  update(0.05);
+  o.tooSoon = gunS.mag === had - 1;
+  /* looking at the gun */
+  slots = [ammo('smg')];
+  equip(0);
+  mv.swapT = 0;
+  mv.ads = 0;
+  for (let i = 0; i < 30; i++) update(0.05);
+  inspect();
+  o.looks = fx.look > 0;
+  /* bleeding out: guns and half of the perks lie there, for you alone */
+  drops.length = 0;
+  P[1].on = true;
+  P[1].dead = P[1].down = false;
+  Object.assign(P[1], { x: 40, z: 10, hp: 100, god: true });
+  slots = [ammo('smg'), ammo('rifle')];
+  equip(0);
+  p.perks = 0;
+  p.order = [];
+  for (const k of [0, 1, 2]) ((p.perks |= 1 << k), p.order.push(k));
+  p.x = 3;
+  p.z = -20;
+  p.y = 0;
+  beforeDown(p);
+  lost(p);
+  o.perksGone = p.perks === 0;
+  p.dead = true;
+  gravesTick(0.05);
+  const d = drops.find(q => q.t === 'mine');
+  o.lies = !!d && d.who === 0;
+  p.dead = false;
+  p.safe = 0;
+  slots = [ammo('pistol')];
+  equip(0);
+  p.x = 30;
+  gravesTick(0.05);
+  o.waits = drops.some(q => q.t === 'mine');
+  p.x = 3;
+  gravesTick(0.05);
+  o.back = !drops.some(q => q.t === 'mine') && slots.map(q => q.id).join() === 'smg,rifle' && p.order.join() === '0,1';
+  P[1].on = false;
+  /* Nutcase is not in the box */
+  roll.gun = null;
+  roll.fly = 0;
+  p.x = BOX.x;
+  p.z = BOX.z;
+  o.noBox = true;
+  for (let i = 0; i < 400; i++) {
+    p.points = 9999;
+    roll.uses = 0;
+    const got = buyBox(0, []);
+    if (!got || got === 'monkey') o.noBox = false;
+  }
+  /* the stopwatch counts, splits, and stays out of games with the mod menu */
+  running = true;
+  extra.f.clock = { t: 0, s: [] };
+  round = 5;
+  skipped = 0;
+  for (let i = 0; i < 40; i++) findTick(0.05);
+  o.clock = Math.abs(extra.f.clock.t - 2) < 0.2;
+  o.splits = JSON.stringify(splits([60, 0, 200, -1, 90])) === '[[0,60,60],[4,90,30],[2,200,110]]';
+  o.text = clockText(3725) === '1:02:05' && clockText(65.4, true) === '1:05.4';
+  saveRun();
+  const mine = () => runs.find(q => q.id === runId);
+  o.saved = mine().c >= 1 && Array.isArray(mine().s);
+  extra.h = 1;
+  saveRun();
+  o.notModded = mine().c === undefined;
+  extra.h = 0;
+  drops.length = 0;
+  return o;
+});
+t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Object.values(next).every(Boolean), next);
+
 t.ok(
   'saved settings keep their names',
   await R(() => {

@@ -18,7 +18,6 @@ export const roll = { at: [0, 0, 0, 0], uses: 0, fly: 0, t: 0, gun: null, show: 
 export const P = [];
 export let me = 0;
 export let isHost = true;
-export let conn = null;
 export let running = false;
 export let paused = true;
 export let third = false;
@@ -37,7 +36,7 @@ export function newId() {
 }
 export const Z = new Map();
 export let slot = 0;
-export const fx = { cool: 0, reload: 0, recoil: 0, since: 9, len: 1, empty: false, n: 1, last: 0 };
+export const fx = { cool: 0, reload: 0, recoil: 0, since: 9, len: 1, empty: false, n: 1, last: 0, charge: 0, look: 0 };
 export let use_ = null;
 export let hadPerks = 0;
 export const my = () => P[me];
@@ -118,11 +117,15 @@ export let fun = {
 };
 /* m: lobby modifiers. j: soul pedestals, p 0 empty 1 filling 2 full 3 emptied, n souls in it, m souls it needs.
    tr: map traps, t seconds left, c seconds until it works again */
+/* f: everything in quests/finds.js, filled in there */
 export const newExtra = () => ({
+  f: null,
   m: [],
   /* the friend may use the mod menu */
   mo: 0,
-  j: [0, 1, 2, 3].map(() => ({ p: 0, n: 0, m: 0 })),
+  /* somebody used the mod menu: nothing counts for achievements any more */
+  h: 0,
+  j: [0].map(() => ({ p: 0, n: 0, m: 0 })),
   tr: [0, 1, 2, 3].map(() => ({ t: 0, c: 0, by: 0 })),
 });
 export let extra = newExtra();
@@ -131,7 +134,13 @@ export const hasMod = k => extra.m.includes(k);
 export const both_ = (a, b) => hasMod(a) && hasMod(b);
 export let ride = null;
 export let mapOpen = false;
-export const track = [[], []];
+/* the most there can be in one game */
+export const SEATS = 4;
+export const others = i => P.filter((p, k) => k !== i && p.on);
+export const crew = () => P.reduce((n, p) => n + (p.on ? 1 : 0), 0);
+/* 1 alone, and share more for everybody who is with you */
+export const forCrew = more => 1 + more * Math.max(0, crew() - 1);
+export const track = [[], [], [], []];
 export let modOpen = false;
 /* ---------- input ---------- */
 export const keys = {};
@@ -167,6 +176,8 @@ export const mv = {
   step: 0,
   melee: 0,
   blade: false,
+  /* which of data/blades.js you take out */
+  tool: 'knife',
   run: 0,
   rush: 0,
   charge: false,
@@ -227,7 +238,6 @@ export const setDeep = v => (deep = v);
 export const setRunId = v => (runId = v);
 export const setUse_ = v => (use_ = v);
 export const setSlots = v => (slots = v);
-export const setConn = v => (conn = v);
 export const setIsHost = v => (isHost = v);
 export const setRunning = v => (running = v);
 export const setMe = v => (me = v);

@@ -1,4 +1,5 @@
 /* Mini map and the big map */
+import { findMarks } from '../quests/finds.js';
 import { BANKS, JARS, TRAPS } from '../data/extras.js';
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
@@ -248,31 +249,47 @@ export function takeMap(n) {
   }
   maps[n] = { c: e, s, b };
 }
-/* while everybody is still in the menu: go through the other maps once, so their pictures are taken and the graphics card
+/* while the load bar is up: go through the other maps once, one look at a time. Gives back how much is done, 0 to 1. so their pictures are taken and the graphics card
    has seen everything in them. Walking into one later has nothing left to load */
-let look = 0;
+let look = 0,
+  tiny = null;
 export function readyMaps() {
-  const n = 1 + Math.floor(look / 5),
-    turn = look % 5;
-  if (n >= AREAS.length) return;
-  look++;
-  const home = area,
+  const all = (AREAS.length - 1) * 2;
+  if (look >= all) return 1;
+  const n = 1 + (look >> 1),
+    home = area,
     a = AREAS[n];
   setArea(n);
-  if (!turn) takeMap(n);
+  if (look % 2 === 0) takeMap(n);
   else {
-    const c = cam.clone(),
-      seen = a.chunks.map(q => q.visible);
-    c.far = 400;
-    c.updateProjectionMatrix();
+    /* everything at once, also what is behind you and far away */
+    /* only the camera itself. With what hangs on it, every gun came along and every texture was written out as a picture:
+       half of the loading time. cam.clone(false) brings them all the same */
+    const c = new THREE.PerspectiveCamera().copy(cam, false),
+      hidden = [],
+      culled = [];
+    a.group.traverse(o => {
+      if (o.frustumCulled) culled.push(o);
+      o.frustumCulled = false;
+    });
+    for (const q of a.chunks)
+      if (!q.visible) {
+        hidden.push(q);
+        q.visible = true;
+      }
     c.position.set(a.spawn[0], 1.7, a.spawn[1]);
-    c.rotation.set(0, (turn * Math.PI) / 2, 0);
     c.updateMatrixWorld();
-    a.chunks.forEach(q => (q.visible = true));
+    /* into a tiny picture of the same kind the game draws into. Straight to the screen, the card would get ready for the
+       wrong thing: colors are worked out differently there */
+    renderer.setRenderTarget((tiny = tiny || new THREE.WebGLRenderTarget(96, 54, { type: THREE.HalfFloatType })));
     renderer.render(scene, c);
-    a.chunks.forEach((q, i) => (q.visible = seen[i]));
+    renderer.setRenderTarget(null);
+    culled.forEach(o => (o.frustumCulled = true));
+    hidden.forEach(q => (q.visible = false));
   }
+  look++;
   setArea(home);
+  return look / all;
 }
 const icons_ = {};
 const iconOf = i => {
@@ -300,7 +317,7 @@ function arrow(g, x, y, yaw, color, r) {
   g.stroke();
   g.restore();
 }
-export const PCOL = ['#ffd36a', '#7fd0ff'];
+export const PCOL = ['#ffd36a', '#7fd0ff', '#9be08a', '#e79bff'];
 export const seenAt = i => {
   if (i === me) return my();
   const q = glide(track[i]);
@@ -336,6 +353,7 @@ function marks(g, fn, k, rot) {
   put_(CRATE.x, CRATE.z, () => tag('A', '#e0b04a'));
   for (const l of a.links) put_(l.x, l.z, () => tag(l.via === 'tunnel' ? 'T' : l.via === 'lift' ? 'L' : '\u2192', '#c8c2b0'));
   JARS.forEach((j, i) => j.area === area && extra.j[i].p < 3 && put_(...j.at, () => tag('S', '#8fe0ff')));
+  for (const [, x, z, t, c] of findMarks()) put_(x, z, () => tag(t, c));
   for (const t of TRAPS) if (t.area === area) put_(...t.lever, () => tag('!', '#ff7a5a'));
   put_(BANKS[area][0], BANKS[area][1], () => tag('$', '#a8d080'));
   for (const w of a.guns) put_(w.x, w.z, () => tag('G', '#b9c4a0'));

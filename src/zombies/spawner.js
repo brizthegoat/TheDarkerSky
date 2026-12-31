@@ -17,17 +17,21 @@ import {
   setToSpawn,
   extra,
   hasMod,
-  haze,
+  both_,
   me,
   quest,
+  forCrew,
 } from '../core/state.js';
-import { RULES, maxHp } from '../economy/rules.js';
+import { RULES, maxHp, zombieHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, SCREAMER, SMOKER, WAYS } from '../data/zombies.js';
 import { both, tellAll } from '../net/tell.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { dirt, spray } from '../render/effects.js';
 import { GUNS } from '../data/guns.js';
 import { takeGun } from '../player/inventory.js';
+import { lockedIn } from '../quests/lockin.js';
+import { BITTERS } from '../data/perks.js';
+import { gain } from '../economy/points.js';
 import { hillAt } from '../world/hills.js';
 import { pathAt } from '../world/pathfinding.js';
 import { addZombie } from './zombies.js';
@@ -38,7 +42,7 @@ function hotHands() {
   P.forEach((p, i) => {
     if (!p.on || p.down || p.dead) return;
     const gun = pool[(Math.random() * pool.length) | 0];
-    i === me ? takeGun(gun) : send({ t: 'gift', gun });
+    i === me ? takeGun(gun) : sendTo(i, { t: 'gift', gun });
   });
 }
 /* every sixth round belongs to the gas mask soldiers. After round 30 they walk among the others instead */
@@ -46,20 +50,23 @@ export const special = n => n % 6 === 0 && n <= 30 && !(area === 2 && quest.boss
 export function startRound(n) {
   setRound(n);
   const players = P.filter(p => p.on).length;
-  setToSpawn(Math.round((5 + n * 2) * (players > 1 ? 1.5 : 1) * RULES.count * (hasMod('crowd') ? 1.8 : 1)));
+  setToSpawn(Math.round((5 + n * 2) * forCrew(0.5) * RULES.count * (hasMod('crowd') ? 1.8 : 1) * (hasMod('few') ? 0.5 : 1)));
   setBrutes(
     Math.max(n >= 5 + RULES.later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
   );
-  for (const p of P) if (p.on && n > 1) p.nades = 1;
+  for (const p of P)
+    if (p.on && n > 1) {
+      p.nades = 1;
+      if (p.perks & BITTERS) gain(p, 250);
+    }
   send({ t: 'nades' });
   if (n > 1) bag.nade = Math.min(4, bag.nade + 2);
   setSpawnT(1);
-  setDropLeft(2);
+  setDropLeft(hasMod('gifts') ? 6 : both_('tiny', 'crowd') ? 4 : 2);
   extra.sp = special(n) ? 1 : 0;
   if (extra.sp) {
     setBrutes(0);
-    setToSpawn(Math.round((6 + n * 0.7) * (players > 1 ? 1.6 : 1)));
-    haze.on = 60;
+    setToSpawn(Math.round((6 + n * 0.7) * forCrew(0.55)));
     tellAll('The air turns gray. They come with the smoke');
     both('stone', 0, 0);
   }
@@ -67,6 +74,7 @@ export function startRound(n) {
   for (const p of P)
     if (p.on) {
       p.paid = 0;
+      p.wind = false;
       if (p.dead || (p.down && !(p.selfUp > 0))) {
         p.dead = p.down = false;
         p.hp = maxHp(p);
@@ -78,11 +86,14 @@ export function startRound(n) {
 function liveSpots(alive) {
   const a = AREAS[area],
     s = [],
+    only = lockedIn(),
     seen = (x, z) => alive.every(p => Math.hypot(p.x - x, p.z - z) > 6);
   a.entries.forEach((e, i) => {
+    if (only && !only(e)) return;
     const d = pathAt(e.x + e.nx * 0.95, e.z + e.nz * 0.95);
     if (d >= 0) s.push({ how: e.look === 'rubble' ? 'hole' : 'window', e, i, d: d * 0.85 });
   });
+  if (only) return s;
   for (const [x, z] of a.spawns) {
     const d = pathAt(x, z);
     if (d >= 0 && seen(x, z)) s.push({ how: 'ground', x, z, d: d + 6 });
@@ -129,8 +140,8 @@ export function spawnZombie() {
   }
   if (kind !== BRUTE) {
     const r = Math.random();
-    if (extra.sp || (round > 30 && Math.random() < 1 / 7)) kind = SMOKER;
-    else if (late >= 10 && r > 1 - Math.min(0.03 + late * 0.012, 0.17)) kind = SCREAMER;
+    if (extra.sp || (round > 30 && Math.random() < 1 / 7) || (hasMod('mixed') && round > 2 && Math.random() < 0.12)) kind = SMOKER;
+    else if ((late >= 10 || (hasMod('mixed') && round > 2)) && r > 1 - Math.min(0.03 + late * 0.012, 0.17)) kind = SCREAMER;
   }
   const list = spots.filter(q => q.how === how).slice(0, 5),
     s = list[(Math.random() * list.length) | 0],
@@ -170,17 +181,23 @@ export function spawnZombie() {
     zb.y = hillAt(zb.x, zb.z);
     zb.rise = 1.3;
   }
-  zb.hp = (60 + round * 22 * D.grow) * D.hp * (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
+  zb.hp =
+    zombieHp(round) *
+    (hasMod('molasses') ? 2.2 : 1) *
+    (hasMod('few') ? 3 : 1) *
+    (hasMod('giant') ? 1.5 : 1) *
+    (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
   if (kind === SMOKER) zb.puff = rnd(1.5, 4);
   zb.full = zb.hp;
   if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout'))
     spray(new THREE.Vector3(zb.x, 0.1 + Math.max(0, zb.y), zb.z), dirt, 14, 1.6);
   /* the crowd is always mixed: shamblers, walkers, from round 5 some that run and from round 10 some that sprint */
   const r_ = Math.random(),
-    fast = late >= 10 ? Math.min(0.12 + 0.04 * (late - 10), 0.42) : 0,
+    /* up to round 18 the same as ever, and after that a few more of them learn to sprint every round */
+    fast = late >= 10 ? Math.min(0.12 + 0.04 * (late - 10), 0.42 + Math.max(0, late - 18) * 0.012, 0.8) : 0,
     run = late >= 5 ? Math.min(0.14 + 0.07 * (late - 5), 0.42) : 0,
     pace =
-      r_ < fast || hasMod('runners')
+      r_ < fast || hasMod('runners') || hasMod('statues')
         ? rnd(4.4, 5.2)
         : r_ < fast + run
           ? rnd(2.6, 3.5)
@@ -188,13 +205,16 @@ export function spawnZombie() {
             ? rnd(0.65, 0.85)
             : rnd(0.9, 1.3) + Math.min(late * 0.045, 0.55);
   zb.speed =
+    (hasMod('molasses') ? 0.6 : 1) *
+    (hasMod('tiny') ? 1.2 : 1) *
     (kind === BRUTE
       ? 1.05 + Math.min(round * 0.05, 1.1)
       : kind === SCREAMER
         ? rnd(4.7, 5.4)
         : kind === SMOKER
           ? rnd(1.15, 1.6) + Math.min(round * 0.012, 0.4)
-          : pace) * D.speed;
+          : pace) *
+    D.speed;
   if (kind === SCREAMER || kind === BRUTE) {
     const deep = kind === BRUTE ? 3 : 2;
     S.roar(zb.x, zb.z, deep);

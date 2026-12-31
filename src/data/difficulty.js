@@ -11,11 +11,12 @@ export const DIFF = {
 export const TUNE = [
   { k: 'body', name: 'Your health', is: 100, min: 25, max: 1000, step: 25 },
   { k: 'hit', name: 'Zombie hit damage', is: 18, min: 1, max: 300, step: 1 },
-  { k: 'speed', name: 'Zombie speed', is: 0.9, min: 0.3, max: 2.5, step: 0.05, pct: true },
+  { k: 'speed', name: 'Zombie speed', is: 0.9, min: 0.3, max: 2.5, step: 0.02, pct: true },
   { k: 'hp', name: 'Zombie health', is: 0.75, min: 0.1, max: 5, step: 0.05, pct: true },
   { k: 'grow', name: 'Health they gain each round', is: 0.9, min: 0, max: 3, step: 0.1, pct: true },
   { k: 'count', name: 'How many zombies', is: 0.85, min: 0.2, max: 3, step: 0.05, pct: true },
   { k: 'boss', name: 'Boss health', is: 1, min: 0.1, max: 5, step: 0.1, pct: true },
+  { k: 'later', name: 'Calm rounds at the start', is: 1, min: 0, max: 15, step: 1 },
   { k: 'regen', name: 'You heal per second', is: 40, min: 0, max: 200, step: 5 },
   { k: 'wait', name: 'Seconds before you heal', is: 4, min: 0.5, max: 20, step: 0.5 },
 ];

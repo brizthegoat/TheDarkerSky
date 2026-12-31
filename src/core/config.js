@@ -23,11 +23,14 @@ export const ACTIONS = [
   ['monkey', 'Nutcase bomb', 'KeyT', 14],
   ['score', 'Score and objective (hold)', 'Tab', 12],
   ['shield', 'Raise or lower the shield', 'KeyX', 15],
+  ['inspect', 'Look at your gun', 'KeyI', pair(12, 1)],
+  ['timer', 'Timer on or off', 'KeyU', -1],
   ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
   ['light', 'Flashlight on or off', 'KeyL', pair(12, 3)],
   ['mods', 'Host mod menu', 'KeyN', -1],
+  ['report', 'Report a bug', 'F8', -1],
   ['menu', 'Pause menu', '', 9],
 ];
 export const defaults = () => ({
@@ -36,7 +39,9 @@ export const defaults = () => ({
   mouse: 1,
   /* how loud: everything, then each kind */
   loud: 1,
-  vol: { steps: 1, guns: 1, blasts: 1, zombies: 1, world: 1, voices: 1 },
+  vol: { steps: 1, guns: 1, hits: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
+  /* the link the three bears play */
+  song: '',
   /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
   hud: {},
   stick: 1,
@@ -45,14 +50,22 @@ export const defaults = () => ({
   more: { key: {}, pad: {} },
   cross: { shape: 'cross', color: '#f0f3ee', size: 8, thick: 2, gap: 6, dot: false },
   count: false,
+  /* true: the game says what to do in the easter egg, as it did up to 0.38 */
+  clues: false,
   compass: true,
   fov: 75,
   shake: 1,
   /* false: the game goes on while you look at another window */
   tabPause: true,
+  /* press once to start and once to stop, instead of holding */
+  tapAim: false,
+  tapRun: false,
+  fps: true,
+  /* the stopwatch of the run */
+  timer: false,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause'];
+const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps', 'timer'];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {
@@ -124,3 +137,9 @@ export function bootConfig() {
       if (k in m && typeof m[k] === typeof cfg[k]) typeof m[k] === 'object' ? Object.assign(cfg[k], m[k]) : (cfg[k] = m[k]);
   } catch (e) {}
 }
+
+/* how every line on the screen that wants the use key begins */
+export const pressTo = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+/* what somebody reads at a step of the easter egg: an atmosphere, or straight out what to do. What everybody hears goes by
+   the host's setting. The guide in the menu always says everything */
+export const clue = (quiet, plain) => (cfg.clues ? plain : quiet);

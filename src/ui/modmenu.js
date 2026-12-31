@@ -1,4 +1,5 @@
 /* The host's mod menu */
+import { say } from '../net/tell.js';
 import { maxHp } from '../economy/rules.js';
 import { $, el } from '../core/dom.js';
 import {
@@ -8,8 +9,8 @@ import {
   brutes,
   builds,
   cheat,
+  deep,
   fun,
-  rigDone,
   setRigDone,
   draft,
   haze,
@@ -36,17 +37,20 @@ import { cfg, keyName } from '../core/config.js';
 import { msg, on } from '../core/events.js';
 import { GUNS } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
-import { POWERS } from '../data/powerups.js';
+import { FALLS, POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
+import { tryOut } from '../player/feats.js';
 import { gotAmmo, takeGun } from '../player/inventory.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { spawnZombie } from '../zombies/spawner.js';
-import { KEEPER } from '../data/zombies.js';
-import { callOut } from '../quests/mainquest.js';
+import { callOut, endKeeper } from '../quests/mainquest.js';
+import { rollBuilds } from '../quests/builds.js';
+import { STEPS } from '../quests/steps.js';
+import { choose } from '../quests/draft.js';
 import { removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
@@ -55,6 +59,7 @@ export function openMods() {
   setPaused(true);
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
+  whoFor();
   refresh();
   document.exitPointerLock();
 }
@@ -70,6 +75,7 @@ let actor = 0;
 const run = (i, who) => {
   const q = does[i];
   actor = who === undefined ? me : who;
+  if (q.fn !== share.does) extra.h = 1;
   q.fn(actor);
   actor = me;
 };
@@ -79,7 +85,7 @@ export function mod(label, fn, shared, own) {
     act = who => {
       if (isHost || own) run(n, who);
       else send({ t: 'mod', i: n, who });
-      if (isHost && who !== me && !shared) send({ t: 'say', m: (P[me].name || 'The host') + ' gave you: ' + label });
+      if (isHost && who !== me && !shared) say(who, (P[me].name || 'The host') + ' gave you: ' + label);
       refresh();
       setTimeout(refresh, 250);
     },
@@ -96,10 +102,10 @@ export function mod(label, fn, shared, own) {
     if (t) {
       clearTimeout(t);
       t = null;
-      const o = 1 - me;
-      if (!P[o].on) return note(': nobody else is here');
-      act(o);
-      note(': given to ' + (P[o].name || 'your friend'));
+      const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
+      if (!to.length) return note(': nobody else is here');
+      to.forEach(act);
+      note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
     } else
       t = setTimeout(() => {
         t = null;
@@ -109,6 +115,22 @@ export function mod(label, fn, shared, own) {
   };
   into.appendChild(b);
   return b;
+}
+/* who a double click is for: one friend, or -1 for all of them */
+let target = -1;
+function whoFor() {
+  const e = $('modwho'),
+    l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on);
+  if (!l.some(([i]) => i === target)) target = -1;
+  e.parentNode.hidden = l.length < 2;
+  e.textContent = '';
+  for (const [v, t] of [[-1, 'All my friends'], ...l.map(([i, p]) => [i, p.name || 'Friend'])]) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = t;
+    e.appendChild(o);
+  }
+  e.value = target;
 }
 /* a group you can fold. Everything made after it goes inside */
 let into = null;
@@ -131,42 +153,77 @@ function find() {
     d.hidden = !!want && !any;
   }
 }
-/* ---------- the easter egg, one step after the other. Each needs the one before it ---------- */
-const EGG = [
-  ['Take the scrap route at home', () => draft === 2, () => setDraft(2)],
-  ['Find the five teleporter parts', () => parts.length > 0 && parts.every(q => q.got), () => parts.forEach(q => (q.got = 1))],
-  ['Get the drawing from the man in the locked bedroom', () => quest.bp, () => (quest.bp = 1)],
-  ['Build the teleporter', () => rigDone, () => setRigDone(true)],
-  ["Find the gunsmith's three parts", () => quest.w.length > 0 && quest.w.every(q => q.got), () => quest.w.forEach(q => (q.got = 1))],
-  ['Build the Lamplighter', () => quest.built, () => (quest.built = 1)],
-  ['Light the four lanterns', () => quest.lit, () => (quest.lit = 1)],
-  ['Ring the chapel bell', () => quest.bell, () => (quest.bell = 1)],
-  ['Start the generator (you have to be in the woods)', () => quest.power, () => area === 2 && callOut()],
-  ['Kill the Gatekeeper', () => quest.boss === 2, () => [...Z.values()].filter(z => z.kind === KEEPER).forEach(z => removeZombie(z.id))],
-  ['Take the Stone of Ash', () => quest.st[0] === 2, () => (quest.st[0] = 2)],
-  ['Open the iron gate to the front', () => DOORS.every(d => !d.way || d.open), () => DOORS.forEach((d, i) => d.way && openDoor(i))],
-  ['Break the bell and take the Stone of Iron', () => quest.st[1] === 2, () => (quest.st[1] = 2)],
-  ['Feed the Stone of Iron', () => extra.j[2].p === 3, () => (extra.j[2].p = 3)],
-  ['Take the Stone of Hearth from the fireplace', () => quest.st[2] === 2, () => (quest.st[2] = 2)],
-  ['Find the Gale Horn parts', () => builds && builds[2].g.every(q => q === 1), () => builds[2].g.fill(1)],
-  ['Build the Gale Horn', () => builds && builds[2].d, () => (builds[2].d = 1)],
-  ['Blow the gate clear', () => quest.clear, () => (quest.clear = 1)],
-  ['Wake the gate and open it', () => quest.open, () => ((quest.placed = 1), (quest.wake = 9999))],
-  ['Collect the seven tickets', () => fun.t.every(Boolean), () => fun.t.fill(1)],
-  ['Wake the heart of the organ', () => extra.j[3].p === 3, () => (extra.j[3].p = 3)],
-  ['Finish the show', () => fun.s === 2, () => (fun.s = 2)],
+/* ---------- the easter egg. A click does that step and every step before it that is still open ---------- */
+/* [name, is it done, do it, is it on a road nobody took this game] */
+const fill = i => ((builds[i].g = builds[i].g.map(() => 1)), builds[i]);
+/* what the button of each step in quests/steps.js does. last: it was clicked itself, not on the way to a later one */
+const GO = [
+  () => choose(2),
+  () => parts.forEach(q => (q.got = 1)),
+  () => (quest.bp = 1),
+  () => (extra.f.amp.m = 1),
+  () => ((extra.f.amp.l = 2), setRigDone(true)),
+  () => quest.w.forEach(q => (q.got = 1)),
+  () => (quest.built = 1),
+  () => (quest.lit = 1),
+  () => (quest.bell = 1),
+  () => Object.assign(extra.f.lock, { s: 2, t: 0 }),
+  /* clicked itself, in the woods: he comes. On the way to a later step: only the light */
+  last => (last && area === 2 ? callOut() : (quest.power = 1)),
+  endKeeper,
+  () => (quest.st[0] = 2),
+  () => DOORS.forEach((d, i) => d.way && openDoor(i)),
+  () => (quest.st[1] = 2),
+  () => Object.assign(extra.f.gun, { s: 2, c: 1 }),
+  () => (quest.st[2] = 2),
+  () => ((deep.f = [1, 1, 1]), (deep.p = 1)),
+  () => (fill(2), (extra.f.valve.d = 1)),
+  () => (builds[2].d = 1),
+  () => (quest.clear = 1),
+  () => ((quest.placed = quest.open = 1), (quest.wake = 0)),
+  () => fun.t.fill(1),
+  () => (extra.j[0].p = 3),
+  () => (fun.s = 2),
+  () => extra.f.mark.g.fill(1),
+  () => Object.assign(extra.f.mine, { in: 1, d: 1 }),
 ];
+const EGG = STEPS.map(([n, done, off], i) => [n, done, GO[i], off]);
+/* side jobs: only the job itself, and what that job cannot do without */
+const bow = () => ((extra.f.tree.d = 1), (fill(3).d = 1));
+const SIDE = [
+  ['Build the barricade shield', () => builds[0].d, () => (fill(0).d = 1)],
+  ['Build Nutcase', () => builds[1].d, () => (fill(1).d = 1)],
+  ['Fill the jar from the bleeding trees', () => extra.f.tree.d, () => ((extra.f.tree.d = 1), (builds[3].g[2] = 1))],
+  ['Build the Thornwood Bow', () => builds[3].d, bow],
+  ['Open the hollow oak', () => quest.oak, () => (builds[3].d || bow(), (quest.oak = 1))],
+  ['Break the rotten boards at the front', () => extra.f.pit.o, () => (extra.f.pit.o = 1)],
+];
+const ready = () => builds || rollBuilds();
+function doEgg(n) {
+  ready();
+  for (let i = 0; i <= n; i++) {
+    const [, done, go, off] = EGG[i];
+    if (!done() && (i === n || !off || !off())) go(i === n);
+  }
+}
 const eggs = [];
-/* ticks what is done, opens the next step and locks the rest */
+const sides = [];
+/* ticks what is done and lights up the next one */
 function refresh() {
+  ready();
   let next = true;
-  EGG.forEach(([n, done], i) => {
+  EGG.forEach(([n, done, , off], i) => {
     const ok = !!done(),
       b = eggs[i];
     b.textContent = (ok ? '\u2713 ' : '') + (i + 1) + '. ' + n;
-    b.disabled = ok || !next;
-    b.className = !ok && next ? 'on' : '';
-    if (!ok) next = false;
+    b.disabled = ok;
+    const now = !ok && next && !(off && off());
+    b.className = now ? 'on' : '';
+    if (now) next = false;
+  });
+  SIDE.forEach(([n, done], i) => {
+    sides[i].textContent = (done() ? '\u2713 ' : '') + n;
+    sides[i].disabled = !!done();
   });
   /* only the host hands it out */
   share.hidden = !isHost;
@@ -196,14 +253,16 @@ function givePerk(p, k, on) {
   else p.order = p.order.filter(q => q !== k);
 }
 /* host only: into your own hands, or over the wire */
-const giveGun = (i, id) => (i === me ? takeGun(id) : send({ t: 'gift', gun: id }));
+const giveGun = (i, id) => (i === me ? takeGun(id) : sendTo(i, { t: 'gift', gun: id }));
 
 export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
     me_ = () => P[actor],
     self = () => P[me];
-  section('Easter egg steps, in order', true, 'steps');
-  for (const [n, , go] of EGG) eggs.push(all(n, go));
+  section('Easter egg steps. A click also does every step before it', true, 'steps');
+  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
+  section('Side jobs', false, 'steps');
+  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
   section('Perks');
   mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
   mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
@@ -236,7 +295,7 @@ export function bootModmenu() {
   );
   mod('+1,000 points', i => (P[i].points += 1000));
   mod('+10,000 points', i => (P[i].points += 10000));
-  mod('Max ammo', i => (i === me ? gotAmmo() : send({ t: 'ammo' })));
+  mod('Max ammo', i => (i === me ? gotAmmo() : sendTo(i, { t: 'ammo' })));
   mod('Full health', i => (P[i].hp = maxHp(P[i])));
   mod('Get back up', i => {
     const p = P[i];
@@ -287,7 +346,7 @@ export function bootModmenu() {
       setBetween(0.1);
     });
   section('Drops');
-  for (const k in POWERS)
+  for (const k of FALLS)
     all(POWERS[k].split(':')[0], () => {
       const p = me_();
       setDropLeft(9);
@@ -298,6 +357,13 @@ export function bootModmenu() {
   for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
   mod('Nutcase bombs', i => giveGun(i, 'monkey'));
   mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
+  flip(
+    'Try every camo, until you refresh. You put them on in the menu, Your guns',
+    () => tryOut.on,
+    () => (tryOut.on = !tryOut.on),
+    false,
+    true,
+  );
   section('Maps and doors');
   all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
   all('Go home', () => startTrip(0, 'tunnel'));
@@ -306,14 +372,13 @@ export function bootModmenu() {
   all('Go to Funland', () => go(3, 'gate'));
   all('Fog now', () => (haze.on = 40));
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
-  all('Find all shield parts', () => builds && builds[0].g.fill(1));
-  all('Find all Nutcase and bow parts', () => builds && (builds[1].g.fill(1), builds[3].g.fill(1)));
-  on('mod:asked', (i, who) => {
+  on('mod:asked', (i, who, from) => {
     const q = does[i];
-    if (!q || q.own || !extra.mo || (who !== 0 && who !== 1)) return;
+    if (!q || q.own || !extra.mo || !P[who] || !P[who].on || !P[from]) return;
     if (i === shareAt()) return;
     run(i, who);
   });
+  $('modwho').onchange = e => (target = +e.target.value);
   $('modfind').oninput = find;
   /* typing here is not playing */
   $('modfind').onkeydown = e => e.stopPropagation();

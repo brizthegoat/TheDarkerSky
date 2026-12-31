@@ -5,8 +5,8 @@ import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { P, area, fx, gunS, isHost, me, mv, my, setUpT, slots, upT, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
-import { REFILL, UPCOST } from '../data/upgrades.js';
-import { send } from '../net/send.js';
+import { LEVELS_, REFILL } from '../data/upgrades.js';
+import { send, sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { W, ammo, equip } from '../player/inventory.js';
 import { spray } from '../render/effects.js';
@@ -22,38 +22,45 @@ export const upPrompt = () =>
       ' (or ' +
       padName(cfg.pad.use) +
       ') to ' +
-      (gunS.up
-        ? 'load other special ammo into the ' + W().name + ' and fill it up: ' + REFILL
-        : 'upgrade the ' + W().name + ': ' + UPCOST) +
+      (gunS.up < LEVELS_.length
+        ? 'upgrade the ' + W().name + ' to level ' + (gunS.up + 1) + ' of 3: ' + LEVELS_[gunS.up].cost
+        : 'load other special ammo into the ' + W().name + ' and fill it up: ' + REFILL) +
       ' points';
+/* re: it has every level already, so it only gets other special ammo */
+const price = up => (up < LEVELS_.length ? LEVELS_[up].cost : REFILL);
 export function useWorkshop() {
   if (upT > 0 || fx.reload || mv.swapT) return;
-  const re = !!gunS.up,
-    c = re ? REFILL : UPCOST;
+  const re = gunS.up >= LEVELS_.length,
+    c = price(gunS.up);
   if (my().points < c) {
     S.deny();
     return msg('You need ' + c + ' points');
   }
-  if (isHost) workshopPay(me, re);
-  else send({ t: 'up', re });
+  if (isHost) workshopPay(me, gunS.up);
+  else send({ t: 'up', n: gunS.up });
 }
-export function workshopPay(pi, re) {
+export function workshopPay(pi, up) {
   const p = P[pi],
-    c = re ? REFILL : UPCOST;
+    re = up >= LEVELS_.length,
+    c = price(up);
   if (p.down || p.dead || !upNear(p) || p.points < c) return;
   p.points -= c;
-  pi === me ? workshopGo(re) : send({ t: 'up', re });
+  pi === me ? workshopGo(re) : sendTo(pi, { t: 'up', re });
 }
 /* a different special ammo than the one it has. Wonder weapons bring their own */
 const another = el => {
   const l = [1, 2, 3, 4].filter(k => k !== el);
   return l[(Math.random() * l.length) | 0];
 };
-const tellEl = () => msg('The ' + W().name + ', loaded with ' + ELEMENTS[gunS.el].name + ': it ' + ELEMENTS[gunS.el].does, 5000);
+const tellEl = () =>
+  msg(
+    'The ' + W().name + ', loaded with ' + ELEMENTS[gunS.el].name + ': it ' + ELEMENTS[gunS.el].does + (W().says ? '. ' + W().says : ''),
+    6500,
+  );
 export function workshopGo(re) {
   S.pay();
   if (re) {
-    Object.assign(gunS, ammo(gunS.id, true), { el: another(gunS.el) });
+    Object.assign(gunS, ammo(gunS.id, gunS.up), { el: another(gunS.el) });
     S.magIn();
     S.charged();
     return tellEl();
@@ -93,7 +100,7 @@ export function workshopTick(dt) {
     workshopGo.m = null;
     const i = slots.indexOf(upGun);
     if (i >= 0) {
-      slots[i] = Object.assign(ammo(upGun.id, true), { el: another(0) });
+      slots[i] = Object.assign(ammo(upGun.id, upGun.up + 1), { el: another(upGun.el) });
       equip(i);
       S.charged();
       tellEl();

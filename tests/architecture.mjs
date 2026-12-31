@@ -136,13 +136,22 @@ t.ok(
   [...sent].every(m => handled.has(m)),
   [...sent].filter(m => !handled.has(m)),
 );
-t.ok('57 messages and the snapshot, all in the docs', handled.size === 58 && [...handled].every(m => arch.includes('`' + m + '`')), [
+t.ok('68 messages and the snapshot, all in the docs', handled.size === 69 && [...handled].every(m => arch.includes('`' + m + '`')), [
   handled.size,
   ...[...handled].filter(m => !arch.includes('`' + m + '`')),
 ]);
 t.ok(
   'saved settings keep their names',
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
-    'dn-back,dn-bank,dn-controls,dn-diff,dn-gfx,dn-mods,dn-more,dn-name,dn-perkrule,dn-rules,dn-runs,dn-seen',
+    'dn-back,dn-bank,dn-controls,dn-diff,dn-feats,dn-gfx,dn-last,dn-look,dn-me,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen,dn-tab',
+);
+/* a gun handed out by a chest, a wall or a quest has to be a real one */
+const { GUNS } = await import('../src/data/guns.js'),
+  { PITGUNS } = await import('../src/data/finds.js'),
+  given = [...PITGUNS, ...[...all.matchAll(/(?:wallGun|takeGun)\('(\w+)'/g)].map(m => m[1])];
+t.ok(
+  'every gun that is handed out exists',
+  given.every(g => GUNS[g] || g === 'monkey'),
+  given.filter(g => !GUNS[g] && g !== 'monkey'),
 );
 t.end();

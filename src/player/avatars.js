@@ -1,9 +1,10 @@
 /* The bodies you see for players, and the gun in their hands */
 import { on } from '../core/events.js';
-import { knife } from './viewmodel.js';
+import { inFist } from './bladework.js';
 import { THREE } from '../core/lib.js';
-import { MODELS, cloneGun, metal } from './gunmodels.js';
-import { SKIN, upM } from './gunskin.js';
+import { MODELS, cloneGun } from './gunmodels.js';
+import { dressFit } from './fittings.js';
+import { dressGun } from './gunskin.js';
 import { person } from '../render/people/person.js';
 
 /* what a player really carries, in their hands, pointing where their hands point */
@@ -12,21 +13,19 @@ const holdB = new THREE.Vector3();
 const holdM = new THREE.Matrix4();
 const holdU = new THREE.Vector3(0, 1, 0);
 const holdO = new THREE.Vector3();
-const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'knife']);
+const SHORT = new Set(['pistol', 'revolver', 'ray', 'mauler', 'bantam', 'paymaster', 'knife', 'spade', 'pan']);
 export function holdGun(a, q) {
-  const id = MODELS[q.gun] || q.gun === 'knife' ? q.gun : 'pistol',
-    k = id + (q.gunUp ? 1 : 0);
+  const id = MODELS[q.gun] || inFist[q.gun] ? q.gun : 'pistol',
+    k = id + (q.gunUp ? 1 : 0) + 'c' + (q.camo | 0) + 'f' + (q.fit | 0);
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
-    const g = cloneGun(id === 'knife' ? knife : MODELS[id]);
+    const g = cloneGun(inFist[id] || MODELS[id]);
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
-      if (o.isMesh) {
-        o.castShadow = true;
-        if (q.gunUp && SKIN.has(o.material)) o.material = upM;
-        else if (!q.gunUp && o.material === upM) o.material = metal;
-      }
+      if (o.isMesh) o.castShadow = true;
     });
+    if (MODELS[id]) dressFit(g, id, q.fit | 0);
+    if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id], q.fit | 0);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
     g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
     a.root.add(g);
@@ -41,22 +40,30 @@ export function holdGun(a, q) {
   a.root.worldToLocal(a.b.lh.getWorldPosition(holdB));
   const short = SHORT.has(id);
   holdO.copy(holdB).sub(holdA);
-  if (short || holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
+  if (holdO.length() < 0.08) holdO.set(0.05, 0.02, -1);
   holdO.normalize();
-  holdO.lerp(holdU.set(0, 0, -1), 0.35).normalize();
-  holdU.set(0, 1, 0);
+  /* lying down, ahead is where the head points */
+  const f = a.flat || 0;
+  holdU.set(0, f, f - 1);
+  if (short) holdO.copy(holdU);
+  holdO.lerp(holdU, 0.35 + f * 0.4).normalize();
+  holdU.set(0, 1 - f, f);
   holdM.lookAt(holdB.set(0, 0, 0), holdO, holdU);
   g.quaternion.setFromRotationMatrix(holdM);
-  holdB.set(0, 0.085, -0.1).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
+  /* a gun hangs from its grip, a blade is held by the handle */
+  (inFist[id] ? holdB.set(0, 0, -0.06) : holdB.set(0, 0.085, -0.1)).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
 }
 
+/* the color of everybody's clothes, by seat */
+const COATS = [0xe8e2d4, 0x8fa6c4, 0xd09a7c, 0xa9c48a];
 /* filled in by bootAvatars */
 export let avatars;
 
 export function bootAvatars() {
   /* id -> zombie */
-  avatars = [person(0xffffff), person(0xd9a48c)];
+  /* one at a time: map would hand the list itself over as "this one is dead" */
+  avatars = COATS.map((c, i) => person(c, i));
   on('area:slip', (dx, dz) => {
     for (const a of avatars) {
       a.root.position.x += dx;

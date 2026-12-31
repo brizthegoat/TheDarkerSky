@@ -76,9 +76,10 @@ export function reuse(c, kind) {
   scene.add(c.root);
   return c;
 }
-export function person(tint, unused, zombie, kind) {
+/* seat: which of the four players it is */
+export function person(tint, seat, zombie, kind) {
   const root = new THREE.Group(),
-    c = { root, zombie, kind: kind || 0, tint, phase0: rnd(0, 6), phase: rnd(0, 6), body: null };
+    c = { root, zombie, seat, kind: kind || 0, tint, phase0: rnd(0, 6), phase: rnd(0, 6), body: null };
   scene.add(root);
   root.userData.c = c;
   if (soldier) dress(c);
@@ -332,6 +333,9 @@ let boneInv = null;
 function bakeBody(c) {
   const made = zombieParts(c);
   armor(c, made);
+  /* where the bolted on plates are in the list of triangles, so they can come off one by one */
+  const iron = [];
+  for (const q of made) q[3] = q[0].material === plateM;
   const col = new Map([
       [Z_MAT.gore, 0x4a0604],
       [Z_MAT.bone, 0x4a4230],
@@ -362,8 +366,9 @@ function bakeBody(c) {
     geo = new THREE.BufferGeometry();
   for (const [mi, m] of mats.entries()) {
     const start = idx.length;
-    for (const [o, on, tone] of made) {
+    for (const [o, on, tone, plate] of made) {
       if (o.material !== m) continue;
+      if (plate) iron.push({ on, from: idx.length, to: idx.length + o.geometry.index.count });
       cc.set(tone === undefined ? 0xffffff : tone);
       const a = o.geometry,
         p = a.attributes.position,
@@ -394,7 +399,7 @@ function bakeBody(c) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
   geo.setIndex(idx);
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.7);
-  return { geo, mats };
+  return { geo, mats, iron };
 }
 function zombieBody(c) {
   const root = c.root,
@@ -410,7 +415,10 @@ function zombieBody(c) {
     set = (bodies[key] = bodies[key] || []);
   if (set.length < cap) set.push(bakeBody(c));
   const b = set[set.length < cap ? set.length - 1 : (Math.random() * set.length) | 0];
-  const m = new THREE.SkinnedMesh(b.geo, b.mats);
+  /* the Gatekeeper loses his plates one after the other and they glow, so his body is his own */
+  const own = c.kind === KEEPER;
+  if (own) c.iron = b.iron.map(q => ({ ...q }));
+  const m = new THREE.SkinnedMesh(own ? b.geo.clone() : b.geo, own ? b.mats.map(q => q.clone()) : b.mats);
   m.castShadow = true;
   root.add(m);
   c.plates = m;
@@ -457,7 +465,7 @@ function dress(c) {
     hips: bone('Hips'),
   });
   if (c.zombie && c.kind === KEEPER) zombieBody(c);
-  else wear(c, c.tint === 0xffffff ? 0 : 1);
+  else wear(c);
 }
 
 /* filled in by bootPerson */

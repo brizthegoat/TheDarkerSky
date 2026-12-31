@@ -12,19 +12,21 @@ import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
 import { snapshot } from '../net/snapshot.js';
 import { avatars } from '../player/avatars.js';
+import { camoOf, fitOf } from '../player/feats.js';
 import { MODELS } from '../player/gunmodels.js';
 import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
 import { update } from '../player/update.js';
-import { knife } from '../player/viewmodel.js';
+import { inFist } from '../player/bladework.js';
 import { ambience } from '../render/lighting.js';
 import { draw } from '../render/post.js';
-import { autoQuality } from '../render/quality.js';
+import { frameEnds, frameStarts, heldBack } from '../render/meter.js';
+import { autoQuality, showCost } from '../render/quality.js';
 import { cam, renderer } from '../render/renderer.js';
 import { render, setShN, shN } from '../render/view.js';
+import { backdrop, streetShows } from '../ui/backdrop.js';
 import { hud } from '../ui/hud.js';
 import { arranging } from '../ui/layout.js';
-import { readyMaps } from '../ui/map.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
@@ -39,15 +41,17 @@ let simT = 0;
 export let frames = 0;
 let fpsT = 0;
 let groanT = 3;
-let idle = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  const began = performance.now();
+  frameStarts(now);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   frames++;
   fpsT += dt;
   if (fpsT >= 0.5) {
-    $('fps').textContent = Math.round(frames / fpsT) + ' fps';
+    $('fps').textContent = Math.round(frames / fpsT) + ' fps' + (running && !paused && heldBack() ? ' (screen limit)' : '');
+    if (!$('settings').hidden) showCost(frames / fpsT);
     if (running && !paused) autoQuality(frames / fpsT);
     frames = 0;
     fpsT = 0;
@@ -83,19 +87,19 @@ function frame(now) {
       frame.round = round;
       if (round) S.round();
     }
-  } else {
-    /* the menu stands first, then one map at a time */
-    if (++idle > 90 && idle % 12 === 0 && !document.hidden) readyMaps();
+  } else if (streetShows()) {
     cam.position.set(4 + Math.sin(now / 9000) * 9, 3.6, -29);
     cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
     ambience(dt, cam.position);
     for (const k in MODELS) MODELS[k].visible = false;
-    knife.visible = false;
+    for (const k in inFist) inFist[k].visible = false;
     avatars.forEach(a => (a.root.visible = false));
     renderer.shadowMap.needsUpdate = shN % 4 === 0;
     setShN(shN + 1);
     draw();
   }
+  backdrop(!running && !streetShows());
+  frameEnds(began);
 }
 
 /* filled in by bootLoop */
@@ -142,6 +146,8 @@ export function bootLoop() {
         sh: p.sh ? 1 : 0,
         g: inHand(),
         u: gunS.up ? 1 : 0,
+        c: camoOf(gunS.id),
+        f: fitOf(gunS.id),
         area,
       });
   }, 33);

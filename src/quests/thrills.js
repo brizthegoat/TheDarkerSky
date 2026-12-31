@@ -94,7 +94,7 @@ function drive(r, p, dt) {
   if (r.st === undefined) {
     r.st = 0;
     c.x = DERBY.x - DERBY.w / 2 + 2.2;
-    c.z = DERBY.z + (me ? 3 : -3);
+    c.z = DERBY.z + [-3, 3, 0, 6][me];
     c.a = -Math.PI / 2;
     c.vx = c.vz = c.w = 0;
     p.yaw = c.a;
@@ -181,13 +181,14 @@ export function thrillDraw(t, seats, dt) {
   for (const c of swingG.seats) c.rotation.z = tilt;
   shipG.rotation.z = shipAngle(t);
   if (!cars.length) setCars();
-  /* the friend's car, where they are heard to be */
-  const o = P[1 - me],
-    f = cars[1 - me],
-    q = seats[1 - me];
-  f.held = !!(q && q.car);
-  if (f.held) {
-    const x = q.x + Math.sin(-q.yaw) * SEAT,
+  /* the others' cars, where they are heard to be */
+  P.forEach((o, i) => {
+    if (i === me) return;
+    const f = cars[i],
+      q = seats[i];
+    f.held = !!(o.on && q && q.car);
+    if (!f.held) return;
+    const x = q.x - Math.sin(q.yaw) * SEAT,
       z = q.z - Math.cos(q.yaw) * SEAT;
     if (dt > 0) {
       const k = Math.min(1, dt * 10);
@@ -199,8 +200,7 @@ export function thrillDraw(t, seats, dt) {
     f.z = z;
     f.a = q.yaw;
     f.w = 0;
-  }
-  if (!o.on) f.held = false;
+  });
   /* nobody drives: they roll out */
   if (!ride || ride.k !== 6)
     for (const c of cars)

@@ -3,7 +3,7 @@ import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { organ } from '../audio/organ.js';
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, ease } from '../core/math.js';
 import {
@@ -23,16 +23,18 @@ import {
   slots,
   track,
   worldT,
+  others,
 } from '../core/state.js';
 import { msg, on } from '../core/events.js';
 import { gain } from '../economy/points.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { glide } from '../net/smoothing.js';
 import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
 import { fairDraw, fairShot } from './fair.js';
 import { TICKETS, punched } from '../world/maps/funland-rides.js';
+import { pipeShot } from './pipes.js';
 import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
 import { ridingOf, seatOf, sit } from './seats.js';
@@ -67,14 +69,18 @@ export function funPrompt(p) {
       ? slots.some(s => s.id === 'jester')
         ? 'You already carry the Jester cannon'
         : u + 'take the Jester cannon'
-      : fun.t.every(Boolean) && !jarDone(3)
-        ? 'The drum does not answer. Its heart is missing: ' + JARS[3].where
+      : fun.t.every(Boolean) && !jarDone(0)
+        ? clue('The drum does not answer', 'The drum does not answer. Its heart is missing: ' + JARS[0].where)
         : fun.t.every(Boolean)
-          ? u + 'start the show. There is no way to stop it'
-          : 'The show starts when all seven tickets are found';
+          ? u + clue('beat the drum', 'start the show. There is no way to stop it')
+          : clue('A drum, and seven empty seats around it', 'The show starts when all seven tickets are found');
   const r = rideNear(p);
-  if (r === 6) return u + 'drive a bumper car. Run over eight of them for a ticket';
+  if (r === 6) return u + 'drive a bumper car' + clue('', '. Run over eight of them for a ticket');
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
+  if (!cfg.clues)
+    return missing().length
+      ? 'Seven hooks for tickets. ' + missing().length + (missing().length === 1 ? ' is empty' : ' are empty')
+      : 'All seven tickets are punched';
   return missing().length ? 'Tickets still out there: ' + missing().join(', ') : 'All seven tickets are punched. The show can begin';
 }
 export const funGoal = () => {
@@ -87,8 +93,8 @@ export const funGoal = () => {
         ? 'The show is over. Take a Jester cannon from the drum'
         : fun.s === 1
           ? 'Survive the show'
-          : !jarDone(3)
-            ? 'Wake the heart of the organ on ' + JARS[3].where
+          : !jarDone(0)
+            ? 'Wake the heart of the organ on ' + JARS[0].where
             : 'Start the show at the drum in the big top';
 };
 export function takeTicket(i, pi) {
@@ -103,12 +109,12 @@ export function useFun(pi) {
   if (p.down || p.dead) return;
   const r = rideNear(p);
   if (r >= 0) {
-    pi === me ? startRide(r) : send({ t: 'ride', k: r });
+    pi === me ? startRide(r) : sendTo(pi, { t: 'ride', k: r });
     return;
   }
   if (drumNear(p)) {
-    if (fun.s === 2) return pi === me ? takeGun('jester') : send({ t: 'gift', gun: 'jester' });
-    if (fun.s || !fun.t.every(Boolean) || !jarDone(3)) return;
+    if (fun.s === 2) return pi === me ? takeGun('jester') : sendTo(pi, { t: 'gift', gun: 'jester' });
+    if (fun.s || !fun.t.every(Boolean) || !jarDone(0)) return;
     fun.s = 1;
     fun.w = 0;
     showNow.t = 3;
@@ -129,9 +135,12 @@ const ferT = a => {
 /* a ride carries you along and sets you down where you got on */
 export function startRide(k) {
   const p = my(),
-    o = P[1 - me],
-    with_ = o.on && ridingOf(o),
-    there = with_ && with_[0] === k ? with_ : null;
+    /* everybody else on the same ride */
+    all = others(me)
+      .map(ridingOf)
+      .filter(q => q && q[0] === k),
+    there = all[0] || null,
+    free = l => l.find(s => !all.some(q => q[1] === s)) ?? -1;
   /* these leave with whoever is on them */
   const gone = there && (k === 1 ? 0.35 : k === 2 ? 0.1 : k === 3 ? 4 : 0),
     along = there && (k === 1 ? turned(there) : there[2]);
@@ -152,20 +161,26 @@ export function startRide(k) {
     ride.a0 = ferA;
     ride.a = ferA;
     setRideOn(ride);
-    if (there) ride.s = (there[1] % 12) + (there[1] > 11 ? 0 : 12);
+    if (there) ride.s = free([there[1] % 12, (there[1] % 12) + 12]);
   }
   if (k === 0) {
     /* the outside horse that is closest, unless somebody sits on it */
     let best = -2;
     for (let i = 1; i < 14; i += 2) {
       const c = Math.cos((i / 14) * TAU - worldT * 0.32);
-      if (c > best && !(there && there[1] === i)) {
+      if (c > best && !all.some(q => q[1] === i)) {
         best = c;
         ride.s = i;
       }
     }
-  } else if (k === 4) ride.s = there && there[1] === 0 ? 2 : 0;
-  else if (k > 1 && k < 6) ride.s = there && !there[1] ? 1 : 0;
+  } else if (k === 4) ride.s = free([0, 2, 3, 5]);
+  else if (k === 2) ride.s = free([0, 1]);
+  else if (k === 3 || k === 5) ride.s = free([0, 1, 2, 3]);
+  if (ride.s < 0) {
+    setRide(null);
+    setRideOn(null);
+    return msg('Every seat is taken. Wait until it is back', 2500);
+  }
   if (there && k === 2) ride.u = there[2];
   if (there && k === 3) ride.t = there[2];
   if (there && k === 1) {
@@ -181,6 +196,7 @@ export const duckAt = i => [-18 - 1.4 + (i % 5) * 0.7, 1.52 + (i > 4 ? 0.55 : 0)
 export function duckShot(o, d) {
   if (area !== 3) return;
   fairShot(o, d);
+  pipeShot(o, d);
   if (fun.t[6]) return;
   for (let i = 0; i < 10; i++)
     if (fun.d[i]) {
@@ -200,14 +216,14 @@ export function hitDuck(i, pi) {
   if (!fun.d.some(Boolean)) takeTicket(6, pi);
 }
 /* at the start of a frame: the rides go to where the clock will be when they are drawn, and everybody on them with it */
-const onRides = [null, null];
+const onRides = [null, null, null, null];
 export function rideDraw(dt) {
   if (area !== 3) return;
   const t = worldT + dt;
   if (ride && P[me].rd) {
     if (ride.k < 6) sit(my(), ride, t);
   }
-  for (const i of [0, 1]) {
+  for (let i = 0; i < P.length; i++) {
     const q = (onRides[i] = seatOf(i, t, dt));
     if (!q || !q.car) continue;
     const at = i === me ? my() : glide(track[i]) || P[i];
@@ -221,9 +237,8 @@ export function rideDraw(dt) {
     d = coast.getTangentAt(v);
   cartG.position.copy(q);
   cartG.lookAt(q.x - d.x, q.y - d.y, q.z - d.z);
-  const other = onRides[1 - me],
-    k = other && P[1 - me].rd[0];
-  if (!(ride && ride.k === 1)) setRideOn(k === 1 ? { k: 1, a: other.u } : null);
+  const other = onRides.find((q, i) => q && i !== me && P[i].rd[0] === 1);
+  if (!(ride && ride.k === 1)) setRideOn(other ? { k: 1, a: other.u } : null);
   thrillDraw(t, onRides, dt);
 }
 /* the seat player i is in, as it was just drawn, or null */
@@ -236,9 +251,9 @@ export function parkDraw(dt) {
     }
     return;
   }
-  /* only two hang on rides: the carousel and the Screamer hold still for them */
+  /* one hangs on a ride: the Screamer holds still for it */
   tickets.forEach((m, k) => {
-    if (k > 1) return;
+    if (k !== 1) return;
     const i = k * 2,
       here = !fun.t[i] && ride && ride.k === i && ride.stop;
     if (here) {

@@ -1,10 +1,10 @@
 /* Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
    and the ash in the gate at the dig that only a gale blows out */
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, isHost, me, quest, slots, worldT } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
-import { send } from '../net/send.js';
+import { sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
@@ -16,6 +16,7 @@ const DIG = [0, -49];
 const near = p => area === 2 && Math.hypot(p.x - OAK[0], p.z - OAK[1]) < 3.4;
 export const oakNear = near;
 export function oakPrompt() {
+  if (!quest.oak && !cfg.clues) return 'Something hums inside this dead oak';
   if (!quest.oak) {
     if (slots.some(s => s.id === 'thorn')) return 'Something hums inside this oak. Step back and shoot it with the Thornwood Bow';
     const b = builds && builds[3],
@@ -36,14 +37,14 @@ export function useOak(pi) {
   const p = P[pi];
   if (!quest.oak || !near(p) || p.down || p.dead) return;
   if (pi === me) takeGun('hollow');
-  else send({ t: 'gift', gun: 'hollow' });
+  else sendTo(pi, { t: 'gift', gun: 'hollow' });
 }
 /* host: an arrow has taken root here */
 export function questThorn(at) {
   if (!isHost || area !== 2 || quest.oak || Math.hypot(at.x - OAK[0], at.z - OAK[1]) > 3.2) return;
   quest.oak = 1;
   both('stone', OAK[0], OAK[1]);
-  tellAll('The oak splits down the middle. An eye opens inside it. Everyone can take it');
+  tellAll('The oak splits down the middle. An eye opens inside it' + clue('', '. Everyone can take it'));
 }
 /* host: the wind passes through here */
 export function questWind(at) {

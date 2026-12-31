@@ -122,7 +122,7 @@ export function arcTo(a, b) {
   }
 }
 export function burnTick(z) {
-  const on = z.lit || (isHost && z.burn > 0);
+  const on = z.lit || (isHost && (z.burn > 0 || z.oil > 0));
   if (on && !z.c.fireM)
     z.c.fireM = [0, 1].map(i => {
       const s = new THREE.Sprite(flameMat);

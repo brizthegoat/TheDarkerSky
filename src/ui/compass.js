@@ -3,6 +3,8 @@ import { cfg } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, Z, area, draft, mapOpen, me, my, runId, toSpawn } from '../core/state.js';
+import { COGNAC } from '../data/perks.js';
+import { BRUTE } from '../data/zombies.js';
 import { TITLES, WHY } from '../data/places.js';
 import { pings } from '../player/ping.js';
 import { passAt } from '../world/maps/passages.js';
@@ -42,28 +44,32 @@ export function compass() {
       g.fillText(d, x, 42);
     }
   }
-  const mark = (x, z, color, round) => {
+  const mark = (x, z, color, round, k = 1) => {
     const deg = ((Math.atan2(x - p.x, -(z - p.z)) * 360) / TAU + 360) % 360;
     let u = at(deg);
     /* out of view it waits at the end you would have to turn to */
+    if (u === null && k < 1) return;
     if (u === null) u = (deg - face + 360) % 360 < 180 ? w - 10 : 10;
     g.globalAlpha = 1;
     g.fillStyle = color;
     g.beginPath();
-    if (round) g.arc(u, 50, 6, 0, TAU);
+    if (round) g.arc(u, 50, 6 * k, 0, TAU);
     else {
-      g.moveTo(u, 41);
-      g.lineTo(u + 8, 50);
-      g.lineTo(u, 59);
-      g.lineTo(u - 8, 50);
+      g.moveTo(u, 50 - 9 * k);
+      g.lineTo(u + 8 * k, 50);
+      g.lineTo(u, 50 + 9 * k);
+      g.lineTo(u - 8 * k, 50);
     }
     g.fill();
   };
-  const o = P[1 - me];
-  if (o.on && !o.dead) {
-    const s = seenAt(1 - me);
-    mark(s.x, s.z, o.down ? '#ff6a4a' : PCOL[1 - me], true);
-  }
+  if (p.perks & COGNAC)
+    for (const q of Z.values())
+      if (Math.hypot(q.x - p.x, q.z - p.z) < 30) mark(q.x, q.z, q.kind >= BRUTE ? '#ff3a20' : '#b8442f', false, 0.55);
+  P.forEach((o, i) => {
+    if (i === me || !o.on || o.dead) return;
+    const s = seenAt(i);
+    mark(s.x, s.z, o.down ? '#ff6a4a' : PCOL[i], true);
+  });
   pings.forEach((q, i) => q && q.area === area && mark(q.x, q.z, q.hot ? '#ff6a4a' : PCOL[i]));
   g.globalAlpha = 1;
   g.fillStyle = '#ffb14a';

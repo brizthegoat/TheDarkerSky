@@ -32,7 +32,7 @@ await H(() => {
   paused = false;
   $('menu').hidden = true;
   audioStart();
-  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  lines[1] = { open: true, send: o => toOther(JSON.stringify(o)) };
   Object.assign(P[1], newPlayer(1), { on: true, god: true });
   P[0].god = true;
 });
@@ -45,7 +45,7 @@ await G(() => {
   paused = false;
   $('menu').hidden = true;
   audioStart();
-  conn = { open: true, send: o => toOther(JSON.stringify(o)) };
+  lines[0] = { open: true, send: o => toOther(JSON.stringify(o)) };
   send({ t: 'name', n: myName() });
 });
 t.ok('both see each other', (await until(H, () => P[1].name === 'Buddy')) && (await until(G, () => P[0].name === 'Host')));
@@ -113,6 +113,8 @@ const use = async (F, x, z) => {
     },
     [x, z],
   );
+  /* the friend was just thrown across the map: give the host time to see him there before he presses anything */
+  if (F === G) for (let i = 0; i < 40 && !(await H(([x, z]) => Math.hypot(P[1].x - x, P[1].z - z) < 0.6, [x, z])); i++) await wait(100);
   await wait(450);
   const said = await F(() => $('prompt').textContent);
   await F(() => useOnce());
@@ -177,10 +179,23 @@ t.ok(
 for (let i = 0; i < 4; i++) {
   const [x, z] = await H(i => LANTERNS[i], i);
   await use(i % 2 ? H : G, x + 0.8, z + 0.8);
+  /* they go out again after a while. A slow computer must not lose to that */
+  await H(() => quest.lan.forEach((t, k) => t > 0 && (quest.lan[k] = 60)));
 }
 const rope = await H(() => CHBELL);
 await use(G, rope[0] - 0.7, rope[1]);
-t.ok('four lanterns and the chapel bell', await H(() => quest.lit === 1 && quest.bell === 1));
+const lit_ = await H(() => ({ lit: quest.lit, bell: quest.bell, lan: quest.lan }));
+t.ok('four lanterns and the chapel bell', lit_.lit === 1 && lit_.bell === 1, lit_);
+/* the cabin wants both of them inside */
+const cab = await H(() => CABIN.crank);
+await use(H, cab[0], cab[1] - 0.8);
+t.ok('one alone cannot start the night', await H(() => !extra.f.lock.s));
+await G(c => Object.assign(my(), { x: c[0] + 1, z: c[1] - 1.5 }), cab);
+await wait(300);
+await use(H, cab[0], cab[1] - 0.8);
+t.ok('both inside: the door shuts for both', await until(G, () => extra.f.lock.s === 1 && planksShut()));
+await H(() => (extra.f.lock.t = 0.2));
+t.ok('and opens when it gets light', await until(G, () => lockDone() && !planksShut()));
 await quiet();
 const gen = await H(() => [GEN[0], GEN[1] + 1.5]);
 await use(G, ...gen);
@@ -188,6 +203,24 @@ t.ok(
   'the Gatekeeper rises and both see his bar',
   (await until(H, () => [...Z.values()].some(z => z.kind === KEEPER))) &&
     (await until(G, () => !$('boss').hidden && $('bossname').textContent.startsWith('The Gatekeeper'))),
+);
+const wear_ = await G(() => ({ arm: quest.ar, plates: [...Z.values()].find(z => z.kind === KEEPER).c.iron.filter(q => !q.off).length }));
+await H(() => {
+  const k = [...Z.values()].find(z => z.kind === KEEPER);
+  k.rise = 0;
+  for (let i = 0; i < 12; i++) lampHit(k, { up: 1, by: 0 }, 1);
+});
+t.ok(
+  'the Lamplighter burns the armor off bit by bit, and a friend sees the flames and the plates go',
+  await until(
+    G,
+    () => {
+      const k = [...Z.values()].find(z => z.kind === KEEPER);
+      return k && k.lit && quest.ar > 0 && quest.ar < 0.67 && k.c.stage === 1 && k.c.iron.some(q => q.off) && k.c.iron.some(q => !q.off);
+    },
+    6000,
+  ),
+  [wear_, await G(() => quest.ar)],
 );
 t.ok(
   'his armor: only fire gets through, and bullets hurt him once it is gone',
@@ -197,12 +230,33 @@ t.ok(
       h = k.hp;
     damage(0, k.id, 1000, false, 'pistol');
     const rings = k.arm === a && k.hp === h;
-    for (let i = 0; i < 30 && k.arm > 0; i++) hitZ(k, 1000, P[0], 0, false, 'fire');
+    for (let i = 0; i < 40 && k.arm > 0; i++) lampHit(k, { up: 1, by: 0 }, 1);
     const off = k.arm <= 0 && k.hp === h && quest.ar === 0;
     damage(0, k.id, 1000, false, 'pistol');
     return rings && off && k.hp < h - 100;
   }),
 );
+/* a friend's kill counts in the friend's own browser, with the right gun, and the host sees the camo */
+await G(() => {
+  tryOut.on = true;
+  wearCamo([gunS.id], 4);
+});
+const had_ = await G(() => with_('smg')[0]);
+t.ok('the mod menu was used, and the friend knows that nothing counts', await G(() => extra.h === 1));
+await H(() => (extra.h = 0));
+await until(G, () => !extra.h);
+await H(() => {
+  const z = addZombie(newId(), 0);
+  Object.assign(z, { x: P[1].x + 3, z: P[1].z, hp: 10, full: 10 });
+  damage(1, z.id, 500, true, 'smg');
+});
+t.ok(
+  'achievements: the friend gets the kill, with the gun and the headshot',
+  await until(G, n => with_('smg')[0] === n + 1 && with_('smg')[1] > 0, had_),
+  [had_, await G(() => [with_('smg'), extra.h])],
+);
+t.ok('camos: the host sees what the friend put on', await until(H, () => P[1].camo === 4));
+await G(() => (tryOut.on = false));
 await H(() => {
   questReset();
   for (const k of [...Z.keys()]) dropZombie(k);
@@ -272,20 +326,17 @@ await H(() => explode(new THREE.Vector3(BELL[0] + 1, 0.1, BELL[1] + 1), 4.8, 200
 const iron = await H(() => STONE_AT[1]);
 await use(G, iron[0], iron[1] + 0.7);
 t.ok('the bell cracks: Stone of Iron', await H(() => quest.st[1] === 2));
-/* the stone is cold: the guest sets it down, the host feeds it, both see it fill */
-const [jx, jz] = await H(() => JARS[2].at);
-await use(G, jx + 1, jz + 1);
-t.ok('the guest sets the stone on the pedestal', await until(G, () => extra.j[2].p === 1 && extra.j[2].m === 25));
-await H(() => {
-  for (let i = 0; i < 25; i++) {
-    const z = addZombie(newId(), 0);
-    Object.assign(z, { x: JARS[2].at[0] + 3, z: JARS[2].at[1], hp: 1, full: 100 });
-    hitZ(z, 50, P[0], 50, false);
-  }
-});
-t.ok('it fills for both', await until(G, () => extra.j[2].p === 2));
-await use(G, jx + 1, jz + 1);
-t.ok('and comes back alive', await until(H, () => extra.j[2].p === 3));
+/* the stone is shut: the guest listens and finds the shell, the host fires */
+const big = await H(() => GUN);
+await use(G, ...big.radio);
+await use(G, ...big.shells[0]);
+t.ok('the guest hears the numbers and has the shell', await until(G, () => extra.f.gun.c === 1 && extra.f.gun.h === 1));
+await H(() => (extra.f.gun.k = [2, 2, 2]));
+for (const q of big.wheels) await use(G, ...q);
+await use(H, ...big.breech);
+t.ok('the big gun lands the stone on the dig', await until(G, () => extra.f.gun.s === 1));
+await use(G, ...big.lands);
+t.ok('and the guest picks it up, open', await until(H, () => ironDone()));
 await G(() => {
   const was = paused;
   paused = false;
@@ -408,7 +459,7 @@ t.ok(
 );
 await G(() => (ride.t = 99));
 await wait(300);
-await H(() => [1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
+await H(() => [0, 1, 3, 4, 5].forEach(i => emit('ticket', i, 0)));
 await G(() => {
   for (let i = 0; i < 10; i++) {
     const [x, y, z] = duckAt(i),
@@ -420,7 +471,7 @@ t.ok('seven tickets: two rides, four challenges, ten ducks', await until(H, () =
 const drum = await H(() => DRUM);
 await use(H, ...drum);
 t.ok('the drum waits for the heart of the organ', await H(() => !fun.s));
-await H(() => (extra.j[3].p = 3));
+await H(() => (extra.j[0].p = 3));
 await use(H, ...drum);
 t.ok('the show starts', await H(() => fun.s === 1));
 let acts = 0;
@@ -460,7 +511,7 @@ t.ok(
 
 /* the guest at the fair */
 await quiet();
-await H(() => ((P[1].points = 5000), fun.t.fill(1), (extra.j[3].p = 3)));
+await H(() => ((P[1].points = 5000), fun.t.fill(1), (extra.j[0].p = 3)));
 await G(() => Object.assign(my(), { x: GAMES[1].at[0], z: GAMES[1].at[1], y: 0 }));
 await wait(400);
 await G(() => playFair());
@@ -597,6 +648,36 @@ const at_ = await G(() => ({
 }));
 await G(() => useOnce());
 t.ok('the box spins for both', (await until(H, () => !!roll.gun)) && (await until(G, () => !!roll.gun)), at_);
+/* the guest bleeds out, comes back with a pistol, and takes what lies there */
+await G(() => {
+  slots = [ammo('smg'), ammo('rifle')];
+  equip(1);
+  my().god = false;
+});
+await until(H, () => P[1].kit && P[1].kit.g && P[1].kit.g.length === 2);
+await H(() => {
+  const p = P[1];
+  p.perks = 0;
+  p.order = [];
+  for (const k of [0, 1, 2, 3]) ((p.perks |= 1 << k), p.order.push(k));
+  beforeDown(p);
+  lost(p);
+  p.dead = true;
+});
+const left = await until(G, () => drops.some(d => d.t === 'mine' && d.who === 1));
+await G(() => {
+  slots = [ammo('pistol')];
+  equip(0);
+});
+await H(() => ((P[1].safe = 0), (P[1].dead = P[1].down = false)));
+const spotted = await H(() => {
+  const d = drops.find(q => q.who === 1);
+  return d ? [d.x, d.z] : null;
+});
+if (spotted) await G(([x, z]) => ((my().x = x + 0.4), (my().z = z)), spotted);
+const got = await until(G, () => slots.map(q => q.id).join() === 'smg,rifle' && !drops.some(d => d.who === 1));
+const half = await H(() => P[1].order.length);
+t.ok('a friend who bled out gets the guns back, and half of the perks', left && got && half === 2, { left, spotted, got, half });
 console.log('  messages seen: ' + [...seen].sort().join(', '));
 t.ok('clean console on both', !h.errors.length && !g.errors.length, [...h.errors, ...g.errors]);
 t.end();

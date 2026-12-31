@@ -204,6 +204,110 @@ const SIGNS = {
     g.fillRect(-10, 5, 20, 7);
     g.fillRect(-3.5, -1.5, 7, 20);
   },
+  /* a fist */
+  gin(g) {
+    g.fillStyle = LIGHT;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.roundRect(-16 + i * 8, -15, 7.4, 17, 3.4);
+      g.fill();
+      g.stroke();
+    }
+    g.beginPath();
+    g.roundRect(-16, -3, 31.5, 17, 5);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.roundRect(-19, -2, 20, 8, 4);
+    g.fill();
+    g.stroke();
+    g.fillRect(-10, 13, 19, 8);
+  },
+  /* a gravestone with a heart that still beats */
+  mead(g) {
+    g.fillStyle = LIGHT;
+    g.beginPath();
+    g.moveTo(-15, 20);
+    g.lineTo(-15, -6);
+    g.arc(0, -6, 15, Math.PI, 0);
+    g.lineTo(15, 20);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#c9352a';
+    g.beginPath();
+    g.moveTo(0, 10);
+    g.bezierCurveTo(-18, -3, -8, -14, 0, -6);
+    g.bezierCurveTo(8, -14, 18, -3, 0, 10);
+    g.fill();
+  },
+  /* a bullet that goes off */
+  snuff(g) {
+    g.fillStyle = '#ff8a2a';
+    star(g, 0, 0, 24, 11, 9);
+    g.fillStyle = '#ffd86a';
+    star(g, 0, 0, 15, 7, 9);
+    g.fillStyle = INK;
+    bullet(g, 0, 0, 1.1);
+  },
+  /* a snowflake */
+  schnapps(g) {
+    g.strokeStyle = LIGHT;
+    g.lineWidth = 4;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(c * 21, s * 21);
+      for (const k of [-0.6, 0.6]) {
+        g.moveTo(c * 12, s * 12);
+        g.lineTo(c * 12 + Math.cos(a + k) * 8, s * 12 + Math.sin(a + k) * 8);
+      }
+      g.stroke();
+    }
+  },
+  /* a shield with rivets */
+  stout(g) {
+    g.fillStyle = '#9fb0b8';
+    g.beginPath();
+    g.moveTo(-17, -18);
+    g.lineTo(17, -18);
+    g.lineTo(17, 2);
+    g.quadraticCurveTo(15, 15, 0, 22);
+    g.quadraticCurveTo(-15, 15, -17, 2);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    for (const [x, y] of [
+      [-11, -12],
+      [11, -12],
+      [-11, 2],
+      [11, 2],
+      [0, 14],
+    ])
+      disc(g, x, y, 2.6, INK);
+  },
+  /* half a question mark box, half a coin */
+  bitters(g) {
+    disc(g, 0, 0, 20, '#ffce5a');
+    g.stroke();
+    g.fillStyle = INK;
+    g.font = '900 32px Impact, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('?', 0, 2);
+  },
+  /* an owl's eyes */
+  cognac(g) {
+    for (const x of [-10, 10]) {
+      disc(g, x, 0, 10.5, LIGHT);
+      disc(g, x, 0, 5.5, INK);
+      disc(g, x + 2, -2, 1.8, LIGHT);
+    }
+    tri(g, 0, 10, Math.PI / 2, 5, '#ffce5a');
+  },
 };
 function line(g, a, b, c, d, w, color) {
   g.strokeStyle = color || LIGHT;

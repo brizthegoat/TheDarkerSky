@@ -3,7 +3,8 @@ import { M } from '../../render/materials.js';
 import { box, building, collider, cyl, floor, group, root, rod, setRoot } from '../kit.js';
 
 export const UP = 3.3;
-const UPPER = { noClimb: true };
+/* upper: on the way down the stairs your head is still up here when your feet are not. See collide() */
+const UPPER = { noClimb: true, upper: true };
 /* pieces: [x0, x1, z0, z1]. You stand on it, and from below it is a ceiling */
 export function deck(pieces, m, ceil) {
   for (let [x0, x1, z0, z1] of pieces) {
@@ -19,11 +20,11 @@ export function deck(pieces, m, ceil) {
   }
 }
 /* stairs from the ground up to a floor. ax: which way they run. a: where the first step starts, b: where the last one ends */
-export function flight(ax, a, b, across, w, m, m2) {
-  const N = 11,
-    s = (b - a) / N;
+/* from, to: the heights it starts and ends at */
+export function flight(ax, a, b, across, w, m, m2, from = 0, to = UP, N = 11) {
+  const s = (b - a) / N;
   for (let i = 0; i < N; i++) {
-    const h = ((i + 1) / N) * UP,
+    const h = from + ((i + 1) / N) * (to - from),
       c = a + (i + 0.5) * s,
       l = Math.abs(s);
     if (ax === 'x') {

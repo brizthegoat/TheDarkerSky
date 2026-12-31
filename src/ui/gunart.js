@@ -1,7 +1,7 @@
 /* The picture of your gun by the ammo: the real model seen from the side, drawn once and kept */
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
-import { knife } from '../player/viewmodel.js';
+import { inFist } from '../player/bladework.js';
 import { renderer } from '../render/renderer.js';
 
 const W = 400,
@@ -18,7 +18,7 @@ const paint = () =>
   });
 export function gunPicture(id) {
   if (made.has(id)) return made.get(id);
-  const g = cloneGun(id === 'knife' ? knife : MODELS[id]),
+  const g = cloneGun(inFist[id] || MODELS[id]),
     stage = new THREE.Scene(),
     view = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20),
     flat = paint(),

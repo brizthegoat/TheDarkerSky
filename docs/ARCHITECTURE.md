@@ -23,65 +23,70 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 
 ## Start-up order (locked)
 
-`src/main.js` runs these in order. Maps roll seeded dice while they are built, so moving one moves walls.
+`src/main.js` runs these in order. Between the long ones it moves the load bar (`stage` in `ui/loading.js`); `prepare` runs before `bootLoop`, `loaded` comes last. Maps roll seeded dice while they are built, so moving one moves walls.
 
 1. `bootOverlay` (`ui/overlay.js`)
 2. `bootZombies` (`zombies/zombies.js`)
 3. `bootRenderer` (`render/renderer.js`)
 4. `bootTextures` (`render/textures.js`)
 5. `bootMaterials` (`render/materials.js`)
-6. `bootKit` (`world/kit.js`)
-7. `bootProps` (`world/props.js`)
-8. `bootBoards` (`world/boards.js`)
+6. `bootWoods` (`render/woods.js`)
+7. `bootKit` (`world/kit.js`)
+8. `bootProps` (`world/props.js`)
+9. `bootBoards` (`world/boards.js`)
 9. `buildHome` (`world/maps/home.js`)
 10. `buildFront` (`world/maps/front.js`)
 11. `buildWoods` (`world/maps/woods.js`)
 12. `buildFunland` (`world/maps/funland.js`)
-13. `bootLighting` (`render/lighting.js`)
-14. `bootAreas` (`world/areas.js`)
-15. `bootPerson` (`render/people/person.js`)
-16. `bootBody` (`render/people/body.js`)
-17. `bootEffects` (`render/effects.js`)
-18. `bootGore` (`render/gore.js`)
-19. `bootLightning` (`render/lightning.js`)
-20. `bootGunmodels` (`player/gunmodels.js`)
-21. `bootViewmodel` (`player/viewmodel.js`)
-22. `bootExplosions` (`render/explosions.js`)
-23. `bootWallguns` (`economy/wallguns.js`)
-24. `bootBox` (`economy/box.js`)
-25. `bootSounds` (`audio/sounds.js`)
-26. `bootPlayers` (`player/players.js`)
-27. `bootAvatars` (`player/avatars.js`)
-28. `bootInventory` (`player/inventory.js`)
-29. `bootDraft` (`quests/draft.js`)
-30. `bootMainquest` (`quests/mainquest.js`)
-31. `bootMenus` (`ui/menus.js`)
-32. `bootGunskin` (`player/gunskin.js`)
-33. `bootWorkshop` (`economy/workshop.js`)
-34. `bootLeaderboard` (`ui/leaderboard.js`)
-35. `bootOak` (`quests/oldoak.js`)
-36. `bootBuilds` (`quests/builds.js`)
-37. `bootShield` (`player/shield.js`)
-38. `bootSouls` (`quests/souls.js`)
-39. `bootTraps` (`quests/traps.js`)
-40. `bootBank` (`economy/bank.js`)
-41. `bootStation9` (`quests/station9.js`)
-42. `bootFunland` (`quests/funland.js`)
-43. `bootFair` (`quests/fair.js`)
-44. `bootShow` (`quests/show.js`)
-45. `bootRinger` (`quests/ringer.js`)
-46. `bootHud` (`ui/hud.js`)
-47. `bootMarkers` (`ui/markers.js`)
-48. `bootSettings` (`ui/settings.js`)
-49. `bootModmenu` (`ui/modmenu.js`)
-50. `bootConfig` (`core/config.js`)
-51. `bootInput` (`core/input.js`)
-52. `bootPerkitems` (`player/perkitems.js`)
-53. `bootContact` (`render/contact.js`)
-54. `bootPost` (`render/post.js`)
-55. `bootQuality` (`render/quality.js`)
-56. `bootLoop` (`core/loop.js`)
-57. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+14. `bootLighting` (`render/lighting.js`)
+15. `bootAreas` (`world/areas.js`)
+16. `bootPerson` (`render/people/person.js`)
+17. `bootBody` (`render/people/body.js`)
+18. `bootEffects` (`render/effects.js`)
+19. `bootGore` (`render/gore.js`)
+20. `bootLightning` (`render/lightning.js`)
+21. `bootGunmodels` (`player/gunmodels.js`)
+22. `bootBladework` (`player/bladework.js`)
+23. `bootViewmodel` (`player/viewmodel.js`)
+24. `bootExplosions` (`render/explosions.js`)
+25. `bootWallguns` (`economy/wallguns.js`)
+26. `bootBox` (`economy/box.js`)
+27. `bootSounds` (`audio/sounds.js`)
+28. `bootPlayers` (`player/players.js`)
+29. `bootAvatars` (`player/avatars.js`)
+30. `bootInventory` (`player/inventory.js`)
+31. `bootDraft` (`quests/draft.js`)
+32. `bootMainquest` (`quests/mainquest.js`)
+33. `bootMenus` (`ui/menus.js`)
+34. `bootLooks` (`ui/looks.js`)
+35. `bootArmory` (`ui/armory.js`)
+36. `bootFeats` (`player/feats.js`)
+37. `bootGunskin` (`player/gunskin.js`)
+38. `bootWorkshop` (`economy/workshop.js`)
+39. `bootLeaderboard` (`ui/leaderboard.js`)
+40. `bootOak` (`quests/oldoak.js`)
+41. `bootBuilds` (`quests/builds.js`)
+42. `bootShield` (`player/shield.js`)
+43. `bootSouls` (`quests/souls.js`)
+44. `bootTraps` (`quests/traps.js`)
+45. `bootBank` (`economy/bank.js`)
+46. `bootStation9` (`quests/station9.js`)
+47. `bootFunland` (`quests/funland.js`)
+48. `bootFair` (`quests/fair.js`)
+49. `bootShow` (`quests/show.js`)
+50. `bootRinger` (`quests/ringer.js`)
+51. `bootHud` (`ui/hud.js`)
+52. `bootMarkers` (`ui/markers.js`)
+53. `bootSettings` (`ui/settings.js`)
+54. `bootModmenu` (`ui/modmenu.js`)
+55. `bootConfig` (`core/config.js`)
+56. `bootInput` (`core/input.js`)
+57. `bootPerkitems` (`player/perkitems.js`)
+58. `bootContact` (`render/contact.js`)
+59. `bootPost` (`render/post.js`)
+60. `bootQuality` (`render/quality.js`)
+61. `bootLoop` (`core/loop.js`)
+62. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -89,12 +94,12 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 
 There is **one** seeded stream: `sr()` in `src/core/rng.js`, starting at 7. It is used up in this order:
 
-1. `bootTextures`, `bootMaterials`, `bootProps`: painted textures
+2. `bootTextures`, `bootMaterials`, `bootProps`: painted textures
 2. `buildHome`
 3. `buildFront`, which calls `buildFrontKit`, `buildFrontHalls` and `buildFrontOuter` at fixed points
 4. `buildWoods`, which calls `buildWoodsPlaces` at a fixed point
 5. `buildFunland`
-6. `bootGunmodels` (scratches, flash), `bootExplosions` (fire texture), `bootMainquest` (things to scrap), `bootBuilds` and `bootShield` (shield dents)
+7. `bootGunmodels` (scratches, flash), `bootExplosions` (fire texture), `bootMainquest` (things to scrap), `bootBuilds` and `bootShield` (shield dents)
 7. After start-up: clothes and skin textures, painted the first time they are needed. Nothing solid may use `sr()` from here on, because the moment differs between two computers
 
 - **Anything solid, or placed in a map, uses `sr()`.** Both players must end up with the same walls.
@@ -112,12 +117,12 @@ In `src/core/state.js`:
 |---|---|---|
 | `walls` | `setWalls` | `world/areas.js`, `world/kit.js` |
 | `area` | `setAreaIndex` | `world/areas.js` |
-| `baseFog` | `setBaseFog` | `quests/station9.js`, `render/quality.js`, `world/areas.js` |
+| `baseFog` | `setBaseFog` | `quests/station9.js`, `render/quality.js`, `world/areas.js`, `quests/mine.js` |
 | `worldT` | `setWorldT` | `render/lighting.js` |
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
 | `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
@@ -134,15 +139,15 @@ In `src/core/state.js`:
 | `tripVia` | `setTripVia` | `net/messages.js`, `world/arrive.js`, `world/trips.js` |
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
-| `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js` |
+| `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
-| `rigDone` | `setRigDone` | `net/messages.js`, `quests/draft.js`, `ui/modmenu.js` |
+| `rigDone` | `setRigDone` | `net/messages.js`, `quests/mains.js`, `ui/modmenu.js` |
 | `tunnelOpen` | `setTunnelOpen` | `net/messages.js`, `world/travel.js` |
 | `upT` | `setUpT` | `economy/workshop.js` |
 | `builds` | `setBuilds` | `net/messages.js`, `quests/builds.js` |
-| `shade` | `setShade` | `quests/station9.js`, `render/view.js` |
+| `shade` | `setShade` | `quests/station9.js`, `render/view.js`, `quests/pit.js` |
 | `ride` | `setRide` | `quests/funland.js`, `quests/rides.js` |
 | `rideOn` | `setRideOn` | `quests/funland.js`, `quests/rides.js` |
 | `mapOpen` | `setMapOpen` | `ui/map.js` |
@@ -155,7 +160,6 @@ In `src/core/state.js`:
 | `runId` | `setRunId` | `net/messages.js`, `ui/leaderboard.js` |
 | `use_` | `setUse_` | `player/perkitems.js`, `player/players.js` |
 | `slots` | `setSlots` | `player/inventory.js`, `player/players.js` |
-| `conn` | `setConn` | `net/connection.js` |
 | `isHost` | `setIsHost` | `net/connection.js` |
 | `running` | `setRunning` | `ui/session.js` |
 | `me` | `setMe` | `ui/session.js` |
@@ -166,7 +170,7 @@ In `src/core/state.js`:
 | `third` | `setThird` | `core/input.js` |
 | `torchOn` | `setTorchOn` | `core/input.js` |
 | `voteT` | `setVoteT` | `net/messages.js`, `quests/draft.js` |
-| `hadPerks` | `setHadPerks` | `player/perkitems.js` |
+| `hadPerks` | `setHadPerks` | `player/inventory.js`, `player/perkitems.js` |
 
 Kept by their own module, changed from outside through a setter:
 
@@ -239,6 +243,19 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:slip` | Everybody walked through a passage: things in it move over by this much | `player/avatars.js` |
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
+| `voice` | Somebody talks: a line at the bottom of the screen | `quests/voice.js` |
+| `melee:swing` | You swing the knife or a gun | `player/melee.js` |
+| `menu:join` | Show the page for joining | `net/connection.js` |
+| `report` | Host: a friend wrote a bug report | `net/messages.js` |
+| `song` | The three bears were found | `quests/bears.js` |
+| `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
+| `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
+| `hit:killed` | And that one is dead. Everybody hears it for their own kills | `player/feats.js` |
+| `gun:fired` | You pulled the trigger and it went off | `player/shooting.js` |
+| `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
+| `camo:changed` | You put another camo on | `player/feats.js` |
+| `look:picked` | You picked another soldier | `ui/looks.js` |
+| `mods:wanted` | A friend: you voted for a modifier in the lobby | `ui/modifiers.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
@@ -247,10 +264,13 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 57 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 65 types and the snapshot:
 
-- **Both ways:** `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
+- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
+- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Host to all:** `song` (the link the bears play)
+- **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
+- **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
@@ -268,6 +288,10 @@ node tests/architecture.mjs       rules on this page, no browser needed
 node tests/map-fingerprint.mjs    every wall, prop and color against 0.16
 node tests/solo.mjs               every mechanic once, one player
 node tests/coop.mjs               two players, the whole easter egg
+node tests/four.mjs               four players in one room
+node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
+node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
+node tests/lobby.mjs              the start screen with its real buttons: host, join, pick, start, leave
 node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 
@@ -308,6 +332,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `extras.js` Lobby modifiers, special ammo, soul jars and traps: names and numbers
 - `gunfire.js` What each gun sounds like
 - `guns.js` Every gun's numbers
+- `fittings.js` Attachments: what they do and how many kills they take
 - `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
 - `notes.js` Patch notes, newest first
 - `perks.js` The perks, their prices and their bit in player.perks
@@ -323,6 +348,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `box.js` The mystery box
 - `perks.js` Perk machines, and buying and losing perks
 - `points.js` Earning points
+- `graves.js` What you leave when you bleed out, and getting it back
 - `powerups.js` Dropped power ups
 - `wallguns.js` Guns on walls
 - `workshop.js` The field workshop that upgrades guns
@@ -338,6 +364,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/player/`**
 
+- `feats.js` What you did, kept in this browser: kills by gun, achievements, camos
+- `bladework.js` The knife, the trench shovel and the frying pan in your hand
+- `inspect.js` Turning the gun in your hands to look at it
+- `fittings.js` Attachments on the models: sights, magazines, grips
 - `avatars.js` The bodies you see for players, and the gun in their hands
 - `camera.js` Keeps the camera and the gun out of the walls
 - `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
@@ -371,6 +401,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `guide.js` What to do now, and the guide in the menu
 - `mainquest.js` The easter egg through the woods and the front, up to the gate
 - `oldoak.js` Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
+- `pans.js` A frying pan on every map
+- `mains.js` Your street: the lever, the circuit box, power for the machine
+- `steps.js` The easter egg step by step: name, done, does not count. For the mod menu, the timer and best runs
+- `clock.js` The stopwatch of a run, counted by the host
 - `pies.js` What happens where a pie lands
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin: what is left of the clown who owned the place
@@ -382,6 +416,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/render/`**
 
+- `camo.js` Paint for guns
+- `gunstage.js` A gun on a turntable in the menu
+- `bricks.js` The camo that rebuilds a gun from toy bricks
+- `woods.js` Woods, wall boards, floors, wear on paint and steel, so rooms do not repeat one picture
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
 - `explosions.js` Fireballs, energy bursts and the smoke after them
@@ -406,12 +444,17 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `body.js` The real bodies: head scan, clothes, wounds
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
+- `soldiers.js` Clothes and gear of the four soldiers. Who they are is in `data/soldiers.js`
 
 **`src/ui/`**
 
 - `gunart.js` The picture of your gun by the ammo: the real model seen from the side, drawn once and kept
 - `hud.js` Everything on screen while you play
+- `modifiers.js` The lobby's modifiers: the host picks, friends vote
 - `leaderboard.js` Best runs, saved in this browser
+- `stopwatch.js` The timer on the screen
+- `armory.js` The page with your guns, camos and achievements, and the note when you earn one
+- `looks.js` Which of the four soldiers you are. The pictures come from `tools/looks.mjs`
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens
 - `markers.js` Friend and ping markers over the game
@@ -432,6 +475,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `entries.js` Windows and holes zombies come through, and their boards
 - `ground.js` What you are walking on, for footsteps
 - `kit.js` The map building kit: boxes, floors, colliders, and merging it all at the end
+- `paint.js` Army paint for tanks, crates, lockers and the generator
 - `pathfinding.js` The grid zombies find their way on
 - `props.js` Things to put on a map: signs, trees, cars, crates, lamps, the box
 - `travel.js` Truck, tunnel, teleporter, walking and the gate
@@ -464,5 +508,6 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `elements.js` Special ammo from the field workshop
 - `entry.js` Windows, holes, trees and cars: getting in
 - `host.js` The host's step: rounds, chasing, hitting, reviving
+- `plates.js` The Gatekeeper's armor: lamp oil, glowing plates, and how they come off
 - `spawner.js` Rounds: how many, what kind, where from
 - `zombies.js` Adding and removing zombies

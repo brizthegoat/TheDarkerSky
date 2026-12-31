@@ -1,4 +1,6 @@
 /* Keyboard, mouse and controller */
+import { inspect } from '../player/inspect.js';
+import { flipTimer } from '../ui/stopwatch.js';
 import { ping } from '../player/ping.js';
 import { S } from '../audio/sounds.js';
 import { ACTIONS, bound, cfg, pairOf } from './config.js';
@@ -27,6 +29,7 @@ import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
 import { arranging } from '../ui/layout.js';
 import { pause, pauseKey, resume, stepBack } from '../ui/menus.js';
+import { showReport } from '../ui/report.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
 import { doorNear } from '../world/doors.js';
@@ -42,6 +45,10 @@ export function press(code, down, repeat) {
   for (const [act] of ACTIONS) {
     if (!bound('key', act).includes(code)) continue;
     used = true;
+    if ((act === 'aim' && cfg.tapAim) || (act === 'sprint' && cfg.tapRun)) {
+      if (down && !repeat) keys[act] = !keys[act];
+      continue;
+    }
     keys[act] = down;
     if (act === 'dive') {
       if (down && !repeat) diveDown();
@@ -57,8 +64,13 @@ export function press(code, down, repeat) {
     else if (act === 'crouch') crouch();
     else if (act === 'swap') swapGun();
     else if (act === 'ping') ping();
+    else if (act === 'inspect') inspect();
+    else if (act === 'timer') flipTimer();
     else if (act === 'mods') openMods();
-    else if (act === 'light') flashlight();
+    else if (act === 'report') {
+      pause();
+      showReport(true);
+    } else if (act === 'light') flashlight();
     else if (act === 'menu') pause();
     else if (act === 'map') toggleMap();
     else if (act === 'shield') canDrop() ? letGo() : raiseShield();
@@ -143,6 +155,8 @@ export function pad(dt) {
   padHold.melee = b('melee');
   if (once('map')) toggleMap();
   if (once('ping')) ping();
+  if (once('inspect')) inspect();
+  if (once('timer')) flipTimer();
   if (once('shield')) canDrop() ? letGo() : raiseShield();
   if (once('nade')) throwIt('nade');
   if (once('monkey')) throwIt('monkey');

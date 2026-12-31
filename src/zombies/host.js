@@ -1,5 +1,7 @@
 /* The host's step: rounds, chasing, hitting, reviving */
+import { gravesTick, leaveGrave } from '../economy/graves.js';
 import { RULES, share, maxHp } from '../economy/rules.js';
+import { findReset, findTick } from '../quests/finds.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
 import { r2, rnd } from '../core/math.js';
@@ -37,18 +39,20 @@ import {
   toSpawn,
   trip,
   tripTo,
+  crew,
 } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
 import { BEER } from '../data/perks.js';
 import { BRUTE, CRAWLER, KEEPER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { dropsTick } from '../economy/powerups.js';
+import { lost } from '../player/players.js';
 import { lures } from '../player/throwables.js';
 import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
 import { showTick } from '../quests/show.js';
 import { deepTick } from '../quests/station9.js';
-import { STEP, collide, groundAt, topAt } from '../world/collision.js';
+import { STEP, collide, groundAt, topAt, wallsNear } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
 import { around, hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
@@ -59,6 +63,7 @@ import { crowd, strike } from './attack.js';
 import { hitZ, kegTick } from './damage.js';
 import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
+import { oilTick } from './plates.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
 /* who can be chased right now, refilled every step */
@@ -67,6 +72,36 @@ const up = [],
   /* side by side along the foot of the gate, facing it */
   GATEBAIT = [-2.5, -1.25, 0, 1.25, 2.5].map(x => ({ x: GATE[0] + x, z: GATE[1] - 3.5, y: 0, lure: true, gate: true }));
 let steps = 0;
+/* over a table or a fence you still see him, through a wall you do not */
+function inSight(p, x, z, d) {
+  const n = Math.ceil(d / 0.4),
+    y = p.y || 0;
+  for (let k = 1; k < n; k++) {
+    const a = p.x + (x * k) / n,
+      b = p.z + (z * k) / n;
+    for (const w of wallsNear(a, b)) if (a > w.x0 && a < w.x1 && b > w.z0 && b < w.z1 && w.y0 < y + 1.2 && w.h > y + 1.5) return false;
+  }
+  return true;
+}
+/* does anybody have him in view: in front of them, not too far, and nothing in between */
+const watched = z =>
+  up.some(p => {
+    const x = z.x - p.x,
+      q = z.z - p.z,
+      d = Math.hypot(x, q);
+    return d < 45 && (d < 0.5 || (-Math.sin(p.yaw) * x - Math.cos(p.yaw) * q) / d > 0.6) && inSight(p, x, q, d);
+  });
+/* the keep moving modifier: three seconds in one place during a fight and it starts to hurt, down to a last bit of health */
+function hotFloor(p, dt) {
+  const far = Math.hypot(p.x - (p.wasX || 0), p.z - (p.wasZ || 0));
+  p.wasX = p.x;
+  p.wasZ = p.z;
+  p.rest = far > 0.6 * dt || !Z.size || p.down || p.dead || p.hold || p.safe > 0 || p.god ? 0 : (p.rest || 0) + dt;
+  if (p.rest > 3 && p.hp > share(12)) {
+    p.hp = Math.max(share(12), p.hp - share(14) * dt);
+    p.hurtT = RULES.wait;
+  }
+}
 export function hostStep(dt) {
   if (!draft) return;
   questTick(dt);
@@ -74,6 +109,7 @@ export function hostStep(dt) {
   if (!builds) rollBuilds();
   deepTick(dt);
   jarTick(dt);
+  findTick(dt);
   snareTick(dt);
   showTick(dt);
   scareTick(dt);
@@ -89,6 +125,7 @@ export function hostStep(dt) {
     return;
   }
   dropsTick(dt);
+  gravesTick(dt);
   kegTick(dt);
   passTick();
   for (const e of AREAS[area].entries) e.climb -= dt;
@@ -98,11 +135,11 @@ export function hostStep(dt) {
     setBetween(between - dt);
     if (between <= 0) {
       startRound(round + 1);
-      setBetween(8);
+      setBetween(hasMod('rush') ? 0.5 : 8);
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(28, 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(24 + 4 * crew(), 8 + round * 2) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
       setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
     }
@@ -146,6 +183,7 @@ export function hostStep(dt) {
           t = p;
           best = Math.hypot(p.x - z.x, p.z - z.z);
         }
+    if (z.oil > 0) oilTick(z, dt);
     if (z.burn > 0) {
       z.burn -= dt;
       if (z.burn <= 0) z.hot = 0;
@@ -176,6 +214,7 @@ export function hostStep(dt) {
     }
     z.down = false;
     if (!t) continue;
+    if (hasMod('angry') && z.kind < KEEPER) z.speed = Math.min(Math.max(5.6, z.speed), z.speed * (1 + 0.011 * dt));
     if (z.st >= 3) {
       arriving(z, dt);
       continue;
@@ -202,6 +241,11 @@ export function hostStep(dt) {
     }
     if (z.st) {
       atEntry(z, dt, up);
+      continue;
+    }
+    /* the do not blink modifier: nobody moves while somebody looks */
+    if (hasMod('statues') && z.kind < KEEPER && !t.lure && watched(z)) {
+      z.wind = 0;
       continue;
     }
     /* another floor: to the stairs first, then up or down them */
@@ -284,6 +328,7 @@ export function hostStep(dt) {
     p.hurtT -= dt;
     p.hitT -= dt;
     if (p.hitT < -1) p.hitT = 0;
+    if (hasMod('still')) hotFloor(p, dt);
     if (!p.down && !p.dead && p.hurtT <= 0 && !hasMod('leech')) p.hp = Math.min(maxHp(p), p.hp + RULES.regen * dt);
     if (p.down && p.selfUp > 0) {
       p.selfUp -= dt;
@@ -299,9 +344,8 @@ export function hostStep(dt) {
     }
     boardUp(p, dt);
     if (p.down) {
-      const o = P[1 - i];
-      const helping = o.on && !o.down && !o.dead && o.using && Math.hypot(o.x - p.x, o.z - p.z) < 2.2;
-      if (helping) {
+      const o = P.find((q, k) => k !== i && q.on && !q.down && !q.dead && q.using && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
+      if (o) {
         p.revive += dt / (o.perks & BEER ? 1.5 : 3);
         if (p.revive >= 1) {
           o.revs = (o.revs | 0) + 1;
@@ -316,6 +360,7 @@ export function hostStep(dt) {
         if (p.bleed <= 0) {
           p.down = false;
           p.dead = true;
+          lost(p);
         }
       }
     }
@@ -392,8 +437,11 @@ function restart() {
   /* checkpoint: replay the round the team died on */
   setOver(false);
   questReset();
+  findReset();
   for (const id of [...Z.keys()]) removeZombie(id);
-  P.forEach(p => {
+  setDrops([]);
+  P.forEach((p, i) => {
+    if (p.on && p.down) leaveGrave(i);
     p.dead = p.down = false;
     p.selfUp = 0;
     p.hp = maxHp(p);
@@ -401,7 +449,6 @@ function restart() {
     p.respawn = true;
     p.points = Math.max(p.points, 500);
   });
-  setDrops([]);
   for (const k in pw) pw[k] = 0;
   setBetween(4);
   setToSpawn(0);

@@ -1,4 +1,5 @@
 /* Pings: point at something and everybody sees what and where */
+import { findMarks } from '../quests/finds.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, Z, area, builds, drops, me, my, paused } from '../core/state.js';
@@ -15,7 +16,7 @@ import { hillAt } from '../world/hills.js';
 const KINDS = { zombie: 'Zombie', spot: 'Here', help: 'Help me' };
 export const PINGTIME = 8;
 /* the newest from each player: x y z, what, who is followed, seconds left */
-export const pings = [null, null];
+export const pings = [null, null, null, null];
 const o = new THREE.Vector3(),
   d = new THREE.Vector3();
 /* what stands close to a spot */
@@ -27,6 +28,7 @@ function thing(x, z, far = 2.2) {
     ...DOORS.filter(q => q.area === area && !q.open).map(q => [q.name, q.x, q.z]),
     ...JARS.filter(q => q.area === area).map(q => ['Soul pedestal', ...q.at]),
     ...TRAPS.filter(q => q.area === area).map(q => ['Trap', ...q.lever]),
+    ...findMarks(),
     ...drops.map(q => ['Power up', q.x, q.z]),
   ];
   if (builds)

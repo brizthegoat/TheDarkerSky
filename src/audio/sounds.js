@@ -15,9 +15,10 @@ export let S;
 const LANE = {
   steps: 'step jump land slam slide',
   guns: 'shot dry magOut magIn rack shell lid equip swing butt unsheathe stab flesh thunder',
+  hits: 'tick killed',
   blasts: 'blast shatter pop roots freeze hollow guns',
   zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp gasp',
-  voices: 'giggle',
+  voices: 'giggle hum',
 };
 export function bootSounds() {
   S = {
@@ -129,6 +130,49 @@ export function bootSounds() {
       const to = from(x, z, 14);
       for (let i = 0; i < 12; i++) N(Math.random() * 0.45, 0.05, 0.6, 'bandpass', 500 + Math.random() * 1300, 300, 4, to);
       thump(0, 0.4, 0.8, 90, 40, to);
+    }),
+    /* you hit something: a dry tick, sharper on a head */
+    tick: quiet(head => {
+      N(0, 0.028, head ? 0.5 : 0.36, 'bandpass', head ? 3100 : 2300, head ? 2400 : 1500, 2.2);
+      thump(0, 0.03, head ? 0.32 : 0.22, head ? 1500 : 900, head ? 900 : 420);
+    }),
+    /* and it is dead. On the head: a wet crack with a small bright ring over it */
+    killed: quiet(head => {
+      if (!head) {
+        N(0.015, 0.05, 0.42, 'bandpass', 1500, 700, 1.6);
+        thump(0.015, 0.07, 0.4, 420, 150);
+        return;
+      }
+      N(0, 0.045, 1.1, 'highpass', 2600, 1700, 0.8);
+      N(0.012, 0.13, 0.95, 'lowpass', 1500, 260, 1.4);
+      thump(0, 0.1, 0.75, 260, 62);
+      thump(0.01, 0.24, 0.17, 2140, 2090);
+      thump(0.01, 0.16, 0.1, 3210, 3160);
+    }),
+    /* the Storm coil winds up: k from 0 to 1 */
+    wind: quiet(k => {
+      N(0, 0.16, 0.16 + k * 0.3, 'bandpass', 500 + k * 2600, 700 + k * 3400, 5);
+      thump(0, 0.2, 0.12 + k * 0.16, 90 + k * 210, 110 + k * 260);
+    }),
+    full: quiet(() => {
+      N(0, 0.3, 0.6, 'bandpass', 4200, 5200, 6);
+      thump(0, 0.5, 0.3, 392, 396);
+    }),
+    /* cast iron on a skull */
+    bonk: quiet(() => {
+      thump(0, 0.12, 0.9, 170, 70);
+      for (const [f, v] of [
+        [612, 0.3],
+        [1480, 0.2],
+        [2390, 0.1],
+      ])
+        thump(0, 0.75, v, f, f * 0.992);
+      clack(0, 0.5, 1.2);
+    }),
+    chop: quiet(() => {
+      thump(0, 0.13, 0.9, 120, 45);
+      N(0, 0.12, 0.7, 'lowpass', 1700, 300, 1);
+      thump(0, 0.3, 0.12, 1250, 1230);
     }),
     stab: quiet(() => {
       thump(0, 0.1, 0.8, 130, 55);
@@ -324,6 +368,72 @@ export function bootSounds() {
       N(0.3, 0.35, 0.3, 'lowpass', 1500, 300, 0.8, to);
     }),
     /* old stone taking a blow, with something electric behind it */
+    /* an old set warming up: a click, hiss, and a whistle that slides */
+    radio: quiet((x, z) => {
+      const to = from(x, z, 12);
+      clack(0, 0.5, 1.4, to);
+      N(0.05, 1.3, 0.3, 'bandpass', 2400, 1700, 1.4, to, 0.05);
+      N(0.3, 0.5, 0.2, 'bandpass', 900, 3200, 14, to, 0.1);
+      N(1.2, 0.4, 0.25, 'bandpass', 3000, 1500, 2, to, 0.05);
+    }),
+    pipe: quiet((x, z, i) => {
+      const to = from(x, z, 26),
+        t = ac.currentTime,
+        f = [262, 330, 392, 523][i] || 262;
+      for (const [q, v] of [
+        [1, 0.3],
+        [2.003, 0.15],
+        [3.01, 0.07],
+      ]) {
+        const o = ac.createOscillator(),
+          g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.value = f * q;
+        env(g, t, v, 0.03, 0.5);
+        o.connect(g);
+        g.connect(to);
+        o.start(t);
+        o.stop(t + 0.6);
+      }
+    }),
+    dig: quiet((x, z) => {
+      const to = from(x, z, 9);
+      N(0, 0.1, 0.55, 'bandpass', 2600, 900, 1.2, to);
+      N(0.03, 0.24, 0.5, 'lowpass', 1100, 240, 0.8, to);
+      N(0.3, 0.2, 0.22, 'bandpass', 1800, 700, 0.8, to);
+    }),
+    /* somebody small, humming */
+    hum: quiet((x, z) => {
+      const to = from(x, z, 5),
+        t = ac.currentTime;
+      [0, 3, 7, 6].forEach((n, i) => {
+        const o = ac.createOscillator(),
+          v = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.value = 330 * Math.pow(2, n / 12) * jit(1, 0.01);
+        env(v, t + i * 0.3, 0.05, 0.06, 0.26);
+        o.connect(v);
+        v.connect(to);
+        o.start(t + i * 0.3);
+        o.stop(t + i * 0.3 + 0.4);
+      });
+    }),
+    steam: quiet((x, z) => {
+      const to = from(x, z, 14);
+      N(0, 1.5, 0.9, 'highpass', 5200, 2600, 0.7, to, 0.04);
+      N(0, 0.9, 0.5, 'bandpass', 1800, 900, 1, to, 0.03);
+    }),
+    valve: quiet((x, z) => {
+      const to = from(x, z, 9);
+      for (const a of [0, 0.16, 0.34]) N(a, 0.13, 0.5, 'bandpass', jit(900, 0.2), jit(1500, 0.2), 9, to);
+      clack(0.5, 0.7, 0.5, to);
+    }),
+    cannon: quiet((x, z) => {
+      const to = from(x, z, 60);
+      thump(0, 0.9, 2.2, 95, 26, to);
+      N(0, 0.5, 1.6, 'lowpass', 2600, 200, 0.7, to);
+      N(0.1, 2.2, 0.5, 'lowpass', 700, 90, 0.7, to, 0.05);
+    }),
     crack: quiet((x, z) => {
       const to = from(x, z, 16);
       thump(0, 0.16, 1, 150, 52, to);
@@ -393,6 +503,12 @@ export function bootSounds() {
       thump(0, 0.35, 0.8, 95, 35, to);
       for (let i = 0; i < 9; i++) N(Math.random() * 0.5, 0.09, 0.4, 'bandpass', 300 + Math.random() * 1500, 250, 2, to);
       N(0, 0.7, 0.3, 'lowpass', 900, 160, 1, to);
+    }),
+    earned: quiet(() => {
+      /* two soft notes on a small bell */
+      thump(0, 0.9, 0.2, 392, 391);
+      thump(0.14, 1.2, 0.22, 587, 586);
+      clack(0, 0.12, 1.6);
     }),
     pay: quiet(() => {
       clack(0, 0.16, 1.3);

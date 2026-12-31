@@ -3,16 +3,18 @@ import { share } from '../economy/rules.js';
 import { leanOf } from '../quests/seats.js';
 import { rideDraw, seatNow } from '../quests/funland.js';
 import { cfg } from '../core/config.js';
+import { findDraw } from '../quests/finds.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
 import { feel, feelTick, push } from '../player/feel.js';
 import { boardsTick } from '../world/entries.js';
-import { drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
+import { drawCharge, drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, ease, rnd, v2 } from '../core/math.js';
 import {
+  hasMod,
   torchOn,
   P,
   Z,
@@ -50,7 +52,10 @@ import { W, inHand } from '../player/inventory.js';
 import { useTick } from '../player/perkitems.js';
 import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
-import { animGun, casingTick, gunLight, knife } from '../player/viewmodel.js';
+import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
+import { lookAt, lookTick } from '../player/inspect.js';
+import { inFist } from '../player/bladework.js';
+import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
 import { wonderTick } from '../player/wonders.js';
@@ -67,12 +72,18 @@ import { M } from './materials.js';
 import { powerTick } from './power.js';
 import { boltTick } from './lightning.js';
 import { animate, crumple } from './people/animate.js';
+import { redress } from './people/body.js';
 import { draw } from './post.js';
-import { cam, renderer, torch } from './renderer.js';
+import { cam, moon, renderer, torch } from './renderer.js';
 import { hud, hudTick } from '../ui/hud.js';
 import { boardWatch } from '../ui/leaderboard.js';
+import { drawTimer } from '../ui/stopwatch.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
+import { camoTick } from './camo.js';
+import { camoOf, fitOf } from '../player/feats.js';
+import { lookOf } from '../ui/looks.js';
+import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
 
 function effects(dt) {
@@ -84,10 +95,7 @@ function effects(dt) {
 }
 /* how high the hips are on somebody who stands, less what is under them when they sit */
 const HIPS = 0.86;
-const prevPos = [
-  { x: 0, z: 0 },
-  { x: 0, z: 0 },
-];
+const prevPos = [0, 1, 2, 3].map(() => ({ x: 0, z: 0 }));
 let zf = 0;
 export let shN = 0;
 export function render(dt) {
@@ -136,8 +144,17 @@ export function render(dt) {
   const eye = mv.eye + p.y + bobY - mv.dip + mv.step;
   mv.roll += ((p.pose === 1 ? 0.07 : -mv.strafe * 0.025 + Math.sin(mv.bob) * 0.012 * (mv.run || 0)) - mv.roll) * Math.min(1, dt * 9);
   cam.rotation.set(p.pitch + feel.viewX, p.yaw, mv.roll + feel.viewZ);
+  if (hasMod('sea')) {
+    cam.rotation.z += Math.sin(worldT * 0.8) * 0.1;
+    cam.rotation.x += Math.sin(worldT * 0.55) * 0.02;
+  }
   cam.position.set(p.x + Math.cos(p.yaw) * bobX, eye, p.z - Math.sin(p.yaw) * bobX);
-  const fov = cfg.fov + 7 * ease(mv.rush) + (p.pose === 1 || p.pose === 2 ? 11 : 0) - mv.ads * W().zoom;
+  const fov =
+    cfg.fov +
+    7 * ease(mv.rush) +
+    (p.pose === 1 || p.pose === 2 ? 11 : 0) -
+    mv.ads * W().zoom +
+    (hasMod('sea') ? Math.sin(worldT * 0.45) * 5 : 0);
   if (Math.abs(cam.fov - fov) > 0.05) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * (mv.ads > 0.02 ? 16 : 10));
     cam.updateProjectionMatrix();
@@ -145,37 +162,45 @@ export function render(dt) {
   if (third && !p.dead) stepBack(p, dt);
   for (const k in MODELS) MODELS[k].visible = false;
   const gun = MODELS[gunS.id],
-    sight = gun.userData.sight;
+    sight = gun.userData.sight + (gun.userData.sightUp || 0);
   /* a pistol leaves the other hand free: it draws a knife, stabs and puts it away */
   const quick = gun.userData.small && !mv.blade && mv.melee > 0 && !fx.reload;
   gun.visible = !third && !p.dead && !mv.blade;
   if (gun.userData.lh) gun.userData.lh.visible = !quick;
-  knife.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0);
-  knife.scale.x = quick ? -1 : 1;
+  for (const k in inFist) inFist[k].visible = false;
+  const tool = quick ? 'knife' : mv.tool,
+    fist = inFist[tool];
+  fist.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0) && !(mv.digT > 0);
+  fist.scale.x = quick ? -1 : 1;
   if (quick) {
     const k = clamp((0.55 - mv.melee) / 0.5, 0, 1),
       up = Math.min(1, k / 0.22) * Math.min(1, (1 - k) / 0.3),
       jab = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI);
-    knife.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
-    knife.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
-  } else if (knife.visible) {
-    /* held low and ready, then a slash: one way, and back the other */
-    const k = mv.melee > 0 ? clamp((0.42 - mv.melee) / 0.34, 0, 1) : 0,
+    fist.position.set(-0.24 + jab * 0.2 + bobX * 0.6, -0.5 + up * 0.3 + jab * 0.08 - bobY * 0.4, -0.36 - jab * 0.3);
+    fist.rotation.set(0.15 + jab * 0.1, -0.2 + jab * 0.05, 0.45 - jab * 0.5);
+  } else if (fist.visible) {
+    /* held low and ready, then a slash: one way, and back the other. The heavy ones swing wider */
+    const time = BLADES[tool].time,
+      k = mv.melee > 0 ? clamp((time - mv.melee) / (time * 0.81), 0, 1) : 0,
       cut = Math.sin(k * Math.PI),
       w = k * k * (3 - 2 * k),
       way = mv.strikes % 2 ? 1 : -1,
-      out = mv.swapT / 0.35;
-    knife.position.set(
-      0.27 + bobX * 0.6 + mv.swayX - cut * (way > 0 ? 0.42 * w + 0.1 : 0.16) - mv.leanX * 0.004,
-      -0.2 - bobY * 0.4 + mv.swayY + cut * 0.13 - out * 0.35 + feel.up - (mv.air ? 0.02 : 0),
-      -0.42 - cut * 0.24,
+      out = mv.swapT / 0.35,
+      wide = tool === 'knife' ? 1 : 1.35,
+      up = tool === 'knife' ? 0 : 1;
+    fist.position.set(
+      0.27 + bobX * 0.6 + mv.swayX - cut * (way > 0 ? 0.42 * w + 0.1 : 0.16) * wide - mv.leanX * 0.004,
+      -0.2 - up * 0.05 - bobY * 0.4 + mv.swayY + cut * (0.13 + up * 0.06) - out * 0.35 + feel.up - (mv.air ? 0.02 : 0),
+      -0.42 - up * 0.04 - cut * 0.24,
     );
-    knife.rotation.set(
-      0.35 + cut * 0.2 - mv.run * 0.25,
-      0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) + mv.run * 0.35,
-      -0.5 + way * cut * 0.9 + mv.bob * 0,
+    fist.rotation.set(
+      0.35 + up * 0.4 + cut * (0.2 - up * 0.55) - mv.run * 0.25,
+      0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) * wide + mv.run * 0.35,
+      (-0.5 + up * 0.35 + way * cut * 0.9) * (tool === 'pan' ? 0.55 : 1),
     );
   }
+  lookTick(dt);
+  if (fist.visible && !quick) lookAt(fist);
   const hip = 1 - mv.ads,
     run = mv.sprint && !fx.recoil ? 1 : 0;
   mv.run = (mv.run || 0) + (run - (mv.run || 0)) * Math.min(1, dt * 10);
@@ -226,7 +251,8 @@ export function render(dt) {
   gun.position.x += Math.sin(mv.bob + 0.4) * 0.035 * mv.run;
   gun.position.y += Math.sin(mv.bob * 2 + 0.9) * 0.016 * mv.run;
   gun.rotation.y += Math.sin(mv.bob + 0.2) * 0.07 * mv.run;
-  gun.visible = gun.visible && !use_ && !(upT > 0) && !p.sh;
+  lookAt(gun);
+  gun.visible = gun.visible && !use_ && !(upT > 0) && !p.sh && !(mv.digT > 0);
   shieldView(dt);
   {
     const sc = W().scope && mv.ads > 0.86 && !third;
@@ -241,6 +267,7 @@ export function render(dt) {
   gunLight.intensity = fx.since < 0.06 && gunS.id !== 'ray' ? 2.4 : 0.1;
   gunLight.distance = fx.since < 0.06 ? 9 : 2;
   drawCrosshair();
+  drawCharge();
   mv.throwT = Math.max(0, (mv.throwT || 0) - dt);
   if (mv.throwT > 0) {
     const q = Math.sin(clamp(mv.throwT / 0.55, 0, 1) * Math.PI);
@@ -256,17 +283,21 @@ export function render(dt) {
   }
   thrownTick(dt);
   wonderTick(dt);
+  camoTick(worldT);
   oakDraw();
   bitsTick(dt);
   storyTick(dt);
   manDraw(dt);
+  platesDraw(dt);
   questDraw();
   boardTick();
   hudTick(dt);
   workshopTick(dt);
   boardWatch();
+  drawTimer(dt);
   deepDraw(dt);
   soulDraw(dt);
+  findDraw(dt);
   snareDraw(dt);
   funDraw(dt);
   useTick(dt);
@@ -317,13 +348,14 @@ export function render(dt) {
   powerTick(dt, M.tube, POOL);
   ambience(dt, cam.position);
   v2.set(0, 0, -1).applyEuler(cam.rotation);
-  torch.intensity = torchOn ? 1.1 : 0;
+  torch.intensity = torchOn ? (hasMod('night') ? 2.6 : 1.1) : 0;
   torch.position.set(p.x, eye, p.z);
   torch.target.position.copy(torch.position).add(v2);
   torch.position.addScaledVector(v2, -0.7);
   avatars.forEach((a, i) => {
     const q = P[i];
     a.root.visible = q.on && !q.dead && (i !== me || third);
+    if (a.seat !== lookOf(i)) redress(a, lookOf(i));
     const seat = q.down || q.dead ? null : seatNow(i);
     let s = seat || (i === me ? q : glide(track[i]) || q),
       r = a.root.position,
@@ -350,6 +382,7 @@ export function render(dt) {
       const tw = n > 0.002 ? clamp(Math.atan2(-l, Math.abs(f) + 1e-6), -1, 1) * (a.back ? -0.7 : 0.7) : 0;
       a.twist = (a.twist || 0) + (tw - (a.twist || 0)) * Math.min(1, dt * 9);
       a.low = q.pose === 3 || q.down;
+      a.prone_ = !q.down && (q.pose === 2 || q.pose === 4);
     }
     a.sit = seat ? (seat.straddle ? 2 : 1) : 0;
     animate(a, q.down || seat ? 0 : Math.min(a.sp, 7), dt, false, 0, true);
@@ -372,6 +405,8 @@ export function render(dt) {
     if (i === me) {
       q.gun = inHand();
       q.gunUp = gunS.up;
+      q.camo = camoOf(gunS.id);
+      q.fit = fitOf(gunS.id);
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);
@@ -476,7 +511,8 @@ export function render(dt) {
     }
   }
   contactTick();
-  renderer.shadowMap.needsUpdate = shN++ % GFX.every === 0;
+  /* under the ground there is no moon, so no shadows to draw */
+  renderer.shadowMap.needsUpdate = moon.intensity > 0 && shN++ % GFX.every === 0;
   draw();
 }
 

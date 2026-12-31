@@ -1,16 +1,12 @@
-/* The gun, knife and perk item in your own hands, and spent brass */
+/* The gun and perk item in your own hands, and spent brass */
 import { give, take } from '../render/pool.js';
 import { THREE } from '../core/lib.js';
 import { V3, clamp, kf, rnd } from '../core/math.js';
 import { gunS, mv, my, third } from '../core/state.js';
 import { GUNS } from '../data/guns.js';
-import { MODELS, brass, grip, hand, red, slab3, steel } from './gunmodels.js';
+import { MODELS, brass, red } from './gunmodels.js';
 import { cam } from '../render/renderer.js';
-import { soft } from '../world/kit.js';
 
-function B2(w, h, d, m, x, y, z) {
-  soft(w, h, d, m, x, y, z, knife);
-}
 const pose = { rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0 };
 const tv = new THREE.Vector3();
 /* sets every moving piece for this frame. k: reload 0..1 or -1. since: seconds since the last shot */
@@ -390,6 +386,7 @@ export function shellOut() {
       'lamp',
       'revolver',
       'double',
+      'stub',
       'thumper',
       'cinder',
       'widow',
@@ -449,7 +446,6 @@ export function casingTick(dt) {
 
 /* filled in by bootViewmodel */
 export let gunLight;
-export let knife;
 let caseGeo;
 let shellGeo;
 
@@ -458,25 +454,6 @@ export function bootViewmodel() {
   gunLight.position.set(-0.25, 0.45, 0.15);
   cam.add(gunLight);
   /* lifts the gun out of the dark */
-  knife = new THREE.Group();
-  slab3(
-    [
-      [0, -0.018],
-      [0, 0.02],
-      [0.2, 0.018],
-      [0.27, -0.004],
-      [0.22, -0.02],
-    ],
-    0.009,
-    steel,
-    knife,
-    0.003,
-  );
-  B2(0.05, 0.014, 0.018, brass, 0, 0, 0);
-  B2(0.032, 0.04, 0.11, grip, 0, 0, 0.06);
-  hand(knife, 0, -0.005, 0.06, 0.16, -0.24, 0.4, 1);
-  knife.visible = false;
-  cam.add(knife);
   caseGeo = new THREE.CylinderGeometry(0.0055, 0.0055, 0.026, 7);
   shellGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.05, 8);
 }

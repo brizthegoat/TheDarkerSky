@@ -1,4 +1,5 @@
 /* Map 1: five houses on the empty ground, each with a reason to be there. Two floors where you want to look out */
+import { FLOORS, WALLBOARDS } from '../../render/woods.js';
 import { model } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
@@ -178,7 +179,7 @@ export function frontPosts() {
       ['w', 0],
     ],
     out: plank,
-    inn: M.wood,
+    inn: WALLBOARDS[2],
     roof: tin,
     floor: M.wood,
   });
@@ -253,7 +254,8 @@ export function frontPosts() {
       ['w', 0],
     ],
     out: plank,
-    inn: M.wood,
+    inn: WALLBOARDS[0],
+    floor: FLOORS[2],
     roof: tin,
   });
   model('electric_stove', 0, 1, 0, -18.2, 0, -20.7, 0);
@@ -289,7 +291,8 @@ export function frontPosts() {
     ],
     st: 'n',
     out: lime,
-    inn: tint(M.wood, 0x8a6a4a),
+    inn: WALLBOARDS[3],
+    floor: FLOORS[0],
     roof: slate,
   });
   soft(0.7, 1.05, 3.2, M.dark, 95.4, 0.53, -29.4, null, 0.03);

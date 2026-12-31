@@ -1,4 +1,5 @@
 /* What a shot hits */
+import { fired } from '../economy/points.js';
 import { jolt } from '../render/people/animate.js';
 import { recoil } from './feel.js';
 import { emit } from '../core/events.js';
@@ -6,6 +7,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
 import { AREAS, Z, area, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
+import { reach } from '../data/guns.js';
 import { CIGAR, SHINE } from '../data/perks.js';
 import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
@@ -15,7 +17,7 @@ import { launch } from './throwables.js';
 import { FLIGHT } from './wonders.js';
 import { shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
-import { blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
+import { arcTo, blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
 import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
 import { bigBolt, flameAt, frostAt } from '../render/lightning.js';
@@ -43,24 +45,30 @@ function lob() {
       .applyQuaternion(cam.quaternion)
       .normalize(),
     o = new THREE.Vector3(0.12, -0.1, -0.7).applyQuaternion(cam.quaternion).add(cam.position),
-    m = { k: kind, up: gunS.up ? 1 : 0, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
+    m = { k: kind, up: gunS.up, x: o.x, y: o.y, z: o.z, vx: v.x * fast, vy: v.y * fast, vz: v.z * fast, by: me };
   launch(m);
   send(Object.assign({ t: 'throw' }, m));
   recoil(1);
 }
 export function shoot() {
   const g_ = W();
-  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1) * (pw.rage > 0 ? 0.8 : 1);
+  fx.cool = g_.rate * (has(SHINE) ? 0.75 : 1) * (hasMod('trigger') ? 0.55 : 1) * (pw.rage > 0 ? 0.8 : 1);
   if (gunS.mag <= 0) {
     S.dry();
     if (gunS.res > 0) reload();
     return;
   }
-  if (!my().free && !(pw.rage > 0)) gunS.mag--;
+  if (!my().free && !(pw.rage > 0)) {
+    /* the belt fed modifier: from the reserve, and the magazine is what is left when that is empty */
+    if (hasMod('belt') && gunS.res > 0) gunS.res--;
+    else gunS.mag--;
+  }
+  if (isHost) fired(my());
   /* the first shot is true, holding the trigger opens the cone up */
   const hot = (fx.hot = clamp((fx.hot || 0) - fx.since * 1.6, 0, 1));
   fx.hot = Math.min(1, hot + (g_.auto ? 0.09 : 0.2));
   fx.recoil = 1;
+  emit('gun:fired');
   fx.roll = rnd(0, 6);
   shellOut();
   S.shot(gunS.id);
@@ -165,13 +173,28 @@ export function shoot() {
     }
     for (const h of hits.slice(0, g_.pierce || 1)) {
       const t = total.get(h.z) || { dmg: 0, head: false };
-      t.dmg += h.head ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body;
+      t.dmg += (h.head && !hasMod('helmets') ? g_.head * (has(CIGAR) ? 1.4 : 1) : g_.body) * reach(g_, h.d);
       t.head = t.head || h.head;
       total.set(h.z, t);
     }
     if (g_.splash) impact = ray.at(hits.length ? hits[0].d : wall, new THREE.Vector3());
   }
   if (g_.bolt) for (const [z, t] of total) if (z.kind >= BRUTE) t.dmg *= 2.6;
+  if (g_.jump) {
+    /* and on to whoever stands near them */
+    const [many, far, part] = g_.jump;
+    for (const [z, t] of [...total]) {
+      const next = [...Z.values()]
+        .filter(o => !total.has(o) && !(o.gone > 0) && Math.hypot(o.x - z.x, o.z - z.z) < far && Math.abs(o.y - z.y) < 3)
+        .sort((a, b) => Math.hypot(a.x - z.x, a.z - z.z) - Math.hypot(b.x - z.x, b.z - z.z))
+        .slice(0, many);
+      for (const o of next) {
+        total.set(o, { dmg: t.dmg * part, head: false });
+        for (let i = 0; i < 2; i++) arcTo(v1.set(z.x, z.y + 1.2, z.z).clone(), v2.set(o.x, o.y + 1.1, o.z).clone());
+        send({ t: 'bolt', k: 'arc', a: [r2(z.x), r2(z.y + 1.2), r2(z.z)], b: [r2(o.x), r2(o.y + 1.1), r2(o.z)] });
+      }
+    }
+  }
   if (impact) {
     for (const z of Z.values())
       if (Math.hypot(z.x - impact.x, z.z - impact.z) < g_.splash && Math.abs(z.y + 1 - impact.y) < g_.splash && !total.has(z))

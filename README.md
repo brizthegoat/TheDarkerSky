@@ -1,5 +1,5 @@
 # TheDarkerSky
-Draft Night: co-op zombies in the browser. Open `index.html` through a web server (or GitHub Pages) to play.
+The Darker Sky: co-op zombies in the browser. Open `index.html` through a web server (or GitHub Pages) to play.
 
 - `docs/WORKFLOW.md` the plan, the active phase and the rules
 - `docs/ARCHITECTURE.md` how the code is organized, who owns what, and every file

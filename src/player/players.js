@@ -1,4 +1,6 @@
 /* What a player is, and getting hurt, going down and coming back */
+import { beforeDown, leaveGrave } from '../economy/graves.js';
+import { purse } from '../economy/points.js';
 import { RULES, maxHp } from '../economy/rules.js';
 import {
   AREAS,
@@ -18,15 +20,16 @@ import {
   setUse_,
   slots,
   hasMod,
+  SEATS,
 } from '../core/state.js';
-import { BEER, PERKS } from '../data/perks.js';
+import { BEER, MEAD, PERKS } from '../data/perks.js';
 import { dropPerk } from '../economy/perks.js';
 import { ammo } from './inventory.js';
-import { place } from '../world/arrive.js';
+import { place, STAND } from '../world/arrive.js';
 
 /* ---------- state ---------- */
-export const newPlayer = x => ({
-  x: AREAS[area].spawn[0] + x * 0.8,
+export const newPlayer = i => ({
+  x: AREAS[area].spawn[0] + STAND[i][0],
   y: 0,
   z: AREAS[area].spawn[1],
   yaw: AREAS[area].spawn[2],
@@ -34,7 +37,7 @@ export const newPlayer = x => ({
   hp: 100,
   down: false,
   dead: false,
-  points: hasMod('rich') ? 5000 : 500,
+  points: purse(),
   revive: 0,
   bleed: 0,
   hurtT: 0,
@@ -49,10 +52,21 @@ export const newPlayer = x => ({
   downs: 0,
   revs: 0,
   name: '',
+  /* which soldier, see ui/looks.js. Below 0: never picked */
+  look: -1,
   perks: 0,
   order: [],
   hitT: 0,
   selfUp: 0,
+  /* nothing of whoever had this place before */
+  spade: 0,
+  pan: 0,
+  shield: 0,
+  sh: false,
+  wind: false,
+  /* a friend: the guns and bombs they carry, as they last told the host, and which browser they are */
+  kit: null,
+  id: '',
 });
 export function hurt(pi, d) {
   const p = P[pi];
@@ -64,6 +78,7 @@ export function hurt(pi, d) {
 /* the host picks what happens to perks: lose all, lose the newest, or keep them */
 export function goDown(p) {
   p.downs = (p.downs | 0) + 1;
+  beforeDown(p);
   p.hp = 0;
   p.down = true;
   p.bleed = 30;
@@ -71,11 +86,28 @@ export function goDown(p) {
   if (p.perks & BEER && P.filter(q => q.on).length === 1) {
     p.selfUp = 6;
     dropPerk(p, 3);
+  } else if (hasMod('second') && !p.wind) {
+    p.selfUp = 6;
+    p.wind = true;
   }
+  if (hasMod('once') && !(p.selfUp > 0)) {
+    p.down = false;
+    p.dead = true;
+    lost(p);
+    return;
+  }
+  if (p.perks & MEAD) return dropPerk(p, 14);
   if (perkRule === 'all') {
     p.perks = 0;
     p.order = [];
   } else if (perkRule === 'last' && p.order.length) dropPerk(p, p.order[p.order.length - 1]);
+}
+/* bled out: what you carried stays there. Your perks go too, unless the host lets everybody keep them */
+export function lost(p) {
+  leaveGrave(P.indexOf(p));
+  if (perkRule === 'keep') return;
+  p.perks = 0;
+  p.order = [];
 }
 export function respawn() {
   setCameFrom(-9);
@@ -97,7 +129,7 @@ export function respawn() {
 }
 
 export function bootPlayers() {
-  P.push(newPlayer(-1), newPlayer(1));
+  for (let i = 0; i < SEATS; i++) P.push(newPlayer(i));
   P[0].on = true;
 }
 

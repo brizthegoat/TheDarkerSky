@@ -1,6 +1,7 @@
-/* What the host tells the friend thirty times a second */
+/* What the host tells the others thirty times a second */
 import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
+import { camoOf, fitOf } from '../player/feats.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
 import {
@@ -66,7 +67,15 @@ export function snapshot() {
     fn: fun,
     ch: [cheat.freeze, cheat.ghost, cheat.none].map(q => (q ? 1 : 0)),
     ru: rulesOut(),
-    ex: { mo: extra.mo, sp: extra.sp, m: extra.m, j: extra.j, tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })) },
+    ex: {
+      f: extra.f,
+      mo: extra.mo,
+      h: extra.h,
+      sp: extra.sp,
+      m: extra.m,
+      j: extra.j,
+      tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })),
+    },
     dp: Object.assign({}, deep, { t: r2(deep.t), c: r2(deep.c) }),
     run: runId,
     p: P.map(p => ({
@@ -86,6 +95,8 @@ export function snapshot() {
       vote: p.vote | 0,
       god: !!p.god,
       free: !!p.free,
+      spade: p.spade | 0,
+      pan: p.pan | 0,
       hold: p === P[me] ? mine() : !!p.hold,
       perks: p.perks,
       selfUp: r2(p.selfUp),
@@ -94,10 +105,13 @@ export function snapshot() {
       downs: p.downs | 0,
       revs: p.revs | 0,
       name: p.name,
+      look: p.look,
       shield: Math.ceil(p.shield || 0),
       sh: p.sh ? 1 : 0,
       gun: p === P[me] ? inHand() : p.gun,
       gunUp: p === P[me] ? (gunS.up ? 1 : 0) : p.gunUp ? 1 : 0,
+      camo: p === P[me] ? camoOf(gunS.id) : p.camo | 0,
+      fit: p === P[me] ? fitOf(gunS.id) : p.fit | 0,
     })),
     z: [...Z.values()].map(z => [
       z.id,
@@ -108,7 +122,7 @@ export function snapshot() {
       (z.down ? 1 : 0) |
         (z.act << 1) |
         (z.web > 0 ? 8 : 0) |
-        (z.burn > 0 ? 16 : 0) |
+        (z.burn > 0 || z.oil > 0 ? 16 : 0) |
         (z.cold > 0 ? 32 : 0) |
         (z.sick ? 64 : 0) |
         (z.gone > 0 ? 128 : 0),
@@ -118,7 +132,7 @@ export function snapshot() {
     ts: toSpawn,
     bx: roll.at,
     b: AREAS[area].entries.map(e => e.boards).join(''),
-    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left), r2(d.y || 0)]),
+    dr: drops.map(d => [d.id, d.t, r2(d.x), r2(d.z), r2(d.left), r2(d.y || 0), d.who === undefined ? -1 : d.who]),
     pw: Object.values(pw).map(r2),
     doors: DOORS.map(d => (d.open ? 1 : 0)),
   };

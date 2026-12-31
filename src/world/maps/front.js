@@ -31,6 +31,7 @@ import {
 import { buildFrontHalls } from './front-halls.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
 import { tank } from './front-war.js';
+import { buildPit } from './pit.js';
 import { frontPosts } from './front-posts.js';
 import { settle } from './land.js';
 import { outside } from './thicker.js';
@@ -159,12 +160,14 @@ export function buildFront() {
     war: true,
     bounds: [-137, 137, -82, 190],
     spawn: [0, 35.5, 0],
+    /* wide and low: the land swells between the trenches, it does not pile up. Nothing you use may lie on one */
     hills: [
-      { x: 30, z: -10, rx: 9, rz: 6, h: 1.9 },
-      { x: -32, z: -19.5, rx: 6.5, rz: 5, h: 1.5 },
-      { x: -112, z: -20, rx: 7, rz: 5.5, h: 1.8 },
-      { x: -78, z: -22, rx: 8, rz: 5, h: 1.6 },
-      { x: 122.5, z: -18, rx: 5.5, rz: 5.5, h: 1.5 },
+      { x: 30, z: -10, rx: 10, rz: 7.5, h: 0.65 },
+      { x: 24, z: -13, rx: 6, rz: 5, h: 0.25 },
+      { x: -32, z: -19.5, rx: 8.5, rz: 6, h: 0.5 },
+      { x: -112, z: -20, rx: 9, rz: 6.5, h: 0.55 },
+      { x: -78, z: -22, rx: 10, rz: 6, h: 0.5 },
+      { x: 122.5, z: -18, rx: 7, rz: 6.5, h: 0.5 },
     ],
     fog: 0x56473d,
     density: 0.0165,
@@ -207,22 +210,24 @@ export function buildFront() {
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position,
       uv = g.attributes.uv,
+      /* how far each neighbour is, nearest first: the first open one is the answer */
+      around_ = [],
       open = (x, z) => z < 44 && mapAt(Math.floor((x - MX) / 4), Math.floor((z - MZ) / 4)) !== '#';
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) around_.push([a, b, Math.hypot(a, b)]);
+    around_.sort((a, b) => a[2] - b[2]);
     for (let i = 0; i < p.count; i++) {
       const x = Math.round(p.getX(i)),
         z = Math.round(p.getZ(i) + MZ + 52);
       let d = 9;
-      for (let a = -3; a <= 3; a++)
-        for (let b = -3; b <= 3; b++) {
-          const q = Math.hypot(a, b);
-          if (
-            q < d &&
-            (open(x + a + 0.01, z + b + 0.01) ||
-              open(x + a - 0.01, z + b - 0.01) ||
-              open(x + a + 0.01, z + b - 0.01) ||
-              open(x + a - 0.01, z + b + 0.01))
-          )
-            d = q;
+      for (const [a, b, q] of around_)
+        if (
+          open(x + a + 0.01, z + b + 0.01) ||
+          open(x + a - 0.01, z + b - 0.01) ||
+          open(x + a + 0.01, z + b - 0.01) ||
+          open(x + a - 0.01, z + b + 0.01)
+        ) {
+          d = q;
+          break;
         }
       const far = Math.max(0, Math.abs(x) - 136, Math.max(MZ - z, z - 44)),
         n = Math.sin(x * 0.7 + z * 0.3) * 0.18 + Math.sin(z * 0.9 - x * 0.4) * 0.16 + sr() * 0.22;
@@ -1137,6 +1142,15 @@ export function buildFront() {
     ['living', 88.3, 96.7, -31.4, -27.2, false],
   ]);
   trenchTraces();
+  /* last: what is put into rooms and between trees looks for free space, and a new wall would move all of it */
+  aside(3303, buildPit);
+  aside(3304, () => {
+    wallGun('stub', -12.17, -17.2, -Math.PI / 2, 1300);
+    wallGun('harrow', -68, -5.92, Math.PI, 1800);
+    /* Reed kept a crate of it, and there is one in the great hall */
+    perkMachine(17, -53.4, 92.95, 0);
+    perkMachine(14, 9, 105, 0);
+  });
   buildPassages(1);
   endArea();
 }

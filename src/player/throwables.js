@@ -238,7 +238,8 @@ export function launch(m) {
   g.scale.setScalar(1);
   thrown.push({
     k: m.k,
-    up: m.up ? 2.2 : 1,
+    /* the level of the gun it came out of */
+    up: [1, 1.45, 1.9, 2.45][clamp(m.up | 0, 0, 3)],
     by: m.by | 0,
     g,
     p: new THREE.Vector3(m.x, m.y, m.z),

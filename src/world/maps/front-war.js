@@ -7,6 +7,7 @@ import { M } from '../../render/materials.js';
 import { model } from '../../render/models.js';
 import { canvasTex, std } from '../../render/textures.js';
 import { TALL, box, collider, cyl, group, orb, profile, put, rod, soft } from '../kit.js';
+import { olivePaint, plate } from '../paint.js';
 import { fire, sign } from '../props.js';
 import { MAP, MX, MZ } from './front-kit.js';
 
@@ -27,57 +28,33 @@ export function against(x, z, ry, d) {
 }
 
 /* ---------- armor plate ---------- */
-/* olive paint over steel: chipped at the edges, rust running down, mud up to the knees */
-const plate = (base, rusty) =>
-  std({
-    roughness: 0.62,
-    metalness: 0.35,
-    map: canvasTex(1024, (g, s) => {
-      let q = 977;
-      const n = () => (q = (q * 48271) % 2147483647) / 2147483647;
-      g.fillStyle = base;
-      g.fillRect(0, 0, s, s);
-      for (let i = 0; i < 2600; i++) {
-        g.fillStyle = 'rgba(' + (n() < 0.5 ? '18,18,10,' : '170,164,130,') + (0.015 + n() * 0.05) + ')';
-        g.beginPath();
-        g.arc(n() * s, n() * s, 4 + n() * 44, 0, 7);
-        g.fill();
-      }
-      for (let i = 0; i < 150 * rusty; i++) {
-        const x = n() * s,
-          y = n() * s,
-          l = 40 + n() * 300,
-          k = g.createLinearGradient(0, y, 0, y + l);
-        k.addColorStop(0, 'rgba(96,44,16,' + (0.25 + n() * 0.4) + ')');
-        k.addColorStop(1, 'rgba(96,44,16,0)');
-        g.fillStyle = k;
-        g.fillRect(x, y, 2 + n() * 11, l);
-      }
-      for (let i = 0; i < 420 * rusty; i++) {
-        const x = n() * s,
-          y = n() * s,
-          r = 1 + n() * n() * n() * 17;
-        g.fillStyle = 'rgba(52,34,22,.85)';
-        g.beginPath();
-        for (let a = 0; a < 9; a++) g.lineTo(x + Math.cos(a * 0.7) * r * (0.5 + n() * 0.7), y + Math.sin(a * 0.7) * r * (0.5 + n() * 0.7));
-        g.fill();
-        g.fillStyle = 'rgba(150,146,130,.35)';
-        g.fillRect(x - r * 0.6, y - r * 0.7, r, 1.5);
-      }
-    }),
-  });
-let paint;
 let burnt;
 let trackM;
 let wheelM;
 const mats = () => {
-  paint = paint || plate('#6a664e', 1);
   burnt = burnt || plate('#4a3526', 4);
   trackM = trackM || std({ color: 0x3a3631, roughness: 0.55, metalness: 0.6 });
   wheelM = wheelM || std({ color: 0x24221f, roughness: 0.7, metalness: 0.4 });
 };
-/* the same olive steel for cabinets and radios */
-export const olivePaint = () => (mats(), paint);
+/* n steel lockers in a row, facing +z: a door each with slots to breathe, a handle, hinges and a number */
+export function steelLockers(g, n, m) {
+  for (let i = 0; i < n; i++) {
+    const x = i * 0.5 - (n - 1) * 0.25,
+      ajar = i % 3 === 2 ? 0.16 : 0;
+    box(0.495, 1.82, 0.42, m, x, 0.99, -0.02, g);
+    box(0.44, 1.7, 0.01, M.black, x, 1, 0.192, g);
+    const d = new THREE.Group();
+    d.position.set(x - 0.215, 1, 0.2);
+    d.rotation.y = -ajar;
+    g.add(d);
+    soft(0.43, 1.68, 0.025, m, 0.215, 0, 0, d, 0.008);
+    for (const y of [0.6, 0.65, 0.7, -0.66, -0.71]) box(0.22, 0.014, 0.012, M.black, 0.215, y, 0.01, d);
+    soft(0.022, 0.13, 0.03, M.chrome, 0.37, 0.02, 0.022, d, 0.006);
+    box(0.09, 0.05, 0.004, M.paper, 0.215, 0.48, 0.014, d);
+    for (const y of [-0.7, 0, 0.7]) cyl(0.009, 0.009, 0.07, M.metal, 0, y, 0.012, d, 8);
+    for (const s of [-1, 1]) box(0.04, 0.08, 0.38, M.black, x + s * 0.2, 0.04, -0.02, g);
+  }
+}
 /* paint that is wrapped by the meter, so it is as fine on a rivet as on a hull */
 const wrap = m => {
   const g = m.geometry,
@@ -125,7 +102,7 @@ const FRAME = [
 export function tank(x, z, ry, dead) {
   mats();
   const g = group(x, z, ry),
-    m = dead ? burnt : paint,
+    m = dead ? burnt : olivePaint(),
     dark = wheelM,
     loop = new THREE.CatmullRomCurve3(
       FRAME.map(q => new THREE.Vector3(q[0], q[1] + 0.06, 0)),
@@ -311,19 +288,19 @@ export function howitzer(x, z, ry, brass) {
     cyl(0.12, 0.14, 0.26, wheelM, s * 0.94, 0.72, 0, g, 18).rotation.z = Math.PI / 2;
     cyl(0.05, 0.05, 0.1, brass, s * 1.09, 0.72, 0, g, 12).rotation.z = Math.PI / 2;
     /* split trail with spades in the ground */
-    rod(s * 0.28, 0.62, 0.2, s * 0.72, 0.16, 3.1, 0.085, paint, g);
+    rod(s * 0.28, 0.62, 0.2, s * 0.72, 0.16, 3.1, 0.085, olivePaint(), g);
     box(0.5, 0.42, 0.06, trackM, s * 0.74, 0.12, 3.2, g).rotation.x = 0.3;
     rod(s * 0.4, 0.62, 1.1, s * 0.62, 0.72, 1.9, 0.018, M.metal, g);
   }
   cyl(0.07, 0.07, 1.9, wheelM, 0, 0.72, 0, g, 14).rotation.z = Math.PI / 2;
-  wrap(soft(0.56, 0.36, 1, paint, 0, 0.86, 0.15, g, 0.05));
+  wrap(soft(0.56, 0.36, 1, olivePaint(), 0, 0.86, 0.15, g, 0.05));
   const b = new THREE.Group();
   b.position.set(0, 1.18, 0.1);
   b.rotation.x = 0.3;
   g.add(b);
-  wrap(soft(0.42, 0.3, 2, paint, 0, 0, -0.35, b, 0.05));
+  wrap(soft(0.42, 0.3, 2, olivePaint(), 0, 0, -0.35, b, 0.05));
   for (const s of [-1, 1]) cyl(0.07, 0.07, 1.8, M.chrome, s * 0.1, -0.2, -0.55, b, 14).rotation.x = Math.PI / 2;
-  cyl(0.21, 0.21, 0.7, paint, 0, 0.27, 0.55, b, 24).rotation.x = Math.PI / 2;
+  cyl(0.21, 0.21, 0.7, olivePaint(), 0, 0.27, 0.55, b, 24).rotation.x = Math.PI / 2;
   cyl(0.12, 0.18, 3, wheelM, 0, 0.27, -1.25, b, 24).rotation.x = -Math.PI / 2;
   for (const q of [-0.2, -1, -1.8])
     cyl(0.185 - Math.abs(q) * 0.02, 0.185 - Math.abs(q) * 0.02, 0.07, wheelM, 0, 0.27, q, b, 24).rotation.x = Math.PI / 2;
@@ -334,9 +311,10 @@ export function howitzer(x, z, ry, brass) {
   orb(0.04, M.black, 0.44, 0.43, 1.05, b);
   /* shield with a slot, bent and riveted */
   for (const s of [-1, 1]) {
-    const q = wrap(box(0.78, 1.25, 0.045, paint, s * 0.62, 1.38, -0.42, g));
+    const q = wrap(box(0.78, 1.25, 0.045, olivePaint(), s * 0.62, 1.38, -0.42, g));
     q.rotation.set(-0.16, s * -0.16, 0);
-    for (let i = 0; i < 6; i++) cyl(0.018, 0.022, 0.03, paint, s * 0.95, 0.88 + i * 0.2, -0.36 - i * 0.012, g, 6).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++)
+      cyl(0.018, 0.022, 0.03, olivePaint(), s * 0.95, 0.88 + i * 0.2, -0.36 - i * 0.012, g, 6).rotation.x = Math.PI / 2;
   }
   const w = put(new THREE.TorusGeometry(0.15, 0.018, 8, 22), M.metal, -0.45, 1.15, 0.45, g);
   w.rotation.y = Math.PI / 2;
@@ -427,7 +405,7 @@ function shells(x, z, ry, brass) {
   for (let i = 0; i < 10; i++) {
     const q = -0.76 + (i % 5) * 0.38,
       w = i > 4 ? 0.2 : -0.2;
-    cyl(0.11, 0.11, 0.56, i % 4 === 1 ? paint : brass, q, 0.74, w, g, 18);
+    cyl(0.11, 0.11, 0.56, i % 4 === 1 ? olivePaint() : brass, q, 0.74, w, g, 18);
     const c = put(new THREE.SphereGeometry(0.11, 18, 10, 0, TAU, 0, 1.57), wheelM, q, 1.02, w, g);
     c.scale.y = 2.4;
     cyl(0.112, 0.112, 0.03, M.red, q, 0.95, w, g, 18);

@@ -2,12 +2,12 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
-import { AREAS, P, Z, area, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT } from '../core/state.js';
-import { RULES } from '../economy/rules.js';
+import { AREAS, P, Z, area, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT, forCrew } from '../core/state.js';
+import { RULES, zombieHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, RINGER, SCREAMER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { send } from '../net/send.js';
+import { send, sendTo } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { launch } from '../player/throwables.js';
@@ -45,7 +45,7 @@ function curtainUp() {
   P.forEach((p, i) => {
     if (!p.on || inTent(p)) return;
     const g = [RING[0] + 3 + i, 0, RING[1] + 6];
-    i === me ? warp(g) : send({ t: 'warp', g });
+    i === me ? warp(g) : sendTo(i, { t: 'warp', g });
   });
 }
 /* one of his tricks after the other: pies, the mallet, balloons, a charge. part: how angry he is, 0 to 2 */
@@ -182,7 +182,7 @@ export function showTick(dt) {
     if (showNow.t <= 0) {
       fun.w++;
       if (fun.w <= ACTS) {
-        const n = Math.round((7 + fun.w * 3 + Math.min(round, 12) * 0.5) * (P.filter(p => p.on).length > 1 ? 1.35 : 1));
+        const n = Math.round((7 + fun.w * 3 + Math.min(round, 12) * 0.5) * forCrew(0.35));
         showNow.n = showNow.m = n;
         tellAll(
           [
@@ -200,7 +200,7 @@ export function showTick(dt) {
         z.x = z.tx = RING[0];
         z.z = z.tz = RING[1] + 2;
         z.rise = 2.2;
-        z.max = z.hp = (9000 + round * 900) * RULES.hp * RULES.boss * (P.filter(p => p.on).length > 1 ? 1.5 : 1);
+        z.max = z.hp = (9000 + round * 900) * RULES.hp * RULES.boss * forCrew(0.5);
         z.speed = 2.5 * RULES.speed;
         z.pie = 4;
         S.roar(z.x, z.z, 3);
@@ -230,7 +230,7 @@ export function showTick(dt) {
       z.x = z.tx = RING[0] + Math.cos(a) * 7.4;
       z.z = z.tz = RING[1] + Math.sin(a) * 7.4;
       z.rise = 1.3;
-      z.hp = (60 + round * 22) * RULES.hp * (k === BRUTE ? 7 : 1);
+      z.hp = zombieHp(round) * (k === BRUTE ? 7 : 1);
       z.speed =
         (k === BRUTE ? 1.5 : k === SCREAMER ? 4.6 : k === SMOKER ? rnd(1.2, 1.7) : fun.w === 4 ? rnd(4, 4.8) : rnd(1.4, 3)) * RULES.speed;
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 12, 1.6);
@@ -257,7 +257,7 @@ export function showTick(dt) {
         z.x = z.tx = RING[0] + Math.cos(a) * 7;
         z.z = z.tz = RING[1] + Math.sin(a) * 7;
         z.rise = 1.3;
-        z.hp = z.max = z.full = (60 + round * 22) * RULES.hp;
+        z.hp = z.max = z.full = zombieHp(round);
         z.speed = rnd(2, 3.4) * RULES.speed;
       }
     }

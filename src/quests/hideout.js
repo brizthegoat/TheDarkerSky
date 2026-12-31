@@ -1,10 +1,10 @@
 /* The man in the locked bedroom across the street. He opens when you have all five parts, and trades them for the drawing */
 import { S } from '../audio/sounds.js';
-import { cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, draft, me, my, quest, rigDone } from '../core/state.js';
 import { gain } from '../economy/points.js';
-import { both, say, tellAll } from '../net/tell.js';
+import { both, tellAll } from '../net/tell.js';
 import { M } from '../render/materials.js';
 import { play } from '../render/people/motion.js';
 import { person } from '../render/people/person.js';
@@ -29,10 +29,13 @@ export const manNear = p =>
     : '';
 export function manPrompt(p) {
   if (manNear(p) === 'door')
-    return 'Locked from the inside. A voice: "Bring me five things that still work, and I tell you how to get out of here"';
+    return clue(
+      'Locked from the inside. Somebody is breathing behind it',
+      'Locked from the inside. A voice: "Bring me five things that still work, and I tell you how to get out of here"',
+    );
   return quest.bp
-    ? '"The frame is in your backyard. Follow the drawing. And do not come back"'
-    : 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to show him the parts';
+    ? clue('"Follow the drawing. And do not come back"', '"The frame is in your backyard. Follow the drawing. And do not come back"')
+    : 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to show him what you found';
 }
 /* host */
 export function useMan(pi) {
@@ -41,8 +44,7 @@ export function useMan(pi) {
   quest.bp = 1;
   gain(p, 750);
   both('equip');
-  tellAll('He hands you a drawing: how to put the machine together. Take it to the frame in your backyard');
-  say(1 - pi, 'You have the drawing. Build the machine in the backyard');
+  tellAll(clue('He hands you a drawing', 'He hands you a drawing: how to put the machine together. Take it to the frame in your backyard'));
 }
 let shut = true;
 function setDoor(on) {

@@ -168,11 +168,14 @@ const BIG = {
   stool: ['metal_stool_01', 0.36, 0.7, 0.36],
 };
 
-export const block = (x0, x1, z0, z1) =>
-  building.walls.some(w => w.y0 < 1.5 && w.h > 0.1 && x1 > w.x0 && x0 < w.x1 && z1 > w.z0 && z0 < w.z1);
+export const block = (x0, x1, z0, z1, among = building.walls) =>
+  among.some(w => w.y0 < 1.5 && w.h > 0.1 && x1 > w.x0 && x0 < w.x1 && z1 > w.z0 && z0 < w.z1);
 /* a shut door counts as a wall, so doors are asked for by name */
 const byDoor = (x, z, r) => DOORS.some(d => AREAS[d.area] === building && Math.hypot(d.x - x, d.z - z) < r + Math.max(d.w, d.d) / 2);
-export const inUse = (x, z, r) => byDoor(x, z, 0.9) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
+/* the foot of a staircase or a ladder, and the way to it */
+const byStairs = (x, z) => (building.storeys || []).some(s => Math.hypot(s.foot[0] - x, s.foot[1] - z) < (s.ladder ? 1.25 : 1.1));
+export const inUse = (x, z, r) =>
+  byDoor(x, z, 0.9) || byStairs(x, z) || (CLEAR[building.name] || []).some(q => Math.hypot(q[0] - x, q[1] - z) < r);
 const byWindow = (x, z, r) => (building.entries || []).some(e => Math.hypot(e.x + e.nx * 0.7 - x, e.z + e.nz * 0.7 - z) < r);
 /* a free place against one of the walls of a room [x0, x1, z0, z1], w wide and d deep. Leaves a way to walk in front of it */
 export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
@@ -183,6 +186,8 @@ export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
     for (let t = w / 2 + 0.05; t < len - w / 2; t += 0.25) l.push([side, t, toss()]);
   }
   l.sort((a, b) => a[2] - b[2]);
+  /* only what stands in or near this room can be in the way */
+  const near = building.walls.filter(q => q.x1 > x0 - 3 && q.x0 < x1 + 3 && q.z1 > z0 - 3 && q.z0 < z1 + 3);
   for (const [side, t] of l) {
     /* 0 north wall, 1 south, 2 west, 3 east. Things look into the room */
     const nx = [0, 0, 1, -1][side],
@@ -191,13 +196,15 @@ export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
       z = side < 2 ? (side === 0 ? z0 + d / 2 + 0.03 : z1 - d / 2 - 0.03) : z0 + t,
       hx = side < 2 ? w / 2 : d / 2,
       hz = side < 2 ? d / 2 : w / 2;
-    if (block(x - hx + 0.02, x + hx - 0.02, z - hz + 0.02, z + hz - 0.02)) continue;
+    if (block(x - hx + 0.02, x + hx - 0.02, z - hz + 0.02, z + hz - 0.02, near)) continue;
     /* there has to be a wall right behind it, not a doorway */
     const bx = x - nx * (d / 2 + 0.14),
       bz = z - nz * (d / 2 + 0.14),
       s = w / 2 - 0.06;
     if (
-      ![-s, 0, s].every(q => block(bx + (nx ? 0 : q) - 0.02, bx + (nx ? 0 : q) + 0.02, bz + (nx ? q : 0) - 0.02, bz + (nx ? q : 0) + 0.02))
+      ![-s, 0, s].every(q =>
+        block(bx + (nx ? 0 : q) - 0.02, bx + (nx ? 0 : q) + 0.02, bz + (nx ? q : 0) - 0.02, bz + (nx ? q : 0) + 0.02, near),
+      )
     )
       continue;
     const fx = x + nx * (d / 2 + walk / 2),
@@ -208,6 +215,7 @@ export function alongWall([x0, x1, z0, z1], w, d, walk = 0.95) {
         fx + (nx ? walk / 2 - 0.05 : w / 2 + 0.2),
         fz - (nx ? w / 2 + 0.2 : walk / 2 - 0.05),
         fz + (nx ? w / 2 + 0.2 : walk / 2 - 0.05),
+        near,
       )
     )
       continue;

@@ -58,6 +58,7 @@ export function contact(p, dt) {
   }
 }
 export const spend = n => {
+  if (hasMod('swift')) return;
   mv.stam = Math.max(0, mv.stam - n);
   mv.rest = 0.8;
   if (!mv.stam) mv.tired = true;
@@ -287,6 +288,8 @@ export function climb(p, dt, up, mz, len) {
   }
   mv.air = true;
   setJumpV(jumpV - (hasMod('moon') ? 7 : 16) * dt);
+  /* down a hatch: you slide along the ladder and do not drop like a stone */
+  if (jumpV < -5 && LADDERS.some(l => l.area === area && Math.hypot(p.x - l.x, p.z - l.z) < 0.9 && p.y < l.top)) setJumpV(-5);
   p.y += jumpV * dt;
   if (jumpV > 0) {
     for (const w of walls)

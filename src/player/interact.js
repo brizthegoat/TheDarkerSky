@@ -1,14 +1,14 @@
 /* The use key: works out what is in front of you */
 import { TRAPS } from '../data/extras.js';
 import { bankNear, useBank } from '../economy/bank.js';
+import { findNear, useFind } from '../quests/finds.js';
 import { jarNear, useJar } from '../quests/souls.js';
 import { snareNear, useSnare } from '../quests/traps.js';
 import { S } from '../audio/sounds.js';
-import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra } from '../core/state.js';
+import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra, hasMod } from '../core/state.js';
 import { msg } from '../core/events.js';
-import { PERKS } from '../data/perks.js';
 import { STAY, boxCost, buyBox, nearBox, startRoll } from '../economy/box.js';
-import { buyPerk, perkNear } from '../economy/perks.js';
+import { buyPerk, perkCost, perkNear } from '../economy/perks.js';
 import { buyWall, wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, useWorkshop } from '../economy/workshop.js';
 import { send } from '../net/send.js';
@@ -42,11 +42,11 @@ export function useOnce() {
   }
   const pk = perkNear(p);
   if (pk) {
-    const q = PERKS[pk.i];
     if (p.perks & (1 << pk.i)) return msg('You already had one');
-    if (p.points < q.cost) {
+    if (hasMod('sober')) return msg('Empty. It was last call');
+    if (p.points < perkCost(pk.i)) {
       S.deny();
-      return msg('You need ' + q.cost + ' points');
+      return msg('You need ' + perkCost(pk.i) + ' points');
     }
     S.vend(pk.x, pk.z);
     if (isHost) buyPerk(me);
@@ -65,6 +65,7 @@ export function useOnce() {
     return takeGun(stashGun(sg));
   }
   if (area === 3 && !ride && fairNear(p) && !funNear(p)) return playFair();
+  if (findNear(p)) return isHost ? useFind(me) : send({ t: 'find' });
   if (jarNear(p) >= 0) return isHost ? useJar(me) : send({ t: 'jar' });
   const sn = snareNear(p);
   if (sn >= 0) {
@@ -121,7 +122,7 @@ export function useOnce() {
     if (roll.wait) return;
     if (p.points < boxCost()) {
       S.deny();
-      return msg('You need 950 points');
+      return msg('You need ' + boxCost() + ' points');
     }
     const held = slots.map(g_ => g_.id);
     if (isHost) {

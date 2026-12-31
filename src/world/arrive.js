@@ -23,7 +23,7 @@ import { setArea } from './areas.js';
 import { PASSES, inPass } from './maps/passages.js';
 
 export function enterArea(n) {
-  track[0].length = track[1].length = 0;
+  for (const l of track) l.length = 0;
   setCameFrom(area);
   setArea(n);
   place();
@@ -69,6 +69,14 @@ export function arrivalSpot() {
   const l = AREAS[area].links.find(q => q.via === tripVia && (q.to === cameFrom || q.to < 0));
   return l ? l.arr : AREAS[area].spawn;
 }
+/* side by side, and the other two a step ahead: [to the side, forward] */
+export const STAND = [
+  [-0.8, 0],
+  [0.8, 0],
+  [-0.5, 1.3],
+  [0.5, 1.3],
+];
+export const standAt = (s, i) => [s[0] + STAND[i][0] - Math.sin(s[2]) * STAND[i][1], s[1] - Math.cos(s[2]) * STAND[i][1]];
 /* stand at the start of the area, keeping guns and points */
 export function place() {
   const p = my(),
@@ -79,8 +87,7 @@ export function place() {
   mv.vx = mv.vz = 0;
   mv.stance = 0;
   mv.slide = mv.dive = 0;
-  p.x = s[0] + (me ? 0.8 : -0.8);
-  p.z = s[1];
+  [p.x, p.z] = standAt(s, me);
   p.y = 0;
   p.yaw = s[2];
   p.pitch = 0;

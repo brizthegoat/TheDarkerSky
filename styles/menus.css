@@ -72,6 +72,15 @@ p {
   margin: 8px 0;
   color: var(--fog);
 }
+/* the film of the street behind the menu */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 /* the menu lies on the left, the street stays in view on the right */
 #menu {
   position: fixed;
@@ -89,17 +98,23 @@ p {
 }
 #card {
   box-sizing: border-box;
-  width: min(560px, 100vw);
+  width: min(600px, 100vw);
   height: 100vh;
   overflow: auto;
-  padding: 8vh 48px 40px 5vw;
+  padding: 5vh 48px 40px 5vw;
   scrollbar-color: #45545a transparent;
 }
+#menutop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 26px;
+  margin-bottom: 20px;
+}
 #main h1 {
-  font-size: clamp(64px, 9vw, 118px);
-  line-height: 0.8;
-  margin: 0 0 34px -4px;
-  max-width: 4em;
+  margin: 0;
+  font-size: clamp(48px, 5vw, 68px);
+  line-height: 0.85;
 }
 #runcard {
   box-sizing: border-box;
@@ -181,47 +196,193 @@ button.big {
 button.big:hover {
   background: #ffa463;
 }
-#host {
-  margin: 20px 0 8px;
-  width: 394px;
-  max-width: 100%;
-  text-align: left;
-}
-.joinrow {
-  display: flex;
-  gap: 8px;
-  width: 394px;
-  max-width: 100%;
-}
-#joincode {
+#joincode,
+#roomcode {
   text-transform: uppercase;
 }
-#joincode::placeholder {
+#joincode::placeholder,
+#roomcode::placeholder {
   text-transform: none;
 }
-.nav {
+/* two ways into a game, side by side and built the same */
+#ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.way {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  margin: 22px 0;
+  padding: 16px 18px 18px;
+  background: rgba(26, 35, 39, 0.72);
+  border-top: 4px solid var(--ember);
 }
-.nav button:not(.big) {
-  padding: 3px 0;
-  background: none;
-  border: 0;
-  font-size: 24px;
+#wayjoin {
+  border-color: var(--bone);
+}
+.way h2 {
+  margin: 0;
+  font-size: 32px;
+}
+.way p {
+  flex: 1;
+  margin: 6px 0 14px;
+  font-size: 16px;
+}
+.way label {
+  margin-bottom: 4px;
+  font-size: 16px;
   color: var(--fog);
-  transition:
-    color 0.12s,
-    padding 0.12s;
 }
-.nav button:not(.big):hover {
+.way .big,
+#launch {
+  width: 100%;
+  margin-top: 14px;
+  text-align: left;
+}
+#join {
+  background: var(--bone);
+}
+#join:hover {
+  background: #fff;
+}
+.way.asked {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+}
+#rules {
+  margin: 14px 0;
+}
+#rules .fields {
+  grid-template-columns: 140px minmax(0, 1fr);
+}
+#card:has(#main[data-page='front']:not([hidden])) {
+  width: min(800px, 100vw);
+}
+@media (max-width: 1330px) {
+  #main[data-page='front'] {
+    max-width: 800px;
+  }
+  #menu:has(#main[data-page='front']) #runcard {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  #ways {
+    grid-template-columns: 1fr;
+  }
+}
+.hint {
+  margin: 8px 0;
+  font-size: 15px;
+}
+#roombox {
+  padding: 4px 18px 16px;
+  background: rgba(26, 35, 39, 0.6);
+  border-left: 3px solid var(--ember);
+}
+#roombox .hint {
+  margin-bottom: 2px;
+}
+#copylink {
+  margin: 12px 0 6px;
+}
+#crew {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
   color: var(--bone);
-  padding-left: 12px;
-  box-shadow: inset 3px 0 var(--ember);
+}
+#crew li {
+  margin: 0;
+  padding: 3px 0 3px 10px;
+  border-left: 3px solid #7fae6a;
+}
+#crew small {
+  display: block;
+  color: var(--fog);
+  font-size: 13px;
+}
+#looks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#looks button {
+  padding: 4px 4px 6px;
+  font-size: 14px;
+  border: 2px solid transparent;
+}
+#looks button[aria-pressed='true'] {
+  border-color: var(--ember);
+}
+#looks i {
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 5px;
+  background: url(../assets/looks.jpg) 0 0 / 400% 100%;
+}
+#crew .open {
+  color: var(--fog);
+  border-color: var(--line);
+}
+#status:empty {
+  display: none;
+}
+#status {
+  color: var(--bone);
+}
+.nav {
+  margin: 20px 0;
+}
+.navgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.navgrid button {
+  padding: 9px 12px 10px;
+  text-align: left;
+  background: rgba(26, 35, 39, 0.6);
+  border-left: 3px solid transparent;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
+}
+.navgrid b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.15;
+}
+.navgrid span {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fog);
+}
+.navgrid i {
+  font-style: normal;
+}
+.navgrid button:hover,
+.navgrid button:focus-visible {
+  color: var(--bone);
+  background: rgba(46, 60, 66, 0.95);
+  border-color: var(--ember);
+}
+.ends {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ends:not(:has(button:not([hidden]))) {
+  display: none;
 }
 #resume {
-  margin-bottom: 12px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 10px;
 }
 .back {
   margin-right: 8px;
@@ -251,8 +412,16 @@ kbd {
   border-radius: 3px;
   box-shadow: 0 2px 0 #7d898b;
 }
+#main[data-page='lobby'] #start .keys {
+  line-height: 1.9;
+  white-space: normal;
+}
+#start .keys {
+  font-size: 14px;
+  white-space: nowrap;
+}
 .keys kbd:not(:first-child) {
-  margin-left: 12px;
+  margin-left: 5px;
 }
 .runs table {
   border-collapse: collapse;
@@ -388,7 +557,6 @@ input[type='checkbox'] {
 #builds {
   display: flex;
   gap: 6px;
-  margin-bottom: 12px;
 }
 #builds button {
   margin: 0;
@@ -409,71 +577,7 @@ input[type='checkbox'] {
   cursor: default;
 }
 
-/* lobby modifiers */
-#modrow {
-  margin: 12px 0 0;
-}
-#modrow summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--fog);
-}
-#modcount {
-  margin-left: 10px;
-  color: var(--ember);
-}
-#modpick {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 10px 0 4px;
-}
-#modpick button {
-  display: block;
-  width: auto;
-  margin: 0;
-  padding: 7px 10px;
-  text-align: left;
-  font: 500 14px/1.25 var(--ui);
-  color: var(--fog);
-  background: rgba(26, 35, 39, 0.7);
-  border: 1px solid var(--line);
-}
-#modpick button b {
-  display: block;
-  font-size: 16px;
-  color: var(--bone);
-}
-#modpick button[aria-pressed='true'] {
-  border-color: var(--ember);
-  background: rgba(232, 130, 63, 0.16);
-}
-#modpick button[aria-pressed='true'] b {
-  color: var(--ember);
-}
-
 /* settings pages */
-#settabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 14px 0 18px;
-  border-bottom: 1px solid var(--line);
-}
-#settabs button {
-  padding: 6px 14px;
-  background: none;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--fog);
-}
-#settabs button:hover,
-#settabs button.on {
-  color: var(--bone);
-  border-color: var(--ember);
-}
 #settings section .fields {
   margin-bottom: 14px;
 }
@@ -542,17 +646,6 @@ input[type='color'] {
   margin-left: 8px;
   color: #e0b04a;
 }
-.fields.tunes {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px;
-  align-items: center;
-}
-.tunes output {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.tunes output.own {
-  color: #e0b04a;
-}
 .tunesum {
   margin: 8px 0;
 }
@@ -585,4 +678,749 @@ input[type='color'] {
   width: auto;
   margin: 0;
   padding: 5px 12px;
+}
+
+.linkrow {
+  display: flex;
+  gap: 8px;
+}
+#songbox {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  z-index: 40;
+  width: 220px;
+  background: rgba(11, 16, 19, 0.86);
+  border-left: 3px solid var(--ember);
+}
+#songframe iframe {
+  display: block;
+  border: 0;
+  pointer-events: none;
+}
+.songline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 15px;
+}
+.songline button {
+  padding: 2px 10px;
+  font-size: 15px;
+}
+
+/* pages: they slide in, the back button stays in reach, and the wide ones use the room */
+#card > div {
+  animation: page 0.22s ease-out;
+}
+@keyframes page {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+#card:has(> #main[hidden]) {
+  width: min(1160px, 100vw);
+}
+.back {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #2a363b;
+}
+@media (prefers-reduced-motion: reduce) {
+  #card > div {
+    animation: none;
+  }
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 11px;
+  font: inherit;
+  color: var(--bone);
+  background: rgba(26, 35, 39, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  resize: vertical;
+}
+textarea:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+.linkrow {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.linkrow input {
+  flex: 1 1 240px;
+  width: auto;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#builds button.on:disabled {
+  opacity: 1;
+}
+#replist {
+  padding: 0;
+  list-style: none;
+}
+#replist li {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  color: var(--bone);
+}
+#replist small {
+  margin-right: 10px;
+  color: var(--fog);
+}
+#replist button {
+  padding: 1px 9px;
+  font-size: 15px;
+}
+@media (max-width: 1080px) {
+  #menu {
+    background: rgba(8, 12, 14, 0.86);
+  }
+}
+@media (max-width: 520px) {
+  #card {
+    padding: 4vh 18px 30px;
+  }
+  .navgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a page is open: darker behind it, and nothing else beside it */
+#menu:has(#main[hidden]) {
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.96) 0, rgba(8, 12, 14, 0.92) 1160px, rgba(8, 12, 14, 0.45));
+}
+#menu:has(#main[hidden]) #runcard {
+  display: none;
+}
+/* while the menu is up, the game's own screen steps back */
+body:has(#menu:not([hidden])) #hud {
+  opacity: 0;
+}
+.navgrid button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* the load bar. It covers everything until nothing is left to load */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  transition: opacity 0.4s;
+}
+#load.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#loadin {
+  width: min(560px, 84vw);
+}
+#loadname {
+  margin: 0 0 22px;
+  font: 800 clamp(48px, 9vw, 84px) / 0.85 var(--crate);
+  color: var(--bone);
+}
+#loadbar {
+  height: 10px;
+  overflow: hidden;
+  background: var(--slate);
+}
+#loadfill {
+  height: 100%;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease-out;
+}
+#loadline {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  font-size: 19px;
+}
+#loadpct {
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the lobby: what you need on the left, what you can play with on the right, and no scrolling ---------- */
+#card:has(#main[data-page='lobby']:not([hidden])) {
+  display: flex;
+  width: 100vw;
+  padding: 3.5vh 3vw 0;
+  overflow: hidden;
+}
+#main[data-page='lobby'] {
+  display: flex;
+  flex-direction: column;
+  width: min(1480px, 100%);
+  min-height: 0;
+}
+#main[data-page='lobby'] #cols {
+  display: grid;
+  grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+}
+#start {
+  min-width: 0;
+}
+#main[data-page='lobby'] #start {
+  overflow: auto;
+  padding: 3px 3px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #45545a transparent;
+}
+#front > .fields {
+  grid-template-columns: 130px minmax(0, 1fr);
+  margin-bottom: 14px;
+}
+#main[data-page='lobby'] .navgrid button {
+  padding: 7px 12px 8px;
+}
+#main[data-page='lobby'] .navgrid b {
+  font-size: 18px;
+}
+#main[data-page='lobby'] .navgrid button > span {
+  display: none;
+}
+#menu:has(#main[data-page='lobby']:not([hidden])) {
+  background: linear-gradient(90deg, rgba(8, 12, 14, 0.8), rgba(8, 12, 14, 0.35));
+}
+#menu:has(#main[data-page='lobby']) #runcard {
+  display: none;
+}
+#panel,
+#hostpick {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 3.5vh;
+  padding: 12px 18px 0;
+  background: rgba(11, 16, 19, 0.86);
+}
+/* a friend in the lobby: what the host picked */
+#hostpick {
+  overflow: auto;
+  padding: 18px 22px;
+}
+#hostpick h2 {
+  margin-top: 0;
+}
+#pickrules {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+}
+#pickrules dt {
+  color: var(--fog);
+}
+#pickrules dd {
+  margin: 0;
+}
+#pickmods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#pickmods li:not(.none) {
+  padding: 6px 10px 8px;
+  border: 1px solid var(--ember);
+  background: #3a2417;
+}
+#pickmods b {
+  display: block;
+  color: #ffab70;
+}
+#pickmods span {
+  font-size: 15px;
+  color: #e3c4ab;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+#settabs {
+  margin: 14px 0 18px;
+}
+.tabs button {
+  padding: 6px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 20px;
+  color: var(--fog);
+}
+.tabs button:hover,
+.tabs button.on {
+  background: none;
+  color: var(--bone);
+  border-color: var(--ember);
+}
+.tabs button span:not(:empty) {
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 2px;
+  background: var(--ember);
+  color: #1a0d04;
+  font-size: 16px;
+}
+#panel section {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px 20px 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #45545a transparent;
+}
+.paneltop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 8px;
+  background: #0b1013;
+}
+.paneltop p {
+  flex: 1;
+  margin: 0;
+  color: var(--bone);
+  font-size: 16px;
+}
+.paneltop button {
+  padding: 4px 12px;
+  font-size: 16px;
+}
+#modgroups {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#modgroups button {
+  color: var(--fog);
+}
+#modgroups button.on,
+#modgroups button:hover {
+  background: #33434a;
+  color: var(--bone);
+}
+#modgroups i {
+  color: #ffab70;
+  font-style: normal;
+}
+#modgroups i:not(:empty) {
+  margin-left: 7px;
+}
+#modboth {
+  margin: 12px 0 0;
+  color: #ffab70;
+}
+#modpick > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
+  gap: 5px;
+}
+#modpick button {
+  padding: 5px 9px 6px;
+  text-align: left;
+  font: 500 14px/1.2 var(--ui);
+  color: var(--fog);
+  background: rgba(26, 35, 39, 0.85);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+#modpick button b {
+  font-size: 17px;
+  color: var(--bone);
+}
+#modpick button:hover {
+  background: rgba(46, 60, 66, 0.95);
+}
+#modpick button[aria-pressed='true'] {
+  border-color: var(--ember);
+  background: #3a2417;
+  color: #e3c4ab;
+}
+#modpick button[aria-pressed='true'] b {
+  color: #ffab70;
+}
+/* the difficulty, number by number */
+.tunes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 52px;
+  gap: 8px 14px;
+  align-items: center;
+}
+#tune {
+  grid-template-columns: minmax(150px, 1.1fr) minmax(120px, 1.4fr) 56px minmax(230px, 1.3fr);
+  gap: 0 16px;
+}
+#tune > * {
+  margin: 6px 0;
+}
+.tunes output {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tunes output.own {
+  color: #ffab70;
+}
+#tune small {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 6px;
+  color: var(--fog);
+  font-size: 15px;
+}
+#tune small .on {
+  color: #ffab70;
+}
+/* pages use the room beside them too */
+#perklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 0 34px;
+}
+@media (min-width: 1000px) {
+  #binds {
+    grid-template-columns: 1.2fr 1.1fr 1.1fr 1.2fr 1.1fr 1.1fr;
+    column-gap: 10px;
+  }
+  #settings section > .fields {
+    grid-template-columns: 190px minmax(0, 1fr) 190px minmax(0, 1fr);
+    gap: 10px 22px;
+  }
+}
+@media (max-width: 999px) {
+  #binds > b:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  #card:has(#main[data-page='lobby']:not([hidden])) {
+    display: block;
+    padding: 4vh 18px 30px;
+    overflow: auto;
+  }
+  #main[data-page='lobby'] #cols {
+    display: block;
+  }
+  #tune {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 52px;
+  }
+  #tune small {
+    display: none;
+  }
+  #perklist {
+    grid-template-columns: 1fr;
+  }
+}
+/* your guns and achievements */
+#armory h1 {
+  margin-bottom: 8px;
+}
+#armtabs {
+  margin: 12px 0 16px;
+}
+#armsee {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 22px;
+}
+#armsee[hidden] {
+  display: none;
+}
+#armguns {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: calc(100vh - 235px);
+  min-height: 380px;
+  overflow: auto;
+  scrollbar-color: #45545a transparent;
+}
+#armguns button {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  text-align: left;
+  font-size: 17px;
+  border: 0;
+  border-left: 3px solid transparent;
+}
+#armguns b {
+  font-weight: 600;
+}
+#armguns small {
+  color: var(--fog);
+  font-size: 14px;
+}
+#armguns i {
+  width: 26px;
+  height: 26px;
+  background: #2a3236 center / cover;
+}
+#armguns button[aria-pressed='true'] {
+  background: rgba(232, 130, 63, 0.18);
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#armview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 840 / 330;
+  background: radial-gradient(ellipse at 50% 62%, rgba(92, 112, 120, 0.42), rgba(16, 22, 25, 0.5) 70%);
+  cursor: grab;
+  touch-action: none;
+}
+#armview:active {
+  cursor: grabbing;
+}
+.armline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 10px 0 2px;
+}
+.armline h2 {
+  margin: 0;
+}
+.armline span,
+#armsay {
+  color: var(--fog);
+}
+.armline label {
+  margin-left: auto;
+}
+#armsay {
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+}
+#armcamos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 6px;
+}
+#armcamos h3,
+#armfeats h3 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+#armcamos button {
+  position: relative;
+  padding: 3px 3px 5px;
+  font-size: 14px;
+  line-height: 1.15;
+  border: 2px solid transparent;
+}
+#armcamos button[aria-pressed='true'] {
+  background: #2a363b;
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#armcamos i {
+  display: block;
+  height: 50px;
+  margin-bottom: 4px;
+  background: #33393c center / cover;
+}
+#armcamos .locked i {
+  filter: grayscale(0.75) brightness(0.45);
+}
+#armcamos .locked i::after,
+#armfits .locked b::before {
+  content: '';
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23f2ede0' stroke-width='2.6' d='M7 11V7.6a5 5 0 0 1 10 0V11'/%3E%3Crect x='4.4' y='10.4' width='15.2' height='11.2' rx='1.6' fill='%23f2ede0'/%3E%3Ccircle cx='12' cy='15.2' r='1.7' fill='%23181d20'/%3E%3Cpath stroke='%23181d20' stroke-width='1.7' d='M12 15.5v3'/%3E%3C/svg%3E");
+}
+#armcamos .locked i {
+  display: grid;
+  place-items: center;
+}
+#armcamos .locked i::after {
+  width: 27px;
+  height: 27px;
+  filter: brightness(2) drop-shadow(0 1px 2px #000);
+}
+#armfits .locked b::before {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+#armfits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 5px;
+}
+#armfits h3 {
+  display: none;
+}
+#armfits button {
+  position: relative;
+  padding: 6px 10px 8px;
+  text-align: left;
+  border: 2px solid transparent;
+}
+#armfits button[aria-pressed='true'] {
+  background: #2a363b;
+  color: var(--bone);
+  border-color: var(--ember);
+}
+#armfits b,
+#armfits span {
+  display: block;
+  line-height: 1.2;
+}
+#armfits span {
+  color: var(--fog);
+  font-size: 14px;
+}
+#armfits .locked b {
+  color: var(--fog);
+}
+#armfits u {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ember);
+}
+#armcamos .locked span {
+  color: var(--fog);
+}
+#armcamos em {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 6px;
+  font-style: normal;
+  background: var(--ember);
+  color: #1a0d04;
+}
+#armcamos u {
+  position: absolute;
+  left: 3px;
+  top: 50px;
+  height: 3px;
+  max-width: calc(100% - 6px);
+  background: var(--ember);
+}
+#armfeats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px;
+}
+.feat {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 9px 12px 11px;
+  background: rgba(26, 35, 39, 0.6);
+  color: var(--fog);
+}
+.feat.have {
+  color: var(--bone);
+  border-left: 3px solid var(--ember);
+}
+.feat i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #20292d center / cover;
+  font: 800 22px var(--crate);
+}
+.feat:not(.have) i[style] {
+  filter: grayscale(0.75) brightness(0.55);
+}
+.feat b,
+.feat span,
+.feat small {
+  display: block;
+}
+.feat b {
+  font-size: 18px;
+}
+.feat small {
+  margin-top: 2px;
+  color: #ffab70;
+}
+.feat em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.feat u {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ember);
+}
+@media (max-width: 900px) {
+  #armsee {
+    grid-template-columns: 1fr;
+  }
+  #armguns {
+    height: 190px;
+    min-height: 0;
+  }
+}
+.runs td button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted currentcolor;
+  padding: 0;
+  cursor: pointer;
+}
+.runs .steps p {
+  display: grid;
+  grid-template-columns: 1fr 70px 70px;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0;
+  font-size: 15px;
+}
+.runs .steps :is(b, i) {
+  text-align: right;
+  font-style: normal;
+}
+.runs .steps i {
+  color: var(--fog);
 }
