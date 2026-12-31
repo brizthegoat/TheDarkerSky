@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.47',
+    'Heavy metal',
+    'December 31, 2026',
+    [
+      'Every gun has a new model: real receivers, rails, vents, magazines, stocks and grips, with paint worn off along the edges',
+      'The Sidearm, Ripper, Marauder, Boomstick, Ballista and Hellcat are built from scratch. Drums, muzzles, trigger guards and sights no longer look like toys',
+      'The ray pistol is a new thing: glowing valves, a copper coil, a meter, and claws that hold the spark',
+      'Camos cover more of each gun: also the handguard, the stock and the lower half',
+      'The Jester cannon lost its party hats',
+    ],
+  ],
+  [
     '0.46',
     'Down in the mud',
     'December 31, 2026',

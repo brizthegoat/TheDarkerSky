@@ -9,9 +9,25 @@ import { M } from '../render/materials.js';
 import { cam, renderer } from '../render/renderer.js';
 import { canvasTex, normalFrom, octaves, plank, std } from '../render/textures.js';
 import { bake, rod, soft } from '../world/kit.js';
+import {
+  bit,
+  handgun,
+  handguard,
+  heavy,
+  milled,
+  modern,
+  muzzle,
+  pistolGrip,
+  pressed,
+  rail,
+  rayGun,
+  stamped,
+  stock,
+  strap,
+} from './gunbody.js';
 
-const gm = (color, metalness, roughness, e) =>
-  std({
+const gm = (color, metalness, roughness, e) => {
+  const m = std({
     color,
     metalness,
     roughness,
@@ -22,6 +38,37 @@ const gm = (color, metalness, roughness, e) =>
     normalMap: scuffN,
     normalScale: new THREE.Vector2(0.35, 0.35),
   });
+  /* bright where hands and holsters rubbed the paint off the edges, see render/surface.js */
+  m.defines.WORN = '';
+  return m;
+};
+/* round off how light falls over small bevels: corners closer than about 40 degrees share one direction */
+function soften(g) {
+  const p = g.attributes.position,
+    n = g.attributes.normal,
+    at = new Map(),
+    out = new Float32Array(n.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const k = Math.round(p.getX(i) * 2e4) + ',' + Math.round(p.getY(i) * 2e4) + ',' + Math.round(p.getZ(i) * 2e4);
+    if (!at.has(k)) at.set(k, []);
+    at.get(k).push(i);
+  }
+  for (const l of at.values())
+    for (const i of l) {
+      let x = 0,
+        y = 0,
+        z = 0;
+      for (const j of l)
+        if (n.getX(i) * n.getX(j) + n.getY(i) * n.getY(j) + n.getZ(i) * n.getZ(j) > 0.76) {
+          x += n.getX(j);
+          y += n.getY(j);
+          z += n.getZ(j);
+        }
+      const d = Math.hypot(x, y, z) || 1;
+      out.set([x / d, y / d, z / d], i * 3);
+    }
+  n.array.set(out);
+}
 /* a gloved fist with curled fingers, and the sleeve running off screen. s: which side the thumb is on */
 export function hand(parent, x, y, z, ex, ey, ez, s) {
   const g = new THREE.Group();
@@ -168,7 +215,7 @@ export function slab3(pts, w, m, parent, b) {
       c = pts[(i + 1) % N],
       la = Math.hypot(a[0] - p[0], a[1] - p[1]),
       lc = Math.hypot(c[0] - p[0], c[1] - p[1]),
-      k = Math.min(0.012, la * 0.32, lc * 0.32),
+      k = Math.min(m === grip ? 0.012 : 0.0045, la * 0.32, lc * 0.32),
       x0 = p[0] + ((a[0] - p[0]) / la) * k,
       y0 = p[1] + ((a[1] - p[1]) / la) * k;
     i ? s.lineTo(x0, y0) : s.moveTo(x0, y0);
@@ -187,8 +234,11 @@ export function slab3(pts, w, m, parent, b) {
     });
   g.translate(0, 0, -(w - 2 * e) / 2);
   g.rotateY(Math.PI / 2);
+  soften(g);
   const uv = g.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 8, uv.getY(i) * 8);
+  for (let i = 0; i < uv.count; i++)
+    /* grain runs along the gun */
+    m === grip ? uv.setXY(i, uv.getY(i) * 5, uv.getX(i) * 1.7) : uv.setXY(i, uv.getX(i) * 8, uv.getY(i) * 8);
   const o = new THREE.Mesh(g, m);
   parent.add(o);
   return o;
@@ -214,8 +264,8 @@ function bentMag(parent, B, w, deep, y, z, len, bend) {
   B(w + 0.005, 0.012, deep + 0.008, dark, 0, u, -f, parent).rotation.x = Math.atan2(2 * bend, len);
 }
 function buildSpec(s, g, u, K) {
-  const { B, tube, bore, guard, screw, irons, mag, slide, pump, cover } = K,
-    MT = { metal, dark, steel, worn, olive, brass, grip },
+  const { B, tube, bore, guard, irons, mag, slide, pump } = K,
+    MT = { metal, dark: shell, steel, worn, olive, brass, grip },
     m = MT[s.m],
     h = s.h,
     w = s.w,
@@ -223,77 +273,14 @@ function buildSpec(s, g, u, K) {
     b = s.b,
     top = h * 0.55,
     end = f + s.hg;
-  if (s.auto) {
-    /* a big pistol: a slim frame with a spur over the hand, and a slide with grooves front and back that moves */
-    slab3(
-      [
-        [-b - 0.022, h * 0.02],
-        [-b - 0.03, -h * 0.12],
-        [-b + 0.01, -h * 0.5],
-        [f * 0.5, -h * 0.46],
-        [f * 0.62, -h * 0.26],
-        [f, -h * 0.22],
-        [f, h * 0.02],
-      ],
-      w * 0.8,
-      dark,
-      g,
-    );
-    slab3(
-      [
-        [-b, -h * 0.02],
-        [-b - 0.012, h * 0.4],
-        [-b, top],
-        [f - 0.02, top],
-        [f + 0.008, h * 0.3],
-        [f + 0.008, -h * 0.02],
-      ],
-      w,
-      m,
-      slide,
-    );
-    for (let i = 0; i < 6; i++) B(w * 1.02, h * 0.42, 0.0035, M.black, 0, h * 0.25, b - 0.006 - i * 0.0085, slide);
-    for (let i = 0; i < 4; i++) B(w * 1.02, h * 0.36, 0.0035, M.black, 0, h * 0.24, -f + 0.012 + i * 0.0085, slide);
-    B(0.009, 0.026, 0.014, steel, 0, h * 0.42, b + 0.016).rotation.x = -0.5;
-  } else
-    slab3(
-      [
-        [-b, -h * 0.45],
-        [-b, h * 0.22],
-        [-b + 0.03, h * 0.46],
-        [-b + 0.075, top],
-        [f - 0.035, top],
-        [f, h * 0.34],
-        [f, -h * 0.3],
-        [f - 0.03, -h * 0.45],
-      ],
-      w,
-      m,
-      g,
-    );
-  B(w * 1.04, 0.006, (f + b) * 0.8, dark, 0, -h * 0.1, (b - f) / 2);
-  for (const z of [-f * 0.6, b * 0.5]) screw(w / 2 + 0.002, -h * 0.28, z);
-  B(0.004, h * 0.34, 0.07, s.m === 'steel' ? dark : steel, w / 2 + 0.001, h * 0.18, -0.02, slide);
-  if (!s.bolt && !s.lever) B(0.03, 0.012, 0.016, steel, w / 2 + 0.012, h * 0.22, 0.01, slide);
-  if (s.hg) {
-    slab3(
-      [
-        [f, -h * 0.4],
-        [f, h * 0.38],
-        [f + 0.02, h * 0.46],
-        [end - 0.015, h * 0.4],
-        [end, h * 0.2],
-        [end, -h * 0.34],
-      ],
-      w + (s.hm === 'grip' ? 0.006 : 0.002),
-      MT[s.hm],
-      g,
-      0.007,
-    );
-    for (let i = 0; i < (s.vents || 0); i++) B(w + 0.006, 0.01, 0.024, M.black, 0, h * 0.06, -f - 0.035 - i * 0.042);
-  }
+  const how = s.look,
+    front = { modern: 'modern', stamped: 'stamped' }[how] || (s.hm === 'grip' ? 'wood' : 'modern');
+  K.g = g;
+  if (s.auto) handgun(K, s, m);
+  else ({ modern, stamped, pressed, milled, heavy })[how || 'modern'](K, s, m);
+  if (s.hg) handguard(K, s, front, MT[s.hm]);
   const bz = -(end + s.bl / 2 - 0.01),
-    by = h * 0.12;
+    by = h * (s.twin ? 0.27 : 0.12);
   if (s.twin) for (const x of [-0.017, 0.017]) tube(s.br, s.bl + 0.18, metal, by, bz + 0.09, g, x);
   else tube(s.br, s.bl, s.br > 0.02 ? worn : metal, by, bz);
   const tip = end + s.bl - 0.01;
@@ -309,22 +296,7 @@ function buildSpec(s, g, u, K) {
     tube(0.012, 0.02, brass, by + 0.045, -(end + 0.06));
     rod(0.03, by - 0.03, -(end + 0.05), 0.05, -h * 0.9, -f * 0.4, 0.007, M.rubber, g);
   }
-  if (s.brake) for (const q of [0.02, 0.06]) B(0.07, 0.034, 0.018, dark, 0, by, -tip + q);
-  if (s.round) tube(h * 0.62, f + b - 0.02, worn, 0, (b - f) / 2);
-  if (s.slim) {
-    slab3(
-      [
-        [-b, h * 0.1],
-        [-b, top + 0.004],
-        [f + s.bl - 0.012, top + 0.004],
-        [f + s.bl - 0.012, h * 0.1],
-      ],
-      w * 0.94,
-      dark,
-      slide,
-    );
-    for (let i = 0; i < 6; i++) B(w * 0.98, h * 0.4, 0.004, M.black, 0, h * 0.36, b * 0.9 - i * 0.01, slide);
-  }
+  if (s.brake) for (const q of [0.02, 0.06]) B(0.056, 0.03, 0.02, dark, 0, by, -tip + q);
   if (s.bull)
     slab3(
       [
@@ -353,16 +325,26 @@ function buildSpec(s, g, u, K) {
     }
     tube(0.03, 0.07, red, by - 0.004, -(end - 0.02));
   }
-  if (s.nose) {
-    tube(s.br * 1.75, s.nose, worn, by, -tip + s.nose / 2 - 0.004);
-    for (let i = 0; i < 3; i++) B(s.br * 3.7, 0.004, 0.006, M.black, 0, by, -tip + 0.012 + i * 0.014);
+  if (!s.twin && !s.saw && !s.horn && !s.eye && !s.bow && !s.limbs && !s.bells && !s.rocket && !s.tanks && !s.coils && !s.water && !s.auto)
+    muzzle(K, s.end || 'plain', s.br, by, tip);
+  if (s.gas && how !== 'stamped') tube(0.0075, s.hg * 0.5 + 0.06, dark, -h * 0.06, -(end + 0.02));
+  if (s.tubemag) {
+    const l = (s.bl + s.hg) * (s.pump ? 0.76 : 1);
+    tube(0.0135, l, dark, -h * 0.18, -(f + l / 2 - 0.03));
+    tube(0.0148, 0.014, worn, -h * 0.18, -(f + l - 0.034));
+    B(0.032, h * 0.42, 0.012, dark, 0, -h * 0.02, -(f + l - 0.06));
   }
-  if (s.gas) tube(0.0085, s.hg * 0.7 + 0.1, dark, h * 0.44, -(f + s.hg * 0.55));
-  if (s.tubemag) tube(0.0125, s.bl + s.hg, dark, -h * 0.18, -(f + (s.bl + s.hg) / 2 - 0.03));
+  if (s.pump) {
+    /* a ribbed wooden sleeve on the tube, with two bars that pull the bolt */
+    const z = -(f + 0.16);
+    tube(0.0265, 0.15, MT.grip, -h * 0.18, z, pump);
+    for (let i = 0; i < 9; i++) tube(0.0274, 0.0045, M.black, -h * 0.18, z - 0.056 + i * 0.014, pump);
+    for (const x of [-1, 1]) bit(pump, 0.002, 0.008, 0.12, steel, x * 0.017, -h * 0.12, z + 0.12);
+  }
   if (s.fins) for (let i = 0; i < s.fins; i++) tube(s.br * 1.7, 0.005, worn, by, -(end + 0.02 + i * 0.013));
   if (s.shroud) {
     tube(0.031, s.bl * 0.62, dark, by, -(end + s.bl * 0.3));
-    for (let i = 0; i < 6; i++)
+    for (let i = 0; i < Math.floor((s.bl * 0.6) / 0.036); i++)
       for (const a of [0, 1.05, 2.1]) {
         const c = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.065, 8), M.black);
         c.position.set(0, by, -(end + 0.03 + i * 0.036));
@@ -524,7 +506,7 @@ function buildSpec(s, g, u, K) {
     mag.add(e);
   }
   if (s.bells) {
-    for (let i = 0; i < 5; i++) tube(0.0535, 0.028, i % 2 ? red : M.white2, by, -(end + 0.03 + i * 0.055));
+    for (let i = 0; i < 5; i++) tube(0.0535, 0.028, i % 2 ? red : steel, by, -(end + 0.03 + i * 0.055));
     const c = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.013, 10, 26), brass);
     c.position.set(0, by, -tip);
     g.add(c);
@@ -533,12 +515,6 @@ function buildSpec(s, g, u, K) {
         b_ = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 9), brass);
       b_.position.set(Math.cos(a) * 0.083, by + Math.sin(a) * 0.083, -tip + 0.012);
       g.add(b_);
-    }
-    for (const x of [-1, 1]) {
-      const h = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.1, 10), x > 0 ? red : zap);
-      h.position.set(x * 0.045, top + 0.035, b * 0.55);
-      h.rotation.z = -x * 0.7;
-      g.add(h);
     }
   }
   if (s.rocket) {
@@ -579,114 +555,61 @@ function buildSpec(s, g, u, K) {
       g.add(q);
     }
   }
-  if (s.rail) for (let i = 0; i < 9; i++) B(0.022, 0.007, 0.009, dark, 0, top + 0.004, b * 0.5 - i * 0.024);
+  if (s.rail) rail(K, -b + 0.012, f, top + 0.001);
   if (s.carry) {
     B(0.018, 0.016, 0.13, dark, 0, top + 0.036, 0.0);
     for (const z of [-0.055, 0.055]) B(0.014, 0.034, 0.016, dark, 0, top + 0.018, z);
   }
   if (s.grip) {
     const q = s.grip;
-    slab3(
-      [
-        [q, -h * 0.4],
-        [q - 0.03, -h * 0.4 - 0.115],
-        [q - 0.077, -h * 0.4 - 0.105],
-        [q - 0.05, -h * 0.4],
-      ],
-      0.036,
-      s.m === 'dark' || s.m === 'metal' ? dark : grip,
-      g,
-      0.008,
-    );
+    if (!s.auto) pistolGrip(K, q, -h * 0.4, s.m === 'dark' || s.m === 'metal' ? dark : grip);
     guard(-q - 0.022, -h * 0.43);
     u.gz = -q + 0.035;
   } else {
     guard(0.045, -h * 0.44);
     u.gz = 0.15;
   }
-  if (s.stock === 'rifle')
+  if (s.stock === 'sawn')
     slab3(
       [
-        [-b + 0.04, -h * 0.42],
-        [-b + 0.04, h * 0.12],
-        [-b, h * 0.2],
-        [-b - 0.07, -h * 0.05],
-        [-b - 0.27, -h * 0.2],
-        [-b - 0.28, -h * 0.2 - 0.135],
-        [-b - 0.24, -h * 0.2 - 0.14],
-        [-b - 0.09, -h * 0.42 - 0.045],
-        [-b, -h * 0.42 - 0.012],
+        [-b + 0.03, -h * 0.42],
+        [-b + 0.03, h * 0.14],
+        [-b, h * 0.18],
+        [-b - 0.05, -h * 0.06],
+        [-b - 0.112, -h * 0.55 - 0.045],
+        [-b - 0.094, -h * 0.55 - 0.064],
+        [-b - 0.045, -h * 0.55 - 0.036],
+        [-b, -h * 0.44],
       ],
-      0.044,
+      0.038,
       grip,
       g,
-      0.01,
+      0.012,
     );
-  else if (s.stock === 'sawn')
+  else if (s.stock && s.stock !== 'none')
+    stock(
+      K,
+      s,
+      { rifle: 'wood', wood: 'straight', solid: 'modern', wire: 'folding' }[s.stock],
+      s.stock === 'rifle' || s.stock === 'wood' ? grip : m === olive ? olive : shell,
+    );
+  if (s.fore) {
     slab3(
       [
-        [-b + 0.04, -h * 0.42],
-        [-b + 0.04, h * 0.12],
-        [-b, h * 0.2],
-        [-b - 0.05, -h * 0.02],
-        [-b - 0.115, -h * 0.55 - 0.045],
-        [-b - 0.09, -h * 0.55 - 0.068],
-        [-b - 0.045, -h * 0.55 - 0.04],
-        [-b, -h * 0.42 - 0.01],
+        [s.fore + 0.004, -h * 0.3],
+        [s.fore + 0.008, -h * 0.3 - 0.022],
+        [s.fore + 0.002, -h * 0.3 - 0.05],
+        [s.fore + 0.006, -h * 0.3 - 0.092],
+        [s.fore - 0.026, -h * 0.3 - 0.092],
+        [s.fore - 0.026, -h * 0.3],
       ],
-      0.042,
-      grip,
-      g,
-      0.01,
-    );
-  else if (s.stock === 'wood')
-    slab3(
-      [
-        [-b, h * 0.2],
-        [-b - 0.24, 0],
-        [-b - 0.25, -0.13],
-        [-b - 0.21, -0.13],
-        [-b - 0.07, -h * 0.45],
-        [-b, -h * 0.4],
-      ],
-      0.042,
-      grip,
-      g,
-      0.009,
-    );
-  else if (s.stock === 'solid') {
-    slab3(
-      [
-        [-b, h * 0.32],
-        [-b - 0.23, h * 0.28],
-        [-b - 0.24, -0.105],
-        [-b - 0.2, -0.105],
-        [-b - 0.12, -h * 0.35],
-        [-b, -h * 0.32],
-      ],
-      0.042,
-      m === brass ? grip : m,
+      0.029,
+      s.m === 'dark' || s.m === 'metal' ? dark : grip,
       g,
       0.008,
     );
-    B(0.046, 0.12, 0.014, M.rubber, 0, -0.03, b + 0.245);
-  } else if (s.stock === 'wire') {
-    for (const x of [-0.018, 0.018]) tube(0.0055, 0.2, steel, h * 0.1, b + 0.1, g, x);
-    B(0.044, 0.095, 0.012, steel, 0, -0.035, b + 0.2);
+    for (let i = 0; i < 6; i++) bit(g, 0.0296, 0.002, 0.02, M.black, 0, -h * 0.3 - 0.026 - i * 0.0095, -(s.fore - 0.01));
   }
-  if (s.fore)
-    slab3(
-      [
-        [s.fore, -h * 0.3],
-        [s.fore + 0.012, -h * 0.3 - 0.09],
-        [s.fore - 0.028, -h * 0.3 - 0.09],
-        [s.fore - 0.03, -h * 0.3],
-      ],
-      0.032,
-      grip,
-      g,
-      0.007,
-    );
   if (s.bipod)
     for (const x of [-1, 1]) {
       const l = B(0.008, 0.19, 0.01, steel, x * 0.05, -0.09, -(end + 0.24));
@@ -696,6 +619,10 @@ function buildSpec(s, g, u, K) {
     y = -h * 0.42;
   if (s.mag === 'stick') {
     B(0.026, s.ml, 0.034, metal, 0, y - s.ml / 2 + 0.01, z, mag);
+    for (const x of [-1, 1]) {
+      bit(mag, 0.002, s.ml * 0.8, 0.007, dark, x * 0.0132, y - s.ml * 0.5, z);
+      for (let i = 0; i < 5; i++) bit(mag, 0.002, 0.003, 0.003, M.black, x * 0.0134, y - s.ml * (0.3 + i * 0.13), z + 0.01);
+    }
     B(0.03, 0.012, 0.04, dark, 0, y - s.ml, z, mag);
   } else if (s.mag === 'curve') bentMag(mag, B, 0.027, 0.055, y + 0.012, z, 0.185, 0.07);
   else if (s.mag === 'box') {
@@ -703,17 +630,25 @@ function buildSpec(s, g, u, K) {
     for (let i = 0; i < 3; i++) B(0.039, 0.005, 0.06, dark, 0, y - 0.03 - i * 0.03, z, mag);
     B(0.04, 0.012, 0.08, dark, 0, y - 0.115, z, mag);
   } else if (s.mag === 'drum') {
-    const r = s.big ? 0.098 : 0.078,
-      c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.055, 26), worn);
-    c.rotation.z = Math.PI / 2;
-    c.position.set(0, y - r + 0.012, z);
-    mag.add(c);
-    for (const x of [-0.03, 0.03]) {
-      const q = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r * 0.35, 0.004, 16), brass);
-      q.rotation.z = Math.PI / 2;
-      q.position.set(x, y - r + 0.012, z);
-      mag.add(q);
-    }
+    /* pressed steel: ribs like a clock face, a hub with a winder, a neck into the gun */
+    const r = s.big ? 0.084 : 0.07,
+      cy = y - r - 0.006,
+      disc = (R, w, m, x) => {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, w, 34), m);
+        c.rotation.z = Math.PI / 2;
+        c.position.set(x, cy, z);
+        mag.add(c);
+      };
+    disc(r, 0.044, worn, 0);
+    disc(r * 0.93, 0.052, metal, 0);
+    disc(r * 0.3, 0.058, worn, 0);
+    disc(r * 0.12, 0.064, steel, 0);
+    for (const x of [-1, 1])
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        bit(mag, 0.004, r * 0.44, 0.0065, worn, x * 0.0262, cy + Math.cos(a) * r * 0.6, z + Math.sin(a) * r * 0.6, a);
+      }
+    B(0.03, 0.034, 0.05, dark, 0, y - 0.004, z, mag);
   } else if (s.mag === 'crate') {
     B(0.12, 0.13, 0.16, olive, -0.05, y - 0.06, z, mag);
     B(0.124, 0.012, 0.164, dark, -0.05, y, z, mag);
@@ -778,12 +713,26 @@ function buildSpec(s, g, u, K) {
     g.add(l);
     u.sight = sy;
   } else {
-    const iy = top + (s.carry ? 0.058 : 0.018);
-    const front = -(s.twin ? tip - 0.03 : end - 0.01);
+    const iy = top + (s.carry ? 0.058 : s.auto ? 0.0105 : 0.014);
+    const front = -(s.twin || s.far ? tip - (s.auto ? 0 : 0.035) : end - 0.01);
     irons(front, b * 0.55, iy);
     /* what the sights stand on: a post on the barrel, a block on the back */
     B(0.007, iy - 0.013 - by, 0.012, metal, 0, (iy - 0.013 + by) / 2, front);
     B(0.024, iy - 0.006 - top, 0.013, metal, 0, (iy - 0.014 + top - 0.008) / 2 + 0.004, b * 0.55);
+    /* a high front sight stands on a proper tower */
+    if (iy - by > 0.052)
+      slab3(
+        [
+          [-front - 0.022, by],
+          [-front - 0.005, iy - 0.016],
+          [-front + 0.005, iy - 0.016],
+          [-front + 0.014, by],
+        ],
+        0.011,
+        dark,
+        g,
+        0.002,
+      );
     u.sight = iy + 0.007;
   }
   u.kind = s.kind || 'mag';
@@ -796,7 +745,12 @@ function buildSpec(s, g, u, K) {
   u.magAt.set(-0.005, s.kind === 'shell' ? -0.08 : s.kind === 'bolt' ? 0.1 : y - 0.12, s.kind === 'shell' ? -0.03 : z);
   if (s.kind === 'bolt') u.magAt.z = -0.01;
   u.charge.set(s.kind === 'bolt' ? 0.06 : 0.045, h * 0.2, s.kind === 'bolt' ? b * 0.5 : 0.01);
-  u.travel = s.kind === 'bolt' ? 0.09 : 0.07;
+  u.travel = s.kind === 'bolt' || s.kind === 'belt' ? 0.09 : 0.07;
+  if (s.pump) {
+    u.rest.set(-0.012, -h * 0.18 - 0.04, -(f + 0.16));
+    u.charge.copy(u.rest);
+    u.travel = 0.1;
+  }
 }
 function buildRevolver(g, u, K) {
   const { B, tube, bore, guard, irons, mag } = K;
@@ -883,14 +837,7 @@ function makeGun(id) {
     c.position.set(0, y, z);
     g.add(c);
   };
-  const guard = (z, y, r) => {
-    const t = new THREE.Mesh(new THREE.TorusGeometry(r || 0.026, 0.0045, 6, 14, Math.PI), dark);
-    t.rotation.set(0, Math.PI / 2, Math.PI);
-    t.position.set(0, y, z);
-    g.add(t);
-    const k = B(0.007, 0.026, 0.007, steel, 0, y - 0.008, z);
-    k.rotation.x = 0.25;
-  };
+  const guard = (z, y) => strap({ g, dark, steel }, z, y);
   const screw = (x, y, z) => {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.004, 8), steel);
     c.rotation.z = Math.PI / 2;
@@ -917,461 +864,29 @@ function makeGun(id) {
     flash: null,
   };
   if (id === 'revolver') buildRevolver(g, u, { B, tube, bore, guard, irons, mag });
-  else if (SPECS[id]) buildSpec(SPECS[id], g, u, { B, tube, bore, guard, screw, irons, mag, slide, pump, cover });
-  else if (id === 'pistol') {
-    slab3(
-      [
-        [-0.135, 0.012],
-        [-0.135, 0.045],
-        [-0.128, 0.052],
-        [0.15, 0.052],
-        [0.158, 0.044],
-        [0.158, 0.012],
-      ],
-      0.05,
-      metal,
+  else if (SPECS[id])
+    buildSpec(SPECS[id], g, u, {
+      B,
+      tube,
+      bore,
+      guard,
+      screw,
+      irons,
+      mag,
       slide,
-    );
-    for (let i = 0; i < 7; i++) B(0.052, 0.03, 0.004, dark, 0, 0.032, 0.075 + i * 0.009, slide);
-    B(0.03, 0.004, 0.05, steel, 0.008, 0.052, -0.01, slide);
-    irons(-0.14, 0.118, 0.063, slide);
-    tube(0.011, 0.03, steel, 0.03, -0.165);
-    bore(0.007, 0.03, -0.181);
-    slab3(
-      [
-        [-0.13, 0.012],
-        [0.15, 0.012],
-        [0.15, -0.006],
-        [0.05, -0.012],
-        [-0.03, -0.012],
-        [-0.05, -0.03],
-        [-0.13, -0.012],
-      ],
-      0.044,
-      worn,
-      g,
-    );
-    slab3(
-      [
-        [-0.04, -0.01],
-        [-0.075, -0.15],
-        [-0.128, -0.14],
-        [-0.098, -0.01],
-      ],
-      0.042,
-      worn,
-      g,
-      0.007,
-    );
-    for (const s of [-1, 1]) {
-      const p = slab3(
-        [
-          [-0.045, -0.025],
-          [-0.074, -0.138],
-          [-0.117, -0.13],
-          [-0.092, -0.025],
-        ],
-        0.007,
-        grip,
-        g,
-        0.003,
-      );
-      p.position.x = s * 0.022;
-    }
-    const h = B(0.012, 0.028, 0.014, steel, 0, 0.045, 0.135);
-    h.rotation.x = -0.5;
-    guard(-0.01, -0.012);
-    const m = B(0.026, 0.125, 0.036, steel, 0, -0.075, 0.082, mag);
-    m.rotation.x = -0.24;
-    B(0.036, 0.012, 0.05, dark, 0, -0.14, 0.1, mag).rotation.x = -0.24;
-    u.sight = 0.069;
-    u.muzzle = -0.19;
-    u.rest.set(-0.022, -0.1, 0.06);
-    u.elbow.set(-0.24, -0.33, 0.4);
-    u.magAt.set(-0.005, -0.15, 0.1);
-    u.charge.set(0, 0.05, 0.1);
-    u.travel = 0.045;
-  } else if (id === 'smg') {
-    tube(0.029, 0.36, metal, 0.012, 0.0);
-    tube(0.021, 0.17, dark, 0.012, -0.26);
-    for (let i = 0; i < 5; i++)
-      for (const a of [0, 1.05, 2.1]) {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.046, 8), M.black);
-        c.position.set(0, 0.012, -0.2 - i * 0.03);
-        c.rotation.z = a;
-        g.add(c);
-      }
-    tube(0.01, 0.06, steel, 0.012, -0.36);
-    bore(0.006, 0.012, -0.391);
-    slab3(
-      [
-        [-0.17, -0.012],
-        [0.1, -0.012],
-        [0.1, -0.035],
-        [-0.17, -0.04],
-      ],
-      0.05,
-      worn,
-      g,
-    );
-    B(0.036, 0.07, 0.05, worn, 0, -0.05, -0.07);
-    B(0.028, 0.2, 0.036, metal, 0, -0.14, -0.07, mag);
-    for (let i = 0; i < 4; i++) B(0.031, 0.005, 0.038, dark, 0, -0.09 - i * 0.035, -0.07, mag);
-    slab3(
-      [
-        [-0.11, -0.03],
-        [-0.135, -0.15],
-        [-0.18, -0.145],
-        [-0.155, -0.03],
-      ],
-      0.036,
-      grip,
-      g,
-      0.007,
-    );
-    guard(0.085, -0.035);
-    for (const s of [-0.018, 0.018]) tube(0.006, 0.2, steel, -0.0, 0.28, g, s);
-    B(0.05, 0.1, 0.016, steel, 0, -0.03, 0.385);
-    B(0.012, 0.016, 0.05, steel, 0.034, 0.02, -0.02, slide);
-    B(0.02, 0.002, 0.07, M.black, 0.0, 0.0, 0);
-    irons(-0.33, 0.14, 0.06);
-    u.sight = 0.066;
-    u.muzzle = -0.4;
-    u.magAt.set(-0.005, -0.2, -0.07);
-    u.rest.set(-0.02, -0.16, -0.07);
-    u.charge.set(0.045, 0.03, -0.02);
-    u.travel = 0.09;
-  } else if (id === 'rifle') {
-    slab3(
-      [
-        [-0.17, -0.03],
-        [-0.17, 0.034],
-        [-0.15, 0.044],
-        [0.13, 0.044],
-        [0.15, 0.03],
-        [0.15, -0.035],
-      ],
-      0.052,
-      metal,
-      g,
-    );
-    slab3(
-      [
-        [-0.16, 0.044],
-        [-0.14, 0.058],
-        [0.05, 0.058],
-        [0.07, 0.044],
-      ],
-      0.036,
-      worn,
-      g,
-    );
-    slab3(
-      [
-        [0.15, 0.03],
-        [0.17, 0.036],
-        [0.38, 0.03],
-        [0.38, -0.022],
-        [0.17, -0.034],
-        [0.15, -0.03],
-      ],
-      0.054,
-      grip,
-      g,
-      0.008,
-    );
-    for (let i = 0; i < 4; i++) B(0.056, 0.006, 0.024, M.black, 0, 0.014, -0.19 - i * 0.045);
-    tube(0.013, 0.22, dark, 0.036, -0.3);
-    tube(0.0115, 0.26, metal, 0.008, -0.5);
-    tube(0.018, 0.06, worn, 0.008, -0.63);
-    bore(0.008, 0.008, -0.661);
-    B(0.012, 0.05, 0.03, metal, 0, 0.036, -0.55);
-    bentMag(mag, B, 0.03, 0.062, -0.03, -0.052, 0.215, 0.09);
-    slab3(
-      [
-        [-0.1, -0.03],
-        [-0.13, -0.15],
-        [-0.175, -0.14],
-        [-0.145, -0.03],
-      ],
-      0.036,
-      grip,
-      g,
-      0.008,
-    );
-    guard(0.07, -0.035);
-    slab3(
-      [
-        [-0.15, 0.034],
-        [-0.4, 0.02],
-        [-0.41, -0.11],
-        [-0.38, -0.115],
-        [-0.2, -0.045],
-        [-0.15, -0.03],
-      ],
-      0.042,
-      grip,
-      g,
-      0.008,
-    );
-    B(0.044, 0.135, 0.014, dark, 0, -0.044, 0.412);
-    tube(0.006, 0.035, steel, 0.024, -0.03, slide, 0.04).rotation.set(0, 0, Math.PI / 2);
-    B(0.004, 0.028, 0.1, steel, 0.027, 0.024, -0.02, slide);
-    screw(0.028, -0.01, 0.08);
-    screw(0.028, -0.01, -0.1);
-    irons(-0.55, 0.07, 0.074);
-    u.sight = 0.08;
-    u.muzzle = -0.68;
-    u.magAt.set(-0.005, -0.2, -0.1);
-    u.rest.set(-0.025, -0.05, -0.28);
-    u.charge.set(0.05, 0.03, -0.03);
-    u.travel = 0.09;
-  } else if (id === 'shotgun') {
-    u.kind = 'shell';
-    slab3(
-      [
-        [-0.16, -0.04],
-        [-0.16, 0.03],
-        [-0.13, 0.046],
-        [0.1, 0.046],
-        [0.12, 0.03],
-        [0.12, -0.04],
-      ],
-      0.056,
-      worn,
-      g,
-    );
-    tube(0.0155, 0.56, metal, 0.03, -0.38);
-    tube(0.0145, 0.44, dark, -0.008, -0.33);
-    bore(0.0115, 0.03, -0.661);
-    for (const z of [-0.52, -0.3]) B(0.036, 0.06, 0.012, dark, 0, 0.012, z);
-    const p = tube(0.029, 0.15, grip, -0.008, -0.32, pump);
-    for (let i = 0; i < 7; i++) tube(0.0305, 0.006, dark, -0.008, -0.26 - i * 0.02, pump);
-    B(0.003, 0.026, 0.08, steel, 0.029, 0.016, -0.0, slide);
-    B(0.026, 0.003, 0.07, M.black, 0, -0.041, -0.04);
-    guard(0.05, -0.042);
-    slab3(
-      [
-        [-0.12, 0.03],
-        [-0.2, 0.0],
-        [-0.4, -0.025],
-        [-0.41, -0.15],
-        [-0.37, -0.15],
-        [-0.21, -0.075],
-        [-0.16, -0.12],
-        [-0.12, -0.1],
-        [-0.12, -0.04],
-      ],
-      0.042,
-      grip,
-      g,
-      0.009,
-    );
-    B(0.044, 0.13, 0.016, red, 0, -0.088, 0.412);
-    const sh = tube(0.0105, 0.05, red, -0.06, -0.04, mag);
-    tube(0.0112, 0.014, brass, -0.06, -0.01, mag);
-    irons(-0.62, 0.06, 0.062);
-    u.sight = 0.068;
-    u.muzzle = -0.68;
-    u.magAt.set(0, -0.07, -0.03);
-    u.rest.set(-0.012, -0.045, -0.32);
-    u.charge.copy(u.rest);
-    u.travel = 0.1;
-  } else if (id === 'ballista') {
-    u.kind = 'bolt';
-    slab3(
-      [
-        [-0.16, -0.02],
-        [-0.16, 0.03],
-        [0.14, 0.036],
-        [0.16, 0.02],
-        [0.16, -0.02],
-      ],
-      0.044,
-      metal,
-      g,
-    );
-    tube(0.015, 0.34, dark, 0.014, -0.32, g, 0, 0.0115);
-    tube(0.0112, 0.22, metal, 0.014, -0.58);
-    tube(0.018, 0.08, worn, 0.014, -0.71);
-    bore(0.007, 0.014, -0.751);
-    slab3(
-      [
-        [0.44, -0.004],
-        [0.44, -0.03],
-        [0.1, -0.05],
-        [-0.06, -0.045],
-        [-0.12, -0.1],
-        [-0.17, -0.095],
-        [-0.19, -0.04],
-        [-0.4, -0.12],
-        [-0.42, -0.12],
-        [-0.42, 0.008],
-        [-0.24, 0.012],
-        [-0.16, -0.006],
-        [0.1, -0.004],
-      ],
-      0.05,
-      grip,
-      g,
-      0.01,
-    );
-    B(0.052, 0.13, 0.014, dark, 0, -0.055, 0.425);
-    for (const z of [-0.25, -0.4]) B(0.054, 0.03, 0.012, dark, 0, -0.008, z);
-    guard(0.06, -0.05);
-    tube(0.009, 0.15, steel, 0.024, 0.06, slide);
-    const k = B(0.05, 0.009, 0.009, steel, 0.034, 0.018, 0.1, slide);
-    k.rotation.z = -0.5;
-    const kn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 9), steel);
-    kn.position.set(0.06, 0.004, 0.1);
-    slide.add(kn);
-    for (let i = 0; i < 5; i++) {
-      tube(0.0055, 0.055, brass, 0.075, -0.03, mag, 0).position.y = 0.06 + i * 0.013;
-    }
-    B(0.012, 0.07, 0.004, steel, 0, 0.085, 0.0, mag);
-    mag.visible = false;
-    irons(-0.7, 0.0, 0.064);
-    post(-0.7, 0.014, 0.051, 0.007);
-    post(0.0, 0.028, 0.054, 0.024);
-    u.sight = 0.07;
-    u.muzzle = -0.77;
-    u.magAt.set(-0.01, 0.09, -0.02);
-    u.rest.set(-0.015, -0.06, -0.27);
-    u.charge.set(0.06, 0.005, 0.1);
-    u.travel = 0.09;
-  } else if (id === 'lmg') {
-    slab3(
-      [
-        [-0.2, -0.05],
-        [-0.2, 0.03],
-        [0.17, 0.03],
-        [0.19, 0.01],
-        [0.19, -0.05],
-      ],
-      0.07,
-      metal,
-      g,
-    );
-    const cv = slab3(
-      [
-        [-0.19, 0.0],
-        [-0.18, 0.022],
-        [0.1, 0.022],
-        [0.12, 0.0],
-      ],
-      0.066,
-      worn,
+      pump,
       cover,
-    );
-    cover.position.set(0, 0.032, -0.11);
-    cv.position.z = 0.11;
-    B(0.02, 0.01, 0.12, dark, 0, 0.026, 0.09, cover);
-    tube(0.022, 0.2, dark, 0.0, -0.28);
-    tube(0.014, 0.3, metal, 0.0, -0.5);
-    tube(0.02, 0.06, worn, 0, -0.67);
-    bore(0.009, 0, -0.701);
-    tube(0.009, 0.26, dark, -0.03, -0.4);
-    for (let i = 0; i < 8; i++) tube(0.026, 0.006, metal, 0, -0.21 - i * 0.02);
-    for (const s of [-1, 1]) {
-      const l = B(0.008, 0.2, 0.01, steel, s * 0.05, -0.1, -0.5);
-      l.rotation.z = s * 0.5;
-    }
-    B(0.1, 0.13, 0.13, olive, -0.045, -0.12, -0.03, mag);
-    B(0.104, 0.012, 0.134, dark, -0.045, -0.06, -0.03, mag);
-    for (let i = 0; i < 6; i++) tube(0.0055, 0.055, brass, 0.02 - Math.abs(i - 2) * 0.007, -0.02, mag, -0.075 + i * 0.014);
-    const h = B(0.016, 0.016, 0.13, grip, 0, 0.112, -0.07);
-    for (const z of [-0.02, -0.12]) B(0.01, 0.06, 0.01, dark, 0, 0.08, z);
-    slab3(
-      [
-        [-0.13, -0.045],
-        [-0.155, -0.16],
-        [-0.2, -0.15],
-        [-0.18, -0.045],
-      ],
-      0.04,
+      slab3,
+      metal,
+      dark,
+      shell,
+      steel,
+      worn,
       grip,
-      g,
-      0.008,
-    );
-    guard(0.105, -0.052);
-    slab3(
-      [
-        [-0.19, 0.02],
-        [-0.4, 0.0],
-        [-0.41, -0.13],
-        [-0.37, -0.13],
-        [-0.26, -0.05],
-        [-0.19, -0.045],
-      ],
-      0.05,
-      grip,
-      g,
-      0.009,
-    );
-    B(0.03, 0.014, 0.03, steel, 0.048, 0, 0.02, slide);
-    irons(-0.62, 0.16, 0.126);
-    post(-0.62, 0, 0.113, 0.007);
-    post(0.16, 0.02, 0.116, 0.02);
-    u.kind = 'belt';
-    u.sight = 0.132;
-    u.muzzle = -0.71;
-    u.magAt.set(-0.05, -0.2, -0.03);
-    u.rest.set(-0.03, -0.06, -0.27);
-    u.charge.set(0.06, 0.0, 0.02);
-    u.travel = 0.1;
-  } else {
-    slab3(
-      [
-        [-0.1, -0.02],
-        [-0.13, 0.02],
-        [-0.09, 0.055],
-        [0.06, 0.05],
-        [0.1, 0.02],
-        [0.08, -0.02],
-      ],
-      0.056,
-      red,
-      g,
-      0.012,
-    );
-    for (let i = 0; i < 3; i++) {
-      const t = new THREE.Mesh(new THREE.TorusGeometry(0.036 - i * 0.007, 0.0065, 8, 20), brass);
-      t.position.set(0, 0.015, -0.12 - i * 0.045);
-      g.add(t);
-    }
-    tube(0.012, 0.19, steel, 0.015, -0.17);
-    tube(0.02, 0.026, zap, 0.015, -0.27, g, 0, 0.012);
-    for (const s of [-1, 1]) {
-      const f = slab3(
-        [
-          [-0.08, 0.04],
-          [-0.13, 0.1],
-          [-0.05, 0.052],
-        ],
-        0.006,
-        brass,
-        g,
-        0.002,
-      );
-      f.position.x = s * 0.024;
-    }
-    slab3(
-      [
-        [-0.03, -0.01],
-        [-0.07, -0.14],
-        [-0.12, -0.13],
-        [-0.09, -0.01],
-      ],
-      0.038,
-      grip,
-      g,
-      0.009,
-    );
-    guard(-0.0, -0.02);
-    tube(0.014, 0.07, zap, -0.045, -0.06, mag);
-    tube(0.018, 0.012, steel, -0.045, -0.022, mag);
-    tube(0.018, 0.012, steel, -0.045, -0.098, mag);
-    B(0.03, 0.02, 0.03, dark, 0, 0.055, 0.07, slide);
+    });
+  else {
+    rayGun({ g, mag, slide, slab3, tube, enamel, steel, dark, brass, worn, zap, dialFace });
+    guard(-0.0, -0.024);
     irons(-0.1, 0.08, 0.082);
     post(-0.1, 0.015, 0.069, 0.007);
     post(0.08, 0.03, 0.072, 0.02);
@@ -1391,7 +906,7 @@ function makeGun(id) {
     u.dot = true;
   }
   if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow', 'thorn', 'hollow'].includes(id)) {
-    const q = id === 'pistol' || id === 'revolver',
+    const q = id === 'revolver' || (SPECS[id] && SPECS[id].auto),
       p = SPECS[id],
       back = p ? Math.min(0.12, p.b - 0.02) : 0.12,
       w = q ? 0.026 : p ? Math.max(p.w / 2, p.round ? p.h * 0.62 : 0) : 0.029,
@@ -1404,18 +919,14 @@ function makeGun(id) {
       B(0.0025, 0.016, 0.05, steel, -w, -0.004, 0.02);
       for (let i = 0; i < 5; i++) B(0.003, 0.002, 0.03, dark, -w - 0.001, -0.009 + i * 0.0028, 0.02);
       B(0.008, 0.014, 0.02, dark, -w, 0.004, 0.07);
-      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.002, 6, 16), steel);
-      loop.position.set(-w - 0.004, -0.03, back);
-      loop.rotation.y = 0.4;
-      g.add(loop);
       for (let i = 0; i < 6; i++) B(0.0012, 0.03, 0.0012, M.black, w - 0.0005, -0.002, back - 0.03 + i * 0.004);
-    } else
+    } else if (id === 'revolver')
       for (const s of [-1, 1]) {
         screw(s * 0.0235, -0.05, 0.075);
         screw(s * 0.0235, -0.11, 0.095);
       }
   }
-  const gripZ = { pistol: 0.09, smg: 0.145, rifle: 0.135, shotgun: 0.16, ballista: 0.14, lmg: 0.165, ray: 0.08 }[id] || u.gz;
+  const gripZ = id === 'ray' ? 0.08 : u.gz;
   const small = ['pistol', 'revolver', 'mauler', 'ray', 'bantam', 'paymaster'].includes(id),
     held = V3(0, -0.068, gripZ - 0.007),
     rh = small ? pistolHand(g, true, held, V3(0.2, -0.36, 0.5)) : hand(g, 0.008, -0.085, gripZ, 0.15, -0.32, gripZ + 0.36, 1),
@@ -1441,7 +952,7 @@ function makeGun(id) {
   Object.assign(u, { mag, slide, pump, cover, rh, lh, rh0: rh.position.clone(), cover0: cover.position.clone() });
   /* what the big pieces are made of: a camo has to cover that, also when it is bright steel or brass */
   u.id = id;
-  u.body = id === 'revolver' ? steel : id === 'ray' ? red : { steel, brass }[SPECS[id] && SPECS[id].m] || metal;
+  u.body = id === 'revolver' ? steel : id === 'ray' ? enamel : { steel, brass }[SPECS[id] && SPECS[id].m] || metal;
   const h_ = g.children.filter(c => c === rh || c === lh);
   bake(g);
   g.userData = u;
@@ -1472,6 +983,11 @@ export let worn;
 export let olive;
 export let red;
 export let brass;
+/* black plastic and painted steel: the big dark pieces, which a camo covers. dark is for the small ones */
+export let shell;
+/* the paint on the ray pistol */
+export let enamel;
+let dialFace;
 export let grip;
 let glove;
 let skinM;
@@ -1561,12 +1077,47 @@ export function bootGunmodels() {
   roughT.encoding = THREE.LinearEncoding;
   metal = gm(0x1b1e22, 0.8, 0.62);
   dark = gm(0x111316, 0.6, 0.72);
+  shell = gm(0x111316, 0.6, 0.72);
   steel = gm(0x7c848c, 0.92, 0.46, 0.4);
   worn = gm(0x30353b, 0.85, 0.55, 0.35);
-  olive = gm(0x262c1c, 0.15, 0.7);
-  red = gm(0x6d1c14, 0.5, 0.4);
+  olive = gm(0x1d2217, 0.15, 0.7);
+  red = gm(0x4c1711, 0.5, 0.4);
   brass = gm(0xa87a2c, 0.9, 0.3, 0.5);
-  grip = std({ map: plank, color: 0xa87452, roughness: 0.55, envMap: envTex, envMapIntensity: 0.15 });
+  enamel = gm(0x15332e, 0.25, 0.42, 0.4);
+  dialFace = canvasTex(256, (g, s) => {
+    g.fillStyle = '#d9cfae';
+    g.fillRect(0, 0, s, s);
+    g.lineWidth = 16;
+    for (const [a, b, c] of [
+      [0.62, 0.86, '#a03222'],
+      [0.14, 0.62, '#2f5a48'],
+    ]) {
+      g.strokeStyle = c;
+      g.beginPath();
+      g.arc(s / 2, s * 0.95, s * 0.6, Math.PI * (1 + a), Math.PI * (1 + b));
+      g.stroke();
+    }
+    g.strokeStyle = '#1c1812';
+    for (let i = 0; i <= 12; i++) {
+      const a = Math.PI * (1.14 + i * 0.06),
+        r = s * (i % 3 ? 0.68 : 0.64);
+      g.lineWidth = i % 3 ? 3 : 6;
+      g.beginPath();
+      g.moveTo(s / 2 + Math.cos(a) * r, s * 0.95 + Math.sin(a) * r);
+      g.lineTo(s / 2 + Math.cos(a) * s * 0.74, s * 0.95 + Math.sin(a) * s * 0.74);
+      g.stroke();
+    }
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(s / 2, s * 0.95);
+    g.lineTo(s * 0.6, s * 0.3);
+    g.stroke();
+    g.fillStyle = '#1c1812';
+    g.font = 'bold 34px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('KILOVOLT', s / 2, s * 0.82);
+  });
+  grip = std({ map: plank, color: 0x80563e, roughness: 0.5, envMap: envTex, envMapIntensity: 0.15 });
   glove = std({ color: 0x1b1712, roughness: 1 });
   skinM = std({ color: 0x8d6a52, roughness: 0.8 });
   sleeve = std({ map: M.army.map, normalMap: M.army.normalMap, color: 0x7c7666, roughness: 1 });
@@ -1596,7 +1147,7 @@ export function bootGunmodels() {
   });
   /* not every stock comes from the same tree. 0 plain, 1 walnut, 2 black, 3 pale, 4 bone */
   const wood = c => std({ map: plank, color: c, roughness: 0.55, envMap: envTex, envMapIntensity: 0.15 });
-  woods = [grip, wood(0x6a4027), gm(0x17191b, 0.1, 0.78), wood(0xd0a878), gm(0xc9bfa4, 0.05, 0.5)];
+  woods = [grip, wood(0x553322), gm(0x17191b, 0.1, 0.78), wood(0xa8835c), gm(0xc9bfa4, 0.05, 0.5)];
   MODELS = {};
   for (const k of Object.keys(GUNS)) {
     grip = woods[TREES_[k] || 0];

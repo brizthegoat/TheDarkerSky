@@ -573,6 +573,7 @@ export function camoPaint(n, like, fire) {
     m = like.clone();
   Object.assign(m, { metalness, roughness, envMapIntensity: env });
   m.color.set(0xffffff);
+  if (like.defines && like.defines.WORN !== undefined) m.defines.WORN = '';
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, {
       camoA: { value: color },

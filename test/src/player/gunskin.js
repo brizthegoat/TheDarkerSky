@@ -8,7 +8,7 @@ import { camoPaint } from '../render/camo.js';
 import { canvasTex } from '../render/textures.js';
 import { camoOf, fitOf } from './feats.js';
 import { dressFit } from './fittings.js';
-import { MODELS, dark, metal, olive, steel, woods, worn } from './gunmodels.js';
+import { MODELS, dark, enamel, metal, olive, shell, steel, woods, worn } from './gunmodels.js';
 
 /* what every piece was made of before. Not kept on the piece itself: copying a gun would write it all out as text */
 const plain = new WeakMap();
@@ -95,9 +95,9 @@ export function bootGunskin() {
     emissiveMap: upTex,
     emissiveIntensity: 0.9,
   });
-  SKIN = new Set([metal, worn, olive, dark]);
+  SKIN = new Set([metal, worn, olive, dark, shell, enamel]);
   /* a camo covers the big pieces and the wood. The all-metal ones leave the wood and take the small parts */
-  COVERED = new Set([metal, worn, olive]);
+  COVERED = new Set([metal, worn, olive, shell, enamel]);
   SMALL = new Set([dark, steel]);
   WOOD = new Set(woods);
   on('camo:changed', () => gunS && setSkin(gunS));
