@@ -1,0 +1,1089 @@
+/* Everything on screen while you play, and the score screen */
+.a {
+  position: fixed;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 160px 20px rgba(0, 0, 0, 0.45);
+}
+/* bottom right: who, how healthy, and what you carry */
+#corner {
+  right: 26px;
+  bottom: 20px;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.plate {
+  position: relative;
+  width: 210px;
+  box-sizing: border-box;
+  padding: 2px 10px 6px;
+  background: linear-gradient(270deg, rgba(11, 16, 19, 0.72), rgba(11, 16, 19, 0));
+  border-right: 3px solid #8fb3c0;
+}
+.plate.mine {
+  width: 270px;
+  border-color: var(--ember);
+}
+.plate .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  color: #ccd4d3;
+}
+#points {
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+#matestate {
+  font-size: 21px;
+  font-weight: 600;
+}
+.bar {
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+}
+.bar > div {
+  height: 100%;
+  transition: width 0.15s;
+}
+.bar.thin {
+  height: 4px;
+  margin-top: 3px;
+}
+#pops {
+  position: absolute;
+  left: -40px;
+  top: 0;
+  width: 70px;
+  height: 34px;
+}
+.pop {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  font-weight: 700;
+  font-size: 22px;
+  color: #ffc27d;
+  animation: pop 0.9s ease-out forwards;
+}
+.pop.less {
+  color: #e0654a;
+}
+@keyframes pop {
+  to {
+    transform: translate(-22px, -40px);
+    opacity: 0;
+  }
+}
+#weapon {
+  position: relative;
+  padding: 6px 10px 4px 0;
+  margin-right: -10px;
+  background: linear-gradient(270deg, rgba(11, 16, 19, 0.62), rgba(11, 16, 19, 0.4) 55%, rgba(11, 16, 19, 0));
+  width: 330px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 14px;
+}
+#gunpic {
+  width: 200px;
+  height: 75px;
+  object-fit: contain;
+  object-position: right bottom;
+  justify-self: end;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+#ammonums {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#mag {
+  font-size: 64px;
+  line-height: 0.85;
+  font-weight: 700;
+}
+#res {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--fog);
+  margin-left: 7px;
+}
+#gunline {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 3px;
+  border-top: 2px solid rgba(230, 232, 225, 0.35);
+  font-size: 19px;
+  font-weight: 600;
+}
+#gunslots {
+  color: var(--fog);
+}
+#gunslots b {
+  color: var(--ember);
+}
+#gunslots span {
+  margin-left: 9px;
+}
+#bag {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  align-items: center;
+  font-size: 18px;
+  min-height: 28px;
+}
+#bag span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+/* bottom left: the round in blood, perks over it */
+#left {
+  left: 18px;
+  bottom: 10px;
+}
+#tally {
+  width: 300px;
+  height: 107px;
+}
+#perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 420px;
+  margin-left: 6px;
+}
+#perks img {
+  width: 50px;
+  height: 50px;
+}
+#minibox {
+  left: 18px;
+  top: 18px;
+}
+#mini {
+  filter: drop-shadow(0 2px 6px #000);
+}
+/* friend and ping markers. The box has no size, so the point it is moved to is the point it marks */
+#marks {
+  inset: 0;
+}
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px rgba(0, 0, 0, 0.7);
+}
+.mark span {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  transform: translateX(-50%);
+  white-space: pre;
+}
+.mark::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+}
+.mark i {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+}
+.mark i::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: -6px;
+  border: 8px solid transparent;
+  border-top-width: 0;
+  border-bottom: 12px solid currentColor;
+}
+.mark:has(i:not([hidden]))::after {
+  display: none;
+}
+.mark:has(i:not([hidden])) span {
+  bottom: -11px;
+}
+.mark.ping::after {
+  left: -8px;
+  top: -8px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.mark.down span,
+.mark.hot span {
+  animation: call 0.7s infinite alternate;
+}
+@keyframes call {
+  to {
+    opacity: 0.45;
+  }
+}
+/* the middle: aim, hits, prompts */
+#cross {
+  --gap: 6px;
+  left: 50%;
+  top: 50%;
+}
+#cross i,
+#crosstry i,
+#cross b,
+#crosstry b {
+  position: absolute;
+  background: var(--cc, #f0f3ee);
+  box-shadow: 0 0 2px #000;
+}
+#cross b,
+#crosstry b {
+  display: none;
+  width: calc(var(--ct) + 1px);
+  height: calc(var(--ct) + 1px);
+  left: calc((var(--ct) + 1px) / -2);
+  top: calc((var(--ct) + 1px) / -2);
+  border-radius: 50%;
+}
+.dot > b,
+.none > b {
+  display: block !important;
+}
+.none > i,
+.only > i,
+.ring > i:not(:first-child),
+.tee > i:nth-child(3) {
+  display: none;
+}
+#cross i:nth-child(-n + 2),
+#crosstry i:nth-child(-n + 2) {
+  width: var(--cl);
+  height: var(--ct);
+  top: calc(var(--ct) / -2);
+}
+#cross i:nth-child(n + 3),
+#crosstry i:nth-child(n + 3) {
+  width: var(--ct);
+  height: var(--cl);
+  left: calc(var(--ct) / -2);
+}
+#cross i:nth-child(1),
+#crosstry i:nth-child(1) {
+  right: var(--gap);
+}
+#cross i:nth-child(2),
+#crosstry i:nth-child(2) {
+  left: var(--gap);
+}
+#cross i:nth-child(3),
+#crosstry i:nth-child(3) {
+  bottom: var(--gap);
+}
+#cross i:nth-child(4),
+#crosstry i:nth-child(4) {
+  top: var(--gap);
+}
+#cross.x,
+#crosstry.x {
+  transform: rotate(45deg);
+}
+#cross.ring i:first-child,
+#crosstry.ring i:first-child {
+  box-sizing: border-box;
+  width: calc(var(--gap) * 2 + var(--cl));
+  height: calc(var(--gap) * 2 + var(--cl));
+  left: calc(var(--gap) * -1 - var(--cl) / 2);
+  top: calc(var(--gap) * -1 - var(--cl) / 2);
+  right: auto;
+  background: none;
+  border: var(--ct) solid var(--cc);
+  border-radius: 50%;
+}
+/* four thin strokes pointing at the middle, like the ones you know */
+#hit {
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  color: #fff;
+}
+#hit.pop {
+  opacity: 1;
+  animation: hit 0.13s ease-out;
+}
+/* it is just there and gone again: nothing flies inward */
+#hit.still {
+  animation: none;
+}
+#hit.kill {
+  color: #ff3a24;
+}
+#hit i {
+  position: absolute;
+  left: -1px;
+  top: -6px;
+  width: 2px;
+  height: 12px;
+  background: currentColor;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.55),
+    0 0 4px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--r)) translateY(-13px);
+}
+#hit.crit i {
+  width: 2.6px;
+  height: 14px;
+}
+#hit.kill i {
+  height: 16px;
+  width: 2.8px;
+  transform: rotate(var(--r)) translateY(-15px);
+}
+#hit i:nth-child(1) {
+  --r: 45deg;
+}
+#hit i:nth-child(2) {
+  --r: 135deg;
+}
+#hit i:nth-child(3) {
+  --r: 225deg;
+}
+#hit i:nth-child(4) {
+  --r: 315deg;
+}
+@keyframes hit {
+  from {
+    transform: scale(1.55);
+  }
+}
+/* the ring sight */
+#cross.halo b {
+  border-radius: 50%;
+  outline: 1.5px solid currentColor;
+  outline-offset: 13px;
+}
+/* the Storm coil filling up */
+#charge {
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  opacity: 0;
+  background: conic-gradient(#8fd4ff calc(var(--k, 0) * 360deg), rgba(140, 200, 240, 0.14) 0);
+  -webkit-mask: radial-gradient(circle, transparent 22px, #000 23px);
+  mask: radial-gradient(circle, transparent 22px, #000 23px);
+}
+#charge.full {
+  background: #e8f7ff;
+  filter: drop-shadow(0 0 6px #58b4ff);
+}
+#stambox {
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  transition: opacity 0.4s;
+}
+#stam {
+  height: 100%;
+}
+#prompt {
+  left: 0;
+  right: 0;
+  top: 63%;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 600;
+}
+#prompt.small {
+  font-size: 16px;
+  opacity: 0.85;
+}
+#prompt .alt {
+  color: var(--fog);
+  font-weight: 500;
+}
+#prompt .cost {
+  color: #ffc27d;
+}
+#goal {
+  max-width: min(680px, 60vw);
+  margin-top: 2px;
+  text-align: center;
+  font-size: 18px;
+  color: #cdd5d3;
+}
+#powers {
+  left: 0;
+  right: 0;
+  bottom: 44px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffc27d;
+  white-space: pre;
+}
+#msg {
+  left: 12%;
+  right: 12%;
+  top: 17%;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+#hurt {
+  inset: 0;
+  box-shadow: inset 0 0 160px 60px #7c0f08;
+  opacity: 0;
+}
+#flash {
+  inset: 0;
+  background: #fff4d8;
+  opacity: 0;
+}
+#fps {
+  right: 12px;
+  top: 10px;
+  font-size: 15px;
+}
+#shade {
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#shadetext {
+  font: 800 54px/1 var(--crate);
+}
+#boss {
+  left: 50%;
+  top: 46px;
+  transform: translateX(-50%);
+  width: min(560px, 70vw);
+  text-align: center;
+  font: 800 28px/1.1 var(--crate);
+}
+#bossbar {
+  height: 7px;
+  margin-top: 5px;
+  background: rgba(0, 0, 0, 0.6);
+}
+#bosshp {
+  height: 100%;
+}
+/* the order to report: a typed letter */
+#draft {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-0.7deg);
+  width: min(470px, 88vw);
+  box-sizing: border-box;
+  padding: 26px 30px;
+  background: #cdc7b2;
+  color: #28241c;
+  text-shadow: none;
+  font:
+    17px/1.4 Typed,
+    monospace;
+  box-shadow: 0 14px 60px #000;
+}
+#draft p {
+  color: #3a352a;
+}
+.lettertop {
+  font-size: 27px;
+}
+.draftrow {
+  position: relative;
+  border: 1px solid #6d6552;
+  padding: 10px 14px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+.draftrow i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: rgba(138, 31, 24, 0.35);
+}
+.draftrow b,
+.draftrow span {
+  position: relative;
+}
+/* full screens: map, game over, scores */
+#mapbox,
+#fallen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#mapbox {
+  background: rgba(8, 12, 14, 0.84);
+}
+#maptitle {
+  font: 800 38px/1 var(--crate);
+  margin-bottom: 10px;
+}
+#bigmap {
+  border: 1px solid var(--line);
+}
+#mapkey {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--fog);
+}
+#fallen {
+  background: rgba(16, 4, 3, 0.74);
+}
+#fallenhead {
+  font: 800 84px/1 var(--crate);
+  color: #d4402c;
+}
+#fallensub {
+  margin: 4px 0 18px;
+  font-size: 21px;
+}
+#fallenruns {
+  min-width: 560px;
+  padding: 14px 22px;
+  background: rgba(11, 16, 19, 0.8);
+}
+#board {
+  position: fixed;
+  left: 50%;
+  top: 96px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(620px, 92vw);
+  padding: 10px 16px 12px;
+  background: rgba(11, 16, 19, 0.78);
+  border-top: 2px solid var(--ember);
+}
+.boardhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.boardhead h2 {
+  margin: 0;
+  font-size: 22px;
+}
+#boardinfo {
+  font-size: 15px;
+  color: var(--fog);
+}
+.bt table {
+  width: 100%;
+  margin: 4px 0 8px;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.bt th {
+  text-align: right;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fog);
+}
+.bt td {
+  text-align: right;
+  padding: 3px 8px;
+  background: rgba(190, 206, 210, 0.08);
+  border-top: 2px solid transparent;
+  background-clip: padding-box;
+}
+.bt th:first-child,
+.bt td:first-child {
+  text-align: left;
+}
+.bt .me td {
+  background-color: rgba(232, 130, 63, 0.2);
+  font-weight: 600;
+}
+#boardgoal {
+  font-size: 16px;
+  font-weight: 600;
+}
+#boardparts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 8px;
+}
+.part {
+  width: 74px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.part img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 2px;
+}
+.part.no {
+  color: #87949a;
+}
+.part.no img {
+  filter: grayscale(1) brightness(0.55);
+}
+#scope {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, #000 38.6vh);
+}
+#scope::before,
+#scope::after {
+  content: '';
+  position: absolute;
+  background: #000;
+}
+#scope::before {
+  left: 50%;
+  top: 12vh;
+  bottom: 12vh;
+  width: 1px;
+}
+#scope::after {
+  top: 50%;
+  left: calc(50% - 38vh);
+  width: 76vh;
+  height: 1px;
+}
+/* compact, like the shooters it comes from: small gun, magazine big enough to read at a glance, no boxes */
+#corner {
+  width: 230px;
+}
+.plate,
+.plate.mine {
+  width: 190px;
+  padding: 1px 8px 4px;
+  border-right-width: 2px;
+  background: linear-gradient(270deg, rgba(11, 16, 19, 0.5), rgba(11, 16, 19, 0));
+}
+.plate .row {
+  font-size: 14px;
+}
+#points {
+  font-size: 25px;
+}
+#matestate {
+  font-size: 16px;
+}
+.bar.thin {
+  height: 3px;
+}
+.pop {
+  font-size: 17px;
+}
+#weapon {
+  width: 230px;
+  margin: 2px 0 0;
+  padding: 2px 8px 0 0;
+  column-gap: 9px;
+  background: none;
+}
+#gunpic {
+  width: 104px;
+  height: 38px;
+}
+#mag {
+  font-size: 37px;
+}
+#res {
+  font-size: 18px;
+  margin-left: 4px;
+}
+#gunline {
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top-width: 1px;
+  font-size: 14px;
+}
+#gunslots span {
+  margin-left: 6px;
+}
+#bag {
+  gap: 8px;
+  font-size: 14px;
+  min-height: 20px;
+}
+#bag svg {
+  width: 18px;
+  height: 18px;
+}
+#perks {
+  gap: 4px;
+}
+#perks img {
+  width: 32px;
+  height: 32px;
+}
+#tally {
+  width: 220px;
+  height: 78px;
+}
+#mini {
+  width: 150px;
+  height: 150px;
+}
+#gunline {
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* bottom left: perks, then you, then your friend. Top left: the map, and the round under it */
+#left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  left: 22px;
+  bottom: 20px;
+}
+#perks {
+  margin: 0 0 3px;
+}
+.plate,
+.plate.mine {
+  border-right: 0;
+  border-left: 2px solid #8fb3c0;
+  background: linear-gradient(90deg, rgba(11, 16, 19, 0.5), rgba(11, 16, 19, 0));
+}
+.plate.mine {
+  border-left-color: var(--ember);
+}
+#pops {
+  left: 198px;
+}
+@keyframes pop {
+  to {
+    transform: translate(22px, -40px);
+    opacity: 0;
+  }
+}
+#minibox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+#tally {
+  width: 180px;
+  height: 64px;
+  margin-left: 8px;
+}
+#held {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000a;
+  color: #e8e0cc;
+  font-size: 28px;
+  z-index: 5;
+}
+#held[hidden] {
+  display: none;
+}
+
+.gone {
+  display: none !important;
+}
+#mapped {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* moving the pieces around */
+#arrange {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(6, 10, 12, 0.35);
+}
+.piece {
+  position: absolute;
+  border: 1px dashed rgba(230, 232, 225, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+.piece::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding: 0 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--fog);
+  background: rgba(11, 16, 19, 0.7);
+}
+.piece:hover::after,
+.piece.on::after {
+  color: var(--ember);
+}
+.piece.on {
+  border: 2px solid var(--ember);
+}
+.piece.off {
+  background: rgba(11, 16, 19, 0.8);
+}
+#arrpanel {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  width: 430px;
+  padding: 14px 20px 18px;
+  background: rgba(11, 16, 19, 0.92);
+  border-top: 2px solid var(--ember);
+}
+#arrpanel h2 {
+  margin-top: 0;
+}
+#arrsets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#arrsets button {
+  padding: 4px 10px;
+  font-size: 16px;
+}
+#arrwho {
+  color: var(--ember);
+  font-size: 20px;
+  font-weight: 600;
+}
+#arrpanel > button {
+  margin: 12px 8px 0 0;
+}
+.draftrow em {
+  position: relative;
+  float: right;
+  font-style: normal;
+  font-weight: 700;
+  color: #8a1f18;
+}
+
+/* top middle: compass, and what to do under it */
+#top {
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#compass {
+  width: 460px;
+  height: 37px;
+}
+#place {
+  width: 190px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+}
+#why {
+  width: 190px;
+  margin-top: 3px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #cfc4a6;
+}
+#leftover {
+  width: 190px;
+  text-align: center;
+  font-size: 15px;
+  color: #e0b04a;
+}
+.part b {
+  display: block;
+  height: 30px;
+  font-size: 20px;
+  line-height: 30px;
+}
+.boardfoot h3 {
+  display: none;
+}
+#hpnum {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #cfd3c8;
+  font-variant-numeric: tabular-nums;
+}
+
+.mate + .mate {
+  margin-top: 7px;
+}
+.mate .row span:last-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* somebody on the radio */
+#talk {
+  left: 50%;
+  bottom: 17%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(640px, 80vw);
+  padding: 8px 16px 9px;
+  background: rgba(8, 11, 12, 0.72);
+  border-left: 3px solid var(--ember);
+  font:
+    500 20px/1.35 Typed,
+    var(--ui);
+}
+#talk b {
+  margin-right: 10px;
+  color: var(--ember);
+}
+
+/* modifiers: bare screen and old film */
+body.bare :is(#cross, #hit, #minibox, #compass, #ammonums) {
+  visibility: hidden;
+}
+body.film > canvas {
+  filter: grayscale(1) sepia(0.22) contrast(1.18) brightness(1.06) !important;
+}
+/* something earned: an achievement, or a camo */
+#earned {
+  position: fixed;
+  top: 64px;
+  right: 24px;
+  z-index: 6;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  max-width: 380px;
+  padding: 10px 18px 10px 12px;
+  background: rgba(11, 16, 19, 0.88);
+  border-left: 3px solid var(--ember);
+  animation: earned 0.35s ease-out;
+  pointer-events: none;
+}
+#earned[hidden] {
+  display: none;
+}
+#earned i {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background-size: cover;
+}
+#earned small,
+#earned b,
+#earned span {
+  display: block;
+  line-height: 1.2;
+}
+#earned small {
+  color: var(--ember);
+}
+#earned b {
+  font-size: 22px;
+}
+@keyframes earned {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #earned {
+    animation: none;
+  }
+}
+/* the stopwatch: under the frame counter, the run in large, the steps below it */
+#timer {
+  right: 12px;
+  top: 34px;
+  width: 250px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#timeall {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+#timer p {
+  display: grid;
+  grid-template-columns: 1fr auto 46px;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--fog);
+}
+#timer p b {
+  color: var(--bone, #e8e4d6);
+}
+#timer i {
+  font-style: normal;
+}
+#timer .ahead {
+  color: #8fc47a;
+}
+#timer .behind {
+  color: #d98a5b;
+}
+#cross.lit b {
+  background: #ff2f1c;
+  color: #ff2f1c;
+  box-shadow:
+    0 0 5px 1px rgba(255, 47, 28, 0.75),
+    0 0 0 0.5px rgba(60, 0, 0, 0.6);
+}
