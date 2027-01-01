@@ -1,10 +1,12 @@
 /* Controls and game settings screens */
 import { showTimer } from './stopwatch.js';
-import { bootTune, newDifficulty } from './tune.js';
+import { bootTune, newDifficulty, turn } from './tune.js';
 import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
-import { KINDS } from '../audio/engine.js';
-import { mix } from '../audio/start.js';
+import { KINDS, ac } from '../audio/engine.js';
+import { HITSOUNDS } from '../audio/hits.js';
+import { S } from '../audio/sounds.js';
+import { audioStart, mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
@@ -68,18 +70,28 @@ function drawSettings() {
   $('fov').value = cfg.fov;
   $('tapaim').checked = cfg.tapAim;
   $('taprun').checked = cfg.tapRun;
+  for (const [id, k] of RELOADS) $(id).checked = cfg[k];
   $('fpson').checked = cfg.fps;
   $('timeron').checked = cfg.timer;
   showTimer(cfg.timer);
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
-  $('clueson').checked = cfg.clues;
   $('tabpause').checked = cfg.tabPause;
+  $('guidestop').checked = cfg.guidePause;
+  $('hitstill').checked = cfg.hitStill;
+  $('hitsound').value = cfg.hitSound;
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
 }
+/* the boxes for reloading, and the setting behind each */
+const RELOADS = [
+  ['resprint', 'reSprint'],
+  ['reslide', 'reSlide'],
+  ['remelee', 'reMelee'],
+  ['refast', 'reFast'],
+];
 const none = kind => (kind === 'key' ? '' : -1);
 function unbind(kind, act, i) {
   const more = cfg.more[kind][act] || [];
@@ -169,6 +181,18 @@ export function showSettings(on) {
   if (on) drawSettings();
 }
 
+/* two hits, one on the head, and the kill */
+function hearHit() {
+  if (!ac) audioStart();
+  /* a paused game holds the sound card still */
+  ac.resume();
+  const id = ++hearHit.n;
+  [() => S.tick(false), () => S.tick(false), () => S.tick(true), () => S.killed(false), () => S.killed(true)].forEach((f, i) =>
+    setTimeout(() => id === hearHit.n && f(), 60 + i * 260),
+  );
+}
+hearHit.n = 0;
+
 export function bootSettings() {
   bootModifiers();
   addEventListener('keydown', e => capture(e, e.code), true);
@@ -202,6 +226,7 @@ export function bootSettings() {
     });
   live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
   live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
+  for (const [id, k] of RELOADS) live(id, v => (cfg[k] = v));
   live('timeron', showTimer);
   live('fpson', v => {
     cfg.fps = v;
@@ -216,7 +241,15 @@ export function bootSettings() {
   live('compasson', v => (cfg.compass = v));
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
-  live('clueson', v => (cfg.clues = v));
+  live('clueson', v => turn('clues', +v));
+  live('guidestop', v => (cfg.guidePause = v));
+  live('hitstill', v => (cfg.hitStill = v));
+  for (const [v, t] of HITSOUNDS) $('hitsound').append(new Option(t, v));
+  live('hitsound', v => {
+    cfg.hitSound = v;
+    hearHit();
+  });
+  $('hittry').onclick = hearHit;
   for (const [id, k] of [
     ['xshape', 'shape'],
     ['xcolor', 'color'],

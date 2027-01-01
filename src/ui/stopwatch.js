@@ -1,5 +1,5 @@
 /* The timer on the screen: the whole run, the step you are on, and every step you finish next to your best time for it */
-import { cfg, saveCfg } from '../core/config.js';
+import { cfg, saveCfg, help } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { msg } from '../core/events.js';
 import { extra, running } from '../core/state.js';
@@ -45,10 +45,10 @@ export function drawTimer(dt) {
   fresh -= dt;
   /* what comes next is only named for who asked for help */
   const n = stepNow(c.s),
-    key = done.length + '.' + n + cfg.clues + (fresh > 0);
+    key = done.length + '.' + n + help.on + (fresh > 0);
   if (key === shown) return;
   shown = key;
-  $('timename').textContent = n < 0 ? 'All done' : cfg.clues ? STEPS[n][0] : 'This step';
+  $('timename').textContent = n < 0 ? 'All done' : help.on ? STEPS[n][0] : 'This step';
   if (known >= 0 && done.length > known) fresh = 12;
   known = done.length;
   $('timelist').replaceChildren(

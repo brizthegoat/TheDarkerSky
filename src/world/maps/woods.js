@@ -5,7 +5,7 @@ import { thicken } from './thicker.js';
 import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { aside, sr } from '../../core/rng.js';
+import { aside, sr, startAt } from '../../core/rng.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, ironTex, std } from '../../render/textures.js';
@@ -199,6 +199,7 @@ const wFree = (x, z, g) => wTrees.every(t => Math.hypot(t[0] - x, t[1] - z) > g)
 let WG;
 
 export function buildWoods() {
+  startAt(827414030);
   /* ==================== AREA 3 in the list, second in the story: the war woods between home and the front ==================== */
   const woodSky = canvasTex(1024, (g, s) => {
     const k = g.createLinearGradient(0, 0, 0, s / 2);
@@ -462,7 +463,7 @@ export function buildWoods() {
   crate(6.6, 41, 1);
   crate(7.7, 41.2, 0.8, M.army);
   ammoCrate(-5.2, 34.4);
-  post(2.4, 30.2, ['THE FRONT', '2 MILES'], '#5a4630', '#d8cfae', 0, 1.2, 0.5);
+  post(2.4, 30.2, ['THE FRONT', 'STRAIGHT ON'], '#5a4630', '#d8cfae', 0, 1.3, 0.5);
   barrel(13.4, 33.6, M.rust, true);
   {
     /* scorched ring where the teleporter lands */ const p = cyl(2, 2, 0.006, M.black, 0, 0.03, 38.4, null, 28);

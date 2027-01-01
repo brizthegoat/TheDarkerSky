@@ -87,6 +87,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 60. `bootQuality` (`render/quality.js`)
 61. `bootLoop` (`core/loop.js`)
 62. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+63. `bootFriendPage` (`ui/friends.js`): the friends list. Opens a line only for somebody who has a code
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -140,7 +141,7 @@ In `src/core/state.js`:
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
 | `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
 | `rigDone` | `setRigDone` | `net/messages.js`, `quests/mains.js`, `ui/modmenu.js` |
@@ -166,6 +167,7 @@ In `src/core/state.js`:
 | `paused` | `setPaused` | `ui/menus.js`, `ui/modmenu.js` |
 | `mPrev` | `setMPrev` | `core/input.js`, `ui/menus.js` |
 | `modOpen` | `setModOpen` | `ui/modmenu.js` |
+| `guideLive` | `setGuideLive` | `ui/menus.js` |
 | `perkRule` | `setPerkRule` | `ui/settings.js` |
 | `third` | `setThird` | `core/input.js` |
 | `torchOn` | `setTorchOn` | `core/input.js` |
@@ -251,6 +253,8 @@ In `src/core/events.js`. An unknown name is an error.
 | `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
 | `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
 | `hit:killed` | And that one is dead. Everybody hears it for their own kills | `player/feats.js` |
+| `gun:held` | Another gun is in your hands | `player/inventory.js` |
+| `mouse:loose` | Back in the game, but the browser keeps the mouse until you click | `ui/menus.js` |
 | `gun:fired` | You pulled the trigger and it went off | `player/shooting.js` |
 | `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
 | `camo:changed` | You put another camo on | `player/feats.js` |
@@ -261,13 +265,14 @@ In `src/core/events.js`. An unknown name is an error.
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
+| `game:lost` | Host: everybody is down and the rule says that ends it | `net/connection.js` |
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 65 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 70 types and the snapshot:
 
-- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Both ways:** `runs` (best runs the two of you played together, when a friend says who he is) · `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
+- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) · `lift` (you ride a lift under the front) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
@@ -308,8 +313,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `effects.js` Metal, wood, stone and energy sounds
 - `engine.js` The sound card, and the simple noises everything is made of
 - `gunfire.js` Turns a gun's numbers into its shot
+- `hits.js` Hit markers: ten sets to choose from
 - `organ.js` The steam organ in Funland
 - `rounds.js` What you hear when a round ends and when the next one starts
+- `samples.js` Real recordings: boots on seven kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
 - `voices.js` Zombie throats
@@ -356,6 +363,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/net/`**
 
+- `friends.js` (also in `ui/`: the page) Friend codes, who is there and where, over the same exchange as the rooms. Its own messages (`hi`), not part of the game's
 - `connection.js` Room codes and the connection itself, restarting and leaving
 - `messages.js` Every message in both directions
 - `send.js` One way to send a message to the other side
@@ -395,6 +403,9 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/quests/`**
 
 - `builds.js` Shield and monkey bomb parts and benches
+- `liftride.js` The ride between the two cages of a lift
+- `zipline.js` The cable from the lookout tower to the farm
+- `hints.js` Help with the parts: the glow through walls and the pings on the maps
 - `keeper.js` How the Gatekeeper and the brutes fight
 - `clown.js` What Mister Grin throws around besides pies: the shock of his mallet, and balloons that are not balloons
 - `draft.js` Accept or dodge, the five parts, the gun cases and the teleporter
@@ -419,6 +430,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/render/`**
 
 - `camo.js` Paint for guns
+- `hearts.js` What burns in the side of a gun with one of the six hardest camos
 - `gunstage.js` A gun on a turntable in the menu
 - `bricks.js` The camo that rebuilds a gun from toy bricks
 - `trail.js` Paths painted into the ground: where feet have worn it down to the mud
@@ -445,6 +457,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `animate.js` How bodies move
 - `body.js` The real bodies: head scan, clothes, wounds
+- `horde.js` The ordinary dead, the clowns and the gas mask soldiers, and each of them with torn legs: models by vinish.dev, cut down by `tools/zombies.py`, dressed by `tools/costumes.py`
+- `mallet.js` Mister Grin and his mallet: where it is during a swing, and both arms reaching for it
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
 - `soldiers.js` Clothes and gear of the four soldiers. Who they are is in `data/soldiers.js`
@@ -481,17 +495,21 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `paint.js` Army paint for tanks, crates, lockers and the generator
 - `pathfinding.js` The grid zombies find their way on
 - `props.js` Things to put on a map: signs, trees, cars, crates, lamps, the box
+- `radios.js` Every radio: in the field, on a desk, the racks in the bunkers, the one in the living room
 - `travel.js` Truck, tunnel, teleporter, walking and the gate
 - `trips.js` Starting a trip to another map
 
 **`src/world/maps/`**
 
+- `front-more.js` Map 1: trims on its houses, covered pieces of trench, the second ward, four rooms under the front
+- `front-tent.js` Map 1: the mess tent, the room behind the vault door of Station Nine
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
 - `front-dress.js` Map 1: board walkways, patched trench walls, lanterns, stakes and fences on the banks. Only for the eye
 - `front-war.js` Map 1: tanks, guns, and what stands in the bunkers
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
+- `funland-more.js` Funland in sections: fences, gates to buy, the signpost, lines to stand in
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
 - `lived-in.js` Furniture, clothes, stains and half packed bags, inside and out
 - `traces.js` Traces of the people who were here: marks, posters, letters, tools

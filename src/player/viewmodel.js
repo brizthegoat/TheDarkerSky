@@ -9,6 +9,13 @@ import { cam } from '../render/renderer.js';
 
 const pose = { rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0 };
 const tv = new THREE.Vector3();
+/* where the barrel of the gun in your hands ends, in the world. Nothing when you look at yourself from behind */
+export function barrelEnd() {
+  const g = MODELS[gunS.id];
+  if (third || !g || !g.userData.flash) return null;
+  cam.updateMatrixWorld(true);
+  return g.userData.flash.getWorldPosition(new THREE.Vector3());
+}
 /* sets every moving piece for this frame. k: reload 0..1 or -1. since: seconds since the last shot */
 export function animGun(g, k, since, empty, n) {
   const u = g.userData,

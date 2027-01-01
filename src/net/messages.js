@@ -1,4 +1,7 @@
 /* Every message in both directions */
+import { popped } from '../quests/clown.js';
+import { liftOn } from '../quests/liftride.js';
+import { hangOn } from '../quests/zipline.js';
 import { fired } from '../economy/points.js';
 import { blow, maxHp } from '../economy/rules.js';
 import { heardRules } from '../ui/tune.js';
@@ -84,6 +87,7 @@ import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { camoAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
+import { runsWith, takeRuns } from '../ui/leaderboard.js';
 import { cleanLook } from '../ui/looks.js';
 import { cleanMods, heardMods } from '../ui/modifiers.js';
 import { goalText } from '../quests/guide.js';
@@ -100,6 +104,7 @@ import { tripSound } from '../world/trips.js';
 import { bump } from '../zombies/damage.js';
 import { addZombie, dropZombie, removeZombie } from '../zombies/zombies.js';
 
+const gotRuns = n => n && msg((n > 1 ? n + ' runs' : 'A run') + ' you played together came over to your best runs', 6000);
 export const cleanName = n =>
   String(n || '')
     .replace(/\s+/g, ' ')
@@ -127,6 +132,7 @@ export function hostMessage(d, pi = 1) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.camo = camoAt(d.c);
+      p.pl = clamp(d.pl | 0, 0, 2);
       p.fit = d.f & 63;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
@@ -169,7 +175,10 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'fun') useFun(pi);
   else if (d.t === 'ticket') takeTicket(d.i | 0, pi);
   else if (d.t === 'duck') hitDuck(d.i | 0, pi);
-  else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
+  else if (d.t === 'pop') {
+    popped(d.n | 0);
+    send({ t: 'pop', n: d.n | 0 }, pi);
+  } else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
   else if (d.t === 'fair') useFair(pi, d.k);
   else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, pi);
   else if (d.t === 'up') workshopPay(pi, clamp(d.n | 0, 0, 3));
@@ -178,12 +187,15 @@ export function hostMessage(d, pi = 1) {
     p.name = cleanName(d.n);
     p.id = String(d.id || '').slice(0, 40);
     p.look = cleanLook(d.l);
+    /* runs you played together, both ways */
+    sendTo(pi, { t: 'runs', l: runsWith(p.name) });
     if (welcome(p)) {
       sendTo(pi, { t: 'kit', k: p.kit, p: p.perks });
       sendTo(pi, { t: 'say', m: 'Welcome back. You still have your guns, perks and points' });
     }
     p.hp = maxHp(p);
-  } else if (d.t === 'look') p.look = cleanLook(d.l);
+  } else if (d.t === 'runs') gotRuns(takeRuns(d.l, P[0].name));
+  else if (d.t === 'look') p.look = cleanLook(d.l);
   else if (d.t === 'want') {
     p.wants = cleanMods(d.m);
     heardMods();
@@ -206,15 +218,19 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'fall') {
     if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
-    if (buyAmmo(pi)) sendTo(pi, { t: 'ammo' });
+    if (buyAmmo(pi, String(d.g))) sendTo(pi, { t: 'ammo', g: String(d.g) });
   }
 }
 export function guestMessage(d) {
   if (d.t === 'you' || d.t === 'full') return emit('host:seat', d.t === 'you' ? d.i | 0 : 0);
   if (d.t === 'lobby') return emit('host:lobby', d);
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
-  if (d.t === 'ammo') return gotAmmo();
+  if (d.t === 'ammo') return gotAmmo(false, d.g);
   if (d.t === 'kit') return wearKit(d.k, d.p);
+  if (d.t === 'runs') {
+    gotRuns(takeRuns(d.l, P[me].name));
+    return send({ t: 'runs', l: runsWith(P[0].name) });
+  }
   if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
   if (d.t === 'banked') return banked();
@@ -224,6 +240,9 @@ export function guestMessage(d) {
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
   if (d.t === 'pied') return pied();
+  if (d.t === 'zip') return hangOn(d.w);
+  if (d.t === 'lift') return liftOn(d.k | 0, d.w ? 1 : 0);
+  if (d.t === 'pop') return popped(d.n | 0);
   if (d.t === 'slew') return counted(d.q);
   if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);
   if (d.t === 'gib') {
@@ -349,7 +368,7 @@ export function guestMessage(d) {
     const p = P[i];
     if (!p) return;
     if (i === me) {
-      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, fit, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, fit, pl, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);

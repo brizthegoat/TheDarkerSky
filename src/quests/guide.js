@@ -1,7 +1,7 @@
 /* What to do now, and the guide in the menu */
-import { cfg, keyName } from '../core/config.js';
+import { cfg, keyName, help } from '../core/config.js';
 import { jarDone, jarGoal } from './souls.js';
-import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, tunnelOpen } from '../core/state.js';
+import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, running, tunnelOpen } from '../core/state.js';
 import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME, LEVERS } from '../data/finds.js';
 import { TITLES } from '../data/places.js';
 import { BUILDS } from './builds.js';
@@ -15,7 +15,7 @@ import { PARTS, partsLeft } from './draft.js';
 import { HIDEOUT } from './hideout.js';
 import { funGoal } from './funland.js';
 import { BENCH, LANTERNS, LANTIME, WAKETIME, WPARTS, hearthNear, wLeft } from './mainquest.js';
-import { fusesGot } from './station9.js';
+import { FUSES, fusesGot } from './station9.js';
 
 /* ---------- what to do now ---------- */
 /* the line at the top: where you stand, not what to do */
@@ -49,7 +49,7 @@ function mood() {
 }
 export function goalText(p) {
   if (!draft) return '';
-  if (!cfg.clues) return mood();
+  if (!help.on) return mood();
   if (quest.boss !== 1 && fun.s !== 1) {
     const t = jarGoal() || findGoal();
     if (t) return t;
@@ -74,7 +74,7 @@ export function goalText(p) {
     if (quest.boss === 1)
       return quest.ar > 0
         ? 'Burn the armor off the Gatekeeper with the Lamplighter'
-        : 'His armor is gone. Shoot the Gatekeeper with everything else';
+        : 'His armor is gone. Shoot the Gatekeeper with everything you have';
     if (quest.st[0] === 1) return 'Take the stone in the graveyard';
     if (quest.boss === 2)
       return DOORS.some(d => d.way && !d.open)
@@ -134,20 +134,35 @@ function spot(a, [x, z]) {
   return best < 6 ? 'at ' + name : Math.round(best) + ' m ' + ns + ew + ' of ' + name;
 }
 const spots = (a, l) => l.map(q => spot(a, q)).join(', or ');
+/* this game it is in one of them. k: which, once the host has rolled */
+const here = (a, l, k, got) => (running && got ? 'you have it' : running && l[k] ? spot(a, l[k]) : spots(a, l));
 /* the parts of something you build */
 const partList = i =>
   BUILDS[i].parts
-    .filter(q => !q.vault)
-    .map(q => q.n[0].toUpperCase() + q.n.slice(1) + ': ' + spots(BUILDS[i].area, q.s) + '.')
+    .map((q, k) =>
+      q.vault
+        ? ''
+        : q.n[0].toUpperCase() +
+          q.n.slice(1) +
+          ': ' +
+          here(BUILDS[i].area, q.s, builds ? builds[i].s[k] : -1, builds && builds[i].g[k]) +
+          '.',
+    )
+    .filter(Boolean)
     .join(' ') +
   ' The bench: ' +
   spot(BUILDS[i].area, BUILDS[i].bench) +
   ', with a small lantern on it.';
 const has3 = i => (builds && !builds[i].d ? builds[i].g.filter(q => q === 1).length + ' of 3' : '');
+/* on the front they lie on things worth naming */
+const horn = (k, l) => (!builds || !running ? l.join(', or ') : builds[2].g[k] ? 'you have it' : l[builds[2].s[k]]);
 export function guideSteps() {
   const got = parts.filter(q => q.got).length,
     d = draft,
-    front = area === 1 || lastWar === 1;
+    front = area === 1 || lastWar === 1,
+    f = extra.f || {},
+    partOf = i => parts.find(q => q.i === i) || { s: -1 },
+    lensOf = i => quest.w.find(q => q.i === i) || { s: -1 };
   return [
     ['HOME', 'The dead on your street wear army tags. They are walking home from the war. You go to find out why, and to stop it.', 0],
     [
@@ -157,8 +172,12 @@ export function guideSteps() {
     ],
     [
       'Dodge route: scrap five things for parts',
-      'Hold the score key to see what you have. Each part is in one of three places, picked at random every game. ' +
-        PARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + spots(0, q.spots) + '.').join(' '),
+      'Hold the score key to see what you have. The places change every game. ' +
+        (running && parts.length ? 'This time: the ' : 'The ') +
+        PARTS.map((q, i) => q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + here(0, q.spots, partOf(i).s, partOf(i).got)).join(
+          '. The ',
+        ) +
+        '.',
       d === 1 || got === 5 || goalText.away,
       d === 2 && !goalText.away ? got + ' of 5' : '',
     ],
@@ -176,10 +195,8 @@ export function guideSteps() {
     ],
     [
       'Dodge route: give it power',
-      'The lever of the switch leans on a wall somewhere on the ground floor of your own house. It is in one of ' +
-        LEVERS.length +
-        ' places: ' +
-        spots(0, LEVERS) +
+      'The lever of the switch leans on a wall on the ground floor of your own house: ' +
+        here(0, LEVERS, f.amp ? f.amp.s : -1, f.amp && f.amp.l) +
         '. Take it to the circuit box on the front of the brick house across the street, right of the door, put it on and throw it. Then step into the machine. Everyone travels together.',
       d === 1 || rigDone || goalText.away,
     ],
@@ -199,8 +216,11 @@ export function guideSteps() {
     ],
     [
       'Build the Lamplighter',
-      'Three things to scrap, each in one of two places. ' +
-        WPARTS.map(q => 'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + spots(2, q.spots) + '.').join(' ') +
+      'Three things to scrap. ' +
+        WPARTS.map(
+          (q, i) =>
+            'The ' + q.name + ' comes from a ' + q.thing + ' ' + q.where + ': ' + here(2, q.spots, lensOf(i).s, lensOf(i).got) + '.',
+        ).join(' ') +
         ' Then build it at the bench in the lumber yard office, ' +
         spot(2, BENCH) +
         '. Everybody can take one. It lights lanterns and burns armor.',
@@ -237,7 +257,7 @@ export function guideSteps() {
     ],
     [
       'Kill the Gatekeeper',
-      'He climbs out in the graveyard. He wears armor that only fire gets through: burn it off with the Lamplighter, the steel bar shows how much is left. Then use normal guns, aim for the head and keep moving. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
+      'He climbs out in the graveyard. He wears armor that only fire gets through: burn it off with the Lamplighter, the steel bar shows how much is left. Then use normal guns, aim for the head and keep moving. The Lamplighter still burns him after that, but less. If the whole team goes down, start the generator again. When he dies the black roots in the north wither and he leaves the Stone of Ash. Behind the roots is an iron gate: 2000 points opens it. Then you walk through the passage to the front. With two players, both have to be inside.',
       quest.boss === 2 && quest.st[0] === 2,
     ],
     [
@@ -250,8 +270,9 @@ export function guideSteps() {
     ],
     [
       'Side job: build the Thornwood Bow',
-      partList(3) +
-        ' It is the table with the thorny arrows, outside the station. The jar is empty when you find it: three dead trees bleed orange sap, ' +
+      'You build it in the woods, at the Ranger station on the east side of the map: the table with the thorny arrows and a small lantern, outside the station. ' +
+        partList(3) +
+        ' The jar is empty when you find it: three dead trees bleed orange sap, ' +
         TREES.map(q => spot(2, q)).join('; ') +
         '. Cut all three with the knife or the use key, within ' +
         TREETIME +
@@ -278,13 +299,17 @@ export function guideSteps() {
     ],
     [
       'Crack the Stone of Iron with the big gun',
-      "It is shut tight. Listen to the field radio outside the field kitchen in no man's land: it reads out three numbers. Find a shell in the tank works. At the gun battery in the west, turn the three wheels to those numbers and fire the stone from the breech. It lands on the dig and breaks open: pick it up there. Wrong numbers cost you the shell, and there is another one beside the gun.",
+      "It is shut tight. Listen to the field radio outside the field kitchen in no man's land: it reads out three numbers. Find a shell " +
+        (running && f.gun ? (f.gun.h ? '(you have one)' : f.gun.a ? 'beside the gun battery' : 'in the tank works') : 'in the tank works') +
+        '. At the gun battery in the west, turn the three wheels to those numbers and fire the stone from the breech. It lands on the dig and breaks open: pick it up there. Wrong numbers cost you the shell, and there is another one beside the gun.',
       ironDone(),
       '',
     ],
     [
       'Power up Station Nine',
-      'The Gale Horn needs a pressure valve, and it lies in a vault under the front. Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses stand on desks, benches and crates below. Put them in the panel in the engine room, then open the vault in the armory. It pays 2000 points and holds a Storm coil too.',
+      'The Gale Horn needs a pressure valve, and it lies in a vault under the front. Take the lift in the command bunker (far west) or the hospital bunker (far east). Three fuses stand on desks, benches and crates below: ' +
+        FUSES.map((q, i) => here(1, q, deep.s[i], deep.f[i])).join('; ') +
+        '. Put them in the panel in the engine room, then open the vault in the armory. It pays 2000 points and holds a Storm coil too.',
       !!deep.p,
       deep.p ? '' : fusesGot() + ' of 3',
     ],
@@ -295,7 +320,11 @@ export function guideSteps() {
     ],
     [
       'Build the Gale Horn',
-      'Three parts around the front: a brass horn (on the bench in the tank works, or on the altar of the ruined chapel), a bellows (on the bar of the inn in the village, or in the field kitchen) and the pressure valve from the vault of Station Nine. The valve is jammed: turn the three steam wheels in the tank works in the order on the note on the wall there. A wrong one brings a crowd. The bench is in the camp, ' +
+      'Three parts around the front: a brass horn (' +
+        horn(0, ['on the bench in the tank works', 'on the altar of the ruined chapel']) +
+        '), a bellows (' +
+        horn(1, ['on the bar of the inn in the village', 'in the field kitchen']) +
+        ') and the pressure valve from the vault of Station Nine. The valve is jammed: turn the three steam wheels in the tank works in the order on the note on the wall there. A wrong one brings a crowd. The bench is in the camp, ' +
         spot(1, BUILDS[2].bench) +
         '. The first one is free for everybody.',
       !!(builds && builds[2] && builds[2].d),
@@ -344,7 +373,7 @@ export function guideSteps() {
     [
       'The four marks',
       'One mark is scratched into a wall on every map, and only your flashlight brings it out. Press use to remember it. ' +
-        MARKS.map((l, a) => TITLES[a] + ': ' + l.map(q => spot(a, q)).join(', or ') + '.').join(' ') +
+        MARKS.map((l, a) => TITLES[a] + ': ' + here(a, l, f.mark ? f.mark.a[a] : -1, f.mark && f.mark.g[a]) + '.').join(' ') +
         ' Known so far: ' +
         markNames().join(', ') +
         '.',
@@ -357,14 +386,21 @@ export function guideSteps() {
     [
       'Dig',
       'Two shovels stand around on every map, in different places every game. One is enough for good. ' +
-        SHOVELS.map((l, a) => TITLES[a] + ': two of these four, ' + l.map(q => spot(a, q)).join('; ') + '.').join(' ') +
+        SHOVELS.map(
+          (l, a) =>
+            TITLES[a] +
+            (running && f.dig
+              ? ': ' + f.dig.sv[a].map(i => spot(a, l[i])).join('; ')
+              : ': two of these four, ' + l.map(q => spot(a, q)).join('; ')) +
+            '.',
+        ).join(' ') +
         ' Then dig up the patches of loose earth: points, ammo, power ups, guns, and sometimes somebody.',
       false,
     ],
     [
       'Three bears',
       'Three small bears with red eyes sit on every map, and they hum when you are close. Press use on all three and there is music. ' +
-        BEARS.map((l, a) => TITLES[a] + ': ' + l.map(q => spot(a, q)).join('; ') + '.').join(' ') +
+        BEARS.map((l, a) => TITLES[a] + ': ' + l.map((q, i) => here(a, l, i, f.bear && f.bear[a] & (1 << i))).join('; ') + '.').join(' ') +
         ' You can set your own song in Settings, Sound.',
       false,
     ],

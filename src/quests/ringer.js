@@ -5,7 +5,7 @@ import { M } from '../render/materials.js';
 import { face } from '../render/people/body.js';
 import { SUITS, rags } from '../render/people/dead.js';
 import { std } from '../render/textures.js';
-import { bake, cyl, orb, put, rod, soft } from '../world/kit.js';
+import { bake, cyl, orb, put, soft } from '../world/kit.js';
 
 export function dressRinger(c) {
   if (!c.b || !c.skin) return;
@@ -73,16 +73,22 @@ export function dressRinger(c) {
     for (const s of [-1, 1])
       for (let i = 0; i < 5; i++) orb(0.032, i % 2 ? coatM : ruffM, s * (0.1 + (i % 2) * 0.05), 0.12 - i * 0.11, -0.168, g);
   });
-  put_(c.b.rh, g => {
-    /* the mallet */
-    rod(0, 0.18, 0.08, 0, -0.28, -0.92, 0.024, M.wood, g);
-    const h = new THREE.Group();
-    h.position.set(0, -0.3, -0.98);
-    h.rotation.x = 0.43;
-    g.add(h);
-    cyl(0.17, 0.17, 0.42, M.wood, 0, 0, 0, h, 22);
-    for (const y of [-0.17, 0, 0.17]) cyl(0.178, 0.178, 0.045, y ? noseM : ruffM, 0, y, 0, h, 22);
-  });
+  /* the mallet. It does not hang on a bone: render/people/mallet.js says where it is and the arms go there. The handle runs
+     along y, the right hand is at 0, the left one below it */
+  const g = new THREE.Group();
+  cyl(0.024, 0.028, 1.34, M.wood, 0, 0.27, 0, g, 12);
+  for (const y of [-0.34, -0.1, 0.08]) cyl(0.031, 0.031, 0.05, hairM, 0, y, 0, g, 12);
+  cyl(0.036, 0.03, 0.05, noseM, 0, -0.41, 0, g, 12);
+  const h = new THREE.Group();
+  h.position.y = 0.95;
+  h.rotation.x = Math.PI / 2;
+  g.add(h);
+  cyl(0.185, 0.185, 0.46, M.wood, 0, 0, 0, h, 24);
+  for (const y of [-0.19, 0, 0.19]) cyl(0.194, 0.194, 0.05, y ? noseM : ruffM, 0, y, 0, h, 24);
+  g.traverse(o => (o.castShadow = true));
+  bake(g);
+  c.root.add(g);
+  c.mallet = g;
   for (const b of [c.b.lt, c.b.rt])
     if (b)
       put_(b, g => {

@@ -5,6 +5,7 @@ import { gunS } from '../core/state.js';
 import { CAMOS, camoAt } from '../data/camos.js';
 import { brickUp } from '../render/bricks.js';
 import { camoPaint } from '../render/camo.js';
+import { heartOn } from '../render/hearts.js';
 import { canvasTex } from '../render/textures.js';
 import { camoOf, fitOf } from './feats.js';
 import { dressFit } from './fittings.js';
@@ -32,7 +33,7 @@ export function dressGun(root, up, camo, from, bits = 0) {
   root.traverse(o => {
     if (!o.isMesh) return;
     const was = plain.get(o) || o.material,
-      paint = n && (was === body || COVERED.has(was) || (q.all ? SMALL : WOOD).has(was));
+      paint = n && (was === body || COVERED.has(was) || (q.all ? SMALL : WOOD).has(was) || (q.heart && WOOD.has(was)));
     if (!paint && !(up && SKIN.has(was))) {
       if (plain.has(o)) {
         o.material = was;
@@ -43,6 +44,7 @@ export function dressGun(root, up, camo, from, bits = 0) {
     plain.set(o, was);
     o.material = paint ? camoPaint(n, was, up && (was === body || COVERED.has(was)) ? upTex : null) : upM;
   });
+  heartOn(root, id, brick ? 0 : q.heart || 0, (from || root).userData);
   if (brick) brickUp(root, id, true, up, bits, (from || root).userData.sight);
 }
 export function setSkin(s) {

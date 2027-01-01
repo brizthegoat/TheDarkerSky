@@ -104,8 +104,8 @@ export const GUNS = {
   },
   ray: {
     name: 'Ray pistol',
-    mag: 20,
-    res: 160,
+    mag: 8,
+    res: 40,
     rate: 0.33,
     body: 1100,
     head: 1100,
@@ -426,8 +426,8 @@ Object.assign(GUNS, {
   },
   jester: {
     name: 'Jester cannon',
-    mag: 8,
-    res: 56,
+    mag: 5,
+    res: 35,
     rate: 0.62,
     body: 0,
     head: 0,
@@ -443,9 +443,9 @@ Object.assign(GUNS, {
   },
   lamp: {
     name: 'The Lamplighter',
-    mag: 12,
-    res: 108,
-    rate: 0.62,
+    mag: 5,
+    res: 35,
+    rate: 1,
     body: 0,
     head: 0,
     kick: 0.045,
@@ -460,8 +460,8 @@ Object.assign(GUNS, {
   },
   coil: {
     name: 'Storm coil',
-    mag: 8,
-    res: 64,
+    mag: 4,
+    res: 44,
     rate: 0.3,
     body: 2300,
     head: 2900,
@@ -603,8 +603,10 @@ Object.assign(GUNS, {
   },
   frost: {
     name: 'Cold Snap',
-    mag: 90,
-    res: 270,
+    /* a stream: this many puffs to a unit of ammo */
+    sip: 5,
+    mag: 12,
+    res: 36,
     rate: 0.07,
     body: 15,
     head: 18,
@@ -623,8 +625,8 @@ Object.assign(GUNS, {
   },
   ripsaw: {
     name: 'Ripsaw',
-    mag: 8,
-    res: 64,
+    mag: 5,
+    res: 43,
     rate: 0.6,
     body: 480,
     head: 1000,
@@ -675,8 +677,8 @@ Object.assign(GUNS, {
   },
   kettle: {
     name: 'Plague Kettle',
-    mag: 5,
-    res: 25,
+    mag: 4,
+    res: 24,
     rate: 0.75,
     body: 0,
     head: 0,
@@ -847,6 +849,11 @@ for (const [k, w] of Object.entries({
   jester: 0,
 }))
   Object.assign(GUNS[k], { w, wonder: true });
+/* no wonder weapon ever carries more than this, clip and reserve together, at any level */
+export const WONDERMOST = 48;
+export const capped = q => (q.wonder && q.mag + q.res > WONDERMOST ? { ...q, res: Math.max(0, WONDERMOST - q.mag) } : q);
+/* what a refill costs at an ammo crate */
+export const refillCost = id => (GUNS[id] && GUNS[id].wonder ? 5000 : 250);
 /* ---------- what each one is for ----------
    fall: up to where a bullet hits full, from where on it is spent, and what is left of it then. Without it: any distance.
    stop: a hit holds somebody up for this many seconds, not more than once a second.
@@ -893,3 +900,23 @@ const ROLES = {
 for (const k in ROLES) Object.assign(GUNS[k], ROLES[k]);
 /* what a hit is worth this far away */
 export const reach = (g, d) => (g.fall ? 1 - (1 - g.fall[2]) * Math.min(1, Math.max(0, (d - g.fall[0]) / (g.fall[1] - g.fall[0]))) : 1);
+
+/* the same guns in groups, for a list somebody has to find one in */
+const KINDS = {
+  Pistols: 'pistol revolver hornet mauler bantam paymaster',
+  SMGs: 'smg dockside grease nightjar',
+  'Assault rifles and rifles': 'rifle garrison viper warden cattleman triad bulldog harrow tallow whitlock testament',
+  'Sniper rifles': 'longfellow hunter boneyard',
+  Shotguns: 'shotgun double sweeper slugger stub',
+  'Machine guns': 'lmg buzzcut ironside thresher',
+  'Launchers and special': 'thumper hammer widow cinder rivet ballista',
+};
+export function gunKinds() {
+  const l = Object.entries(KINDS).map(([n, s]) => [n, s.split(' ').filter(k => GUNS[k])]),
+    in_ = new Set(l.flatMap(q => q[1]));
+  l.push(['Wonder weapons', Object.keys(GUNS).filter(k => GUNS[k].wonder)]);
+  /* a new gun nobody sorted yet must not go missing */
+  const rest = Object.keys(GUNS).filter(k => !GUNS[k].wonder && !in_.has(k));
+  if (rest.length) l.push(['Others', rest]);
+  return l;
+}

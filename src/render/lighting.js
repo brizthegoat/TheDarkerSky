@@ -42,11 +42,11 @@ function smokeRound(a, at, dt) {
   if (!want && !smoke) return;
   smoke = want ? Math.min(1, smoke + dt / 5) : Math.max(0, smoke - dt / 6);
   if (under) return;
-  scene.fog.density *= 1 + smoke * 0.75;
-  scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.66);
+  scene.fog.density *= 1 + smoke * 1.15;
+  scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.78);
   scene.background.copy(scene.fog.color);
-  hemi.intensity = a.hemi[2] * (1 - smoke * 0.3);
-  moon.intensity = a.sun[1] * (1 - smoke * 0.45);
+  hemi.intensity = a.hemi[2] * (1 - smoke * 0.42);
+  moon.intensity = a.sun[1] * (1 - smoke * 0.6);
 }
 /* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
 export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);

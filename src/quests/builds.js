@@ -1,7 +1,7 @@
 /* Shield and Nutcase parts and benches */
 import { BLEEDING } from './bleeding.js';
 import { VALVES } from './valves.js';
-import { clue, cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName, help } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, builds, deep, bag, freeMonkey, me, setBuilds, slots } from '../core/state.js';
@@ -109,7 +109,7 @@ export const BUILDS = [
         needs: VALVES,
         /* behind the vault door: Station Nine hands it out, see station9.js */
         vault: true,
-        s: [[71.4, 122.55, 0.62]],
+        s: [[66.28, 127.85, 0.95]],
       },
     ],
   },
@@ -119,7 +119,9 @@ export const BUILDS = [
     tease: 'Wood shavings, and three arrows with thorns for heads. Nothing here to shoot them with',
     gun: 'thorn',
     bench: [73.9, 9.5, Math.PI / 2],
-    where: 'the bench by the ranger station',
+    where: 'the table with the thorny arrows outside the Ranger station, on the east side of the woods',
+    /* a word or two for the scoreboard */
+    near: 'Ranger station',
     cost: 3000,
     parts: [
       {
@@ -247,7 +249,7 @@ export function buildPrompt(p) {
     s = builds[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
-  if (!s.d && !cfg.clues) return missB(i).length ? b.tease : u + 'put the pieces together';
+  if (!s.d && !help.on) return missB(i).length ? b.tease : u + 'put the pieces together';
   if (!s.d)
     return missB(i).length
       ? (i === 1 ? 'A peanut with a bad temper. He wants his ' : b.name + '. Still missing: ') + missB(i).join(', ')
@@ -270,7 +272,8 @@ export function takePart(pi, i, k) {
   gain(p, 150);
   both('scrap', p.x, p.z);
   if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + clue(needs.hush, needs.told));
-  if (!cfg.clues) return tellAll('You found the ' + b.parts[k].n);
+  /* with all of it in hand you are told where the bench is, help or no help */
+  if (!help.on) return tellAll('You found the ' + b.parts[k].n + (b.near && !missB(i).length ? '. That is all of it. Take it to ' + b.where : ''));
   const l = missB(i).length;
   tellAll(
     'You found the ' +
@@ -327,6 +330,17 @@ export function useBuild(pi) {
     pi === me ? takeGun('monkey') : sendTo(pi, { t: 'gift', gun: 'monkey' });
   }
 }
+/* what still lies around: [name, x, z, the thing itself] */
+export const buildThings = () =>
+  !builds
+    ? []
+    : BUILDS.flatMap((b, i) =>
+        b.area !== area || builds[i].d
+          ? []
+          : b.parts
+              .map((q, k) => [q.n, ...q.s[builds[i].s[k]].slice(0, 2), partB[i][k], !builds[i].g[k] && (!q.vault || deep.p)])
+              .filter(q => q[4]),
+      );
 export function buildDraw() {
   if (!builds) return;
   BUILDS.forEach((b, i) => {

@@ -27,7 +27,7 @@ import {
   slots,
   toSpawn,
   worldT,
-  forCrew,
+  forBoss,
 } from '../core/state.js';
 import { RULES } from '../economy/rules.js';
 import { PERKS } from '../data/perks.js';
@@ -197,6 +197,11 @@ const stoneNear = p => STONE_AT.findIndex((s, i) => area === [2, 1, 0][i] && que
 export const hearthNear = p => area === 0 && quest.st[1] === 2 && !quest.st[2] && Math.hypot(p.x + 7.4, p.z - 10) < 1.7;
 const gateNear = p => area === 1 && !quest.open && near(p, GATE, 4.6);
 const stonesHeld = () => quest.st.filter(s => s === 2).length;
+/* what still lies around: [name, x, z, the thing itself] */
+export const questThings = () =>
+  area === 2 && !quest.built
+    ? quest.w.filter(q => !q.got).map(q => [WPARTS[q.i].name, ...WPARTS[q.i].spots[q.s].slice(0, 2), wM[q.i].getObjectByName('good')])
+    : [];
 export const wLeft = () => quest.w.filter(q => !q.got).length;
 export const questNear = p =>
   lanNear(p) >= 0 || !!wNear(p) || benchNear(p) || ropeNear(p) || genNear(p) || stoneNear(p) >= 0 || hearthNear(p) || gateNear(p);
@@ -362,7 +367,7 @@ function callKeeper() {
   z.x = z.tx = GRAVE[0];
   z.z = z.tz = GRAVE[1];
   z.rise = 2.4;
-  z.max = z.hp = (7000 + round * 800) * RULES.hp * RULES.boss * forCrew(0.5);
+  z.max = z.hp = (7000 + round * 800) * RULES.hp * RULES.boss * forBoss();
   z.arm = z.armMax = z.max * 0.55;
   quest.ar = 1;
   z.speed = 1.9 * RULES.speed;

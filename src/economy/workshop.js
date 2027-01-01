@@ -5,6 +5,7 @@ import { cfg, keyName, padName } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { P, area, fx, gunS, isHost, me, mv, my, setUpT, slots, upT, worldT } from '../core/state.js';
 import { msg } from '../core/events.js';
+import { refillCost } from '../data/guns.js';
 import { LEVELS_, REFILL } from '../data/upgrades.js';
 import { send, sendTo } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
@@ -24,14 +25,14 @@ export const upPrompt = () =>
       ') to ' +
       (gunS.up < LEVELS_.length
         ? 'upgrade the ' + W().name + ' to level ' + (gunS.up + 1) + ' of 3: ' + LEVELS_[gunS.up].cost
-        : 'load other special ammo into the ' + W().name + ' and fill it up: ' + REFILL) +
+        : 'load other special ammo into the ' + W().name + ' and fill it up: ' + price(gunS.up, gunS.id)) +
       ' points';
 /* re: it has every level already, so it only gets other special ammo */
-const price = up => (up < LEVELS_.length ? LEVELS_[up].cost : REFILL);
+const price = (up, id) => (up < LEVELS_.length ? LEVELS_[up].cost : Math.max(REFILL, refillCost(id)));
 export function useWorkshop() {
   if (upT > 0 || fx.reload || mv.swapT) return;
   const re = gunS.up >= LEVELS_.length,
-    c = price(gunS.up);
+    c = price(gunS.up, gunS.id);
   if (my().points < c) {
     S.deny();
     return msg('You need ' + c + ' points');
@@ -42,7 +43,7 @@ export function useWorkshop() {
 export function workshopPay(pi, up) {
   const p = P[pi],
     re = up >= LEVELS_.length,
-    c = price(up);
+    c = price(up, pi === me ? gunS.id : p.gun);
   if (p.down || p.dead || !upNear(p) || p.points < c) return;
   p.points -= c;
   pi === me ? workshopGo(re) : sendTo(pi, { t: 'up', re });
@@ -79,6 +80,14 @@ export function workshopGo(re) {
   upGlow.add(m);
   workshopGo.m = m;
   S.press();
+}
+/* the mod menu: one level up, on the spot and for nothing. At the top it only gets other ammo */
+export function upgradeHeld() {
+  const i = slots.indexOf(gunS);
+  if (i < 0) return;
+  slots[i] = Object.assign(ammo(gunS.id, Math.min(LEVELS_.length, gunS.up + 1)), { el: another(gunS.el) });
+  equip(i);
+  tellEl();
 }
 export function workshopTick(dt) {
   const on = upT > 0;

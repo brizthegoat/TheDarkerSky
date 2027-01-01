@@ -72,6 +72,7 @@ export const MAINS = {
         : now().l === 1
           ? 'Put the lever on the circuit box across the street'
           : 'Throw the switch across the street',
+  things: () => (onRoad() && !now().l ? [['lever', LEVERS[now().s][0], LEVERS[now().s][1], lying]] : []),
   marks: () => (onRoad() && now().m && now().l ? [['Circuit box', BOXED[0], BOXED[2], 'P', '#8fd4ff']] : []),
   draw() {
     const f = now();

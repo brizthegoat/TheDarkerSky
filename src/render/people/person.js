@@ -1,5 +1,6 @@
 /* Puts a player or zombie together and dresses it */
 import { folk } from './dead.js';
+import { hordeIn } from './horde.js';
 import { rigUp } from './motion.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, rnd } from '../../core/math.js';
@@ -28,7 +29,7 @@ import { scene } from '../renderer.js';
 import { std } from '../textures.js';
 
 const ready_ = () => {
-  if (soldier || !folk || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width))
+  if (soldier || !hordeIn() || !folk || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width))
     return;
   setSoldier(ready_.s);
   soldier.scene.traverse(o => {
@@ -69,6 +70,7 @@ export function reuse(c, kind) {
   for (const k in c.act) Object.assign(c.act[k], { time: Math.random() * c.act[k].length, weight: k === 'Idle' ? 1 : 0, timeScale: 1 });
   [c.skin.geometry, c.skin.material] = outfit(c);
   c.skin.visible = true;
+  if (c.cream) c.cream.visible = false;
   if (c.webM) c.webM.visible = false;
   if (c.iceM) c.iceM.visible = false;
   if (c.fireM) for (const s of c.fireM) s.visible = false;
@@ -464,10 +466,18 @@ function dress(c) {
     rt: bone('RightFoot'),
     hips: bone('Hips'),
   });
+  if (!look0) {
+    /* how the head sits on a body that stands straight: what turns something from the body's directions into the head's */
+    c.root.updateWorldMatrix(true, true);
+    look0 = c.b.head.getWorldQuaternion(new THREE.Quaternion()).invert();
+    look0.multiply(c.root.getWorldQuaternion(new THREE.Quaternion()));
+  }
   if (c.zombie && c.kind === KEEPER) zombieBody(c);
   else wear(c);
 }
 
+/* from the first body that is put together */
+export let look0 = null;
 /* filled in by bootPerson */
 let eyeMat;
 let Z_MAT;

@@ -4,6 +4,7 @@ import { leanOf } from '../quests/seats.js';
 import { rideDraw, seatNow } from '../quests/funland.js';
 import { cfg } from '../core/config.js';
 import { findDraw } from '../quests/finds.js';
+import { hintDraw } from '../quests/hints.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
@@ -12,7 +13,7 @@ import { boardsTick } from '../world/entries.js';
 import { drawCharge, drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
-import { clamp, ease, rnd, v2 } from '../core/math.js';
+import { TAU, clamp, ease, rnd, v2 } from '../core/math.js';
 import {
   hasMod,
   torchOn,
@@ -21,6 +22,7 @@ import {
   area,
   corpses,
   flashT,
+  fun,
   fx,
   gunS,
   isHost,
@@ -54,7 +56,7 @@ import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
 import { lookAt, lookTick } from '../player/inspect.js';
-import { inFist } from '../player/bladework.js';
+import { inFist, shinePan } from '../player/bladework.js';
 import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
@@ -81,7 +83,7 @@ import { drawTimer } from '../ui/stopwatch.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
 import { camoTick } from './camo.js';
-import { camoOf, fitOf } from '../player/feats.js';
+import { camoOf, fitOf, panShine } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
@@ -168,6 +170,7 @@ export function render(dt) {
   gun.visible = !third && !p.dead && !mv.blade;
   if (gun.userData.lh) gun.userData.lh.visible = !quick;
   for (const k in inFist) inFist[k].visible = false;
+  shinePan(inFist.pan, panShine());
   const tool = quick ? 'knife' : mv.tool,
     fist = inFist[tool];
   fist.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0) && !(mv.digT > 0);
@@ -196,7 +199,8 @@ export function render(dt) {
     fist.rotation.set(
       0.35 + up * 0.4 + cut * (0.2 - up * 0.55) - mv.run * 0.25,
       0.25 - cut * (way > 0 ? 1.5 * (0.4 - w) : 1.1 * (w - 0.4)) * wide + mv.run * 0.35,
-      (-0.5 + up * 0.35 + way * cut * 0.9) * (tool === 'pan' ? 0.55 : 1),
+      /* the pan turns its bottom to whoever gets it */
+      tool === 'pan' ? -0.1 - way * cut * 1.3 : -0.5 + up * 0.35 + way * cut * 0.9,
     );
   }
   lookTick(dt);
@@ -298,6 +302,7 @@ export function render(dt) {
   deepDraw(dt);
   soulDraw(dt);
   findDraw(dt);
+  hintDraw();
   snareDraw(dt);
   funDraw(dt);
   useTick(dt);
@@ -407,6 +412,7 @@ export function render(dt) {
       q.gunUp = gunS.up;
       q.camo = camoOf(gunS.id);
       q.fit = fitOf(gunS.id);
+      q.pl = panShine();
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);
@@ -436,8 +442,9 @@ export function render(dt) {
     /* bodies behind you rest, far ones move their limbs every second or third frame. Everybody still walks every frame */
     {
       const c = z.c,
-        q = c.skin,
-        dx = z.x - p.x,
+        q = c.skin;
+      if (c.mallet) c.mal = fun.gr;
+      const dx = z.x - p.x,
         dz = z.z - p.z,
         d = Math.sqrt(dx * dx + dz * dz);
       let every = d > 45 ? 3 : d > 24 || (!GFX.fine && d >= 14) ? 2 : 1;
@@ -472,6 +479,12 @@ export function render(dt) {
       (z.c.lean * sway + z.c.lean) * (1 - z.kd),
       'YXZ',
     );
+    /* he spins with the mallet held out */
+    if (z.c.mallet) {
+      const c = z.c;
+      c.whirl = fun.gr && fun.gr[0] === 2 ? (c.whirl || 0) + dt * 9.8 : ((c.whirl || 0) % TAU) * Math.exp(-dt * 9);
+      c.root.rotation.y += c.whirl;
+    }
     z.c.root.position.y += z.kd * 0.18;
     webTick(z);
     iceTick(z);
@@ -490,7 +503,6 @@ export function render(dt) {
   }
   for (const z of Z.values()) {
     const high = z.y > 2;
-    if (high && !z.wasHigh) S.leaves(z.x, z.z);
     if (!high && z.wasHigh) {
       S.thud(z.x, z.z);
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 10, 1.4);

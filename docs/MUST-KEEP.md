@@ -2,6 +2,24 @@
 
 The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
+## Added in 0.56
+- Wonder weapons: 48 shots at most at any level (`WONDERMOST`), refill 5,000 (`refillCost`). Crates fill only the gun in your hand. Max ammo fills everything
+- Anybody, the host too, pauses only himself. The game stops when nobody is left who plays (he changed F3 on January 1, 03:04)
+
+## Added in 0.52
+- Elemental effects, perk or special ammo: one hit in 200 (`ELCHANCE`). Special ammo adds 10% damage besides
+- A shot of a wonder weapon takes at most `wonderShare` of an ordinary zombie's health: all of it, unless the sliders make him more than three times as tough as on Normal
+- Sliders change the zombies that are already there
+- The vault of Station Nine is a room. Its door is a collider until the engine runs
+- Easter egg help on screen is a rule of the host (`clues` in `TUNE`), not a setting of each player
+
+## Added in 0.51
+- Lifts under the front are a ride of 5.4 seconds, nothing bites on the way
+- Seven gates in Funland (750 to 1,500). The two to the big top open when the show starts
+- The strongbox under the Screamer: 20 souls, two power ups, ten more each time
+- The pit in the ring opens after the show; whoever reaches the bottom goes on into the mine
+- Camos 36 to 41: kills or headshots per gun, or Golden Boy on 10 and 20 guns
+
 ## Mechanics
 
 ### Moving
@@ -9,13 +27,13 @@ The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page 
 - Stamina: sprinting, sliding, diving, slamming and double jumps cost it. At zero you are tired until 25
 - Crouch, prone, slide out of a sprint, dive, double jump that can turn you, slam (dive out of a double jump)
 - Mantling onto things up to 2.45 high, ladders, stairs. No climbing on roofs or out of the map
-- Fall damage, unless you have Blast Cap Absinthe
+- Fall damage, unless you have Hard Landing Absinthe
 - Zombies lean on you and push you, hits knock you back
 - First and third person
 
 ### Fighting
 - 40 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
-- Two guns, three with Pack Mule
+- Two guns, three with Third Gun Tequila
 - Recoil climbs, drifts along a pattern and settles part of the way back. The first shot is the truest
 - Shots pass through windows and dugouts to whoever stands behind them
 - Tap melee: butt of the gun (150, staggers). Hold melee: knife out, 230 a cut, slightly faster on your feet, put away by switching weapons. Grenades: start with 2, two more each round, at most 4. Monkey bombs lure zombies, at most 3
@@ -37,8 +55,8 @@ The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page 
 - When everybody is down the round starts again, and everyone has at least 500 points
 
 ### Going down
-- 30 seconds to bleed out. A friend revives in 3 seconds, 1.5 with Medic's Lager
-- Alone, Medic's Lager gets you up once
+- 30 seconds to bleed out. A friend revives in 3 seconds, 1.5 with On Your Feet Lager
+- Alone, On Your Feet Lager gets you up once
 - Dead players come back next round
 - The host picks what happens to perks: lose all, lose the newest, keep all
 
@@ -111,19 +129,19 @@ Auto, high, medium and low, brightness, color, glow, contact shading, color grad
 
 | Perk | What it does | Cost |
 |---|---|---|
-| Old Widow Whiskey | Double health | 2500 |
-| Black Lung cigarettes | Reload twice as fast | 2500 |
-| Night Fog vape | Run faster and longer | 2000 |
-| Medic's Lager | Revive twice as fast, or get back up once when alone | 1500 |
-| Graveyard Moonshine | Shoot a third faster | 2500 |
-| Dead Eye Cigars | Steadier aim and harder headshots | 2000 |
-| Blast Cap Absinthe | No fall damage, and slams and dives explode | 2500 |
-| Live Wire Vodka | Reloading shocks everything near you | 2000 |
-| Pack Mule Tequila | Carry a third gun | 3500 |
-| Widow Web Wine | Zombies that hit you get stuck in webs | 3000 |
-| Carrion Chew | Kills drop more power ups and spare ammo | 2000 |
-| Slow Burn Hookah | Time slows for the dead when you are nearly down | 3000 |
-| Blood Brandy | Every kill heals you | 2500 |
+| Two Hearts Whiskey | Double health | 2500 |
+| Fast Hands Cigarettes | Reload twice as fast | 2500 |
+| Second Wind Vape | Run faster and longer | 2000 |
+| On Your Feet Lager | Revive twice as fast, or get back up once when alone | 1500 |
+| Quick Trigger Moonshine | Shoot a third faster | 2500 |
+| Headhunter Cigars | Steadier aim and harder headshots | 2000 |
+| Hard Landing Absinthe | No fall damage, and slams and dives explode | 2500 |
+| Shock Vodka | Reloading shocks everything near you | 2000 |
+| Third Gun Tequila | Carry a third gun | 3500 |
+| Sticky Web Wine | Zombies that hit you get stuck in webs | 3000 |
+| Scavenger Chew | Kills drop more power ups and spare ammo | 2000 |
+| Slow Time Hookah | Time slows for the dead when you are nearly down | 3000 |
+| Bloodsucker Brandy | Every kill heals you | 2500 |
 
 Each machine stands in one place in the whole game.
 
@@ -158,7 +176,7 @@ Owners are in `ARCHITECTURE.md`.
 
 ## Saved in the browser
 
-These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`, `dn-rules`, `dn-room`, `dn-reports`, `dn-last`, `dn-look`, `dn-feats`
+These names never change, or people lose their settings: `dn-name`, `dn-controls`, `dn-gfx`, `dn-diff`, `dn-perkrule`, `dn-runs`, `dn-friends`, `dn-seen`, `dn-mods`, `dn-back` (session only), `dn-bank`, `dn-more`, `dn-rules`, `dn-room`, `dn-reports`, `dn-last`, `dn-look`, `dn-feats`
 
 ## Added in Phase 4 (0.19)
 - Storm skies, low fog, puddles, burning roofs and smoke at home. Muted color, but bright enough to see by

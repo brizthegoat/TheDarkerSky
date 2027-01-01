@@ -94,7 +94,8 @@ const onTop = await R(() => {
                 n++;
                 if (Math.hypot(at_[0] + x - q[0], at_[1] + z - q[1]) < r2) taken++;
               }
-          if (taken / n > 0.35 || Math.hypot(at_[0] - q[0], at_[1] - q[1]) < r2) out.push([a, find, q, what, Math.round((100 * taken) / n) + '%']);
+          if (taken / n > 0.35 || Math.hypot(at_[0] - q[0], at_[1] - q[1]) < r2)
+            out.push([a, find, q, what, Math.round((100 * taken) / n) + '%']);
         }
   return out;
 });
@@ -117,7 +118,7 @@ t.ok(
     return before && my().spade === 1 && mv.digT > 0;
   }),
 );
-await p.waitForTimeout(1300);
+await p.waitForTimeout(2300);
 t.ok('the patch is gone once it is dug up', await R(() => !extra.f.dig.on[0].includes(window.dug)));
 t.ok(
   'every kind of find works',
@@ -182,14 +183,26 @@ t.ok(
   await R(() => {
     const a = slots.map(s => s.id).join(),
       m = my().points;
+    extra.f.dig.up = [];
     at(PIT.chest[0] + 1, PIT.chest[1]);
+    useOnce();
+    /* it floats there first, and nobody has to take it */
+    const left = slots.map(s => s.id).join() === a && extra.f.dig.up.length === 1;
     useOnce();
     const g = slots.map(s => s.id).join();
     useOnce();
     at(PIT.till[0], PIT.till[1] + 1);
     useOnce();
+    extra.f.pit.g = 0;
+    at(PIT.chest[0] + 1, PIT.chest[1]);
+    useOnce();
+    const again = extra.f.dig.up.length === 1;
+    for (let i = 0; i < 80; i++) findTick(0.2);
+    window.lk2 = [left, again, extra.f.dig.up.length, a, g, slots.map(s => s.id).join(), my().points - m];
+    if (!left || !again || extra.f.dig.up.length) return false;
     return a !== g && g === slots.map(s => s.id).join() && my().points >= m + PITPAY;
   }),
+  await R(() => window.lk2),
 );
 
 /* ---------- the easter egg steps ---------- */
@@ -310,7 +323,8 @@ t.ok(
 );
 t.ok(
   'organ pipes: a wrong note starts over, three rounds give the ticket',
-  await R(() => {
+  await R(async () => {
+    const rest = () => new Promise(r => setTimeout(r, 330));
     setArea(3);
     at(PIPES.at[0], PIPES.at[1] + 1.4);
     useOnce();
@@ -324,11 +338,16 @@ t.ok(
       pipeShot(o, new THREE.Vector3(0, 0.02, -1).normalize());
     };
     const a = listen();
+    await rest();
     shoot_((f.q[0] + 1) % 4);
     const wrong = f.on === 1 && f.r === 0;
     for (let r = 0; r < 3; r++) {
       listen();
-      [...f.q].forEach(shoot_);
+      for (const i of [...f.q]) {
+        await rest();
+        /* a fast gun: three bullets, one note */
+        for (let k = 0; k < 3; k++) shoot_(i);
+      }
     }
     return a && wrong && fun.t[0] === 1;
   }),
@@ -369,8 +388,11 @@ t.ok(
     setArea(3);
     fun.s = 2;
     tick(2);
+    /* the leaves are open: walk down, and the mine comes by itself */
     at(...MINE.hole);
-    useOnce();
+    tick(3);
+    const top = my().z < 60 && Math.abs(my().y) < 0.1;
+    at((MINE.pit[0] + MINE.pit[1]) / 2, MINE.pit[2] + 0.8, -MINE.pit[4]);
     tick(3);
     const down = my().z > 92 && extra.f.mine.in === 1;
     flow([my()]);
@@ -382,8 +404,8 @@ t.ok(
     const opened = extra.f.mine.d === 1 && AREAS[3].walls.length === wall - 1;
     at(...MINE.up);
     useOnce();
-    window.mi = [down, free, opened, my().z];
-    return down && free && opened && my().z < 60;
+    window.mi = [top, down, free, opened, my().z];
+    return top && down && free && opened && my().z < 60;
   }),
   await R(() => window.mi),
 );

@@ -111,7 +111,9 @@ export const DIGS = [
 /* how many of them are there at the same time, and how often one gives what. The numbers only count against each other */
 export const DIGNOW = 7;
 export const DIGODDS = { points: 34, ammo: 20, power: 16, gun: 12, dead: 12, jackpot: 3 };
-export const DIGTIME = 1.1;
+export const DIGTIME = 1.7;
+/* a gun out of the ground floats over the hole for this long */
+export const DUGTIME = 15;
 /* two of these four have a shovel in every game. They lean on the nearest wall */
 export const SHOVELS = [
   [
@@ -237,14 +239,17 @@ export const MARKS = [
 export const GLYPHS = ['an eye', 'a key', 'a hook', 'a sun', 'a tooth', 'a bell'];
 /* under the big top: where the ring opens, where the stairs come out below, the round door, the cart and the way back up */
 export const MINE = {
-  hole: [-42, 23.5],
-  r: 1.5,
+  /* the pit in the ring: top step in the south, bottom in the north, and how deep */
+  hole: [-44, 27.9],
+  pit: [-45.2, -42.8, 21.4, 27.2, 3.5],
   lands: [-59, 107, -1.57],
   up: [-61.4, 107],
-  back: [-39.6, 23.5, 1.57],
+  back: [-44, 28.7, Math.PI],
   door: [-32, 107],
   cart: [-46.5, 107],
 };
+/* the woods: the cable from the lookout tower to the farm. sag: how deep it hangs in the middle */
+export const ZIP = { from: [72.2, 11.2, 2], to: [-71, 3.6, 8], sag: 0.6, speed: 17 };
 /* your street: where the lever of the switch may lie in your house (x, z, how high), and the circuit box across the street */
 export const LEVERS = [
   [-5.5, 13.5],

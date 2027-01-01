@@ -4,7 +4,7 @@ import { blow } from '../economy/rules.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
-import { isHost, me, mv, my, ride } from '../core/state.js';
+import { area, isHost, me, mv, my, ride, thrown } from '../core/state.js';
 import { send } from '../net/send.js';
 import { hurt } from '../player/players.js';
 import { dirt, spray } from '../render/effects.js';
@@ -80,7 +80,7 @@ export function clownFly(t, dt) {
     t.g.scale.set(r, 1, r);
     if (!t.hit && !ride && Math.abs(d - r) < 0.55 && p.y < 0.4) {
       t.hit = true;
-      caught(t.k === 'thump' ? 18 : 30);
+      caught(t.k === 'thump' ? (area === 3 ? 26 : 18) : area === 3 ? 38 : 30);
     }
     if (Math.random() < dt * 40) {
       const a = rnd(0, TAU);
@@ -151,12 +151,38 @@ function strikeOn(t) {
   t.hit = true;
   spray(new THREE.Vector3(t.p.x, 0.1, t.p.z), dirt, 14, 2.2);
   t.k === 'root' ? S.roots(t.p.x, t.p.z) : S.thud(t.p.x, t.p.z);
-  if (!ride && p.y < 1.4 && Math.hypot(p.x - t.p.x, p.z - t.p.z) < 1.45) caught(t.k === 'root' ? 28 : 34);
+  if (!ride && p.y < 1.4 && Math.hypot(p.x - t.p.x, p.z - t.p.z) < 1.45) caught(t.k === 'root' ? 28 : 42);
+}
+/* a shot goes through a balloon: it bursts, and nothing else happens. wall: how far the shot gets */
+export function popShot(o, d, wall) {
+  let any = false;
+  for (const t of thrown) {
+    if (t.k !== 'balloon' || !(t.fuse > 0) || t.popped) continue;
+    const s = v_.copy(t.p).sub(o).dot(d);
+    if (s < 0 || s > wall || v_.addScaledVector(d, -s).length() > 0.52) continue;
+    popped(t.n);
+    send({ t: 'pop', n: t.n });
+    any = true;
+  }
+  return any;
+}
+const v_ = new THREE.Vector3();
+export function popped(n) {
+  const t = thrown.find(t => t.k === 'balloon' && t.n === n && t.fuse > 0);
+  if (!t) return;
+  t.popped = true;
+  t.fuse = 0;
 }
 export function clownEnd(t) {
   if (t.k !== 'balloon') return;
+  if (t.popped) {
+    S.pop(t.p.x, t.p.z);
+    for (let i = 0; i < 9 && bits.length < 130; i++)
+      addBit(t.p, mistTex, false, 0xb02418, rnd(0, 6), 0.45, rnd(0.2, 0.4), 0).v.set(rnd(-2.6, 2.6), rnd(-1, 2.4), rnd(-2.6, 2.6));
+    return;
+  }
   fireball(t.p, 2.8);
   S.blast(t.p.x, t.p.z);
   const p = my();
-  if (!ride && Math.hypot(p.x - t.p.x, p.z - t.p.z) < 2.7) caught(26);
+  if (!ride && Math.hypot(p.x - t.p.x, p.z - t.p.z) < 2.7) caught(34);
 }

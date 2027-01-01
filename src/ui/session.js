@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { P, setMe, setRunning } from '../core/state.js';
 import { cleanName } from '../net/messages.js';
 import { respawn } from '../player/players.js';
+import { keepRun } from './leaderboard.js';
 import { showPage } from './lobby.js';
 import { myLook } from './looks.js';
 
@@ -16,8 +17,17 @@ export function comeBack(plan) {
   try {
     sessionStorage.setItem('dn-back', JSON.stringify(plan));
   } catch (e) {}
+  /* before it counts as over: when the host ends the game, this is the last a friend sees of it */
+  keepRun();
   setRunning(false);
   location.reload();
+}
+/* to the other build, and what to do there */
+export function goTo(url, plan) {
+  try {
+    sessionStorage.setItem('dn-back', JSON.stringify(plan));
+  } catch (e) {}
+  location.href = url;
 }
 export function plan() {
   try {

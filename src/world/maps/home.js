@@ -1120,7 +1120,13 @@ function house(x, z, f, o) {
     orb(0.1, M.bread, a + 0.2, 0.52, b);
     rod(a, 3, b, a, 2.1, b, 0.006, M.black);
     for (let i = 0; i < 4; i++)
-      orb(0.05, [M.red, M.yellow, M.blue, M.teal][i], a + Math.cos(i * 1.6) * 0.22, 2 + 0.05 * i, b + Math.sin(i * 1.6) * 0.22);
+      {
+        /* each on its thread, all on one cross */
+        const q = [a + Math.cos(i * 1.6) * 0.22, 2 + 0.05 * i, b + Math.sin(i * 1.6) * 0.22];
+        orb(0.05, [M.red, M.yellow, M.blue, M.teal][i], ...q);
+        rod(...q, q[0], 2.42, q[2], 0.003, M.linen);
+        rod(q[0], 2.42, q[2], a, 2.42, b, 0.006, M.wood);
+      }
   } else if (K === 'trash') {
     for (let i = 0; i < 7; i++)
       crate(X(4.6 + (i % 2) * 0.4), Y(1.9 + (i % 3) * 0.85), 0.6 + sr() * 0.15, i % 2 ? M.wood : M.bread, i > 2 ? 0.7 : 0);
@@ -2286,6 +2292,7 @@ export function buildHome() {
     collider(0.2, 0, 2.7, 0.3, RIG.x - 1.25, RIG.z);
     collider(0.2, 0, 2.7, 0.3, RIG.x + 1.25, RIG.z);
     sign(['IT WILL WORK', 'THIS TIME'], 0.9, 0.4, '#c9c0a6', '#3a2a18', 0, 2.3, 0.08, 0.05, g);
+    for (const s of [-0.4, 0.4]) rod(s, 2.65, 0.05, s, 2.48, 0.08, 0.006, M.black, g);
   }
   wallGun('shotgun', -0.95, 6.12, 0, 1000);
   wallGun('smg', -5, 5.88, Math.PI, 1200);
@@ -2436,7 +2443,6 @@ export function buildHome() {
     collider(2.2, 0, 1.2, 2.2, x - 2.4, z + 2.4);
     bottle(x + 1.2, 0, z + 1.1, M.green);
     soft(0.4, 0.3, 0.25, M.army, x + 1.7, 0.15, z - 1.4, null, 0.08);
-    sign(['MISSING', 'HAVE YOU', 'SEEN THEM?'], 0.5, 0.65, '#c5bd9f', '#201810', -4.17, 1.5, 30.6, -2.2);
   }
   /* hunting cabin you can go into */
   {

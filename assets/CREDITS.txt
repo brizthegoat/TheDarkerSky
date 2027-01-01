@@ -15,6 +15,12 @@ Surfaces: brick_wall_001, stone_brick_wall_001, weathered_brown_planks, dark_woo
 dirty_concrete, asphalt_02, brown_mud_03, forest_leaves_02, leafy_grass, plastered_wall, grey_roof_01, bark_brown_02,
 rusty_metal_02, green_metal_rust
 
+Zombies (assets/zombies): "Zombie Prisoner" (now the clown and the one with the sack), "Zombie Soldier"
+(now the gas mask soldier), "Zombie Nurse" (the nurse) and "Zombie Brute" (the butcher) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: other clothes,
+masks and paint, fewer triangles, darker and dirtier, baked on one picture, other skeleton (tools/zombies.py, tools/costumes.py)
+
 Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, CC0, makehumancommunity.org
 
 Fonts: see assets/fonts/LICENSES.txt
+
+Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects, elevenlabs.io

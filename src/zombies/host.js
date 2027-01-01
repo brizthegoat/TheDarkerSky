@@ -2,9 +2,11 @@
 import { gravesTick, leaveGrave } from '../economy/graves.js';
 import { RULES, share, maxHp } from '../economy/rules.js';
 import { findReset, findTick } from '../quests/finds.js';
+import { organist } from '../quests/pipes.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
 import { r2, rnd } from '../core/math.js';
+import { emit } from '../core/events.js';
 import { send } from '../net/send.js';
 import { elBurst } from '../render/explosions.js';
 import {
@@ -54,7 +56,7 @@ import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
 import { showTick } from '../quests/show.js';
 import { deepTick } from '../quests/station9.js';
-import { STEP, collide, groundAt, topAt, wallsNear } from '../world/collision.js';
+import { STEP, collide, groundAt, topAt, wallsNear, wallBetween } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
 import { around, hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
@@ -125,7 +127,11 @@ export function hostStep(dt) {
   }
   if (over) {
     setOverT(overT - dt);
-    if (overT <= 0) restart();
+    if (overT > 0) return;
+    if (!RULES.end) return restart();
+    /* once is enough, the page goes away in a moment */
+    setOverT(99);
+    emit('game:lost');
     return;
   }
   dropsTick(dt);
@@ -149,7 +155,9 @@ export function hostStep(dt) {
     }
   }
   up.length = 0;
-  for (const p of P) if (p.on && !p.dead && !p.down && !p.hold && !cheat.ghost) up.push(p);
+  /* somebody plays the organ: they leave that one alone until it is over */
+  const busy = organist();
+  P.forEach((p, i) => p.on && !p.dead && !p.down && !p.hold && !cheat.ghost && i !== busy && up.push(p));
   const l_ = lures(),
     waking = quest.wake > 0 && area === 1 && !quest.open,
     /* while the gate wakes up they want it to stop more than they want you */
@@ -298,7 +306,9 @@ export function hostStep(dt) {
     const stop = t.stairs ? 0.12 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
-      sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),
+      /* within arm's reach the walls themselves are asked, on every floor. The grid is too coarse for that */
+      shut = best < 2.6 && !t.lure && !t.gate && wallBetween(z, t),
+      sees = level || (!shut && (think ? (z.sees = clearLine(z, t)) : z.sees)),
       /* an arm goes back before it comes down. Running past, you are out of reach before it does */
       slow_ = t.fast > 5.6 ? 1.5 : 1,
       windup = (z.kind >= KEEPER ? 0.7 : z.kind === BRUTE ? 0.62 : z.kind === SMOKER ? 0.6 : z.kind === CRAWLER ? 0.7 : 0.5) * slow_,
@@ -322,8 +332,8 @@ export function hostStep(dt) {
       crowd(z, t, dt);
       collide(z, 0.3);
     }
-    z.wind = best < reach && sees ? (z.wind || 0) + dt * (wade < 1 ? 0.5 : 1) : 0;
-    if (best < reach && sees) {
+    z.wind = best < reach && sees && !shut ? (z.wind || 0) + dt * (wade < 1 ? 0.5 : 1) : 0;
+    if (best < reach && sees && !shut) {
       z.act = 1;
       if (z.atk <= 0 && z.wind >= windup && Math.abs(above) < 1.5) {
         z.atk = z.kind >= BRUTE ? 1.9 : 1.3;
@@ -409,6 +419,7 @@ function pace(dt) {
 }
 /* a smoke soldier does not stay anywhere for long. He goes in a cloud, there is nothing for a moment, and then he
    breathes right behind you. z.gone: seconds left in between, when nobody can see or hit him */
+let calm = 0;
 function vanish(z, t, far, dt) {
   if (z.gone > 0) {
     z.gone -= dt;
@@ -432,11 +443,13 @@ function vanish(z, t, far, dt) {
     both('gasp', z.x, z.z);
     z.stag = 0.85;
     z.atk = 0.3;
-    z.puff = rnd(3, 5.5);
+    z.puff = rnd(10, 17);
     return false;
   }
-  z.puff = (z.puff === undefined ? 2 : z.puff) - dt;
-  if (z.puff > 0 || far > 40 || t.lure || t.yaw === undefined) return false;
+  z.puff = (z.puff === undefined ? 5 : z.puff) - dt;
+  /* and never two of them shortly after each other */
+  if (z.puff > 0 || far > 40 || t.lure || t.yaw === undefined || performance.now() < calm) return false;
+  calm = performance.now() + 2500;
   cloud(z, 2.2);
   both('wisp', z.x, z.z);
   z.gone = rnd(0.8, 1.7);

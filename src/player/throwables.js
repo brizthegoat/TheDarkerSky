@@ -226,6 +226,7 @@ function hitsAny(test) {
   for (const z of Z.values()) if (test(z)) return true;
   return false;
 }
+const within_ = (w, p) => p.x > w.x0 - 0.1 && p.x < w.x1 + 0.1 && p.z > w.z0 - 0.1 && p.z < w.z1 + 0.1 && p.y > w.y0 - 0.1 && p.y < w.h + 0.1;
 export function launch(m) {
   if (
     !(FLIGHT[m.k] || CLOWN[m.k] || ['nade', 'monkey', 'shell', 'rocket', 'pie'].includes(m.k)) ||
@@ -241,6 +242,8 @@ export function launch(m) {
     /* the level of the gun it came out of */
     up: [1, 1.45, 1.9, 2.45][clamp(m.up | 0, 0, 3)],
     by: m.by | 0,
+    /* a balloon has a number, so everybody means the same one */
+    n: m.n | 0,
     g,
     p: new THREE.Vector3(m.x, m.y, m.z),
     v: new THREE.Vector3(m.vx, m.vy, m.vz).clampLength(0, 40),
@@ -255,10 +258,14 @@ export function launch(m) {
             ? 3
             : FUSE,
     set: false,
+    /* thrown from inside something, a carousel say: that does not stop it until it is out of there once */
+    out: walls.filter(w => within_(w, m)),
     t: 0,
     area,
   });
 }
+/* never a rattle: eight times a second at most */
+const tink = t => t.t - (t.rang || -1) > 0.12 && ((t.rang = t.t), S.tink(t.p.x, t.p.z));
 export function thrownTick(dt) {
   for (let i = thrown.length - 1; i >= 0; i--) {
     const t = thrown[i];
@@ -313,12 +320,14 @@ export function thrownTick(dt) {
       t.g.lookAt(t.p.x - t.v.x, t.p.y - t.v.y, t.p.z - t.v.z);
     } else if (!t.set) {
       t.v.y -= 17 * dt;
+      if (t.out.length) t.out = t.out.filter(w => within_(w, t.p));
       for (const ax of ['x', 'z']) {
         const o = t.p[ax];
         t.p[ax] += t.v[ax] * dt;
         if (
           walls.some(
             w =>
+              !t.out.includes(w) &&
               t.p.x > w.x0 - 0.05 &&
               t.p.x < w.x1 + 0.05 &&
               t.p.z > w.z0 - 0.05 &&
@@ -329,14 +338,14 @@ export function thrownTick(dt) {
         ) {
           t.p[ax] = o;
           t.v[ax] *= -0.4;
-          S.tink(t.p.x, t.p.z);
+          tink(t);
         }
       }
       t.p.y += t.v.y * dt;
       const f = groundAt({ x: t.p.x, y: Math.max(0, t.p.y), z: t.p.z }, 0.05) + (t.k === 'nade' ? 0.05 : 0);
       if (t.p.y < f) {
         t.p.y = f;
-        if (t.v.y < -2) S.tink(t.p.x, t.p.z);
+        if (t.v.y < -2) tink(t);
         t.v.y *= -0.32;
         t.v.x *= 0.55;
         t.v.z *= 0.55;

@@ -1,11 +1,17 @@
 /* Main menu, pausing, patch notes and guide screens */
+import { showFriends } from './friends.js';
 import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
-import { $ } from '../core/dom.js';
-import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me } from '../core/state.js';
-import { on } from '../core/events.js';
-import { VERSION } from '../core/version.js';
+import { $, el } from '../core/dom.js';
+import { isHost, keys, modOpen, paused, running, setGuideLive, setMPrev, setPaused, others, me } from '../core/state.js';
+import { cfg } from '../core/config.js';
+import { RULES } from '../economy/rules.js';
+import { TUNE } from '../data/difficulty.js';
+import { turn } from './tune.js';
+import { page } from './lobby.js';
+import { emit, on } from '../core/events.js';
+import { BUILD, VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
@@ -17,12 +23,45 @@ import { showReport } from './report.js';
 import { status } from './session.js';
 import { showSettings } from './settings.js';
 
+/* the first thing in the guide: help with finding the parts. What the host chose counts for everybody in the room */
+function partHelp(list) {
+  const mine = isHost || page === 'front',
+    far = TUNE.find(q => q.k === 'glowFar');
+  el('p', 'Finding parts', list, 'part_');
+  const box = el('div', null, list, 'parthelp');
+  const row = (k, type, say) => {
+    const l = el('label', say, box),
+      i = el('input', null, box),
+      o = type === 'range' && el('output', null, box);
+    l.htmlFor = i.id = 'guide' + k;
+    i.type = type;
+    i.disabled = !mine;
+    return [i, o];
+  };
+  const [glow] = row('glow', 'checkbox', 'Parts glow through walls'),
+    [near, out] = row('glowFar', 'range', 'The glow starts at'),
+    [maps] = row('ping', 'checkbox', 'Parts show on the mini map and the map');
+  Object.assign(near, { min: far.min, max: far.max, step: far.step });
+  const show = () => {
+    glow.checked = !!RULES.glow;
+    maps.checked = !!RULES.ping;
+    near.value = RULES.glowFar;
+    near.disabled = !mine || !RULES.glow;
+    out.textContent = RULES.glowFar + far.unit;
+  };
+  glow.onchange = () => (turn('glow', +glow.checked), show());
+  maps.onchange = () => (turn('ping', +maps.checked), show());
+  near.oninput = () => (turn('glowFar', +near.value), show());
+  if (!mine) el('small', 'The host decides this for everybody in the game.', box);
+  show();
+}
 export function showGuide(on) {
   $('guide').hidden = !on;
   $('main').hidden = on;
   if (!on) return;
   const l = $('guidelist');
   l.textContent = '';
+  partHelp(l);
   let next = true,
     n = 0;
   guideSteps().forEach(([t, d, ok, c]) => {
@@ -59,17 +98,22 @@ export function resume() {
   if (!ac) audioStart();
   ac.resume();
   setPaused(false);
+  setGuideLive(false);
+  quick = false;
+  if (!$('guide').hidden) showGuide(false);
   $('resume').textContent = 'Resume';
   $('menu').hidden = true;
   const el_ = renderer.domElement;
   let r;
+  /* after Escape the browser wants a click before it gives the mouse away again */
+  const no = () => !document.pointerLockElement && !paused && emit('mouse:loose');
   try {
     r = el_.requestPointerLock({ unadjustedMovement: true });
   } catch (e) {}
   if (r && r.catch)
     r.catch(() => {
       const q = el_.requestPointerLock();
-      if (q && q.catch) q.catch(() => {});
+      if (q && q.catch) q.catch(no);
     });
   setMPrev(0);
 }
@@ -78,24 +122,50 @@ export function pause() {
   setPaused(true);
   if (others(me).length)
     status(
-      isHost
-        ? 'Paused. The game waits for you, for everybody.'
-        : 'You are out of the fight. Nothing can hurt you and zombies ignore you, while the others play on.',
+      'You are out of the fight. Nothing can hurt you and zombies ignore you, while the others play on. It only stops when everybody is paused.',
     );
   $('menu').hidden = false;
   for (const k in keys) keys[k] = false;
 }
 /* the pause button of a controller also takes you back into the game */
 export const pauseKey = () => (paused ? running && !$('main').hidden && resume() : pause());
-/* Escape goes one step back: out of the page you are on, and from the menu itself nowhere */
+/* the wheel in a menu: is there nothing under it that scrolls? The head of the mod menu shows your gun, so there it always
+   switches guns */
+const scrolls = e => {
+  for (; e && e !== document.body && e.nodeType === 1; e = e.parentElement)
+    if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return true;
+  return false;
+};
+export const wheelFree = e => !!e.closest('.modhead') || (!scrolls(e) && (modOpen || !$('main').hidden));
+/* the key for the guide: straight there, and the same key straight back. quick: that is how it was opened */
+let quick = false;
+export function guideKey() {
+  if (!running || modOpen) return;
+  if (paused) return quick || !$('guide').hidden ? resume() : undefined;
+  if (cfg.guidePause) pause();
+  else {
+    setPaused(true);
+    setGuideLive(true);
+    status('');
+    $('menu').hidden = false;
+    for (const k in keys) keys[k] = false;
+  }
+  quick = true;
+  showGuide(true);
+  document.exitPointerLock();
+}
+/* Escape goes one step back: out of the page you are on, and from the menu itself into the game */
 export function stepBack() {
+  if (quick && !$('guide').hidden) return resume();
   if (arranging()) arrange(false);
   else if (!$('settings').hidden) showSettings(false);
   else if (!$('guide').hidden) showGuide(false);
   else if (!$('perkpage').hidden) showPerks(false);
   else if (!$('armory').hidden) showArmory(false);
   else if (!$('notes').hidden) showNotes(false);
+  else if (!$('friends').hidden) showFriends(false);
   else if (!$('reportpage').hidden) showReport(false);
+  else if (running && !$('main').hidden) resume();
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -125,12 +195,15 @@ export function showNotes(on) {
     b.appendChild(u);
     l.appendChild(b);
   });
+  const thanks = document.createElement('p');
+  thanks.textContent = 'Zombie models by vinish.dev, changed for this game (vinish.dev/free-3d-models, CC BY 4.0)';
+  l.appendChild(thanks);
 }
 
 /* two builds live on the same page: the game itself, and in test/ the one that waits for a yes. builds.json next to
    the live game says which test build there is, if any. tools/builds.sh writes it */
 async function bootSwitch() {
-  const testing = /\/test\/(index\.html)?$/.test(location.pathname),
+  const testing = BUILD === 'test',
     here = $(testing ? 'btest' : 'blive'),
     there = $(testing ? 'blive' : 'btest');
   here.className = 'on';
@@ -185,7 +258,7 @@ export function bootMenus() {
   bootSwitch();
   bootUpdate();
   $('guidebtn').onclick = () => showGuide(true);
-  $('guidedone').onclick = () => showGuide(false);
+  $('guidedone').onclick = () => (quick ? resume() : showGuide(false));
   $('perksbtn').onclick = () => showPerks(true);
   $('perksdone').onclick = () => showPerks(false);
   try {

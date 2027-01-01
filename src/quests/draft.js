@@ -46,6 +46,7 @@ import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { RIG } from '../world/maps/home.js';
 import { buildGrid } from '../world/pathfinding.js';
 import { haloMat, mistTex, sign, wheel } from '../world/props.js';
+import { parlorRadio } from '../world/radios.js';
 import { startTrip } from '../world/trips.js';
 
 /* each part is inside something real. The host rolls which of its three places it is in */
@@ -208,15 +209,7 @@ function scrapThing(i) {
     lid.rotation.x = 1.1;
     box(0.42, 0.03, 0.26, M.void, 0, 0.765, -0.4, bad);
   } else if (i === 1) {
-    soft(0.72, 1.05, 0.4, M.wood, 0, 0.53, 0, g, 0.06);
-    const a = cyl(0.36, 0.36, 0.39, M.wood, 0, 1.03, 0, g, 26);
-    a.rotation.x = Math.PI / 2;
-    box(0.52, 0.42, 0.02, M.cloth, 0, 0.42, -0.205, g);
-    for (let k = 0; k < 4; k++) box(0.025, 0.42, 0.03, M.dark, -0.18 + k * 0.12, 0.42, -0.21, g);
-    box(0.4, 0.13, 0.02, M.lamp, 0, 0.85, -0.205, good);
-    for (const s of [-1, 0, 1]) cyl(0.028, 0.028, 0.04, M.dark, s * 0.14, 0.71, -0.215, g, 12).rotation.x = Math.PI / 2;
-    box(0.5, 0.4, 0.03, M.void, 0, 0.42, -0.21, bad);
-    for (let k = 0; k < 4; k++) rod(-0.15 + k * 0.1, 0.5, -0.2, -0.2 + k * 0.13, 0.2, -0.42, 0.006, k % 2 ? M.red : M.yellow, bad);
+    parlorRadio(g, good, bad);
   } else if (i === 2) {
     soft(0.85, 1.25, 0.5, M.green, 0, 0.62, 0, g, 0.03);
     box(0.9, 0.06, 0.56, M.metal, 0, 1.27, 0, g);
@@ -393,6 +386,11 @@ export const partNear = p =>
 export const stashNear = p =>
   area === 0 && draft > 0 ? STASH.findIndex((s, i) => !stashTaken.has(i) && Math.hypot(p.x - s.x, p.z - s.z) < 1.5) : -1;
 export const rigNear = p => area === 0 && draft > 0 && Math.hypot(p.x - RIG.x, p.z - RIG.z) < 2;
+/* what still lies around: [name, x, z, the thing itself] */
+export const partThings = () =>
+  area === 0 && draft === 2 && !rigDone
+    ? parts.filter(q => !q.got).map(q => [PARTS[q.i].name, ...PARTS[q.i].spots[q.s].slice(0, 2), partM[q.i].getObjectByName('good')])
+    : [];
 export const partsLeft = () => parts.filter(q => !q.got).length;
 export function takePart(pi) {
   const q = partNear(P[pi]);

@@ -9,13 +9,16 @@ import { BRUTE, KEEPER, zScale, zWide } from '../data/zombies.js';
 import { questThorn, questWind } from '../quests/oldoak.js';
 import { addBit, bits, elBurst, fireball } from '../render/explosions.js';
 import { M } from '../render/materials.js';
+import { canvasTex } from '../render/textures.js';
 import { give, take } from '../render/pool.js';
 import { scene } from '../render/renderer.js';
 import { collide, groundAt } from '../world/collision.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
-import { hitZ } from '../zombies/damage.js';
-import { lampFloor, lampHit } from '../zombies/plates.js';
+import { pieTick } from '../quests/pies.js';
+import { bite, hitZ } from '../zombies/damage.js';
+import { wonderShare } from '../economy/rules.js';
+import { bareBurn, lampFloor, lampHit } from '../zombies/plates.js';
 
 /* how fast each flies, how hard it falls, how long it lasts */
 export const FLIGHT = {
@@ -25,8 +28,54 @@ export const FLIGHT = {
   arrow: { speed: 39, fall: 3, fuse: 2.5 },
   lantern: { speed: 27, fall: 8, fuse: 3 },
 };
-const PULL = 3.4;
+const PULL = 3.4,
+  /* how many one shot can take */
+  HOLDS = 5;
 
+/* swirling light, white hot at the inside and torn to threads further out */
+let disc_, ring_;
+const discTex = () =>
+  disc_ ||
+  (disc_ = canvasTex(512, (k, w) => {
+    const c = w / 2;
+    k.clearRect(0, 0, w, w);
+    k.globalCompositeOperation = 'lighter';
+    k.lineCap = 'round';
+    for (let i = 0; i < 1500; i++) {
+      const u = Math.pow(Math.random(), 1.5),
+        r = c * (0.33 + u * 0.63),
+        a = Math.random() * 6.3,
+        arm = 0.5 + 0.5 * Math.sin(a * 3 - u * 7);
+      k.strokeStyle =
+        u < 0.16
+          ? 'rgba(255,240,225,.3)'
+          : u < 0.45
+            ? 'rgba(190,140,255,' + (0.06 + arm * 0.16) + ')'
+            : 'rgba(80,70,255,' + arm * 0.14 + ')';
+      k.lineWidth = 1 + Math.random() * 3.5;
+      k.beginPath();
+      for (let n = 0; n <= 10; n++) {
+        const b = a + n * 0.09,
+          q = r * (1 - n * 0.012);
+        n ? k.lineTo(c + Math.cos(b) * q, c + Math.sin(b) * q) : k.moveTo(c + Math.cos(b) * q, c + Math.sin(b) * q);
+      }
+      k.stroke();
+    }
+  }));
+const ringTex = () =>
+  ring_ ||
+  (ring_ = canvasTex(256, (k, w) => {
+    const c = w / 2,
+      g = k.createRadialGradient(c, c, c * 0.43, c, c, c * 0.72);
+    k.clearRect(0, 0, w, w);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.1, 'rgba(255,246,236,1)');
+    g.addColorStop(0.24, 'rgba(190,150,255,.75)');
+    g.addColorStop(0.55, 'rgba(96,70,255,.22)');
+    g.addColorStop(1, 'rgba(60,40,255,0)');
+    k.fillStyle = g;
+    k.fillRect(0, 0, w, w);
+  }));
 const UP = new THREE.Vector3(0, 1, 0);
 export function wonderModel(k) {
   const g = new THREE.Group(),
@@ -36,13 +85,41 @@ export function wonderModel(k) {
       g.add(h);
     };
   if (k === 'hole') {
-    orb(0.3, M.void, 0, 0, 0, g);
-    for (let i = 0; i < 3; i++) {
-      const r = put(new THREE.TorusGeometry(0.42 + i * 0.13, 0.012, 6, 40), M.rune, 0, 0, 0, g);
-      r.rotation.set(1.2 + i * 0.5, i, 0);
-      r.name = 'ring';
+    /* nothing at all in the middle, a thin ring of light bent round it, and everything else spinning in */
+    const c = put(new THREE.SphereGeometry(0.34, 32, 24), new THREE.MeshBasicMaterial({ color: 0, fog: false }), 0, 0, 0, g);
+    c.castShadow = false;
+    c.renderOrder = 2;
+    const light = (map, color) => ({
+      map,
+      color,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const tilt = new THREE.Group();
+    tilt.rotation.set(0.32, 0, 0.2);
+    g.add(tilt);
+    for (const [r, color, name] of [
+      [1.35, 0xffffff, 'disc'],
+      [1.9, 0x9a7cff, 'disc2'],
+    ]) {
+      const d = put(
+        new THREE.PlaneGeometry(r * 2, r * 2),
+        new THREE.MeshBasicMaterial({ ...light(discTex(), color), side: THREE.DoubleSide }),
+        0,
+        0,
+        0,
+        tilt,
+      );
+      d.rotation.x = -Math.PI / 2;
+      d.castShadow = false;
+      d.name = name;
     }
-    glow(0x5a6cff, 2.6);
+    const ring = new THREE.Sprite(new THREE.SpriteMaterial(light(ringTex(), 0xffffff)));
+    ring.scale.set(1.5, 1.5, 1);
+    g.add(ring);
+    glow(0x6a48ff, 3.4);
   } else if (k === 'goo') {
     orb(0.09, M.plague, 0, 0, 0, g);
     glow(0x8cff3a, 0.9);
@@ -124,31 +201,60 @@ function blow(t, dt) {
     }
     if (t.seen.has(z.id)) continue;
     t.seen.add(z.id);
-    hitZ(z, (1500 + round * 190) * t.up, P[t.by], 60, false, 'blast');
+    bite(t, z, (1500 + round * 190) * t.up, P[t.by], 60, false, 'blast');
   }
 }
 function pull(t, dt) {
   const r = t.up > 1 ? 9 : 7;
   t.g.scale.setScalar(clamp(Math.min(t.t * 3, t.fuse * 4), 0.05, 1.5) + Math.sin(t.t * 17) * 0.05);
-  t.g.rotation.y += dt * 5;
-  for (const c of t.g.children) if (c.name === 'ring') c.rotation.z += dt * 7;
-  const a = rnd(0, TAU);
-  puff(v_.set(t.p.x + Math.cos(a) * 1.6, t.p.y + rnd(-0.6, 0.6), t.p.z + Math.sin(a) * 1.6), 0x4a55c8, 0.5, 0.4, 0.2);
+  t.g.rotation.set(0, t.g.rotation.y + dt * 0.5, 0);
+  t.g.traverse(c => {
+    if (c.name === 'disc') c.rotation.z += dt * 9;
+    else if (c.name === 'disc2') c.rotation.z += dt * 4;
+  });
+  /* dust and sparks from all around, round and in */
+  for (let i = 0; i < 2 && bits.length < 120; i++) {
+    const a = rnd(0, TAU),
+      q = rnd(1.6, 2.8),
+      b = addBit(
+        v_.set(t.p.x + Math.cos(a) * q, t.p.y + rnd(-0.7, 0.7), t.p.z + Math.sin(a) * q),
+        mistTex,
+        true,
+        i ? 0xb9a4ff : 0x5a46d8,
+        rnd(0, 6),
+        0.38,
+        rnd(0.12, 0.3),
+        0,
+      );
+    b.v.set(-Math.cos(a) * q - Math.sin(a) * 2.6, (t.p.y - v_.y) * 1.5, -Math.sin(a) * q + Math.cos(a) * 2.6).multiplyScalar(2.1);
+  }
   mv.shake = Math.max(mv.shake || 0, clamp(0.4 - Math.hypot(my().x - t.p.x, my().z - t.p.z) / 30, 0, 0.3));
   if (!isHost) return;
-  for (const z of [...Z.values()]) {
+  /* it only has room for so many: the nearest ones, and who it has got, it keeps */
+  t.held = t.held || new Set();
+  if (t.held.size < HOLDS)
+    for (const [z] of [...Z.values()]
+      .filter(z => !t.held.has(z.id))
+      .map(z => [z, Math.hypot(t.p.x - z.x, t.p.z - z.z)])
+      .filter(q => q[1] < r)
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, HOLDS - t.held.size))
+      t.held.add(z.id);
+  for (const id of t.held) {
+    const z = Z.get(id);
+    if (!z) continue;
     const dx = t.p.x - z.x,
       dz = t.p.z - z.z,
       d = Math.hypot(dx, dz);
-    if (d > r) continue;
+    if (d > r + 1) continue;
     if (d < 1.25) {
-      hitZ(z, z.kind >= KEEPER ? 900 * dt : z.kind === BRUTE ? 3500 * t.up * dt : 1e6, P[t.by], 60, false, 'blast');
+      bite(t, z, z.kind >= KEEPER ? 900 * dt : z.kind === BRUTE ? 3500 * t.up * dt : 1e6, P[t.by], 60, false, 'blast');
       continue;
     }
     const v = Math.min(d, ((r + 1.5 - d) * (z.kind >= KEEPER ? 0.1 : z.kind === BRUTE ? 0.5 : 1.5) + 1) * dt);
     z.x += (dx / d) * v;
     z.z += (dz / d) * v;
-    z.web = 0.25;
+    z.stag = Math.max(z.stag || 0, 0.25);
     collide(z, 0.3);
   }
 }
@@ -157,13 +263,13 @@ export function wonderEnd(t) {
   if (t.k === 'goo') {
     for (let i = 0; i < 12; i++) puff(t.p, i % 2 ? 0x8fd43f : 0x4f7d22, rnd(0.8, 1.7), rnd(0.6, 1.2), rnd(0.2, 1.2));
     S.splat(t.p.x, t.p.z);
-    if (isHost) for (const z of Z.values()) if (Math.hypot(z.x - t.p.x, z.z - t.p.z) < 3) infect(z, t.by, t.up, 0);
+    if (isHost) for (const z of Z.values()) if (Math.hypot(z.x - t.p.x, z.z - t.p.z) < 3) infect(z, t.by, t.up, 0, t);
   } else if (t.k === 'arrow') {
     const g = take('thorns', () => wonderModel('thorns'));
     g.position.set(t.p.x, Math.max(0.55, t.p.y), t.p.z);
     g.scale.setScalar(0.05);
     if (!g.parent) scene.add(g);
-    patches.push({ k: 'thorns', g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, by: t.by, up: t.up, area, beat: 0 });
+    patches.push({ k: 'thorns', g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, shot: t, by: t.by, up: t.up, area, beat: 0 });
     S.roots(t.p.x, t.p.z);
     questThorn(t.p);
   } else if (t.k === 'lantern') {
@@ -171,34 +277,37 @@ export function wonderEnd(t) {
     fireball(t.p, 2.2);
     elBurst(t.p.x, Math.max(0, t.p.y - 0.8), t.p.z, 3.2, 1);
     S.shatter(t.p.x, t.p.z);
-    patches.push({ k: 'flames', x: t.p.x, y: groundAt(t.p, 0.1), z: t.p.z, t: 0, life: 6, by: t.by, up: t.up, area, beat: 0.4 });
+    patches.push({ k: 'flames', x: t.p.x, y: groundAt(t.p, 0.1), z: t.p.z, t: 0, life: 4.5, by: t.by, up: t.up, area, beat: 0.4 });
     if (!isHost) return;
     for (const z of [...Z.values()]) {
       const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
       if (q > 3.8) continue;
-      /* his armor has its own rules, and without it a lamp does nothing to him */
+      /* his armor has its own rules, and so does he without it */
       if (z.kind === KEEPER) {
-        lampHit(z, t, q < 2.2 ? 1 : 0.6);
+        if (z.arm > 0) lampHit(z, t, q < 2.2 ? 1 : 0.6);
+        else hitZ(z, bareBurn(z, t, q < 2.2 ? 1 : 0.6), P[t.by], 60, false, 'blast');
         continue;
       }
+      if (q > 3.2 && z.kind < KEEPER) continue;
       kindle(z, t);
-      hitZ(z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
+      bite(t, z, (z.kind >= KEEPER ? 1000 : 320 + round * 60) * t.up * (1 - (q / 3.8) * 0.6), P[t.by], 60, false, 'fire');
     }
   }
 }
 const patches = [];
 /* lamp oil sticks: it burns longer and hotter than anything else in the game */
 function kindle(z, q) {
-  z.burn = Math.max(z.burn || 0, 6);
-  z.hot = q.up > 1 ? 4 : 2.5;
+  z.burn = Math.max(z.burn || 0, 4);
+  z.hot = wonderShare(round) < 1 ? 1 : q.up > 1 ? 2.6 : 1.7;
   z.by = q.by;
 }
 /* sick for a moment, then they burst and pass it on. gen: how many bodies it has come through */
-export function infect(z, by, up, gen) {
-  if (z.sick) return;
-  z.sick = { t: rnd(1.1, 1.9), by, up, gen };
+export function infect(z, by, up, gen, shot = {}) {
+  if (z.sick || (shot.took && shot.took.has(z.id))) return;
+  z.sick = { t: rnd(1.1, 1.9), by, up, gen, shot };
 }
 export function wonderTick(dt) {
+  if (isHost) pieTick(dt);
   for (let i = patches.length - 1; i >= 0; i--) {
     const q = patches[i];
     q.t += dt;
@@ -230,7 +339,8 @@ export function wonderTick(dt) {
       for (const z of [...Z.values()])
         if (Math.hypot(z.x - q.x, z.z - q.z) < 3.1) {
           if (z.kind === KEEPER) {
-            lampFloor(z);
+            if (z.arm > 0) lampFloor(z);
+            else hitZ(z, bareBurn(z, q, 0.06), P[q.by], 60, false, 'blast');
             continue;
           }
           kindle(z, q);
@@ -240,8 +350,8 @@ export function wonderTick(dt) {
     }
     for (const z of [...Z.values()])
       if (Math.hypot(z.x - q.x, z.z - q.z) < 2.8) {
-        z.web = 0.7;
-        hitZ(z, (190 + round * 42) * q.up, P[q.by], 60, false, 'body');
+        z.stag = Math.max(z.stag || 0, 0.7);
+        bite(q.shot, z, (190 + round * 42) * q.up, P[q.by], 60, false, 'body');
       }
   }
   for (const z of [...Z.values()]) {
@@ -254,9 +364,9 @@ export function wonderTick(dt) {
     if (s.gen < 4) {
       let n = 0;
       for (const o of Z.values())
-        if (o !== z && n < 3 && Math.hypot(o.x - z.x, o.z - z.z) < 3.4 && !o.sick) (infect(o, s.by, s.up, s.gen + 1), n++);
+        if (o !== z && n < 3 && Math.hypot(o.x - z.x, o.z - z.z) < 3.4 && !o.sick) (infect(o, s.by, s.up, s.gen + 1, s.shot), n++);
     }
-    hitZ(z, z.kind >= KEEPER ? 700 : z.kind === BRUTE ? 1900 * s.up : 1e6, P[s.by === undefined ? me : s.by], 60, false, 'blast');
+    bite(s.shot, z, z.kind >= KEEPER ? 700 : z.kind === BRUTE ? 1900 * s.up : 1e6, P[s.by === undefined ? me : s.by], 60, false, 'blast');
   }
 }
 const v_ = new THREE.Vector3();

@@ -6,6 +6,29 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## X. Asked on January 1, 11:52: zombies, story, voices
+Plan and details: `docs/NEXT.md`
+Build thread
+- [x] X1 One new zombie model in the game, cut down, with a real picture close up and far away. Wait for his OK
+- [x] X2 Better normal zombies: nurse, butcher, sack head (not the top hat), each crawls on as itself with destroyed legs, hitboxes checked (January 1, 13:06) (0.61)
+- [x] X3 With them: a full round still runs smoothly, behind Test (0.61)
+- [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
+- [ ] X17 Four new player characters with personality, gritty and dirty, clearly more detailed than the clown and the gas mask zombie. Only the four men of the picture, no six: there are only four to pick (January 1, 13:21, 13:27). They keep the names of today: Rifleman, Scout, Gunner, Engineer (13:23). The Rifleman first, shown in the game before the others
+- [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
+Side thread
+- [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
+- [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
+- [ ] X7 A few test sounds, then the rest. The scientist is Petra
+- [ ] X8 Later: the sheet with the 20 player symbols
+Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
+- [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
+- [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1. Sections, strongman, Quicksilver, bear trap and bosses: `docs/STORY.md`
+- X11 Paused by him: every map after Hollow Creek
+- [x] X13 The 20 perks have their new names (January 1, 12:26). Ids and bits stay the same
+- [ ] X14 With Hollow Creek: a map choice in the menu, this map or Hollow Creek
+- [ ] X15 With Hollow Creek: 10 new perks (`docs/PERKS.md`, numbers 21 to 30). In menus, icons and lists only when Hollow Creek is picked. All 10 come out of one machine in the saloon, behind a door the bartender's quest opens. The 20 we have stand around that map too. Number 27 needs crawling while down, with animations. 30 perks still fit in the one number that stores them
+- [ ] X12 Cabin lock-in in the woods: two nights, almost completely dark, you cannot really die, then all zombies die and a new round starts
+
 ## A. Fixes
 - [x] A1 Corner shadows crawl like film grain when you walk: keep them still
 - [x] A2 Furniture snags you: smaller hitboxes, same look
@@ -187,11 +210,104 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
+## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
+- [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day
+- [x] W2 Grenades off a ride: no rattle, no shaking
+- [x] W3 Easter egg help on screen: the host's choice, for the whole room
+- [x] W4 Label under the minimap centered under it
+- [x] W5 Visible bullets come out of the barrel
+- [x] W6 Mess tent instead of the house
+- [x] W7 Organ pipes: fast guns hit one color with several bullets. One note per tap
+- [x] W8 Click when zombies spawn
+- [x] W9 More achievements, some tied to modifiers
+- [x] W10 Vault sticks out of the wall, floating wall guns and things in the bunkers
+- [x] W11 Jester: pies on their faces
+- [x] W12 Two wonder weapon shots at maximum health, and the sliders count in the middle of a game
+- [x] W13 Cold Snap and everything elemental: 5% for every ten bullets
+- [x] W14 Gas mask soldiers: quieter, vanish less often, their round darker and foggier
+- [x] W15 (01:40) Skipping many rounds killed the sound: 200 rounds stacked 5,858 sounds, now 5. Limit in `audio/engine.js` (`MOST`), watchdog in `audio/start.js`
+- [x] W16 (02:29) Zombies hit through walls, mostly in houses (0.53)
+- [x] W17 (02:51) Fire sale: a box at every place for the 30 seconds, then back to the one (0.54)
+- [x] W18 Shoot while down: first pistol up to round 10, upgraded after that (0.54)
+- [x] W19 Gas mask soldiers did not register shots, and new models for them (0.54)
+- [x] W20 (03:04) The host pauses only himself (0.56)
+- [x] W21 (03:31) Lamplighter weaker, wonder weapons 48 shots, 5,000 per refill, crates fill the held gun only. Gale Horn is fine, do not touch (0.56)
+- [x] W22 (04:17) The gun in the dugout locker floats, take it or not (0.57)
+- [x] W23 Zombies block the player less (0.57)
+- [x] W24 Best runs of a friend were lost when the host ended the game (0.57)
+- [ ] W25 (04:47) Symbols for players, W26 other zombie models, W27 a mad German scientist over the radio, W28 a way to be friends: see `NEXT.md`
+- [x] W29 (04:48) The round 44 run goes to his friend KingCremen when he joins (0.58)
+- [x] W30 (05:12) Friends list: who is on, Live or Test, quick join (0.59)
+- [ ] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
+- [ ] W32 (05:12) The new zombie models as they would look in the game. Picture sent
+
+## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
+First (0.50): fixes, options, fights
+- [x] V1 Mud steps: no squelch, like dirt. At most a squelch every 20 steps in mud
+- [x] V2 Mod menu: guns in drop downs by type (SMGs, rifles, launchers, wonder weapons and so on)
+- [x] V3 Setting for the box: at every place at all times, or as now (one place, moves away)
+- [x] V4 Zip line also back from the farm. Nobody in opposite directions: wait until the last one is off. Same direction: all at once
+- [x] V5 SECRET, not in the guide or the patch notes: 100 kills with the frying pan in one game = gold pan. 1000 in total = platinum, handle in gold and diamonds, an egg frying in it. Also the pan is held backwards
+- [x] V6 Hollow Eye: better looking black hole, no white net round the zombies, weaker: at most 5 zombies per shot
+- [x] V7 Shield floats behind the back: attach it. Also hold it right
+- [x] V8 The two part switches (glow, maps) also under the guide
+- [x] V9 Inspect in first person: left arm comes off. Tilt less far
+- [x] V10 Scroll to switch guns in the mod menu does not work
+- [x] V11 Per player: sprint cancels reload, reload while sliding, melee cancels reload, double tap reload for a fast one. Never for wonder weapons: always the slow one, no cancel
+- [x] V12 While the gate wakes up, zombies do not spawn in that room: they come down the hall
+- [x] V13 Funland light game: zombies leave the one who started it alone until it is over. Make it clearer which one flashes
+- [x] V14 Mod menu and start menu: when everybody is dead, start the round again or end the game
+- [x] V15 Jester cannon: a light pie face on zombies, cheap, maybe one in a few
+Added at 23:02, in 0.50 too: gun groups inside the Guns drop down, the switches for parts as a card in the guide, a slider for the glow from 5 to 75 m (20 by default), and the host's choice counts for everybody.
+
+Then (0.51): maps and looks, with U21 to U32
+- [x] V16 Camos from his picture (`docs/gun-plan/camos.webp`): six mastery styles. No particles needed
+- [x] V17 The top of the chapel steeple floats. Check all buildings for that. More window sills, frames, doors. Not overboard
+- [x] V18 The quest radios look stupid: better model. Go through models nobody touched for 10 to 15 builds and renew what is worth it
+- [x] V19 The front: the TANK WORKS sign stands at the entrance. Move it near the works, arrow to it. Same rule for every sign
+- Good as they are: the other footsteps, the glow switch, the flamethrower, the zip line
+
+## U. Asked on December 31, 19:58 (19:59: 0.48 is good for live, done)
+First patch (0.49): fixes, guns, fights, options
+- [x] U1 Cinder flamethrower: sound of spraying, burning gas, not a gun
+- [x] U2 Footsteps sound terrible on every surface. List the materials, make them with ElevenLabs
+- [x] U3 Option: parts glow through walls within 20 m. Option: parts ping on the mini map and map. Both in difficulty settings and mod menu
+- [x] U4 Round start and end sounds are good, leave them
+- [x] U5 No more prompt about what boarding up pays. Small: press the key to board or cover
+- [x] U6 Trampoline: far stronger first bounce, also when you run and jump onto it
+- [x] U7 Hitmarker moves with recoil: toggle, as it is or fixed in place
+- [x] U8 Shovel faces the wrong way, not really held, pats with the handle. Make it a digging movement
+- [x] U9 Key straight to the easter egg guide, again to go back into the game. Toggle: does that pause or not. Escape in the pause menu resumes
+- [x] U10 Zip line from the ranger tower to the farm
+- [x] U11 Boss health for 1 to 4 players: Gatekeeper half solo, as now with two. "The lamplighter still does damage after the armor breaks, just not as much"
+- [x] U12 A dug up weapon floats and can be taken, gone after 15 seconds. Never swap by force
+- [x] U13 About 10 hitmarker sounds to listen to and choose from
+- [x] U14 Mod menu: button to upgrade the gun in hand. Scroll wheel switches guns while paused
+- [x] U15 Special ammo does too much: only the zombie that is hit, not an area
+- [x] U16 Zombies and players collide more: no walking through 30 of them
+- [x] U17 Mr. Grin holds and swings his hammer wrong. More balloon attacks, balloons can be shot, some attacks hurt more
+- [x] U18 Duck stand: the old ducks stay behind the new ones, remove them
+- [x] U19 Easter egg guide says exactly where a part is in this run, not the three places
+- [x] U20 Bug reports: make sure nobody can put something in one that makes Claude run it
+Second patch: maps
+- [x] U21 The front: houses are boxes (the one with The Last Lamb sign). Trims, textures, real buildings
+- [x] U22 The front: a few more tunnels like the one from the woods, in the trenches
+- [x] U23 The front: pieces of the crashed airship are flat, they should be curved like its frame
+- [x] U24 The front: hospital bunker larger, like a real field hospital, more props
+- [x] U25 The front: lifts to the bunkers get a ride down, then you arrive
+- [x] U26 The front: loose pipes in the walkway by the workshop in the bunker. More rooms, furniture and props down there
+- [x] U27 No more generic missing posters anywhere
+- [x] U28 Funland carousel: two entrances, one works. Horses face the wrong way
+- [x] U29 Funland: something under the roller coaster, maybe a soul box that drops 2 random power ups
+- [x] U30 Funland: prompt to ride the Screamer on the cart you would sit in, and easier to hit
+- [x] U31 Funland: stairs down to the buried town like real stairs, the travel at the bottom
+- [x] U32 Funland: more closed in and guided, more doors to buy, sections, lines in front of things
+
 ## T. Asked on December 31, 17:29 to 17:44 (0.48)
 - [x] T1 Make the front faster, only that map ("do it just for that area"). The look stays
 - [x] T2 A sound when the last zombie of a round dies and one when the next round starts, in the mood of Black Ops 2 but our own (`audio/rounds.js`)
 - [x] T3 A zombie more than 150 m from everybody comes back near a player, without extra cost
-- [ ] T4 He has ElevenLabs connected (free plan) and made 4 takes of each round sound there. The files cannot be downloaded from here: he sends the ones he likes, then they replace the ones in `audio/rounds.js`. Free plan: check its rules on credit and commercial use
+- [x] T4 (not needed, he likes the round sounds as they are. The host is open since 20:10) He has ElevenLabs connected (free plan) and made 4 takes of each round sound there. The files cannot be downloaded from here: he sends the ones he likes, then they replace the ones in `audio/rounds.js`. Free plan: check its rules on credit and commercial use
 
 ## S. Next patch, 0.47: the guns (December 31, 16:40 to 16:42)
 - [x] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`
@@ -199,6 +315,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] S3 Camos must work on every gun afterwards. Check all of them
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
+**Changed on January 1:** a second map of its own, picked in the menu, not a part of map 1 (X9 and X10)
+
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)
@@ -206,4 +324,4 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - A hedge or mine maze, upstairs and rooftops everywhere
 - New gear: tools you build, a special melee weapon, new perks
 - Easter egg steps: defending something, symbols and codes, Call of Duty style steps. The guide line stays as clear as it is now (good for testing, changes later)
-- Special round every 6 rounds: smoke soldiers (gas masks, vanish in smoke, show up behind you)
+- Special round every 6 rounds: stone cowboy statues, not smoke soldiers any more (January 1). They only move when nobody looks, and three headshots break them

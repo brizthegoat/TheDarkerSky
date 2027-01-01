@@ -100,7 +100,7 @@ export function rideTick(p, dt) {
   aimTick(dt, keys.aim && !fx.reload);
   recoilTick(dt);
   if (done) {
-    const s = RIDES[r.k].at;
+    const s = r.off || RIDES[r.k].at;
     p.x = s[0];
     p.z = s[1];
     p.y = 0;

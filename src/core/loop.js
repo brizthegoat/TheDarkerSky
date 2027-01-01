@@ -32,7 +32,7 @@ import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
 import { snapshot } from '../net/snapshot.js';
 import { avatars } from '../player/avatars.js';
-import { camoOf, fitOf } from '../player/feats.js';
+import { camoOf, fitOf, panShine } from '../player/feats.js';
 import { MODELS } from '../player/gunmodels.js';
 import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
@@ -53,7 +53,8 @@ import { DOORS } from '../world/doors.js';
 import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
-import { away, mine, stopped } from './hold.js';
+import { away, holdTick, mine, stopped } from './hold.js';
+import { SMOKER } from '../data/zombies.js';
 import { hostStep } from '../zombies/host.js';
 
 let netT = 0;
@@ -82,7 +83,7 @@ function frame(now) {
     if (still + 2 * paused !== frame.still) {
       frame.still = still + 2 * paused;
       $('held').hidden = !still || paused;
-      $('held').textContent = still ? (P[0].name || 'The host') + ' paused the game' : '';
+      $('held').textContent = still ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game' : '';
       if (ac) still ? ac.suspend() : ac.resume();
     }
     const others = P.filter((p, i) => i !== me && p.on && p.hold)
@@ -93,7 +94,8 @@ function frame(now) {
       $('whohold').hidden = !others;
       $('whohold').textContent = others ? others + ' paused the game too' : '';
     }
-    if (!still && (!away() || ride)) update(dt);
+    /* the host's own step also moves grenades, the box and the like, so it goes on. No key counts while you are paused */
+    if (!still && (!away() || ride || isHost)) update(dt);
     render(still ? 0 : dt);
     if (!arranging()) hud();
     if (!still) groanT -= dt;
@@ -101,7 +103,9 @@ function frame(now) {
       groanT = rnd(0.5, 2.2) / Math.min(2, 0.6 + Z.size / 12);
       const l = [...Z.values()].sort((a, b) => Math.hypot(a.x - my().x, a.z - my().z) - Math.hypot(b.x - my().x, b.z - my().z)),
         z = l[(Math.random() * Math.min(6, l.length)) | 0];
-      z.act === 1 && Math.random() < 0.7 ? S.snarl(z.x, z.z) : S.groan(z.x, z.z, z.speed > 3);
+      /* the gas mask soldiers hardly make a sound */
+      if (z.kind === SMOKER && Math.random() < 0.75) groanT += 0.6;
+      else z.act === 1 && Math.random() < 0.7 ? S.snarl(z.x, z.z) : S.groan(z.x, z.z, z.speed > 3);
     }
     if (round !== frame.round) {
       frame.round = round;
@@ -130,20 +134,45 @@ function frame(now) {
 /* filled in by bootLoop */
 export let last;
 
+/* browsers slow the timers of a hidden tab down to one a second, and a friend's game hangs on them. A worker's keep going, so
+   it lends a hand while nobody looks. It waits for an answer before it calls again: nothing may pile up on a slow computer */
+function steady(f, ms) {
+  setInterval(f, ms);
+  let w = null;
+  const help = () => {
+    if (!document.hidden) {
+      if (w) w.terminate();
+      return (w = null);
+    }
+    if (w || !running) return;
+    try {
+      const src = 'let free=1;onmessage=()=>(free=1);setInterval(()=>free&&((free=0),postMessage(0)),' + ms + ')';
+      const q = (w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))));
+      q.onmessage = () => {
+        if (document.hidden) f();
+        q.postMessage(0);
+      };
+    } catch (e) {}
+  };
+  document.addEventListener('visibilitychange', help);
+}
 export function bootLoop() {
   /* ---------- frame ---------- */
   last = performance.now();
   /* the host keeps simulating from a timer, so the game does not freeze for the friend if the host tabs out */
   let simLast = performance.now();
-  setInterval(() => {
+  steady(() => {
     const now = performance.now();
     let dt = Math.min(1, (now - simLast) / 1000);
     simLast = now;
     if (!running || !isHost) return;
+    holdTick();
     if (stopped()) return;
     while (dt > 0) {
       const s = Math.min(0.05, dt);
       hostStep(s);
+      /* nothing is drawn in a hidden tab, and that is where this runs otherwise */
+      if (document.hidden) update(s);
       dt -= s;
     }
     if (hostStep.round !== round) {
@@ -151,7 +180,7 @@ export function bootLoop() {
       if (round) msg('Round ' + round);
     }
   }, 16);
-  setInterval(() => {
+  steady(() => {
     if (!running) return;
     const p = my();
     if (isHost) send(snapshot());
@@ -173,6 +202,7 @@ export function bootLoop() {
         u: gunS.up ? 1 : 0,
         c: camoOf(gunS.id),
         f: fitOf(gunS.id),
+        pl: panShine(),
         area,
       });
   }, 33);

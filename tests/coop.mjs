@@ -65,8 +65,52 @@ t.ok(
 await G(() => (paused = false));
 await until(H, () => !P[1].hold);
 await H(() => (paused = true));
-t.ok('the host in the menu stops it for both', (await H(() => stopped())) && (await until(G, () => stopped())));
+t.ok(
+  'the host in the menu does not stop it either, and nothing hunts them',
+  (await until(G, () => P[0].hold)) &&
+    !(await G(() => stopped())) &&
+    (await H(async () => {
+      P[0].god = false;
+      const was = P[0].hp,
+        t0 = worldT;
+      hurt(0, 60);
+      P[0].god = true;
+      const r = roll.wait;
+      roll.wait = 1;
+      await new Promise(q => setTimeout(q, 400));
+      const went = roll.wait < 1;
+      roll.wait = r;
+      return !stopped() && P[0].hp === was && worldT > t0 && went;
+    })),
+);
+await G(() => (paused = true));
+t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) && (await until(G, () => stopped())));
+await G(() => (paused = false));
 await H(() => (paused = false));
+t.ok(
+  'a run that only one of them has comes over when they meet, somebody else\'s does not',
+  await (async () => {
+    const q = { id: 'abcdefghij1', n: 'Host and Buddy', r: 44, k: 2901, h: 712, d: 'normal', m: 1, t: 5, c: 5704, s: [1, 628] };
+    await H(q => {
+      runs.push(q, { ...q, id: 'abcdefghij2', n: 'Host and Somebody', r: 50 });
+      P[1].name = 'Buddy';
+    }, q);
+    await G(() => send({ t: 'name', n: myName() }));
+    const ok = await until(G, () => runs.some(q => q.id === 'abcdefghij1' && q.r === 44 && q.h === 712 && q.s[1] === 628));
+    return ok && !(await G(() => runs.some(q => q.id === 'abcdefghij2')));
+  })(),
+);
+t.ok(
+  'a friend keeps the run too, before the game is even over',
+  await (async () => {
+    const was = await H(() => round);
+    await H(() => (round = 3));
+    const ok = await until(G, () => JSON.parse(localStorage.getItem('dn-runs') || '[]').some(q => q.r === 3 && q.id === runId));
+    await H(n => (round = n), was);
+    await until(G, n => round === n, was);
+    return ok;
+  })(),
+);
 await until(G, () => !stopped());
 /* ---- the vote ---- */
 await G(() => send({ t: 'vote', k: 1 }));
@@ -353,7 +397,7 @@ t.ok('the guest banks points', (await until(H, () => P[1].points === 2000)) && (
 /* Station Nine */
 const lift = await H(() => LIFTS[0][0]);
 await use(G, lift[0], lift[1]);
-t.ok('the lift goes down', await G(() => my().z > DEEP));
+t.ok('the lift goes down, and lets go at the bottom', (await until(G, () => my().z > DEEP && !mv.lift)) && (await G(() => my().y === 0)));
 await H(() => (P[0].points = P[1].points = 0));
 for (let i = 0; i < 3; i++) {
   const q = await H(i => FUSES[i][deep.s[i]], i);
@@ -591,7 +635,7 @@ await G(() => {
   my().x = 0;
   my().z = 20;
   my().yaw = 0;
-  my().pitch = 0;
+  my().pitch = -0.1;
   mv.ads = mv.adsT = 1;
   for (let i = 0; i < 3; i++) render(0.001);
   for (let i = 0; i < 6; i++) shoot();

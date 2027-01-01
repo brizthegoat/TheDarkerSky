@@ -1,5 +1,6 @@
 /* Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms */
 import { olivePaint } from '../paint.js';
+import { rackRadio } from '../radios.js';
 import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { sr } from '../../core/rng.js';
@@ -11,8 +12,8 @@ import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, mire, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
 import { against, car, furnish, howitzer, steelLockers, tank } from './front-war.js';
-import { bed, bottle, flat, ironBed, mug, plate, post, shelf, sofa } from './home.js';
-import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
+import { bed, bottle, flat, ironBed, mug, plate, shelf, sofa } from './home.js';
+import { barrel, crate, deadTree, finger, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
 /* ---- past the old lines ---- */
 /* the village that used to be here */
@@ -37,11 +38,44 @@ function ruin(x, z, w, d, o) {
       if (!h) continue;
       const winY = h > 2.6 && i % 2;
       if (winY) {
+        /* a sill, a lintel, and what is left of the frame */
+        const S = tint(M.stone, 0x6e665c),
+          long = L / n,
+          on = (w_, h_, d_, y, t_, m_) => box(ax ? d_ : w_, h_, ax ? w_ : d_, m_, ax ? px : px + t_, y, ax ? pz + t_ : pz);
+        on(long + 0.16, 0.14, 0.56, 1.03, 0, S);
+        on(long + 0.24, 0.22, 0.5, 2.16, 0, S);
+        for (const e of [-1, 1]) {
+          on(0.16, 1.1, 0.42, 1.55, e * (long / 2 - 0.06), m);
+          on(0.07, 1.02, 0.1, 1.56, e * (long / 2 - 0.17), M.dark);
+        }
+        if (i % 4 === 1) on(0.05, 1, 0.07, 1.56, 0, M.dark);
         box(ax ? 0.4 : L / n + 0.02, 1, ax ? L / n + 0.02 : 0.4, m, px, 0.5, pz);
         box(ax ? 0.4 : L / n + 0.02, h - 2.1, ax ? L / n + 0.02 : 0.4, m, px, 2.1 + (h - 2.1) / 2, pz);
       } else box(ax ? 0.4 : L / n + 0.02, h, ax ? L / n + 0.02 : 0.4, m, px, h / 2, pz);
       collider(ax ? 0.45 : L / n, 0, Math.max(h, 2.6), ax ? L / n : 0.45, px, pz, { noClimb: true, shot: winY ? 1 : h });
     }
+  }
+  /* dressed stones on the corners, and a frame where the door was */
+  {
+    const S = tint(M.stone, 0x857b6e),
+      horiz = door === 'n' || door === 's',
+      q = door === 'n' || door === 'w' ? -1 : 1;
+    for (const a of [-1, 1])
+      for (const b of [-1, 1])
+        for (let i = 0; i < 5; i++) box(i % 2 ? 0.62 : 0.5, 0.36, i % 2 ? 0.5 : 0.62, S, x + (a * w) / 2, 0.18 + i * 0.37, z + (b * d) / 2);
+    const dx = horiz ? x : x + (q * w) / 2,
+      dz = horiz ? z + (q * d) / 2 : z;
+    /* the first piece of wall on each side: this far from the middle of the door */
+    const side = horiz ? w : d,
+      n = Math.round(side / 1.5);
+    let near = 9;
+    for (let i = 0; i < n; i++) {
+      const t = Math.abs(((i + 0.5) * side) / n - side / 2);
+      if (t >= 1) near = Math.min(near, t - side / n / 2);
+    }
+    for (const s of [-1, 1]) box(horiz ? 0.18 : 0.44, 2.3, horiz ? 0.44 : 0.18, M.dark, horiz ? dx + s * near : dx, 1.15, horiz ? dz : dz + s * near);
+    box(horiz ? near * 2 + 0.5 : 0.46, 0.22, horiz ? 0.46 : near * 2 + 0.5, M.dark, dx, 2.38, dz);
+    box(horiz ? near * 2 : 0.7, 0.06, horiz ? 0.7 : near * 2, S, dx, 0.03, dz);
   }
   floor(w, d, M.wood, x, z, 0.018, 2);
   for (let i = 0; i < 6; i++) {
@@ -103,14 +137,9 @@ const strip = (x, z, y, p_) => {
 const radioSet = (x, z, ry) => {
   [x, z] = against(x, z, ry, 0.25);
   const g = group(x, z, ry);
-  box(1.6, 1.8, 0.5, olivePaint(), 0, 0.9, 0, g);
-  for (let i = 0; i < 8; i++) {
-    const c = cyl(0.09, 0.09, 0.02, M.paper, -0.55 + (i % 4) * 0.36, 1.25 + (i >> 2) * 0.3, 0.26, g, 16);
-    c.rotation.x = Math.PI / 2;
-    box(0.008, 0.07, 0.01, M.red, -0.55 + (i % 4) * 0.36, 1.27 + (i >> 2) * 0.3, 0.275, g).rotation.z = sr() * 2 - 1;
-  }
-  for (let i = 0; i < 10; i++)
-    cyl(0.02, 0.02, 0.03, i % 3 ? M.black : M.redlit, -0.6 + (i % 5) * 0.3, 0.8 + (i > 4 ? 0.14 : 0), 0.26, g, 8).rotation.x = Math.PI / 2;
+  rackRadio(g);
+  /* it used to roll eight times, and everything after it still counts on that */
+  for (let i = 0; i < 8; i++) sr();
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? 1.6 : 0.5, 0, 1.8, a ? 0.5 : 1.6, x, z, TALL);
 };
@@ -143,8 +172,8 @@ function duckHall() {
   for (const s of [-0.45, 0.45]) rod(-30, 0.05, 114 + s, 30, 0.05, 114 + s, 0.03, M.rust);
   for (let i = 0; i < 34; i++) box(0.16, 0.04, 1.4, M.dark, -29.5 + i * 1.8, 0.02, 114);
 }
-/* the vault: a round steel door in the armory that the engine opens */
-export const VAULT = [71.4, 121.4];
+/* the vault: a round steel door in the armory that the engine opens. This is where you stand inside, in front of the pedestal */
+export const VAULT = [66, 126.5];
 /* engine room */
 export const engine = (x, z) => {
   const g = group(x, z, 0);
@@ -169,6 +198,50 @@ export const engine = (x, z) => {
       g,
     );
   cyl(0.2, 0.2, 2, M.rust, -2, 2.8, 0.6, g, 14);
+  /* what makes it an engine: six cylinders with their pipes, a crank, gauges, a stand to run it from, a step to reach it */
+  const green = olivePaint();
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Group();
+      c.position.set(-1.9 + i * 1.25, 1.6, 0);
+      c.rotation.x = s * 0.75;
+      g.add(c);
+      cyl(0.34, 0.36, 0.95, M.metal, 0, 1.45, 0, c, 20);
+      for (let k = 0; k < 5; k++) cyl(0.41, 0.41, 0.045, M.black, 0, 1.15 + k * 0.15, 0, c, 20);
+      cyl(0.3, 0.38, 0.14, green, 0, 1.98, 0, c, 20);
+      for (let k = 0; k < 6; k++) cyl(0.028, 0.028, 0.06, M.chrome, Math.cos(k * 1.047) * 0.3, 2.04, Math.sin(k * 1.047) * 0.3, c, 6);
+      rod(0.16, 2, 0, 0.16, 2.2, 0, 0.05, M.rust, c);
+    }
+    /* the pipe they all blow into */
+    const y = 1.6 + Math.cos(0.75) * 2.24,
+      z_ = s * Math.sin(0.75) * 2.24;
+    rod(-2.3, y, z_, 1.5, y, z_, 0.1, M.rust, g);
+    rod(-2.3, y, z_, -2.3, 3.7, z_ * 0.5, 0.1, M.rust, g);
+  }
+  cyl(0.5, 0.5, 0.5, M.black, 1.95, 1.6, 0, g, 24).rotation.z = Math.PI / 2;
+  cyl(0.2, 0.2, 0.9, M.chrome, 2.35, 1.6, 0, g, 18).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) soft(0.5, 1.2, 0.3, green, 2.5, 0.95, s * 0.42, g, 0.05);
+  cyl(0.8, 0.95, 0.3, green, -2.85, 1.6, 0, g, 26).rotation.z = Math.PI / 2;
+  for (let k = 0; k < 10; k++)
+    cyl(0.04, 0.04, 0.05, M.chrome, -3.02, 1.6 + Math.cos(k * 0.628) * 0.66, Math.sin(k * 0.628) * 0.66, g, 6).rotation.z = Math.PI / 2;
+  {
+    const c = new THREE.Group();
+    c.position.set(0.5, 0.5, 1.22);
+    g.add(c);
+    soft(1.1, 0.85, 0.28, green, 0, 0.42, 0, c, 0.03);
+    const t = box(1.1, 0.42, 0.06, M.metal, 0, 0.98, -0.02, c);
+    t.rotation.x = -0.4;
+    for (let i = 0; i < 3; i++) {
+      const q = cyl(0.13, 0.13, 0.03, M.black, -0.34 + i * 0.34, 1, 0.03, c, 20),
+        f = cyl(0.11, 0.11, 0.01, M.paper, -0.34 + i * 0.34, 1.006, 0.046, c, 20);
+      q.rotation.x = f.rotation.x = Math.PI / 2 - 0.4;
+      box(0.012, 0.08, 0.006, M.red, -0.34 + i * 0.34, 1.02, 0.058, c).rotation.set(-0.4, 0, i - 0.8);
+    }
+    for (let i = 0; i < 3; i++) {
+      rod(-0.3 + i * 0.3, 0.6, 0.14, -0.3 + i * 0.3, 0.72, 0.36, 0.016, M.chrome, c);
+      orb(0.035, i === 1 ? M.red : M.black, -0.3 + i * 0.3, 0.74, 0.38, c);
+    }
+  }
   collider(6.4, 0, 3, 2.8, x, z, TALL);
 };
 /* where you stand, and in the third place how deep the clips sit. Filled in when the wall is known */
@@ -340,7 +413,7 @@ export function buildFrontOuter() {
       wallGun;
     },
   });
-  post(66, -34, ['ST. ALBAN', 'POPULATION 0'], '#e0dac8', '#1c1a16', 0, 1.4, 0.6);
+  finger(63.4, -2.6, ['ST. ALBAN', 'POPULATION 0'], 64, -20, { bg: '#b9b39c', fg: '#1c1a16', w: 1.7, h: 0.5 });
   {
     const x = 101,
       z = -33;
@@ -376,22 +449,79 @@ export function buildFrontOuter() {
         pv = q;
       }
     }
+    /* cloth still stretched over the ribs: it lies on the hull, sags between two of them and is torn at the edges */
+    const hull = (u0, long, a0, round, torn) => {
+      const n = 8,
+        m = 9,
+        geo = new THREE.PlaneGeometry(1, 1, n, m),
+        p = geo.attributes.position,
+        uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        const s = p.getX(i),
+          t = p.getY(i),
+          edge = Math.max(Math.abs(s), Math.abs(t)) > 0.49 ? 0.86 + 0.14 * Math.sin(i * 12.9 + torn * 40) : 1,
+          u = Math.min(0.99, Math.max(0.01, u0 + s * long * edge)),
+          a = Math.min(Math.PI * 1.01, Math.max(-0.02, a0 + t * round * edge)),
+          between = Math.sin(((u * 12) % 1) * Math.PI),
+          r = 5.6 * Math.sin(Math.PI * (0.08 + u * 0.86)) + 0.1 - between * 0.14;
+        p.setXYZ(i, cx0 - 19 + u * 38, Math.sin(a) * r, z0 + Math.sin(u * 3) * 0.8 + Math.cos(a) * r);
+        uv.setXY(i, (u * 38) / 4, (a * r) / 4);
+      }
+      geo.computeVertexNormals();
+      put(geo, skinA, 0, 0, 0);
+    };
+    skinA.side = THREE.DoubleSide;
     for (let i = 0; i < 16; i++) {
       const u = 0.1 + sr() * 0.8,
         a = 0.5 + sr() * 2.1,
         rr = 5.6 * Math.sin(Math.PI * (0.08 + u * 0.86)),
-        s = put(
-          new THREE.PlaneGeometry(2.4 + sr() * 1.6, 2.2 + sr() * 2),
-          skinA,
-          cx0 - 19 + u * 38,
-          Math.sin(a) * rr * 1.01,
-          z0 + Math.sin(u * 3) * 0.8 + Math.cos(a) * rr * 1.01,
-        );
-      s.lookAt(cx0 - 19 + u * 38, 0, z0);
-      s.rotateZ((sr() - 0.5) * 0.3);
+        long = (2.4 + sr() * 1.6) / 38,
+        round = (2.2 + sr() * 2) / Math.max(rr, 2),
+        torn = sr();
+      hull(u, long * 1.25, a, round, torn);
     }
-    soft(5, 1.5, 1.8, M.army, cx0 - 2, 0.8, z0 + 1, null, 0.25);
-    for (let i = 0; i < 6; i++) box(0.6, 0.45, 0.03, M.pane, cx0 - 4 + i * 0.8, 1.05, z0 + 1.91);
+    /* the gondola: a boat of riveted plates with windows all round, its nose dug in, a hatch hanging open */
+    {
+      const g = group(cx0 - 2, z0 + 1, 0, 0.1),
+        plate_ = tint(M.metal, 0x6e7266),
+        dark = tint(M.metal, 0x3c4038);
+      g.rotation.z = -0.045;
+      const hull = new THREE.Shape();
+      hull.moveTo(-2.6, 0.55);
+      hull.quadraticCurveTo(-2.5, 0.05, -1.7, 0);
+      hull.lineTo(1.8, 0);
+      hull.quadraticCurveTo(2.6, 0.1, 2.75, 0.75);
+      hull.lineTo(2.55, 1.5);
+      hull.quadraticCurveTo(2.5, 1.68, 2.2, 1.7);
+      hull.lineTo(-2.3, 1.7);
+      hull.quadraticCurveTo(-2.6, 1.68, -2.62, 1.45);
+      const geo = new THREE.ExtrudeGeometry(hull, { depth: 1.5, bevelEnabled: true, bevelSize: 0.13, bevelThickness: 0.16, bevelSegments: 3, curveSegments: 10 });
+      geo.translate(0, 0, -0.75);
+      put(geo, plate_, 0, 0, 0, g);
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+          box(0.58, 0.48, 0.02, i === 3 ? M.void : M.pane, -2 + i * 0.78, 1.2, s * 0.92, g);
+          for (const [a, b, w_, h_] of [
+            [0, 0.26, 0.68, 0.05],
+            [0, -0.26, 0.68, 0.05],
+            [0.32, 0, 0.05, 0.5],
+            [-0.32, 0, 0.05, 0.5],
+          ])
+            box(w_, h_, 0.05, dark, -2 + i * 0.78 + a, 1.2 + b, s * 0.93, g);
+        }
+        box(4.9, 0.06, 0.05, dark, 0, 0.78, s * 0.93, g);
+        box(4.6, 0.06, 0.05, dark, 0, 0.34, s * 0.93, g);
+        for (let i = 0; i < 20; i++) cyl(0.018, 0.018, 0.02, M.chrome, -2.3 + i * 0.245, 0.68, s * 0.93, g, 6).rotation.x = Math.PI / 2;
+        rod(-2.3, 0.05, s * 0.5, 2.1, 0.05, s * 0.5, 0.06, M.metal, g);
+      }
+      const hatch = box(0.75, 1.15, 0.05, plate_, 1.05, 0.62, 1.32, g);
+      hatch.rotation.set(0, -0.9, 0.12);
+      box(0.72, 1.1, 0.02, M.void, 0.35, 0.72, 0.93, g);
+      /* the struts it hung from */
+      for (const a of [-2, 0, 2]) for (const s of [-1, 1]) rod(a, 1.7, s * 0.6, a + 0.3, 2.9 + (a === 0 ? 0.6 : 0), s * 1.2, 0.035, M.metal, g);
+      cyl(0.16, 0.16, 0.9, dark, -2.5, 1.95, 0, g, 14).rotation.z = Math.PI / 2;
+      for (const s of [-1, 1]) box(0.06, 1.3, 0.16, M.wood, -3, 1.95 + s * 0.02, 0, g).rotation.x = s * 0.9;
+    }
     collider(5, 0, 1.6, 1.8, cx0 - 2, z0 + 1);
     for (const s of [-1, 1]) {
       const g = group(cx0 + 13.5, z0 + s * 3.4, 0, 1.6);
@@ -454,8 +584,8 @@ export function buildFrontOuter() {
     rod(83 + i * 4, 0, 14.6, 83 + i * 4, 1.9, 14.6, 0.015, M.chrome);
     soft(0.12, 0.2, 0.06, M.red, 83 + i * 4, 1.75, 14.6, null, 0.03);
   }
-  sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 91, 2, 12.3, 0);
-  wallGun('triad', ...against(88, 27.76, Math.PI, 0), Math.PI, 2000);
+  sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 86, 2.1, 12.17, 0);
+  wallGun('triad', ...against(90, 27.76, Math.PI, 0), Math.PI, 2000);
   for (const pr of LIFTS)
     for (const [x, z, ry] of pr) {
       const g = group(x, z, ry);
@@ -532,7 +662,7 @@ export function buildFrontOuter() {
   crate(67, 122, 1, M.army);
   strip(58, 114, 3.4);
   strip(66, 114, 3.4);
-  wallGun('rivet', ...against(57, 122.96 - 0.7, Math.PI, 0), Math.PI, 2200);
+  wallGun('rivet', ...against(53.4, 122.26, Math.PI, 0), Math.PI, 2200);
   engine(-64, 136);
   engine(-56, 146.6);
   strip(-66, 142, 3.4);
@@ -592,7 +722,7 @@ export function buildFrontOuter() {
     soft(1.7, 0.24, 0.55, M.linen, x, 1.06, z, null, 0.1);
     for (let i = 0; i < 4; i++) rod(x - 1 + i * 0.12, 0.97, z + 0.38, x - 0.9 + i * 0.12, 0.97, z + 0.3, 0.008, M.chrome);
   }
-  sign(['SUBJECTS WALK', 'AFTER DEATH'], 1.6, 0.7, '#cfc8b4', '#3a1010', 70, 2.2, 130.4, 0);
+  sign(['SUBJECTS WALK', 'AFTER DEATH'], 1.6, 0.7, '#cfc8b4', '#3a1010', 66, 2.2, 132.2, 0);
   for (const [x, z, n] of [
     [-60, 160, 7],
     [-44, 171, 6],

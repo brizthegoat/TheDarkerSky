@@ -6,7 +6,8 @@ import { rnd } from '../core/math.js';
 import { Z, corpses } from '../core/state.js';
 import { BRUTE, CRAWLER, KEEPER, RINGER, SMOKER, zSize } from '../data/zombies.js';
 import { dressRinger } from '../quests/ringer.js';
-import { gore } from '../render/gore.js';
+import { gore, legsOff } from '../render/gore.js';
+import { halve } from '../render/people/body.js';
 import { person, reuse } from '../render/people/person.js';
 import { scene } from '../render/renderer.js';
 import { haloMat } from '../world/props.js';
@@ -26,7 +27,7 @@ export function addZombie(id, kind) {
   else if (kind === SMOKER) {
     /* too tall, too thin, head on one side */
     c.root.scale.set(0.9, 1.15, 0.9);
-    c.lean = rnd(0, 1) < 0.5 ? -0.13 : 0.13;
+    c.lean = rnd(0, 1) < 0.5 ? -0.05 : 0.05;
     c.tilt_ = c.lean * 4;
   } else c.root.scale.setScalar(kind === RINGER ? 1.75 : kind === KEEPER ? 2.05 : rnd(0.94, 1.07));
   c.root.scale.multiplyScalar(zSize(kind | 0));
@@ -101,7 +102,8 @@ export function dropCorpse(root) {
 export function cripple(z) {
   z.kind = CRAWLER;
   z.c.kind = CRAWLER;
-  if (z.c.b) for (const k of ['lu', 'ru']) if (z.c.b[k]) z.c.b[k].scale.setScalar(0.01);
+  legsOff(z);
+  if (!halve(z.c) && z.c.b) for (const k of ['lu', 'ru']) if (z.c.b[k]) z.c.b[k].scale.setScalar(0.01);
 }
 export function removeZombie(id) {
   const z = Z.get(id);

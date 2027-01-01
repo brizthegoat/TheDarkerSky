@@ -5,6 +5,10 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | What | Chosen | To swap it |
 |---|---|---|
 | GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
+| New clown and gas mask soldier | Both made from the vinish.dev models, he approved the pictures. Mister Grin and the other bosses keep their looks | `outfit` in `render/people/body.js`, clothes in `tools/costumes.py` |
+| Crawlers | The same zombie with torn legs, no other model (January 1, 13:06). One leg off at the thigh, one below the knee. Made by `tools/zombies.py` as other triangles on the same points and cloth, so the change costs nothing | `torn` in `render/people/horde.js`, `halve` in `render/people/body.js` |
+| Ordinary zombies | Three: nurse, butcher, sack. Everywhere, equally often, on the front too | `PLAIN` in `render/people/horde.js` |
+| Where shots count | Balls on the bones: head, chest, hips, knees, feet, elbows, hands. A hand in front of a face does not save it. Bosses as before | `PARTS`, `targets`, `struck` in `player/shooting.js`, check `tests/aim.mjs` |
 | Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
 | Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
 | Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |
@@ -40,3 +44,15 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Restart game | Goes to the lobby, not straight into the next round one | `host` in `net/connection.js`, call `launch` there |
 | Graphics settings from the main menu | The real street is drawn behind that one page, so you see what a setting does | `streetShows` in `ui/backdrop.js` |
 | Stairs or ladder | Ladder and attic in the houses at (50, -45.6) and (-29, 6), stairs in the other three | `attic: true` in the house's line, `world/maps/home.js` |
+| The six hardest camos | 800 kills, 350 headshots, 1,000 kills, 1,200 kills and 300 headshots, then Golden Boy on 10 and on 20 guns | `data/camos.js`, `gold20` in `data/feats.js` |
+| Funland's gates | Seven, 750 to 1,500 points. The front court and the midway stay free | `LINES` in `world/maps/funland-more.js` |
+| Strongbox | 20 souls, more with friends, ten more every time, two different power ups | `JARS` in `data/extras.js`, `jarTick` in `quests/souls.js` |
+| Rooms under the front | Mess, washroom, records, cold room. No doors to buy | `frontMore` in `world/maps/front-more.js` |
+| Stairs in the ring | Walking to the bottom takes you into the mine, no key to press | `tick` in `quests/mine.js` |
+| Elemental effects | Read as one hit in 200. Boom Bullet Snuff too. The Fireworks modifier stays at one in ten, because that is what you pick it for | `ELCHANCE` in `data/extras.js` |
+| Wonder weapons and tough zombies | One shot up to three times Normal health, two shots from there to the end of the slider. Brutes and bosses as before | `wonderShare` in `economy/rules.js` |
+| Organ pipes | No special gun: hits closer together than 0.14 s are one, on the same pipe 0.3 s | `quests/pipes.js` |
+| Gas mask soldiers | Vanish every 10 to 17 s instead of 3 to 5.5, never two within 2.5 s | `vanish` in `zombies/host.js` |
+| Pies | Blind for 0.7 to 1.5 s, then they fall over | `quests/pies.js` |
+| Cold Snap and 48 shots | It is a stream, so a unit of ammo is five puffs: about 4 seconds a clip, 17 seconds in all | `sip` in `data/guns.js` |
+| Friends | Both have to say yes. Nobody sees where you are before that. No code is made until you open the page | `net/friends.js` |

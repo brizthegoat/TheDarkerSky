@@ -8,10 +8,10 @@ import {
   gunS,
   has,
   hasMod,
-  modOpen,
   mv,
   my,
   paused,
+  round,
   setGunS,
   setHadPerks,
   setSlot,
@@ -21,10 +21,10 @@ import {
   stashOpen,
   stashTaken,
 } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { MULE } from '../data/perks.js';
 import { ELEMENTS } from '../data/extras.js';
-import { GUNS } from '../data/guns.js';
+import { GUNS, capped, refillCost } from '../data/guns.js';
 import { LEVELS_, gunAt } from '../data/upgrades.js';
 import { fitted } from '../data/fittings.js';
 import { fitOf } from './feats.js';
@@ -41,7 +41,7 @@ export function mine(id, up) {
   const bits = fitOf(id);
   if (!bits) return gunAt(id, up);
   const k = id + (up | 0) + '/' + bits;
-  if (!kept.has(k)) kept.set(k, fitted(gunAt(id, up), bits));
+  if (!kept.has(k)) kept.set(k, capped(fitted(gunAt(id, up), bits)));
   return kept.get(k);
 }
 export const W = () => mine(gunS.id, gunS.up);
@@ -56,12 +56,31 @@ export function equip(i) {
   mv.swapT = 0.35;
   fx.burst = 0;
   setSkin(gunS);
+  emit('gun:held');
   S.equip();
 }
-/* menu: also while the mod menu is open */
+/* down, but not done: a plain pistol in your hand, an upgraded one past round 10. What you carried waits for you */
+let stand = null;
+export function lastStand() {
+  const p = my();
+  if (p.down && !p.dead) {
+    if (stand && gunS === stand) return;
+    stand = stand || ammo('pistol', round > 10 ? 1 : 0);
+    mv.blade = false;
+    setGunS(stand);
+    fx.reload = fx.recoil = fx.burst = fx.charge = 0;
+    mv.swapT = 0.35;
+    setSkin(gunS);
+    emit('gun:held');
+  } else if (stand) {
+    stand = null;
+    if (!slots.includes(gunS)) equip(Math.min(slot, slots.length - 1));
+  }
+}
+/* menu: also while a menu is open */
 export function swapGun(menu) {
   const p = my();
-  if ((paused && !(menu && modOpen)) || p.down || p.dead) return;
+  if ((paused && !menu) || p.down || p.dead) return;
   if (mv.blade) return equip(slot);
   if (slots.length < 2) return;
   equip((slot + 1) % slots.length);
@@ -91,22 +110,28 @@ export function scav() {
   gunS.res = Math.min(w.res, gunS.res + w.mag);
   msg('Found a spare magazine', 1200);
 }
-export function buyAmmo(pi) {
+/* at a crate you fill the gun in your hand, no other. id: which one that is */
+export function buyAmmo(pi, id) {
   const p = P[pi];
-  if (p.points < 250 || Math.hypot(p.x - CRATE.x, p.z - CRATE.z) > 2.8) return false;
-  p.points -= 250;
+  const cost = refillCost(id);
+  if (!GUNS[id] || p.points < cost || Math.hypot(p.x - CRATE.x, p.z - CRATE.z) > 2.8) return false;
+  p.points -= cost;
   return true;
 }
-export function gotAmmo(quiet_) {
-  bag.nade = 4;
-  if (bag.monkey) bag.monkey = 3;
+/* only: that gun alone, from a crate. Otherwise everything, bombs too */
+export function gotAmmo(quiet_, only) {
+  if (!only) {
+    bag.nade = 4;
+    if (bag.monkey) bag.monkey = 3;
+  }
   for (const g_ of slots) {
+    if (only && g_.id !== only) continue;
     const q = mine(g_.id, g_.up);
     g_.mag = q.mag;
     g_.res = q.res;
   }
   if (!quiet_) {
-    msg('Ammo refilled');
+    msg(only ? mine(only, 0).name + ' refilled' : 'Ammo refilled');
     S.magIn();
   }
 }

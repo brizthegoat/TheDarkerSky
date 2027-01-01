@@ -87,9 +87,12 @@ function liveSpots(alive) {
   const a = AREAS[area],
     s = [],
     only = lockedIn(),
-    seen = (x, z) => alive.every(p => Math.hypot(p.x - x, p.z - z) > 6);
+    /* while the gate wakes up nobody climbs out next to it: they come in from outside, down the passage */
+    shut = quest.wake > 0 && area === 1 && !quest.open,
+    gateRoom = (x, z) => shut && Math.abs(x) < 21 && z < -33 && z > -60,
+    seen = (x, z) => !gateRoom(x, z) && alive.every(p => Math.hypot(p.x - x, p.z - z) > 6);
   a.entries.forEach((e, i) => {
-    if (only && !only(e)) return;
+    if ((only && !only(e)) || gateRoom(e.x, e.z)) return;
     const d = pathAt(e.x + e.nx * 0.95, e.z + e.nz * 0.95);
     if (d >= 0) s.push({ how: e.look === 'rubble' ? 'hole' : 'window', e, i, d: d * 0.85 });
   });
@@ -187,7 +190,7 @@ export function spawnZombie() {
     (hasMod('few') ? 3 : 1) *
     (hasMod('giant') ? 1.5 : 1) *
     (kind === BRUTE ? 9 + round * 0.4 : kind === SCREAMER ? 0.8 : kind === SMOKER ? 0.9 : 1);
-  if (kind === SMOKER) zb.puff = rnd(1.5, 4);
+  if (kind === SMOKER) zb.puff = rnd(5, 14);
   zb.full = zb.hp;
   if (how === 'ground' || (how === 'window' && s.e.look !== 'dugout'))
     spray(new THREE.Vector3(zb.x, 0.1 + Math.max(0, zb.y), zb.z), dirt, 14, 1.6);

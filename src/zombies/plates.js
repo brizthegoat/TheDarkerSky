@@ -1,11 +1,11 @@
 /* The Gatekeeper's armor. Only burning lamp oil gets it off: every lamp that hits takes a piece and leaves a layer of oil that
-   goes on burning, up to three layers thick. The plates start to glow and come off in three goes. Once they are gone the
-   Lamplighter does nothing to him any more. The host decides, everybody draws it by quest.ar */
+   goes on burning, up to three layers thick. The plates start to glow and come off in three goes. Once they are gone a lamp
+   still burns him, but a good gun does more. The host decides, everybody draws it by quest.ar */
 import { S } from '../audio/sounds.js';
 import { clue } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, r2, rnd } from '../core/math.js';
-import { P, Z, forCrew, isHost, quest } from '../core/state.js';
+import { P, Z, forBoss, isHost, quest } from '../core/state.js';
 import { KEEPER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { send } from '../net/send.js';
@@ -28,7 +28,7 @@ const STAGES = [
   [0.67, /Leg|ForeArm/],
   [0.34, /Arm|Spine1/],
 ];
-const strong = up => (1 + 0.35 * Math.max(0, up - 1)) / forCrew(0.4);
+const strong = up => (1 + 0.35 * Math.max(0, up - 1)) / forBoss();
 
 function melt(z, share, stagger) {
   const was = z.arm / z.armMax,
@@ -41,10 +41,15 @@ function melt(z, share, stagger) {
     S.roar(z.x, z.z, 3);
     send({ t: 'roar', x: r2(z.x), z: r2(z.z), k: 3 });
     tellAll(
-      clue('The last of his armor falls away', 'The last of his armor falls away. The Lamplighter does nothing now. Use your other guns'),
+      clue(
+        'The last of his armor falls away',
+        'The last of his armor falls away. The Lamplighter still burns him a little. Your other guns do more',
+      ),
     );
   } else if (stagger && STAGES.some(([at]) => was > at && now <= at)) z.stag = Math.max(z.stag || 0, 1.2);
 }
+/* no armor left: a lamp still takes a share of his whole health. 1 for one that breaks on him */
+export const bareBurn = (z, q, part) => z.max * 0.008 * part * strong(q.up);
 /* a lamp broke on him or beside him. near: 1 on him, less further off */
 export function lampHit(z, q, near) {
   if (!(z.arm > 0)) return;
@@ -63,7 +68,7 @@ export function lampFloor(z) {
 /* any other fire: it helps a little */
 export function otherFire(z, dmg, p) {
   gain(p, 10);
-  melt(z, Math.min(OTHER, dmg / z.armMax) / forCrew(0.4), true);
+  melt(z, Math.min(OTHER, dmg / z.armMax) / forBoss(), true);
 }
 /* host, every tick */
 export function oilTick(z, dt) {

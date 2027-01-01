@@ -3,10 +3,12 @@ import { FLOORS, WALLBOARDS } from '../../render/woods.js';
 import { model } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
-import { TALL, box, building, collider, cyl, floor, glowAt, orb, rod, soft } from '../kit.js';
+import { TALL, box, building, collider, cyl, floor, glowAt, group, rod, soft } from '../kit.js';
 import { lantern, sandbags, sign, wallGun } from '../props.js';
+import { deskRadio } from '../radios.js';
 import { clearOut, mow } from './cut.js';
 import { cot } from './front-kit.js';
+import { trimHouse } from './front-more.js';
 import { bed, bottle, flat, gable, mug, plate, shelf, wallRun } from './home.js';
 import { UP, deck, flight, onFloor, rails, storey, upperWall } from './upstairs.js';
 
@@ -59,6 +61,7 @@ function house(x, z, w, d, o) {
       );
   }
   floor(w, d, o.floor || M.wood, x, z, 0.02, 2.2);
+  trimHouse(x, z, w, d, o, o.open ? UP + 1.15 : o.up ? TOP : 3.2);
   if (!o.up) {
     floor(w, d, M.dark, x, z, 3.1, 3).rotation.x = Math.PI / 2;
     collider(w + 0.3, 3.2, 9.5, d + 0.3, x, z, TALL);
@@ -144,16 +147,11 @@ export function frontPosts() {
   model('utility_box_01', 0.7, 0, 0, -64.75, 1.1, -11, -Math.PI / 2);
   for (let i = 0; i < 5; i++) soft(0.24, 0.13, 0.2, M.black, -66.9 + i * 0.34, 0.91, -8.6 + (i % 2) * 0.16, null, 0.03);
   shelf(-64.85, -7, 1.3, Math.PI / 2, 4);
-  sign(['SIGNALS', 'C COMPANY'], 1.6, 0.55, '#3f4430', '#d8cfae', -69.4, 2.62, -13.42, Math.PI);
+  sign(['SIGNALS', 'C COMPANY'], 1.6, 0.55, '#3f4430', '#d8cfae', -69, 2.68, -13.46, Math.PI);
   lantern(-67.2, 0.99, -8.7, 1, 9);
   onFloor(UP, () => {
     table(-66.2, -12.4, 2.4, 0.9);
-    soft(1.1, 0.7, 0.5, M.army, -66.5, 1.2, -12.5, null, 0.03);
-    for (let i = 0; i < 6; i++)
-      cyl(0.07, 0.07, 0.02, i % 2 ? M.paper : M.black, -66.9 + i * 0.16, 1.35 - (i % 2) * 0.2, -12.24, null, 14).rotation.x = 1.57;
-    for (let i = 0; i < 3; i++) orb(0.02, M.redlit, -66.6 + i * 0.14, 1.02, -12.24).castShadow = false;
-    rod(-65.8, 0.88, -12.4, -65.8, 1.3, -12.4, 0.02, M.chrome);
-    orb(0.05, M.black, -65.8, 1.33, -12.38);
+    deskRadio(group(-66.3, -12.47, 0, 0.84));
     model('metal_stool_01', 0.4, 0, 0, -66.4, 0, -11.6, 0);
     rod(-65.2, 0, -13, -65.2, 2.8, -13, 0.03, M.metal);
     cot(-71.6, -11.6, 0);
@@ -192,7 +190,7 @@ export function frontPosts() {
     rod(-124.2, 1.9 - (i % 3) * 0.3, -11.3 + i * 0.16, -124.18, 1.62 - (i % 3) * 0.3, -11.3 + i * 0.16, 0.004, M.linen);
   for (let i = 0; i < 26; i++) cyl(0.03, 0.03, 0.005, M.chrome, -124.17, 1.6 - (i % 3) * 0.3, -11.3 + i * 0.16, null, 8).rotation.z = 1.57;
   for (let i = 0; i < 4; i++) model('rubber_boots', 0.34, 0, 0, -118.4 + (i % 2) * 0.45, 0, -7.6 - (i >> 1) * 0.5, 0.3 * i);
-  sign(['THE COUNT', 'BURIED 212', 'STILL IN THE GROUND 9'], 1.7, 0.85, '#cfc8b4', '#2a1410', -122.6, 2.35, -12.13, Math.PI);
+  sign(['THE COUNT', 'BURIED 212', 'STILL IN THE GROUND 9'], 1.2, 0.72, '#cfc8b4', '#2a1410', -121.2, 1.75, -12.16, Math.PI);
 
   /* ---- the lookout: a farmhouse with the roof shot off, and the best view of the field ---- */
   house(12.5, -5.5, 10, 7, {
@@ -270,7 +268,7 @@ export function frontPosts() {
   shelf(-13.4, -20.95, 1.6, Math.PI, 5);
   for (let i = 0; i < 3; i++) model('wicker_basket_01', 0.45, 0, 0, -12.6 - i * 0.5, 0, -16.4, i);
   lantern(-15.4, 0.99, -17.5, 1, 10);
-  sign(['MESS TENT GONE', 'EAT HERE'], 1.4, 0.5, '#5a4630', '#d8cfae', -17.2, 2.5, -15.57, 0);
+  sign(['MESS TENT GONE', 'EAT HERE'], 1.4, 0.5, '#5a4630', '#d8cfae', -17.1, 2.7, -15.55, 0);
 
   /* ---- the inn: the last house in St. Alban with a roof on it ---- */
   house(92.5, -30.2, 9, 6.5, {
@@ -290,6 +288,8 @@ export function frontPosts() {
       ['n', 2.8],
     ],
     st: 'n',
+    timber: true,
+    chimney: [4.9, -1.9],
     out: lime,
     inn: WALLBOARDS[3],
     floor: FLOORS[0],
@@ -304,7 +304,7 @@ export function frontPosts() {
   mug(91.9, 0.85, -29.1, M.metal);
   lantern(91.7, 0.99, -28.7, 1, 9);
   wallGun('cattleman', 95.2, -33.26, 0, 1600);
-  sign(['THE LAST LAMB', 'EST. 1688'], 1.7, 0.6, '#2a2018', '#d8b46a', 92.6, 2.62, -26.76, 0);
+  sign(['THE LAST LAMB', 'EST. 1688'], 1.7, 0.6, '#2a2018', '#d8b46a', 94.2, 2.83, -26.72, 0);
   onFloor(UP, () => {
     bed(95.6, -28.4, 1.1, 2.1, 0, M.blue);
     bed(93.4, -28.4, 1.1, 2.1, 0, M.red);

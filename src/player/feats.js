@@ -12,7 +12,9 @@ import {
   fun,
   gunS,
   isHost,
+  hasMod,
   me,
+  mv,
   my,
   quest,
   ride,
@@ -26,7 +28,7 @@ import { CAMOS, camoAt, needs } from '../data/camos.js';
 import { FITTINGS, bit, swapIn } from '../data/fittings.js';
 import { REAL } from '../data/feats.js';
 import { GUNS } from '../data/guns.js';
-import { BRUTE } from '../data/zombies.js';
+import { BRUTE, SCREAMER, SMOKER } from '../data/zombies.js';
 import { sendTo } from '../net/send.js';
 import { takes } from './fittings.js';
 
@@ -98,6 +100,13 @@ export function told(pi, info) {
   if (pi === me) counted(info);
   else sendTo(pi, { t: 'slew', q: info });
 }
+/* a secret nobody is told about: 100 with the pan in one game make it gold, 1000 altogether platinum. 0, 1 or 2 */
+let fried = 0;
+export const panShine = () => (book.s.pan >= 1000 ? 2 : book.s.pangold ? 1 : 0);
+/* this game: the guns you killed with, nothing but the first pistol so far, and no perk so far */
+const used = new Set();
+let plain = true,
+  dry = true;
 let recent = [],
   sick = [];
 export function counted(d) {
@@ -110,9 +119,35 @@ export function counted(d) {
   if (d.h) bump('heads');
   if (d.k === BRUTE) bump('brutes');
   if (d.c) bump('cold');
-  if (['stab', 'melee', 'spade', 'pan'].includes(d.w)) bump('knife');
-  if (d.w === 'pan') bump('pan');
+  const hand_ = ['stab', 'melee', 'spade', 'pan'].includes(d.w);
+  if (hand_) bump('knife');
+  if (d.w === 'pan') {
+    const was = panShine();
+    bump('pan');
+    if (++fried >= 100) best('pangold', 1);
+    const q = panShine();
+    if (q > was)
+      emit('feat:earned', { name: q > 1 ? 'Sunny side up' : 'Golden pan', say: 'Your frying pan has changed', camo: 0, gun: '' });
+  }
   if (d.w === 'dive') bump('dive');
+  if (mv.air) bump('air');
+  if (mv.slide > 0) bump('slid');
+  if (mv.stance === 2 && !my().down) bump('prone');
+  if (d.k === SMOKER) bump('masks');
+  if (d.k === SCREAMER) bump('screams');
+  if (d.w === 'fire' || (gun && GUNS[gun].flame)) bump('fire');
+  /* the ones that belong to a modifier */
+  if (mv.air && hasMod('moon')) bump('moon');
+  for (const m of ['sea', 'tiny', 'giant', 'statues']) if (hasMod(m)) bump(m);
+  if (d.h && hasMod('big')) bump('big');
+  if (hand_ && hasMod('fists')) bump('fists');
+  if (d.w === 'blast' && !gun && hasMod('keg')) bump('keg');
+  if (hasMod('belt') && hasMod('trigger')) bump('grinder');
+  if (gun) {
+    used.add(gun);
+    if (hasMod('swap')) best('swap', used.size);
+  }
+  if (gun !== 'pistol') plain = false;
   if (my().down) bump('downed');
   if (ride) bump('ride');
   if (gun) best('far', num(d.d));
@@ -196,8 +231,13 @@ export function look() {
       if (diff === 'hard') best('hard', round);
       if (extra.m.length > 2) best('modded', round);
       if (!shots && rounds >= round - 1) best('quiet', round);
+      if (extra.m.length > 4) best('stacked', round);
+      for (const m of extra.m) best('r_' + m, round);
+      if (dry && rounds >= round - 1) best('clean', round);
+      if (plain && used.size && rounds >= round - 1) best('issue', round);
     }
   }
+  if (p.order.length) dry = false;
   if (!ok) return;
   const revs = p.revs | 0;
   if (revs > before.revs) bump('revives', revs - before.revs);

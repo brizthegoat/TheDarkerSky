@@ -28,6 +28,7 @@ export const ACTIONS = [
   ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
+  ['guide', 'Easter egg guide', 'KeyH', -1],
   ['light', 'Flashlight on or off', 'KeyL', pair(12, 3)],
   ['mods', 'Host mod menu', 'KeyN', -1],
   ['report', 'Report a bug', 'F8', -1],
@@ -60,12 +61,45 @@ export const defaults = () => ({
   /* press once to start and once to stop, instead of holding */
   tapAim: false,
   tapRun: false,
+  /* reloading, never for wonder weapons: what ends it, whether it goes on in a slide, and a second tap to hurry it */
+  reSprint: false,
+  reSlide: true,
+  reMelee: true,
+  reFast: true,
   fps: true,
+  /* the four strokes of a hit: true in the middle of the screen whatever the gun does, false on top of the kick */
+  hitStill: false,
+  /* which set in audio/hits.js */
+  hitSound: 'classic',
+  /* the key for the easter egg guide stops the game too */
+  guidePause: true,
   /* the stopwatch of the run */
   timer: false,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps', 'timer'];
+const LATER = [
+  'vol',
+  'hud',
+  'more',
+  'cross',
+  'count',
+  'compass',
+  'fov',
+  'shake',
+  'tabPause',
+  'song',
+  'tapAim',
+  'tapRun',
+  'reSprint',
+  'reSlide',
+  'reMelee',
+  'reFast',
+  'fps',
+  'timer',
+  'hitStill',
+  'hitSound',
+  'guidePause',
+];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {
@@ -142,4 +176,6 @@ export function bootConfig() {
 export const pressTo = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
 /* what somebody reads at a step of the easter egg: an atmosphere, or straight out what to do. What everybody hears goes by
    the host's setting. The guide in the menu always says everything */
-export const clue = (quiet, plain) => (cfg.clues ? plain : quiet);
+/* easter egg help on screen: the host's choice, for everybody in the room. Filled in by ui/tune.js */
+export const help = { on: false };
+export const clue = (quiet, plain) => (help.on ? plain : quiet);

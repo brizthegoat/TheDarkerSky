@@ -1,4 +1,5 @@
 /* Windows, holes, trees and cars: getting in */
+import { wallBetween } from '../world/collision.js';
 import { rnd } from '../core/math.js';
 import { AREAS, Z, area } from '../core/state.js';
 import { SCREAMER } from '../data/zombies.js';
@@ -48,7 +49,7 @@ function digging(z, dt, up, e) {
     z.y += (want - z.y) * Math.min(1, dt * 2.5);
     if (!first) return;
     z.act = 1;
-    const prey = up.find(p => Math.hypot(p.x - e.x, p.z - e.z) < 1.05 && p.y < 0.6);
+    const prey = up.find(p => Math.hypot(p.x - e.x, p.z - e.z) < 1.05 && p.y < 0.6 && !wallBetween({ x: e.x, z: e.z, y: 0 }, p));
     if (prey) {
       z.yaw = Math.atan2(-(prey.x - z.x), -(prey.z - z.z));
       if (z.atk <= 0) {
@@ -105,7 +106,14 @@ export function atEntry(z, dt, up) {
     z.yaw = Math.atan2(-e.nx, -e.nz);
     z.y = 0;
     if (d < 0.5 && row === 0) {
-      const prey = up.find(p => Math.hypot(p.x - e.x, p.z - e.z) < 1.15 && (p.x - e.x) * e.nx + (p.z - e.z) * e.nz > 0);
+      /* arms come through the opening, not through the wall beside it or the one of the next room */
+      const prey = up.find(
+        p =>
+          Math.hypot(p.x - e.x, p.z - e.z) < 1.15 &&
+          (p.x - e.x) * e.nx + (p.z - e.z) * e.nz > 0 &&
+          Math.abs((p.x - e.x) * e.nz - (p.z - e.z) * e.nx) < e.w / 2 + 0.05 &&
+          !wallBetween({ x: e.x + e.nx * 0.4, z: e.z + e.nz * 0.4, y: p.y }, p),
+      );
       if (prey) {
         z.act = 1;
         if (z.atk <= 0) {

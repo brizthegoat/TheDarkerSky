@@ -1,6 +1,6 @@
 /* Everything on screen while you play */
 import { mates } from './mates.js';
-import { share, maxHp } from '../economy/rules.js';
+import { RULES, share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
 import { findNear, findPrompt } from '../quests/finds.js';
@@ -42,11 +42,11 @@ import {
   extra,
 } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
-import { GUNS } from '../data/guns.js';
+import { GUNS, refillCost } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
-import { boxCost, STAY, boxName, nearBox } from '../economy/box.js';
+import { boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
 import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
@@ -245,8 +245,13 @@ function showPrompt(t) {
       if (cls) e.className = cls;
       box.appendChild(e);
     },
+    bare = t.match(/^(\S.*?)  (board|cover)$/),
     m = t.match(/^(Press|Hold) (.+?)( \(or [^)]*\))?( (?:to|for) .*)$/);
   let rest = t;
+  if (bare) {
+    add('kbd', bare[1]);
+    return add('span', ' ' + bare[2]);
+  }
   if (m) {
     add('span', m[1] + ' ', 'alt');
     add('kbd', m[2]);
@@ -303,8 +308,11 @@ export function hud() {
   bagIcons(p);
   /* a friend on the floor within reach */
   const o = P.find((q, i) => i !== me && q.on && q.down && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
-  let t = '';
-  if (over) t = 'Everyone went down. Restarting at round ' + Math.max(1, round) + '...';
+  let t = '',
+    small = false;
+  if (over)
+    t =
+      'Everyone went down. ' + (RULES.end ? 'The game is over. Back to the lobby...' : 'Restarting at round ' + Math.max(1, round) + '...');
   else if (p.dead) t = 'You bled out. You come back next round.';
   else if (p.down)
     t =
@@ -398,18 +406,13 @@ export function hud() {
         : hasMod('sober')
           ? q.name + ': empty. It was last call'
           : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
-  } else if (entryNear(p))
-    t =
-      'Hold ' +
-      keyName(cfg.key.use) +
-      ' (or ' +
-      padName(cfg.pad.use) +
-      ') to ' +
-      (entryNear(p).look === 'rubble' ? 'pile rubble on the hole' : 'board it up') +
-      ': 50 points each';
-  else if (nearBox())
-    t =
-      roll.gun === 'doll' && roll.t <= STAY
+  } else if (entryNear(p)) {
+    t = keyName(cfg.key.use) + (entryNear(p).look === 'rubble' ? '  cover' : '  board');
+    small = true;
+  } else if (nearBox())
+    t = otherBox()
+      ? 'Another mystery box is open. Wait until it closes'
+      : roll.gun === 'doll' && roll.t <= STAY
         ? ''
         : roll.gun
           ? roll.by !== me
@@ -428,7 +431,8 @@ export function hud() {
                 ') to let it go'
               : ''
           : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
-  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';
+  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo for your ' + W().name + ': ' + refillCost(gunS.id).toLocaleString('en-US') + ' points';
+  $('prompt').classList.toggle('small', small);
   showPrompt(mapOpen || over ? '' : t);
 }
 
