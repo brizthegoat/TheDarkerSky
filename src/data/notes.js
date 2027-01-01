@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.57',
+    'For the record',
+    'January 1, 2027',
+    [
+      'Best runs are kept for everybody in the game, not only for the host, and saved at every round',
+      'The locker in the dugout at the front no longer puts its gun in your hands: it floats there for 15 seconds, and you take it or leave it',
+      'Zombies block you less: you get past one faster and slip between two. A packed crowd or a brute still stops you',
+    ],
+  ],
+  [
     '0.56',
     'Take a break',
     'January 1, 2027',

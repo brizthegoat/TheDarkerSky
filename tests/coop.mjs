@@ -87,6 +87,17 @@ await G(() => (paused = true));
 t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) && (await until(G, () => stopped())));
 await G(() => (paused = false));
 await H(() => (paused = false));
+t.ok(
+  'a friend keeps the run too, before the game is even over',
+  await (async () => {
+    const was = await H(() => round);
+    await H(() => (round = 3));
+    const ok = await until(G, () => JSON.parse(localStorage.getItem('dn-runs') || '[]').some(q => q.r === 3 && q.id === runId));
+    await H(n => (round = n), was);
+    await until(G, n => round === n, was);
+    return ok;
+  })(),
+);
 await until(G, () => !stopped());
 /* ---- the vote ---- */
 await G(() => send({ t: 'vote', k: 1 }));

@@ -183,14 +183,26 @@ t.ok(
   await R(() => {
     const a = slots.map(s => s.id).join(),
       m = my().points;
+    extra.f.dig.up = [];
     at(PIT.chest[0] + 1, PIT.chest[1]);
+    useOnce();
+    /* it floats there first, and nobody has to take it */
+    const left = slots.map(s => s.id).join() === a && extra.f.dig.up.length === 1;
     useOnce();
     const g = slots.map(s => s.id).join();
     useOnce();
     at(PIT.till[0], PIT.till[1] + 1);
     useOnce();
+    extra.f.pit.g = 0;
+    at(PIT.chest[0] + 1, PIT.chest[1]);
+    useOnce();
+    const again = extra.f.dig.up.length === 1;
+    for (let i = 0; i < 80; i++) findTick(0.2);
+    window.lk2 = [left, again, extra.f.dig.up.length, a, g, slots.map(s => s.id).join(), my().points - m];
+    if (!left || !again || extra.f.dig.up.length) return false;
     return a !== g && g === slots.map(s => s.id).join() && my().points >= m + PITPAY;
   }),
+  await R(() => window.lk2),
 );
 
 /* ---------- the easter egg steps ---------- */

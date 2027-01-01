@@ -2224,7 +2224,7 @@ const fixed = await R(async () => {
   const keep = round;
   setRound(10);
   turn('hp', 0.75);
-  const z = addZombie(7001);
+  const z = addZombie(7001, 2);
   z.hp = z.full = zombieHp(10);
   const was = z.hp;
   turn('hp', 5);

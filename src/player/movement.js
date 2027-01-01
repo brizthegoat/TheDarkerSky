@@ -35,19 +35,20 @@ export function contact(p, dt) {
         S.ram();
         doBump(z, kind);
       }
-    } else if (!z.down && !z.st && d < 0.86 && d > 0.01) {
-      const w = ((z.kind >= BRUTE ? 3 : z.kind === CRAWLER ? 0.35 : 1) * (0.86 - d)) / 0.86;
+    } else if (!z.down && !z.st && d < 0.78 && d > 0.01) {
+      const w = ((z.kind >= BRUTE ? 3 : z.kind === CRAWLER ? 0.35 : 1) * (0.78 - d)) / 0.78;
       sx += (dx / d) * w;
       sz += (dz / d) * w;
     }
   }
-  /* and nobody walks through anybody: what is left of the gap is given back at once, a little faster than you can run */
+  /* and nobody walks through the middle of anybody. You can squeeze past a shoulder and between two. A row without gaps holds */
   if (!(p.safe > 0) && !mv.slide && !(mv.dive > 0)) {
-    let left = 9.5 * dt;
+    const most = 5.2 * dt;
+    let left = most;
     for (const z of Z.values()) {
       if (left <= 0) break;
       if (z.down || z.st || z.rise > 0 || z.gone > 0 || Math.abs(z.y - p.y) > 1.2) continue;
-      const r = z.kind >= KEEPER ? 1.15 : z.kind >= BRUTE ? 0.85 : z.kind === CRAWLER ? 0.3 : 0.58,
+      const r = z.kind >= KEEPER ? 1.15 : z.kind >= BRUTE ? 0.85 : z.kind === CRAWLER ? 0.2 : 0.42,
         dx = p.x - z.x,
         dz = p.z - z.z,
         d = Math.hypot(dx, dz);
@@ -56,19 +57,19 @@ export function contact(p, dt) {
       left -= k;
       p.x += (dx / d) * k;
       p.z += (dz / d) * k;
-      /* the speed you had toward him is gone */
-      const into = (mv.vx * dx + mv.vz * dz) / d;
+      /* an ordinary one takes some of the speed you had toward him, a big one all of it */
+      const into = ((mv.vx * dx + mv.vz * dz) / d) * (z.kind >= BRUTE ? 1 : Math.min(1, dt * 12));
       if (into < 0) {
         mv.vx -= (dx / d) * into;
         mv.vz -= (dz / d) * into;
       }
     }
-    if (left < 9.5 * dt) collide(p, 0.4);
+    if (left < most) collide(p, 0.4);
   }
   /* bodies lean on you: one is a nudge, a crowd walks you backwards */
   const f = Math.hypot(sx, sz);
   if (f > 0.01) {
-    const v = (Math.min(2.2, f * 2.7) * dt) / f;
+    const v = (Math.min(1.5, f * 1.9) * dt) / f;
     p.x += sx * v;
     p.z += sz * v;
     collide(p, 0.4);
