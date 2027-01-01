@@ -1789,7 +1789,8 @@ const foot = await R(async () => {
   setTrip(0);
   over = false;
   draft = 1;
-  p.down = p.dead = false;
+  /* the menu above was open a moment ago, and whoever is in a menu is left alone until the next picture is drawn */
+  p.down = p.dead = p.hold = false;
   p.god = true;
   p.hp = 100;
   round = 1;

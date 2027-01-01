@@ -3,6 +3,18 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.60',
+    'Under the mask',
+    'January 1, 2027',
+    [
+      'The clowns in Funland are new: painted faces, striped suits and nothing funny about them',
+      'The gas mask soldiers are new: a rubber hood, glowing goggles, a hose and a ragged coat',
+      'Blow the legs off a zombie and what is left crawls on with torn stumps',
+      'The new ones are made from models by vinish.dev (CC BY 4.0). Same speed and same health as before',
+      'All 20 perks have new names that say what they do. Old Widow Whiskey is now Two Hearts Whiskey, Pack Mule Tequila is Third Gun Tequila, and so on. They cost and do the same',
+    ],
+  ],
+  [
     '0.59',
     'Good company',
     'January 1, 2027',

@@ -7,7 +7,7 @@ import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
-import { anyDead, hordeMaps, loadHorde } from './horde.js';
+import { hordeMaps, loadHorde, model } from './horde.js';
 import { SOLDIERS } from '../../data/soldiers.js';
 import { dressUp, headgear, paint, skinOf } from './soldiers.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
@@ -686,6 +686,7 @@ export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */
 /* what somebody wears: shape and cloth, picked at random for the dead */
 export function outfit(c, id) {
+  c.torn = false;
   let geo, mats;
   if (c.zombie === 'man') {
     geo = buildBody('plain', 0);
@@ -697,14 +698,16 @@ export function outfit(c, id) {
     geo = buildBody('zed', 0);
     mats = [rags(SUITS.war[1]), face('z1', ROT[1]), glowEye, extraM];
   } else if (c.zombie) {
-    if (c.kind === SMOKER) return [buildBody('mask', 0), [rags(SUITS.smoke[0], '#4a4d40'), face('z2', ROT[2]), glowEye, extraM, coatM]];
+    if (c.kind === SMOKER)
+      return model('gasmask', glowEye) || [buildBody('mask', 0), [rags(SUITS.smoke[0], '#4a4d40'), face('z2', ROT[2]), glowEye, extraM, coatM]];
     const cl = c.kind === RINGER || (area === 3 && Math.random() < 0.6),
       h = area === 1 && Math.random() < 0.4,
       set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
       q = set[(Math.random() * set.length) | 0],
       f = (Math.random() * ROT.length) | 0,
-      dead = !cl && anyDead(glowEye);
-    if (dead) return dead;
+      clown = cl && c.kind !== RINGER && model('clown', glowEye);
+    c.torn = !cl;
+    if (clown) return clown;
     geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
     mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
@@ -713,6 +716,12 @@ export function outfit(c, id) {
     mats = [suit, face('p' + (c.seat | 0), null, skinOf(c.seat | 0)), canvas, hard];
   }
   return [geo, mats];
+}
+/* legs gone. There is a body for that, with torn stumps. False: shrink the legs, as the clowns do */
+export function halve(c) {
+  const q = c.torn && c.skin && model('crawler', glowEye);
+  if (q) [c.skin.geometry, c.skin.material] = q;
+  return !!q;
 }
 /* the Gatekeeper without his armor: a man in rags, only much too big */
 export function strip(c) {

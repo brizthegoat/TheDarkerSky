@@ -1,18 +1,15 @@
 # What is next
 
-**0.59** is behind the Test button, live is 0.48. Never live without his word.
+**0.60** is behind the Test button, live is 0.48. Never live without his word.
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
 
-**Build thread: new models for the normal zombies**
-- Four from https://vinish.dev/free-3d-models/zombies: Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie. CC BY 4.0, credit in `assets/CREDITS.txt` and in the game. Claude downloads the GLB files itself, and asks him for them only if that fails. The files are on `vinish-models.pages.dev`, not on `vinish.dev`
-- They replace the **normal zombies only**. The clown zombies, the gas mask soldiers and the bosses stay as they are. Clown models: still to be found, later
-- One model first: cut down from 60,000 to 80,000 triangles to about 6,000, then a real picture of it in the game, close up and far away. **Then wait for his OK**
-- **January 1, 12:14:** he found the first one okay and chose "Darker and dirtier first". Now all four are on the branch, darker and dirtier, not behind Test, waiting for his OK. 82,000 triangles became about 6,500 each (the old body had 7,300). `assets/zombies/*.glb`, made by `tools/zombies.py` (the dirt is in there too), read by `render/people/horde.js`, picked in `outfit` of `render/people/body.js`. The glowing eyes stayed. Still to do: patch notes, credit in the game, the long checks, `tests/bench.mjs` with all four
-- He asked what other kinds there are: runner, crawler, brute, worker, nurse, office worker, bloated, prisoner. He got a picture of them and may pick more
-- The rocks and posts that float in the first pictures: the test camera stood inside the bank at 0, 10 on the front, where the ground is 2.9 m high. Nothing floats in the game. Take pictures at the spawn, 0, 35.5
-- After his OK: the other three, a full round still runs smoothly (`tests/bench.mjs`), the credit, and behind Test
+**Build thread: zombies, then the perk pictures**
+- **0.60** (his words, January 1, 12:50): the new perk names, the new clown in Funland, the new gas mask soldier, and the new crawler for whoever loses the legs. Made from the prisoner, the soldier and the crawler of https://vinish.dev/free-3d-models/zombies (CC BY 4.0, files on `vinish-models.pages.dev`): `tools/zombies.py` cuts them down and puts the dirt on, `tools/costumes.py` dresses them, `render/people/horde.js` loads them, `outfit` and `halve` in `render/people/body.js` use them. The bosses stay
+- **Now: better normal zombies.** He saw the plain vinish ones in the game and found them not good enough next to the clown and the gas mask, "those are the quality I'm looking for" (12:49). So they get the same treatment: real costumes and painted faces in `tools/costumes.py` (sister from the nurse, butcher from the brute, undertaker from the office worker, sack from the prisoner). All four are made: `zombies.py zombie-nurse.glb sister.glb` and so on, not in `assets/` yet, pictures shown to him on January 1. **Pictures in the game first, wait for his OK**, then `horde.js`
+- **After that: a picture for each perk** (12:34, he is fine with the names, prices and what they do: `docs/PERKS.md`, list with everything https://claude.ai/artifact/CfrtBc4Z9gy6vo6Pm49rW5). 20 now, the 10 new ones only show in Hollow Creek. Today's are drawn by `perkIcon` in `ui/hud.js`. Show a sheet first
+- Test pictures: stand at 0, 35.5 on the front. At 0, 10 the camera is inside a 2.9 m bank and things seem to float
 
 **Side thread: story first, then the voices**
 1. The story. Builds on `docs/STORY.md`, `src/data/story.js` and `src/data/places.js`. From home through the woods, the front and Funland to the buried town (Hollow Creek). For each place: why we get drafted and by whom, why we go there and what we find out, what we build there (teleporter, Lamplighter, Thornwood Bow, Gale Horn), why and who tells us to, what the German scientist woman on the radio says she wants and what she really wants (she sounds like she helps, you are never sure), and how Corporal Reed fits in with her. Five minutes to read, choices where it could go two ways. **Then wait for his OK**
@@ -34,7 +31,7 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - The scientist keeps leading you on, and you fight her at the very end, not in map 1
 - **The story is approved (January 1, 12:12) and is in `docs/STORY.md`.** The new lines come later from the story thread, after his OK
 - Changes this map later, not built yet: two dark nights in the cabin (X12), and the minecart ride as the real ending (X9)
-- **Perks:** the new names of the 20 are on the branch, say so in the next patch notes. The 10 new ones wait for Hollow Creek: `docs/PERKS.md`, X14 and X15
+- **Perks:** the new names of the 20 are in 0.60. The 10 new ones wait for Hollow Creek: `docs/PERKS.md`, X14 and X15
 
 ## To ask him about 0.52
 - Is one hit in 200 for the elemental effects too rare?

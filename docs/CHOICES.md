@@ -5,6 +5,8 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | What | Chosen | To swap it |
 |---|---|---|
 | GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
+| New clown and gas mask soldier | Both made from the vinish.dev models, he approved the pictures. Mister Grin and the other bosses keep their looks | `outfit` in `render/people/body.js`, clothes in `tools/costumes.py` |
+| The crawler | "Keep the current crawler" read as the new one from the pictures. It is the body of whoever loses the legs. Clowns keep their own body | `halve` in `render/people/body.js` |
 | Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
 | Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
 | Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |

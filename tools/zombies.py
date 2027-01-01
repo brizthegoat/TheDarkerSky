@@ -87,19 +87,35 @@ def view(sc,shade,eye,at,w=500,h=900,fov=30):
 import xatlas
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-src_,out=sys.argv[1:3];name=re.search(r'(walker|woman|soldier|rotten)',src_).group(1);T0=time.time();log=lambda *a:print(f'{time.time()-T0:5.1f}',*a,flush=True)
+src_,out=sys.argv[1:3];name=os.path.basename(src_)[:-4].replace('zombie-','');T0=time.time();log=lambda *a:print(f'{time.time()-T0:5.1f}',*a,flush=True)
 S=int(sys.argv[3]) if len(sys.argv)>3 else 1024
 rng=np.random.default_rng(1)
 g,ps=prims(src_)
 sk=g.g['skins'][0];J=[g.g['nodes'][i]['name'].split(':')[-1] for i in sk['joints']];W={n:g.world(i)[:3,3] for n,i in zip(J,sk['joints'])}
+who=os.path.basename(out)[:-4];costume=None
+if who in('clown','gasmask','sister','butcher','undertaker','sack'):
+    import importlib.util as iu
+    sp=iu.spec_from_file_location('costumes',os.path.join(os.path.dirname(os.path.abspath(__file__)),'costumes.py'));costume=iu.module_from_spec(sp);sp.loader.exec_module(costume)
+    ps=costume.dress(who,ps,J,W)
 H=High(ps);full=H.sc
 # what goes with what: class -> (materials of the high model, triangles)
-CLS={'skin':(r'^Skin',2900),'hair':(r'^Hair',1000),'eye':(r'^Eye',56),'mouth':(r'^(Gum|Teeth)',320),
- 'top':(r'^(Shirt|Button|Blouse|Camo)',900),'legs':(r'^(Denim|Shorts|Skirt)',900),'shoe':(r'^(Sneaker|Lace|Boot)',360),'sole':(r'^Sole',130),
- 'vest':(r'^(Vest|Strap)',800),'belt':(r'^(Belt|Buckle)',160),'helmet':(r'^Helmet',260),'bone':(r'^Bone',200)}
-if name=='soldier': CLS['top']=(CLS['top'][0],1800);CLS['skin']=(CLS['skin'][0],2000)
-if name=='rotten': CLS['skin']=(CLS['skin'][0],4600);CLS['hair']=(CLS['hair'][0],500)
-if name=='woman': CLS['hair']=(CLS['hair'][0],1400)
+CLS={'skin':(r'^Skin',2900),'hair':(r'^Hair',900),'eye':(r'^Eye',56),'mouth':(r'^(Gum|Teeth)',320),
+ 'top':(r'^(Shirt|Button|Tie|Blouse|Camo|Tee|Tank|Sport|Scrub|Orange)',900),'legs':(r'^(Denim|Shorts|Skirt|Leggings|Stripe)',900),
+ 'shoe':(r'^(Sneaker|Lace|Boot|Leather)',360),'sole':(r'^Sole',130),'vest':(r'^(Vest|Strap|HiVis|Reflect|Suit|Lapel)',800),
+ 'belt':(r'^(Belt|Buckle)',160),'helmet':(r'^(Helmet|Hat)',260),'bone':(r'^Bone',200),'boil':(r'^Boil',500),
+ 'mask':(r'^(Hood|Ring|Snout)',1100),'kit':(r'^(Hose|Canister)',520),'trim':(r'^(Ruff|Wig)',1700),'nose':(r'^(Nose|Pom)',330),'apron':(r'^(Apron|Gown|Coat)',900)}
+def own(cl,rx=None,n=None):CLS[cl]=(rx or CLS[cl][0],n or CLS[cl][1])
+if name in('soldier','nurse','prisoner'):own('top',n=1800);own('skin',n=2300)
+if name=='nurse':own('top',r'^Scrub');own('shoe',r'^(Tee|Lace)')
+if name=='office-worker':own('vest',n=1700);own('top',n=500);own('skin',n=2300)
+if name=='crawler':own('skin',n=3800)
+if who=='gasmask':own('top',n=1000);own('legs',n=700);own('skin',n=1100)
+if who=='clown':own('skin',n=1900);own('top',n=1500)
+if who=='sister':own('apron',n=1500);own('helmet',n=620);own('top',n=900)
+if who=='undertaker':own('helmet',n=420)
+if who=='sack':own('skin',n=1300);own('mask',n=1300);own('kit',n=420)
+if name=='rotten':own('skin',n=4600);own('hair',n=500)
+if name=='woman':own('hair',n=1400)
 DROP=r'^(Lace|Button|Buckle|Strap)'
 neck=W['Neck'][1]+.04;hx=W['LeftHand'][0]
 def warp(v):
@@ -150,6 +166,7 @@ for cl,(rx,budget) in CLS.items():
             for e in range(p['j'].shape[1]): np.add.at(we,(s,p['j'][t[:,c],e]),B[:,c]*p['w'][t[:,c],e])
     low.append(dict(cl=cl,v=lv,wv=lw,f=lf,w=we,hs=hs));log(cl,len(lf),'triangles',len(lv),'points')
 low.sort(key=lambda l:l['cl']=='eye')
+left=[p['name'] for p in ps if not any(re.match(q[0],p['name']) for q in CLS.values())];assert not left,left
 # one sheet
 V=np.vstack([l['v'] for l in low]);WV=np.vstack([l['wv'] for l in low]);WE=np.vstack([l['w'] for l in low]);o=0;F=[];FC=[]
 for k,l in enumerate(low):F.append(l['f']+o);FC+= [k]*len(l['f']);o+=len(l['v'])
@@ -189,7 +206,7 @@ for k,l in enumerate(low):
     s=np.where(FC[ti]==k)[0]
     if not len(s):continue
     a=l['hs'].sc.compute_closest_points(o3d.core.Tensor(pp[s].astype(np.float32)));G_=a['geometry_ids'].numpy();I=a['primitive_ids'].numpy();U=a['primitive_uvs'].numpy()
-    if l['cl'] in('top','shoe','vest','belt','skin'):
+    if l['cl'] in('top','legs','shoe','vest','belt','skin'):
         off=.009 if l['cl']!='skin' else .003
         r=l['hs'].sc.cast_rays(o3d.core.Tensor(np.hstack([pp[s]+nn[s]*off,-nn[s]]).astype(np.float32)));h=r['t_hit'].numpy()<off*1.6
         G_=np.where(h,r['geometry_ids'].numpy(),G_);I=np.where(h,r['primitive_ids'].numpy(),I);U=np.where(h[:,None],r['primitive_uvs'].numpy(),U)
@@ -208,9 +225,11 @@ def cloud(p,size,seed):
     g_=np.random.default_rng(seed).random((48,48,48));return map_coordinates(g_,((p/size)%48).T,order=1,mode='grid-wrap')
 def rough(p,size,seed):return (cloud(p,size,seed)*4+cloud(p,size/2.1,seed+1)*2+cloud(p,size/4.3,seed+2)+cloud(p,size/9,seed+3)*.7)/7.7
 step=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1))
-k=np.array([low[c]['cl'] for c in FC])[ti];skin=(k=='skin');cloth=~skin&(k!='eye')&(k!='mouth')&(k!='bone')
-c=img[ty,tx];grey=(c@[.3,.59,.11])[:,None];red=np.clip((c[:,:1]-c[:,1:2]*1.6)/(c[:,:1]+1e-4),0,1)
-t_=np.where(skin,.35,np.where(cloth,.5,0))[:,None]*(1-red);c=c*(1-t_)+grey*t_
+k=np.array([low[c]['cl'] for c in FC])[ti];skin=(k=='skin');cloth=~skin&(k!='eye')&(k!='mouth')&(k!='bone')&(k!='mask')&(k!='kit')
+c=img[ty,tx]
+if costume:c=costume.paint(who,pp,k,c,W)
+grey=(c@[.3,.59,.11])[:,None];red=np.clip((c[:,:1]-c[:,1:2]*1.6)/(c[:,:1]+1e-4),0,1)
+t_=np.where(skin,.35,np.where(cloth,.42,0))[:,None]*(1-red);c=c*(1-t_)+grey*t_
 c=c*np.where(skin[:,None],[[.56,.58,.5]],np.where(cloth[:,None],[[.66,.62,.55]],[[.7,.62,.5]]))
 q=rough(pp,.11,3)[:,None];g1=step(.47,.62,q)*np.where(cloth,.78,.5)[:,None]
 c=c*(1-g1)+c*np.array([[.34,.27,.19]])*g1+np.array([[.006,.0045,.003]])*g1
@@ -218,7 +237,7 @@ mud=(1-step(.05,.62,pp[:,1:2]+(q-.5)*.6))*np.where(k=='eye',0,.65)[:,None]
 c=c*(1-mud)+np.array([[.021,.015,.0095]])*(.6+q)*mud
 # the mouth has run down the chin and the chest
 chin=neck+.06;front=step(.0,.05,pp[:,2:3]);run=np.exp(-(pp[:,:1]/(.05+.09*np.clip((chin-pp[:,1:2])/.3,0,1)))**2)*(1-step(chin-.01,chin+.03,pp[:,1:2]))*step(chin-.42,chin-.05,pp[:,1:2])*front
-bl=run*step(.4,.56,rough(pp*[1,.35,1],.05,9)[:,None])*.85;bl=np.where((k=='hair')[:,None],0,bl)
+bl=run*step(.4,.56,rough(pp*[1,.35,1],.05,9)[:,None])*.85;bl=np.where(((k=='hair')|(k=='kit')|(k=='nose'))[:,None],0,bl)
 c=c*(1-bl)+np.array([[.028,.0035,.0025]])*bl
 img[ty,tx]=np.where((k=='eye')[:,None],img[ty,tx],c)
 # turn the directions into the sheet's own

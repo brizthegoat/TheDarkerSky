@@ -9,10 +9,11 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 ## X. Asked on January 1, 11:52: zombies, story, voices
 Plan and details: `docs/NEXT.md`
 Build thread
-- [ ] X1 One new zombie model in the game, cut down, with a real picture close up and far away. Wait for his OK
-- [ ] X2 The other three (Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie). Normal zombies only: clowns, gas mask soldiers and bosses stay
-- [ ] X3 A full round still runs smoothly, credit to vinish.dev added, behind Test
-- [ ] X4 Later: find clown models
+- [x] X1 One new zombie model in the game, cut down, with a real picture close up and far away. Wait for his OK
+- [ ] X2 Better normal zombies. He saw all twelve of the site and eight of them in the game: not as good as the clown and the gas mask (January 1, 12:49). Show new ones first
+- [ ] X3 With them: a full round still runs smoothly, behind Test
+- [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
+- [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
 - [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
