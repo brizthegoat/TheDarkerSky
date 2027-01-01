@@ -5,6 +5,7 @@ import { upgradeHeld } from '../economy/workshop.js';
 import { TUNE } from '../data/difficulty.js';
 import { ELEMENTS, MODGROUPS, MODIFIERS } from '../data/extras.js';
 import { EITHER, FUNS, HORDES, HOUSE } from '../data/funs.js';
+import { ALLHACKS, HACKS } from '../data/hacks.js';
 import { BRUTE, KEEPER, NORMAL, SCREAMER, SMOKER } from '../data/zombies.js';
 import { perkIcon } from '../render/perkart.js';
 import { hitZ } from '../zombies/damage.js';
@@ -20,6 +21,7 @@ import {
   fun,
   setRigDone,
   draft,
+  hack,
   hasMod,
   haze,
   isHost,
@@ -51,6 +53,10 @@ import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
 import { tryOut } from '../player/feats.js';
 import { W, gotAmmo, takeGun } from '../player/inventory.js';
+import { freeNear } from '../player/hacks.js';
+import { warp } from '../quests/station9.js';
+import { BOX } from '../world/areas.js';
+import { collide } from '../world/collision.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
@@ -325,6 +331,21 @@ const wild = ([k, name, what]) =>
     name,
     what,
   );
+/* hacks are for one player each, like god mode */
+const setHack = (i, k, on) => {
+  const l = (P[i].hk || []).filter(q => q !== k);
+  P[i].hk = on ? [...l, k] : l;
+};
+const hacks = ([k, name, what]) =>
+  card(
+    flip(
+      name,
+      () => hack(k),
+      i => setHack(i, k, !(P[i].hk || []).includes(k)),
+    ),
+    name,
+    what,
+  );
 const allOff = l => () => l.forEach(q => hasMod(q[0]) && setWild(q[0], false));
 const rule = k =>
   flip(
@@ -336,6 +357,13 @@ const rule = k =>
   );
 let share;
 const shareAt = () => does.findIndex(q => q.fn === share.does);
+/* next to a place on this map */
+function bring(i, x, z) {
+  const go = freeNear(x, 0, z);
+  if (i === me) return warp(go);
+  Object.assign(P[i], { x: go[0], z: go[1], y: 0 });
+  sendTo(i, { t: 'warp', g: go });
+}
 const wipe = () => {
   for (const id of [...Z.keys()]) removeZombie(id);
 };
@@ -476,6 +504,29 @@ export function bootModmenu() {
   for (const n of [1, 10, 20, 30, 50]) all('Go to round ' + n, () => jump(n));
   part('Keep it like this', 'cards');
   HORDES.forEach(wild);
+  tab('Hacks', 'cards');
+  mod(
+    'Cheater: all of them on, but no clip and rage bot',
+    i => (P[i].hk = ALLHACKS.map(q => q[0]).filter(k => k !== 'noclip' && k !== 'rage')),
+  );
+  mod('All hacks off', i => (P[i].hk = []));
+  for (const [name, l] of HACKS) {
+    part(name, 'cards');
+    l.forEach(hacks);
+  }
+  part('Once');
+  mod('Take me to the mystery box', i => bring(i, BOX.x, BOX.z));
+  all('Pull every zombie in front of you', () => {
+    const p = me_();
+    for (const z of Z.values())
+      if (z.kind < KEEPER && !z.st) {
+        const a = p.yaw + (Math.random() - 0.5) * 0.9,
+          d = 5 + Math.random() * 4,
+          q = { x: p.x - Math.sin(a) * d, z: p.z - Math.cos(a) * d, y: p.y };
+        collide(q, 0.4);
+        Object.assign(z, { x: q.x, z: q.z, tx: q.x, tz: q.z, y: Math.max(0, p.y) });
+      }
+  });
   tab('Fun effects', 'cards');
   all('Surprise me: three at once', () => {
     const l = FUNS.flatMap(q => q[1]);

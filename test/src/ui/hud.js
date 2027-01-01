@@ -49,6 +49,7 @@ import { STORY, TITLES } from '../data/places.js';
 import { lidUp, boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
 import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
+import { esp } from './esp.js';
 import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, upPrompt } from '../economy/workshop.js';
@@ -265,6 +266,7 @@ function showPrompt(t) {
   add('span', cost[3]);
 }
 export function hud() {
+  esp();
   /* modifiers that change the screen itself */
   for (const k of ['bare', 'film']) if (document.body.classList.contains(k) !== hasMod(k)) document.body.classList.toggle(k);
   $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;

@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.70',
+    'Cheater',
+    'January 1, 2027',
+    [
+      'Mod menu, new page Hacks: aimbot, rage bot, trigger bot, magic bullets, shooting through walls, ESP with boxes, skeletons, lines and things, a radar, no clip, speed hack, endless jumps, no recoil, rapid fire and instant reload',
+      'Hacks are for one player each. The host can hand them to a friend',
+      'Two more buttons there: to the mystery box, and every zombie in front of you',
+    ],
+  ],
+  [
     '0.69',
     'Party mode',
     'January 1, 2027',
