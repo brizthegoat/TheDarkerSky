@@ -1,5 +1,6 @@
 /* Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms */
 import { olivePaint } from '../paint.js';
+import { rackRadio } from '../radios.js';
 import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { sr } from '../../core/rng.js';
@@ -11,8 +12,8 @@ import { onMains } from '../../render/power.js';
 import { TALL, box, building, collider, cyl, floor, glowAt, group, mire, orb, prop, put, rod, soft } from '../kit.js';
 import { concD, concrete, cot, crater, cross, cx, cz, rockM, tent } from './front-kit.js';
 import { against, car, furnish, howitzer, steelLockers, tank } from './front-war.js';
-import { bed, bottle, flat, ironBed, mug, plate, post, shelf, sofa } from './home.js';
-import { barrel, crate, deadTree, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
+import { bed, bottle, flat, ironBed, mug, plate, shelf, sofa } from './home.js';
+import { barrel, crate, deadTree, finger, fire, lantern, perch, sandbags, sign, tufts, under, wallGun, wire } from '../props.js';
 
 /* ---- past the old lines ---- */
 /* the village that used to be here */
@@ -103,14 +104,9 @@ const strip = (x, z, y, p_) => {
 const radioSet = (x, z, ry) => {
   [x, z] = against(x, z, ry, 0.25);
   const g = group(x, z, ry);
-  box(1.6, 1.8, 0.5, olivePaint(), 0, 0.9, 0, g);
-  for (let i = 0; i < 8; i++) {
-    const c = cyl(0.09, 0.09, 0.02, M.paper, -0.55 + (i % 4) * 0.36, 1.25 + (i >> 2) * 0.3, 0.26, g, 16);
-    c.rotation.x = Math.PI / 2;
-    box(0.008, 0.07, 0.01, M.red, -0.55 + (i % 4) * 0.36, 1.27 + (i >> 2) * 0.3, 0.275, g).rotation.z = sr() * 2 - 1;
-  }
-  for (let i = 0; i < 10; i++)
-    cyl(0.02, 0.02, 0.03, i % 3 ? M.black : M.redlit, -0.6 + (i % 5) * 0.3, 0.8 + (i > 4 ? 0.14 : 0), 0.26, g, 8).rotation.x = Math.PI / 2;
+  rackRadio(g);
+  /* it used to roll eight times, and everything after it still counts on that */
+  for (let i = 0; i < 8; i++) sr();
   const a = Math.abs(Math.cos(ry)) > 0.7;
   collider(a ? 1.6 : 0.5, 0, 1.8, a ? 0.5 : 1.6, x, z, TALL);
 };
@@ -340,7 +336,7 @@ export function buildFrontOuter() {
       wallGun;
     },
   });
-  post(66, -34, ['ST. ALBAN', 'POPULATION 0'], '#e0dac8', '#1c1a16', 0, 1.4, 0.6);
+  finger(63.4, -2.6, ['ST. ALBAN', 'POPULATION 0'], 64, -20, { bg: '#b9b39c', fg: '#1c1a16', w: 1.7, h: 0.5 });
   {
     const x = 101,
       z = -33;

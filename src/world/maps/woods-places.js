@@ -407,7 +407,29 @@ export function buildWoodsPlaces() {
     lantern(x - 2.6, 2.4, z + 1, 0.9, 9);
     lantern(x + 2.6, 2.4, z + 3.6, 0.9, 9);
     /* steeple over the doors, with the bell hanging in it and the rope coming down inside */
-    box(2.8, 3, 2.8, tint(std0, 0xa9a79c), x + 2.2, 7, z + 4.4);
+    /* all the way down into the roof: on the low side it used to stand in the air */
+    box(2.8, 5, 2.8, tint(std0, 0xa9a79c), x + 2.2, 6, z + 4.4);
+    /* from inside it is the shaft of the bell rope */
+    box(2.5, 0.02, 2.5, M.void, x + 2.2, 3.49, z + 4.4);
+    for (const s of [-1, 1]) {
+      box(3.04, 0.22, 0.14, M.wood, x + 2.2, 3.56, z + 4.4 + s * 1.44);
+      box(0.14, 0.22, 3.04, M.wood, x + 2.2 + s * 1.44, 3.56, z + 4.4);
+    }
+    for (const [y, w, h] of [
+      [8.46, 3.05, 0.16],
+      [10.14, 3.2, 0.2],
+    ])
+      box(w, h, w, M.white, x + 2.2, y, z + 4.4);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.16, 4.2, 0.16, M.white, x + 2.2 + s * 1.38, 6.4, z + 4.4 + t * 1.38);
+    /* louvres, and a cross on the point */
+    for (let i = 0; i < 6; i++) {
+      for (const s of [-1, 1]) {
+        box(1, 0.05, 0.1, M.dark, x + 2.2, 6.9 + i * 0.17, z + 4.4 + s * 1.42).rotation.x = s * 0.6;
+        box(0.1, 0.05, 1, M.dark, x + 2.2 + s * 1.42, 6.9 + i * 0.17, z + 4.4).rotation.z = -s * 0.6;
+      }
+    }
+    box(0.09, 1.1, 0.09, M.dark, x + 2.2, 13.85, z + 4.4);
+    box(0.55, 0.09, 0.09, M.dark, x + 2.2, 14.05, z + 4.4);
     for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.2, 1.7, 0.2, M.white, x + 2.2 + s * 1.2, 9.3, z + 4.4 + t * 1.2);
     const sp = put(new THREE.ConeGeometry(2.2, 3.4, 4), M.shingle, x + 2.2, 11.8, z + 4.4);
     sp.rotation.y = Math.PI / 4;

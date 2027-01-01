@@ -427,6 +427,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/render/`**
 
 - `camo.js` Paint for guns
+- `hearts.js` What burns in the side of a gun with one of the six hardest camos
 - `gunstage.js` A gun on a turntable in the menu
 - `bricks.js` The camo that rebuilds a gun from toy bricks
 - `trail.js` Paths painted into the ground: where feet have worn it down to the mud
@@ -490,6 +491,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `paint.js` Army paint for tanks, crates, lockers and the generator
 - `pathfinding.js` The grid zombies find their way on
 - `props.js` Things to put on a map: signs, trees, cars, crates, lamps, the box
+- `radios.js` Every radio: in the field, on a desk, the racks in the bunkers, the one in the living room
 - `travel.js` Truck, tunnel, teleporter, walking and the gate
 - `trips.js` Starting a trip to another map
 

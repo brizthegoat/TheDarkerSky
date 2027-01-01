@@ -2436,7 +2436,6 @@ export function buildHome() {
     collider(2.2, 0, 1.2, 2.2, x - 2.4, z + 2.4);
     bottle(x + 1.2, 0, z + 1.1, M.green);
     soft(0.4, 0.3, 0.25, M.army, x + 1.7, 0.15, z - 1.4, null, 0.08);
-    sign(['MISSING', 'HAVE YOU', 'SEEN THEM?'], 0.5, 0.65, '#c5bd9f', '#201810', -4.17, 1.5, 30.6, -2.2);
   }
   /* hunting cabin you can go into */
   {

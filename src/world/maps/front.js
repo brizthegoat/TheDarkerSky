@@ -65,6 +65,7 @@ import {
   under,
   wallGun,
   wire,
+  finger,
 } from '../props.js';
 
 /* the lines run on to the west and east, and everything below row 40 lies deep under the ground. k bunker, u underground hall, v cavern */
@@ -425,8 +426,9 @@ export function buildFront() {
     const f = box(1.7, 0.95, 0.02, M.cloth, x + 0.9, 5.3, z);
     f.rotation.y = 0.15;
     collider(0.2, 0, 9, 0.2, x, z, TALL);
-    post(-5.6, 29.2, ['CHAPEL TRENCH'], '#5a4630', '#d8cfae', 0, 1.6, 0.34);
-    post(1.9, 29.2, ['TANK WORKS'], '#5a4630', '#d8cfae', 0, 1.6, 0.34);
+    /* each stands in the trench right before the thing it names, and points at it */
+    finger(-18.7, 15.9, ['CHAPEL'], -30, 15.9);
+    finger(18.7, 15.9, ['TANK WORKS'], 30, 15.9);
   }
   for (let i = 0; i < 7; i++) {
     const a = -9 + i * 0.28;
@@ -648,7 +650,7 @@ export function buildFront() {
     box(4.4, 0.5, 0.6, M.stone, X, 3.4, 4.3);
     lantern(X - 1.5, 2.4, 4.8, 1.2, 11);
     lantern(X + 1.5, 2.4, 4.8, 0.9, 9);
-    post(X + 2.9, 5.2, ["NO MAN'S LAND"], '#5a4630', '#d8cfae', 0, 1.5, 0.34);
+    sign(["NO MAN'S LAND"], 2, 0.42, '#5a4630', '#d8cfae', X, 3.42, 4.63, 0);
     /* bell in the corner, rubble kept to the walls */
     const g = group(-43.6, 6.6, 0.4, 0.5);
     g.rotation.z = 1;

@@ -49,6 +49,77 @@ export function sign(lines, w, h, bg, fg, x, y, z, ry, parent) {
   p.castShadow = false;
   return p;
 }
+/* a board on a post that points at the thing it names: x z is where it stands, tx tz what it means. Readable from both sides.
+   y: how high, wall: no post, it is nailed to something */
+export function finger(x, z, lines, tx, tz, { bg = '#5a4630', fg = '#d8cfae', w = 1.5, h = 0.34, y = 2.25, wall } = {}) {
+  const g = group(x, z, Math.atan2(z - tz, tx - x)),
+    key = 'finger' + lines.join('|') + bg;
+  if (!signs.has(key))
+    signs.set(
+      key,
+      [1, -1].map(way =>
+        std({
+          roughness: 0.85,
+          map: canvasTex(512, (c, s) => {
+            const H = (s * h) / w;
+            c.fillStyle = bg;
+            c.fillRect(0, 0, s, s);
+            c.scale(1, w / h);
+            for (let i = 0; i < 26; i++) {
+              c.fillStyle = 'rgba(' + (i % 2 ? '0,0,0' : '190,160,120') + ',.07)';
+              c.fillRect((i * 89) % s, ((i * 53) % H) | 0, 120 + ((i * 37) % 200), 2);
+            }
+            c.fillStyle = c.strokeStyle = fg;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            const mid = s / 2 - way * 26;
+            lines.forEach((t, i) => {
+              let f = (H * 0.74) / lines.length;
+              const font = () => (c.font = 'bold ' + f + 'px Impact, Haettenschweiler, sans-serif');
+              font();
+              const long = c.measureText(t).width;
+              if (long > s * 0.72) ((f *= (s * 0.72) / long), font());
+              c.fillText(t, mid, (H * (i + 0.5)) / lines.length + 2);
+            });
+            /* the arrow in the point */
+            const a = s / 2 + way * (s / 2 - 22);
+            c.beginPath();
+            c.moveTo(a, H / 2);
+            c.lineTo(a - way * 34, H * 0.24);
+            c.lineTo(a - way * 34, H * 0.76);
+            c.fill();
+          }),
+        }),
+      ),
+    );
+  const [right, left] = signs.get(key),
+    tip = h * 0.5,
+    shape = new THREE.Shape();
+  shape.moveTo(-w / 2, -h / 2);
+  shape.lineTo(w / 2 - tip, -h / 2);
+  shape.lineTo(w / 2, 0);
+  shape.lineTo(w / 2 - tip, h / 2);
+  shape.lineTo(-w / 2, h / 2);
+  for (const back of [0, 1]) {
+    const geo = new THREE.ShapeGeometry(shape),
+      u = geo.attributes.uv,
+      p = geo.attributes.position;
+    for (let i = 0; i < u.count; i++) u.setXY(i, back ? 0.5 - p.getX(i) / w : p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+    if (back) {
+      /* turned over, and the picture that points the other way */
+      for (let i = 0; i < p.count; i++) p.setX(i, -p.getX(i));
+      const ix = geo.index.array;
+      for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+    }
+    const q = put(geo, back ? left : right, w * 0.53, y, back ? -0.017 : 0.017, g);
+    if (back) q.rotation.y = Math.PI;
+    q.castShadow = false;
+  }
+  const board = put(new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false }), M.wood, w * 0.53, y, -0.0155, g);
+  board.castShadow = true;
+  if (!wall) cyl(0.05, 0.06, y + h * 0.7, M.wood, 0, (y + h * 0.7) / 2, -0.07, g, 9);
+  return g;
+}
 export function fire(x, y, z, size, power) {
   const s = [];
   for (let i = 0; i < 3; i++) {

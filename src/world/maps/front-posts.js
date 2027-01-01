@@ -3,8 +3,9 @@ import { FLOORS, WALLBOARDS } from '../../render/woods.js';
 import { model } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M, tint } from '../../render/materials.js';
-import { TALL, box, building, collider, cyl, floor, glowAt, orb, rod, soft } from '../kit.js';
+import { TALL, box, building, collider, cyl, floor, glowAt, group, rod, soft } from '../kit.js';
 import { lantern, sandbags, sign, wallGun } from '../props.js';
+import { deskRadio } from '../radios.js';
 import { clearOut, mow } from './cut.js';
 import { cot } from './front-kit.js';
 import { bed, bottle, flat, gable, mug, plate, shelf, wallRun } from './home.js';
@@ -148,12 +149,7 @@ export function frontPosts() {
   lantern(-67.2, 0.99, -8.7, 1, 9);
   onFloor(UP, () => {
     table(-66.2, -12.4, 2.4, 0.9);
-    soft(1.1, 0.7, 0.5, M.army, -66.5, 1.2, -12.5, null, 0.03);
-    for (let i = 0; i < 6; i++)
-      cyl(0.07, 0.07, 0.02, i % 2 ? M.paper : M.black, -66.9 + i * 0.16, 1.35 - (i % 2) * 0.2, -12.24, null, 14).rotation.x = 1.57;
-    for (let i = 0; i < 3; i++) orb(0.02, M.redlit, -66.6 + i * 0.14, 1.02, -12.24).castShadow = false;
-    rod(-65.8, 0.88, -12.4, -65.8, 1.3, -12.4, 0.02, M.chrome);
-    orb(0.05, M.black, -65.8, 1.33, -12.38);
+    deskRadio(group(-66.3, -12.47, 0, 0.84));
     model('metal_stool_01', 0.4, 0, 0, -66.4, 0, -11.6, 0);
     rod(-65.2, 0, -13, -65.2, 2.8, -13, 0.03, M.metal);
     cot(-71.6, -11.6, 0);
