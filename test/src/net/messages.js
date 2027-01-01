@@ -10,6 +10,7 @@ import { ELEMENTS, JARS, TRAPS } from '../data/extras.js';
 import { bankMove, banked } from '../economy/bank.js';
 import { showPing } from '../player/ping.js';
 import { digs } from '../quests/digging.js';
+import { talk } from '../quests/voice.js';
 import { pipeHit } from '../quests/pipes.js';
 import { useFind } from '../quests/finds.js';
 import { soulFly, useJar } from '../quests/souls.js';
@@ -301,6 +302,7 @@ export function guestMessage(d) {
     return;
   }
   if (d.t === 'roar') return S.roar(+d.x || 0, +d.z || 0, d.k | 0);
+  if (d.t === 'talk') return talk(d);
   if (d.t === 'say') return msg(String(d.m).slice(0, 120), 4000);
   if (d.t === 'took') {
     roll.gun = null;

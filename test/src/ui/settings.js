@@ -77,6 +77,7 @@ function drawSettings() {
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
+  $('banteron').checked = cfg.banter;
   $('tabpause').checked = cfg.tabPause;
   $('guidestop').checked = cfg.guidePause;
   $('hitstill').checked = cfg.hitStill;
@@ -241,6 +242,7 @@ export function bootSettings() {
   live('compasson', v => (cfg.compass = v));
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
+  live('banteron', v => (cfg.banter = v));
   live('clueson', v => turn('clues', +v));
   live('guidestop', v => (cfg.guidePause = v));
   live('hitstill', v => (cfg.hitStill = v));
