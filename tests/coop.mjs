@@ -65,7 +65,27 @@ t.ok(
 await G(() => (paused = false));
 await until(H, () => !P[1].hold);
 await H(() => (paused = true));
-t.ok('the host in the menu stops it for both', (await H(() => stopped())) && (await until(G, () => stopped())));
+t.ok(
+  'the host in the menu does not stop it either, and nothing hunts them',
+  (await until(G, () => P[0].hold)) &&
+    !(await G(() => stopped())) &&
+    (await H(async () => {
+      P[0].god = false;
+      const was = P[0].hp,
+        t0 = worldT;
+      hurt(0, 60);
+      P[0].god = true;
+      const r = roll.wait;
+      roll.wait = 1;
+      await new Promise(q => setTimeout(q, 400));
+      const went = roll.wait < 1;
+      roll.wait = r;
+      return !stopped() && P[0].hp === was && worldT > t0 && went;
+    })),
+);
+await G(() => (paused = true));
+t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) && (await until(G, () => stopped())));
+await G(() => (paused = false));
 await H(() => (paused = false));
 await until(G, () => !stopped());
 /* ---- the vote ---- */

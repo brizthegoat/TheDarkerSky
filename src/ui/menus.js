@@ -121,9 +121,7 @@ export function pause() {
   setPaused(true);
   if (others(me).length)
     status(
-      isHost
-        ? 'Paused. The game waits for you, for everybody.'
-        : 'You are out of the fight. Nothing can hurt you and zombies ignore you, while the others play on.',
+      'You are out of the fight. Nothing can hurt you and zombies ignore you, while the others play on. It only stops when everybody is paused.',
     );
   $('menu').hidden = false;
   for (const k in keys) keys[k] = false;

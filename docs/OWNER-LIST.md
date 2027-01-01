@@ -207,6 +207,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] W17 (02:51) Fire sale: a box at every place for the 30 seconds, then back to the one (0.54)
 - [x] W18 Shoot while down: first pistol up to round 10, upgraded after that (0.54)
 - [x] W19 Gas mask soldiers did not register shots, and new models for them (0.54)
+- [x] W20 (03:04) The host pauses only himself (0.56)
+- [x] W21 (03:31) Lamplighter weaker, wonder weapons 48 shots, 5,000 per refill, crates fill the held gun only. Gale Horn is fine, do not touch (0.56)
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
 First (0.50): fixes, options, fights

@@ -5,14 +5,15 @@ import { findNear, useFind } from '../quests/finds.js';
 import { jarNear, useJar } from '../quests/souls.js';
 import { snareNear, useSnare } from '../quests/traps.js';
 import { S } from '../audio/sounds.js';
-import { AREAS, area, draft, isHost, me, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra, hasMod } from '../core/state.js';
+import { AREAS, area, draft, gunS, isHost, me, mv, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra, hasMod } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { STAY, boxCost, buyBox, nearBox, otherBox, startRoll } from '../economy/box.js';
 import { buyPerk, perkCost, perkNear } from '../economy/perks.js';
 import { buyWall, wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, useWorkshop } from '../economy/workshop.js';
 import { send } from '../net/send.js';
-import { buyAmmo, gotAmmo, takeGun } from './inventory.js';
+import { W, buyAmmo, gotAmmo, takeGun } from './inventory.js';
+import { refillCost } from '../data/guns.js';
 import { nearCrate } from './reload.js';
 import { fairNear, playFair } from '../quests/fair.js';
 import { oakNear, useOak } from '../quests/oldoak.js';
@@ -139,8 +140,11 @@ export function useOnce() {
     return;
   }
   if (!nearCrate()) return;
-  if (p.points < 250) return msg('You need 250 points');
+  if (mv.blade || !slots.includes(gunS)) return msg('Hold the gun you want ammo for');
+  const c = refillCost(gunS.id);
+  if (gunS.mag >= W().mag && gunS.res >= W().res) return msg('The ' + W().name + ' is full');
+  if (p.points < c) return msg('You need ' + c.toLocaleString('en-US') + ' points');
   if (isHost) {
-    if (buyAmmo(me)) gotAmmo();
-  } else send({ t: 'buy' });
+    if (buyAmmo(me, gunS.id)) gotAmmo(false, gunS.id);
+  } else send({ t: 'buy', g: gunS.id });
 }

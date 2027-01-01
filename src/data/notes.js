@@ -3,6 +3,17 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.56',
+    'Take a break',
+    'January 1, 2027',
+    [
+      'The host can pause without stopping everybody else. Whoever is paused cannot be hurt and zombies ignore them. The game only stops when everybody is paused',
+      'Ammo crates fill only the gun in your hand: 250 points, and 5,000 for a wonder weapon',
+      'Wonder weapons carry 48 shots at most, clip and reserve together, with smaller clips. The Gale Horn stays as it was',
+      'The Lamplighter fires slower, hits softer and its fire burns out sooner. The Gatekeeper still melts the same way',
+    ],
+  ],
+  [
     '0.55',
     'Where was that bench',
     'January 1, 2027',

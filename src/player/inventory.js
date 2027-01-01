@@ -24,7 +24,7 @@ import {
 import { emit, msg } from '../core/events.js';
 import { MULE } from '../data/perks.js';
 import { ELEMENTS } from '../data/extras.js';
-import { GUNS } from '../data/guns.js';
+import { GUNS, capped, refillCost } from '../data/guns.js';
 import { LEVELS_, gunAt } from '../data/upgrades.js';
 import { fitted } from '../data/fittings.js';
 import { fitOf } from './feats.js';
@@ -41,7 +41,7 @@ export function mine(id, up) {
   const bits = fitOf(id);
   if (!bits) return gunAt(id, up);
   const k = id + (up | 0) + '/' + bits;
-  if (!kept.has(k)) kept.set(k, fitted(gunAt(id, up), bits));
+  if (!kept.has(k)) kept.set(k, capped(fitted(gunAt(id, up), bits)));
   return kept.get(k);
 }
 export const W = () => mine(gunS.id, gunS.up);
@@ -110,22 +110,28 @@ export function scav() {
   gunS.res = Math.min(w.res, gunS.res + w.mag);
   msg('Found a spare magazine', 1200);
 }
-export function buyAmmo(pi) {
+/* at a crate you fill the gun in your hand, no other. id: which one that is */
+export function buyAmmo(pi, id) {
   const p = P[pi];
-  if (p.points < 250 || Math.hypot(p.x - CRATE.x, p.z - CRATE.z) > 2.8) return false;
-  p.points -= 250;
+  const cost = refillCost(id);
+  if (!GUNS[id] || p.points < cost || Math.hypot(p.x - CRATE.x, p.z - CRATE.z) > 2.8) return false;
+  p.points -= cost;
   return true;
 }
-export function gotAmmo(quiet_) {
-  bag.nade = 4;
-  if (bag.monkey) bag.monkey = 3;
+/* only: that gun alone, from a crate. Otherwise everything, bombs too */
+export function gotAmmo(quiet_, only) {
+  if (!only) {
+    bag.nade = 4;
+    if (bag.monkey) bag.monkey = 3;
+  }
   for (const g_ of slots) {
+    if (only && g_.id !== only) continue;
     const q = mine(g_.id, g_.up);
     g_.mag = q.mag;
     g_.res = q.res;
   }
   if (!quiet_) {
-    msg('Ammo refilled');
+    msg(only ? mine(only, 0).name + ' refilled' : 'Ammo refilled');
     S.magIn();
   }
 }

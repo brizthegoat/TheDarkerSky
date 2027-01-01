@@ -373,7 +373,7 @@ const buy = await R(() => {
   roll.gun = null;
   p.x = CRATE.x;
   p.z = CRATE.z;
-  o.ammo = buyAmmo(0) && p.points === 800;
+  o.ammo = buyAmmo(0, 'pistol') && p.points === 800 && !buyAmmo(0, 'ray');
   const d = DOORS.findIndex(d => d.area === 0);
   p.x = DOORS[d].x;
   p.z = DOORS[d].z + 0.6;
@@ -1062,6 +1062,8 @@ const house = await R(() => {
   Object.assign(p, { x: s.foot[0] - 0.2, z: s.foot[1] - 0.05, y: 0, yaw: 0, on: true });
   keys.forward = true;
   for (let i = 0; i < 260 && p.y < s.y - 0.1; i++) update(0.03);
+  /* off the last step, or he catches you from the one below */
+  for (let i = 0; i < 10; i++) update(0.03);
   keys.forward = false;
   o.climbed = p.y > s.y - 0.2;
   const z = addZombie(9999, 0);
@@ -2053,6 +2055,28 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.56: wonder weapons carry 48 at most, and a crate fills the gun in your hand */
+const clips = await R(() => {
+  const o = {},
+    guns = slots,
+    p = P[0],
+    w = Object.keys(GUNS).filter(k => GUNS[k].wonder);
+  o.most = w.length === 10 && w.every(k => [0, 1, 2, 3].every(u => gunAt(k, u).mag + gunAt(k, u).res <= 48));
+  setArea(0);
+  Object.assign(p, { x: CRATE.x, z: CRATE.z, y: 0, points: 6000, down: false, dead: false });
+  slots = [ammo('smg'), ammo('coil')];
+  for (const g of slots) g.mag = g.res = 0;
+  equip(1);
+  o.pays = buyAmmo(0, 'coil') && p.points === 1000 && !buyAmmo(0, 'coil');
+  gotAmmo(false, 'coil');
+  o.one = slots[1].mag === GUNS.coil.mag && slots[1].res === GUNS.coil.res && slots[0].res === 0;
+  gotAmmo(true);
+  o.all = slots[0].res > 0;
+  slots = guns;
+  equip(0);
+  return o;
+});
+t.ok('wonder weapons: 48 shots at most, 5,000 for a refill, and only the gun in your hand', Object.values(clips).every(Boolean), clips);
 /* 0.54: pistol while down, fire sale, gas mask soldiers */
 const last_ = await R(() => {
   const o = {},

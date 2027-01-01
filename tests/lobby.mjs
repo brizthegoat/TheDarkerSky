@@ -234,6 +234,7 @@ await g.evaluate(() => {
   __t.slots[1].up = 2;
   __t.slots[1].el = 1;
   __t.slots[1].mag = 7;
+  __t.slots[1].res = 30;
   __t.takeGun('hunter');
 });
 await g.waitForTimeout(2500);

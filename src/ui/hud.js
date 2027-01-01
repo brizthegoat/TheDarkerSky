@@ -42,7 +42,7 @@ import {
   extra,
 } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
-import { GUNS } from '../data/guns.js';
+import { GUNS, refillCost } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
@@ -431,7 +431,7 @@ export function hud() {
                 ') to let it go'
               : ''
           : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
-  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';
+  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo for your ' + W().name + ': ' + refillCost(gunS.id).toLocaleString('en-US') + ' points';
   $('prompt').classList.toggle('small', small);
   showPrompt(mapOpen || over ? '' : t);
 }

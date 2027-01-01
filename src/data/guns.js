@@ -104,8 +104,8 @@ export const GUNS = {
   },
   ray: {
     name: 'Ray pistol',
-    mag: 20,
-    res: 160,
+    mag: 8,
+    res: 40,
     rate: 0.33,
     body: 1100,
     head: 1100,
@@ -426,8 +426,8 @@ Object.assign(GUNS, {
   },
   jester: {
     name: 'Jester cannon',
-    mag: 8,
-    res: 56,
+    mag: 5,
+    res: 35,
     rate: 0.62,
     body: 0,
     head: 0,
@@ -443,9 +443,9 @@ Object.assign(GUNS, {
   },
   lamp: {
     name: 'The Lamplighter',
-    mag: 12,
-    res: 108,
-    rate: 0.62,
+    mag: 5,
+    res: 35,
+    rate: 1,
     body: 0,
     head: 0,
     kick: 0.045,
@@ -460,8 +460,8 @@ Object.assign(GUNS, {
   },
   coil: {
     name: 'Storm coil',
-    mag: 8,
-    res: 64,
+    mag: 4,
+    res: 44,
     rate: 0.3,
     body: 2300,
     head: 2900,
@@ -603,8 +603,10 @@ Object.assign(GUNS, {
   },
   frost: {
     name: 'Cold Snap',
-    mag: 90,
-    res: 270,
+    /* a stream: this many puffs to a unit of ammo */
+    sip: 5,
+    mag: 12,
+    res: 36,
     rate: 0.07,
     body: 15,
     head: 18,
@@ -623,8 +625,8 @@ Object.assign(GUNS, {
   },
   ripsaw: {
     name: 'Ripsaw',
-    mag: 8,
-    res: 64,
+    mag: 5,
+    res: 43,
     rate: 0.6,
     body: 480,
     head: 1000,
@@ -675,8 +677,8 @@ Object.assign(GUNS, {
   },
   kettle: {
     name: 'Plague Kettle',
-    mag: 5,
-    res: 25,
+    mag: 4,
+    res: 24,
     rate: 0.75,
     body: 0,
     head: 0,
@@ -847,6 +849,11 @@ for (const [k, w] of Object.entries({
   jester: 0,
 }))
   Object.assign(GUNS[k], { w, wonder: true });
+/* no wonder weapon ever carries more than this, clip and reserve together, at any level */
+export const WONDERMOST = 48;
+export const capped = q => (q.wonder && q.mag + q.res > WONDERMOST ? { ...q, res: Math.max(0, WONDERMOST - q.mag) } : q);
+/* what a refill costs at an ammo crate */
+export const refillCost = id => (GUNS[id] && GUNS[id].wonder ? 5000 : 250);
 /* ---------- what each one is for ----------
    fall: up to where a bullet hits full, from where on it is spent, and what is left of it then. Without it: any distance.
    stop: a hit holds somebody up for this many seconds, not more than once a second.

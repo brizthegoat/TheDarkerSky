@@ -79,7 +79,9 @@ export function shoot() {
     if (gunS.res > 0) reload();
     return;
   }
-  if (!my().free && !(pw.rage > 0)) {
+  /* a stream drinks slowly: one unit for every few puffs */
+  const sip = g_.sip && (gunS.sip = ((gunS.sip || 0) + 1) % g_.sip) !== 1;
+  if (!sip && !my().free && !(pw.rage > 0)) {
     /* the belt fed modifier: from the reserve, and the magazine is what is left when that is empty */
     if (hasMod('belt') && gunS.res > 0) gunS.res--;
     else gunS.mag--;
