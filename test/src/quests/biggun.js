@@ -10,8 +10,9 @@ import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { fireball } from '../render/explosions.js';
 import { M, tint } from '../render/materials.js';
-import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, orb, put, rod } from '../world/kit.js';
 import { haloMat } from '../world/props.js';
+import { fieldRadio } from '../world/radios.js';
 import { lean } from './digging.js';
 
 const now = () => extra.f.gun;
@@ -140,16 +141,9 @@ export const BIGGUN = {
     const A = AREAS[1].group,
       glow = new THREE.MeshBasicMaterial({ color: 0xffb040, toneMapped: false }),
       brass = tint(M.metal, 0xc09040);
-    /* the radio: a green set on a crate, with a horn */
+    /* the radio: a green set on an ammunition box, with a handset */
     const r = new THREE.Group();
-    box(0.9, 0.6, 0.5, M.wood, 0, 0.3, 0, r);
-    soft(0.7, 0.42, 0.34, M.army, 0, 0.82, 0, r, 0.03);
-    for (let i = 0; i < 3; i++) cyl(0.05, 0.05, 0.02, M.paper, -0.2 + i * 0.2, 0.9, 0.18, r, 16).rotation.x = Math.PI / 2;
-    orb(0.02, glow, 0.27, 0.74, 0.18, r);
-    const horn = put(new THREE.ConeGeometry(0.17, 0.34, 18, 1, true), M.black, -0.12, 1.2, 0.1, r);
-    horn.rotation.x = -Math.PI / 2 - 0.2;
-    rod(-0.12, 1.02, -0.05, -0.12, 1.2, -0.02, 0.025, M.black, r);
-    rod(0.3, 1.0, -0.1, 0.34, 2.3, -0.12, 0.008, M.black, r);
+    fieldRadio(r);
     bake(r);
     lean(r, 1, GUN.radio, 0, 0.36);
     A.add(r);

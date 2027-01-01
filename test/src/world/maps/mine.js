@@ -4,6 +4,7 @@ import { THREE } from '../../core/lib.js';
 import { sr } from '../../core/rng.js';
 import { MINE } from '../../data/finds.js';
 import { model, rock } from '../../render/models.js';
+import { mow } from './cut.js';
 import { M, tint } from '../../render/materials.js';
 import { box, building, collider, cyl, floor, glowAt, orb, put, rod, soft } from '../kit.js';
 import { barrel, crate, lantern, sign } from '../props.js';
@@ -11,7 +12,122 @@ import { barrel, crate, lantern, sign } from '../props.js';
 /* [x0, x1, z0, z1, height] */
 const HALL = [-60, -32, 98, 116, 5.2];
 const SHAFT = [-66, -60, 104, 110, 3.4];
+/* cuts a rectangle out of everything that lies flat on the ground there: sawdust, earth, asphalt */
+function cutFloor(x0, x1, z0, z1) {
+  const g = building.group,
+    b = new THREE.Box3();
+  g.updateMatrixWorld(true);
+  for (const o of [...g.children]) {
+    if (!o.isMesh || o.userData.live) continue;
+    b.setFromObject(o);
+    if (b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1 || b.min.y < -0.4 || b.max.y > 0.3) continue;
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld),
+      names = Object.keys(geo.attributes),
+      size = names.map(n => geo.attributes[n].itemSize),
+      out = names.map(() => []),
+      px = names.slice(0, names.indexOf('position')).reduce((n, _, i) => n + size[i], 0),
+      /* one corner as a flat list of all its numbers */
+      corner = i => names.flatMap((n, k) => [...Array(size[k])].map((_, c) => geo.attributes[n].array[i * size[k] + c])),
+      emit = poly => {
+        for (let i = 2; i < poly.length; i++)
+          for (const v of [poly[0], poly[i - 1], poly[i]]) {
+            let at = 0;
+            size.forEach((n, k) => {
+              for (let c = 0; c < n; c++) out[k].push(v[at++]);
+            });
+          }
+      },
+      /* splits a shape along x or z = at: [below, above] */
+      split = (poly, ax, at) => {
+        const lo = [],
+          hi = [];
+        poly.forEach((p, i) => {
+          const q = poly[(i + 1) % poly.length],
+            a = p[px + ax] - at,
+            c = q[px + ax] - at;
+          if (a <= 0) lo.push(p);
+          if (a >= 0) hi.push(p);
+          if (a * c < 0) {
+            const m = p.map((v, k) => v + ((q[k] - v) * a) / (a - c));
+            lo.push(m);
+            hi.push(m);
+          }
+        });
+        return [lo, hi];
+      };
+    for (let i = 0; i < geo.attributes.position.count; i += 3) {
+      let rest = [corner(i), corner(i + 1), corner(i + 2)];
+      for (const [ax, at, keep] of [
+        [0, x0, 0],
+        [0, x1, 1],
+        [2, z0, 0],
+        [2, z1, 1],
+      ]) {
+        if (rest.length < 3) break;
+        const two = split(rest, ax, at);
+        if (two[keep].length > 2) emit(two[keep]);
+        rest = two[1 - keep];
+      }
+    }
+    const made = new THREE.BufferGeometry();
+    names.forEach((n, k) => made.setAttribute(n, new THREE.Float32BufferAttribute(out[k], size[k])));
+    o.geometry = made;
+    o.position.set(0, 0, 0);
+    o.rotation.set(0, 0, 0);
+    o.scale.set(1, 1, 1);
+  }
+}
+/* the stairs in the ring, down into the earth. Until the show is over two leaves of wood lie over them: quests/mine.js */
+function ringStairs() {
+  const [x0, x1, z0, z1, deep] = MINE.pit,
+    cx = (x0 + x1) / 2,
+    w = x1 - x0,
+    l = z1 - z0,
+    LAND = 1.3,
+    stone = tint(M.stone, 0x8a7f74),
+    n = 14,
+    run = (l - LAND) / n;
+  cutFloor(x0, x1, z0, z1);
+  mow([[x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3]]);
+  for (let i = 0; i < n; i++) {
+    const y = -((i + 1) * deep) / n,
+      z = z1 - (i + 0.5) * run;
+    box(w, deep + y + 0.2, run, stone, cx, (y - deep - 0.2) / 2, z);
+    /* the edge of every step is worn wood */
+    box(w - 0.02, 0.05, 0.1, M.wood, cx, y + 0.012, z + run / 2 - 0.03);
+  }
+  box(w, 0.2, LAND + 0.4, M.slab, cx, -deep - 0.1, z0 + LAND / 2);
+  for (const s of [-1, 1]) {
+    const x = s < 0 ? x0 : x1;
+    for (let r = 0; r < 7; r++)
+      for (let i = 0; i < 6; i++)
+        box(0.3, 0.5, l / 6 - 0.02, stone, x + s * (0.15 + sr() * 0.05), -0.25 - r * 0.51, z0 + ((i + 0.5 + (r % 2 ? 0.14 : -0.14)) * l) / 6);
+    box(0.34, 0.1, l + 0.5, M.dark, x + s * 0.16, 0.03, z0 + l / 2);
+    /* a rail that goes down with you */
+    rod(x - s * 0.12, 0.95, z1 - 0.1, x - s * 0.12, 0.95 - deep, z0 + LAND, 0.035, M.metal);
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4,
+        z = z1 - 0.1 + (z0 + LAND - z1 + 0.1) * t;
+      rod(x - s * 0.12, 0.95 - deep * t, z, x - s * 0.12, -deep * t, z, 0.022, M.metal);
+    }
+    /* it holds you once you are on your way down */
+    collider(0.5, -9, 0, l, x + s * 0.25, z0 + l / 2);
+  }
+  /* the end: a timbered mouth, and nothing behind it but the dark and some light */
+  box(w + 0.6, deep + 0.4, 0.3, stone, cx, -deep / 2 - 0.15, z0 - 0.15);
+  box(1.7, 2.3, 0.04, M.void, cx, 1.15 - deep, z0 + 0.02);
+  for (const s of [-1, 1]) box(0.2, 2.4, 0.24, M.dark, cx + s * 0.95, 1.2 - deep, z0 + 0.1);
+  box(2.3, 0.24, 0.3, M.dark, cx, 2.45 - deep, z0 + 0.12);
+  box(w + 0.6, 0.1, 0.34, M.dark, cx, 0.03, z0 - 0.16);
+  sign(['SILVER LINE'], 1.3, 0.28, '#2a1f16', '#e6c98a', cx, 2.9 - deep, z0 + 0.03, 0);
+  collider(w, -9, 0, 0.5, cx, z0 - 0.25);
+  for (const s of [-1, 1]) {
+    orb(0.07, M.lamp, cx + s * 1, 1.9 - deep, z0 + 0.3).castShadow = false;
+  }
+  building.pitLamp = glowAt(cx, 1.9 - deep, z0 + 1, 0xc8a0ff, 0, 8, 0.12);
+}
 export function buildMine() {
+  ringStairs();
   const mud = tint(M.mud, 0x7c6a58),
     stone = tint(M.stone, 0x7a6f66),
     dark = tint(M.mud, 0x3e362f),

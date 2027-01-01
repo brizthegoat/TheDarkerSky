@@ -5,7 +5,9 @@ import { THREE } from '../core/lib.js';
 import { TAU, clamp, rnd } from '../core/math.js';
 import { AREAS, P, area, extra, fun, worldT, forCrew } from '../core/state.js';
 import { JARR, JARS } from '../data/extras.js';
+import { FALLS } from '../data/powerups.js';
 import { gain } from '../economy/points.js';
+import { addDrop } from '../economy/powerups.js';
 import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { M, tint } from '../render/materials.js';
@@ -23,13 +25,14 @@ export function jarPrompt(p) {
     j = JARS[i],
     s = extra.j[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
+  if (j.rule === 'gift') return clue('A strongbox. It is hungry', 'Kill near the strongbox: ' + Math.max(0, s.m - s.n) + ' more souls, and it gives up two power ups');
   if (s.p === 2) return u + 'take the ' + j.what;
   if (s.p === 1) return clue('It is hungry', rule(j));
   return carried() ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
 }
 /* for the line on screen: what is left to do here, or nothing */
 export function jarGoal() {
-  const i = JARS.findIndex((j, i) => j.area === area && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried())));
+  const i = JARS.findIndex((j, i) => j.area === area && j.rule !== 'gift' && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried())));
   if (i < 0) return '';
   const j = JARS[i],
     s = extra.j[i];
@@ -45,6 +48,7 @@ export function useJar(pi) {
   if (i < 0 || p.down || p.dead) return;
   const j = JARS[i],
     s = extra.j[i];
+  if (j.rule === 'gift') return;
   if (s.p === 0 && carried()) {
     s.p = 1;
     s.n = 0;
@@ -70,7 +74,7 @@ export function soulFrom(z, head) {
     if (s.n >= s.m) {
       s.p = 2;
       both('bell', j.at[0], j.at[1]);
-      tellAll(clue('The bowl is full', 'The bowl is full. Take the ' + j.what));
+      if (j.rule !== 'gift') tellAll(clue('The bowl is full', 'The bowl is full. Take the ' + j.what));
     }
   });
 }
@@ -78,6 +82,17 @@ export function soulFrom(z, head) {
 export function jarTick(dt) {
   JARS.forEach((j, i) => {
     const s = extra.j[i];
+    if (j.rule === 'gift' && j.area === area) {
+      if (s.p === 2) {
+        /* two different ones, one on each side */
+        const pool = FALLS.filter(k => k !== 'mine');
+        for (const d of [-1.7, 1.7]) addDrop(j.at[0] + d, j.at[1] + 1.2, pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+        tellAll('The strongbox springs open');
+        s.want = s.m + 10;
+        s.p = 0;
+      }
+      if (s.p === 0) Object.assign(s, { p: 1, n: 0, m: s.want || Math.round(j.need * forCrew(0.4)) });
+    }
     if (j.rule !== 'leak' || s.p !== 1 || s.n <= 0 || j.area !== area) return;
     const near = P.some(p => p.on && !p.down && !p.dead && Math.hypot(p.x - j.at[0], p.z - j.at[1]) < JARR + 3);
     jarTick.t = near ? 0 : (jarTick.t || 0) + dt;
@@ -143,7 +158,7 @@ export function soulDraw(dt) {
       v.scale.y = Math.max(0.001, m.k);
       v.visible = m.k > 0.01;
     });
-    m.pool.position.y = 1.0 + m.k * 0.14;
+    m.pool.position.y = 1.0 - (m.low || 0) + m.k * (m.low ? 0.03 : 0.14);
     m.pool.visible = m.k > 0.01;
     m.ring.visible = s.p === 1;
     m.ring.material.opacity = 0.22 + 0.12 * Math.sin(worldT * 2.4) + m.pulse * 0.4;
@@ -156,6 +171,45 @@ export function soulDraw(dt) {
   });
 }
 
+/* under the coaster: an iron box that fell off the ride with the day's takings. The seams glow as it fills */
+function strongbox(j, g, live, glow) {
+  const iron = tint(M.rust, 0x7a6c60);
+  for (const s of [-1, 1]) box(1.7, 0.14, 0.2, M.wood, 0, 0.07, s * 0.28, g);
+  box(1.3, 0.62, 0.8, iron, 0, 0.45, 0, g);
+  for (const s of [-1, 1]) {
+    box(0.1, 0.7, 0.86, M.metal, s * 0.5, 0.46, 0, g);
+    box(0.06, 0.2, 0.3, M.black, s * 0.69, 0.55, 0, g);
+  }
+  box(1.36, 0.07, 0.86, M.metal, 0, 0.76, 0, g);
+  const lid = box(1.3, 0.12, 0.8, iron, 0, 1.1, -0.36, g);
+  lid.rotation.x = -0.75;
+  cyl(0.15, 0.15, 0.08, M.brass || M.chrome, 0, 0.48, 0.42, g, 20).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 5; k++) box(0.03, 0.24, 0.03, M.chrome, 0, 0.48, 0.48, g).rotation.z = (k / 5) * Math.PI;
+  for (let k = 0; k < 14; k++) cyl(0.05, 0.05, 0.014, M.cheese, Math.sin(k * 2.4) * (0.7 + k * 0.04), 0.03, 0.6 + Math.cos(k * 1.7) * 0.3, g, 12);
+  const veins = [0, 1, 2, 3].map(k => {
+      const v = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.56, 0.035).translate(0, 0.28, 0), glow);
+      v.position.set(k % 2 ? 0.655 : -0.655, 0.18, k > 1 ? 0.405 : -0.405);
+      live.add(v);
+      return v;
+    }),
+    pool = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.64), glow),
+    ring = new THREE.Mesh(
+      new THREE.RingGeometry(JARR - 0.14, JARR, 72),
+      new THREE.MeshBasicMaterial({ color: j.color, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+    ),
+    halo = new THREE.Sprite(haloMat(j.color).clone()),
+    item = new THREE.Group();
+  pool.rotation.x = ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.09;
+  halo.position.y = 1.1;
+  live.add(pool, ring, item, halo);
+  g.traverse(o => {
+    if (o.isMesh) o.castShadow = o.receiveShadow = true;
+  });
+  AREAS[j.area].group.add(bake(g), live);
+  AREAS[j.area].walls.push({ x0: j.at[0] - 0.7, x1: j.at[0] + 0.7, z0: j.at[1] - 0.45, z1: j.at[1] + 0.45, y0: 0, h: 1.05, noClimb: true });
+  return { veins, pool, ring, item, halo, k: 0, pulse: 0, low: 0.2 };
+}
 /* filled in by bootSouls */
 let jarM;
 
@@ -166,6 +220,7 @@ export function bootSouls() {
       live = new THREE.Group();
     g.position.set(j.at[0], 0, j.at[1]);
     live.position.copy(g.position);
+    if (j.rule === 'gift') return strongbox(j, g, live, glow);
     /* steps, a cut column and a wide bowl */
     cyl(1.05, 1.15, 0.14, M.stone, 0, 0.07, 0, g, 8);
     cyl(0.78, 0.86, 0.14, M.stone, 0, 0.21, 0, g, 8);

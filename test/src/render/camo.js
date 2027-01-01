@@ -5,6 +5,96 @@ import { CAMOS } from '../data/camos.js';
 import { canvasTex } from './textures.js';
 
 const S = 256;
+/* plates of no shape in particular, without a seam: [which plate, how far to its edge, how bright it is] for every dot */
+const plates = (n, stretch = 1) => {
+  const q = [...Array(n)].map(() => [R() * S, R() * S, R(), R() * TAU]),
+    wide = S * stretch,
+    out = [];
+  for (let y = 0; y < S * 2; y++)
+    for (let x = 0; x < S * 2; x++) {
+      let a = 1e9,
+        b = 1e9,
+        k = 0,
+        kx = 0,
+        ky = 0;
+      for (let i = 0; i < n; i++) {
+        let dx = Math.abs(x / 2 - q[i][0]),
+          dy = Math.abs(y / 2 - q[i][1]);
+        const sx = dx > S / 2 ? -1 : 1,
+          sy = dy > S / 2 ? -1 : 1;
+        if (sx < 0) dx = S - dx;
+        if (sy < 0) dy = S - dy;
+        const d = ((dx * dx) / (wide * wide)) * S * S + dy * dy;
+        if (d < a) {
+          b = a;
+          a = d;
+          k = i;
+          kx = dx * sx * Math.sign(x / 2 - q[i][0]);
+          ky = dy * sy * Math.sign(y / 2 - q[i][1]);
+        } else if (d < b) b = d;
+      }
+      /* every plate lies a little askew, so one side of it is lighter */
+      out.push([k, Math.sqrt(b) - Math.sqrt(a), q[k][2] + (Math.cos(q[k][3]) * kx + Math.sin(q[k][3]) * ky) / 60]);
+    }
+  return out;
+};
+const dotted = (g, l, f) => {
+  const im = new ImageData(S * 2, S * 2);
+  l.forEach((q, i) => {
+    const c = f(...q);
+    im.data.set([c[0], c[1], c[2], 255], i * 4);
+  });
+  g.putImageData(im, 0, 0);
+};
+/* rows of scales, each lying over the row below. f: what color the one at column, row has: [light end, dark end, rim] */
+const scales = (g, across, down, f, sharp) => {
+  const w = S / across,
+    h = S / down;
+  for (let y = down + 1; y >= -3; y--)
+    for (let x = -1; x <= across; x++) {
+      const X = (x + (((y % 2) + 2) % 2) / 2) * w,
+        Y = y * h,
+        [a, b, rim] = f(((x % across) + across) % across, ((y % down) + down) % down),
+        l = g.createLinearGradient(0, Y, 0, Y + h * 2.1);
+      l.addColorStop(0, b);
+      l.addColorStop(0.55, a);
+      l.addColorStop(1, b);
+      g.fillStyle = l;
+      g.strokeStyle = 'rgba(0,0,0,.75)';
+      g.lineWidth = 3.4;
+      const way = () => {
+        g.beginPath();
+        g.moveTo(X, Y);
+        g.bezierCurveTo(X, Y + h * (sharp ? 0.9 : 1.5), X + w * (sharp ? 0.34 : 0.2), Y + h * 1.7, X + w / 2, Y + h * 2.1);
+        g.bezierCurveTo(X + w * (sharp ? 0.66 : 0.8), Y + h * 1.7, X + w, Y + h * (sharp ? 0.9 : 1.5), X + w, Y);
+      };
+      way();
+      g.stroke();
+      way();
+      g.fill();
+      g.strokeStyle = rim;
+      g.lineWidth = 1.3;
+      g.stroke();
+      g.strokeStyle = 'rgba(0,0,0,.3)';
+      g.lineWidth = 0.9;
+      g.beginPath();
+      g.moveTo(X + w / 2, Y + h * 0.9);
+      g.lineTo(X + w / 2, Y + h * 1.9);
+      g.stroke();
+    }
+};
+/* a ribbon right across, back where it began on the other side */
+const ribbon = (g, y, colors, wide, high, turns, off) => {
+  for (const at of [-S, 0, S])
+    colors.forEach((c, k) => {
+      g.strokeStyle = c;
+      g.lineWidth = wide / (1 + k * 1.7);
+      g.beginPath();
+      for (let x = -8; x <= S + 8; x += 4)
+        g.lineTo(x, y + at + Math.sin((x / S) * TAU * turns + off) * high + Math.sin((x / S) * TAU * (turns + 1) + off * 2) * high * 0.4);
+      g.stroke();
+    });
+};
 /* its own dice: the maps' dice must not move */
 let seed = 1;
 const R = () => {
@@ -515,14 +605,107 @@ const DRAW = {
     g => (flood(g, '#3a0a0c'), grime(g, 'rgba(120,20,24,.7)'), grime(g, 'rgba(20,2,4,.6)', 14)),
     g => cracks(g, 15, ['#5a0408', '#d01820', '#ff8a7a'], 9, 9, 20),
   ],
+  /* ---------- the six at the end of the road, 0.51 ---------- */
+  wyrm: [
+    g =>
+      scales(g, 7, 8, (x, y) => {
+        const k = (x * 7 + y * 5) % 9;
+        return k === 4 ? ['#6f6a2c', '#1c1a08', '#c8a850'] : k % 3 ? ['#226534', '#04170a', '#8f9440'] : ['#164a2c', '#020e07', '#6f7c34'];
+      }),
+    g => {
+      grime(g, 'rgba(40,190,50,.34)', 9);
+      cracks(g, 5, ['rgba(20,120,20,.8)', '#48e03c', '#d8ffa0'], 6, 8, 20);
+    },
+  ],
+  solaris: [
+    g => {
+      const l = plates(9, 2.1);
+      dotted(g, l, (k, e, v) => {
+        const d = 0.7 + v * 0.75;
+        return e < 1 ? [22, 12, 4] : e < 4.4 ? [176 * (0.7 + e * 0.1), 118 * (0.7 + e * 0.1), 36] : e < 6.4 ? [3, 4, 10] : [9 * d, 15 * d, 42 * d];
+      });
+    },
+    g => {
+      for (let i = 0; i < 3; i++) ribbon(g, 42 + i * 86, ['rgba(160,60,0,.55)', '#ff9a20', '#fff0c0'], 7, 15, 1 + (i % 2), i * 2.1);
+      for (let i = 0; i < 4; i++)
+        around(g, 30 + i * 64, 84 + (i % 2) * 86, 28, h => {
+          for (const [r, w, c] of [
+            [22, 1.6, '#ff9a20'],
+            [15, 3, '#ffbe50'],
+            [6, 5, '#fff2cc'],
+          ]) {
+            h.strokeStyle = c;
+            h.lineWidth = w;
+            h.beginPath();
+            h.arc(0, 0, r, i, i + 4.6);
+            h.stroke();
+          }
+        });
+    },
+  ],
+  shatter: [
+    g => dotted(g, plates(38, 1.7), (k, e, v) => (e < 0.9 ? [190, 232, 246] : [18 + v * v * 120, 66 + v * 112, 104 + v * 112])),
+    g => {
+      seed = 99;
+      cracks(g, 9, ['rgba(0,70,110,.8)', '#22c4ee', '#e0fdff'], 7, 8, 21);
+      grime(g, 'rgba(30,130,190,.3)', 10);
+    },
+  ],
+  singular: [
+    g => dotted(g, plates(24, 2), (k, e, v) => (e < 4 ? [6, 2, 10] : e < 5.4 ? [122, 112, 142] : [24 + v * 40, 22 + v * 36, 34 + v * 48])),
+    g =>
+      dotted(g, plates(24, 2), (k, e) => {
+        const f = Math.max(0, 1 - e / 4) * (k % 4 ? 1 : 0.35);
+        return [150 * f + 105 * f ** 4, 50 * f + 190 * f ** 4, 255 * f];
+      }),
+  ],
+  leviathan: [
+    g =>
+      scales(
+        g,
+        9,
+        10,
+        (x, y) => {
+          const green = Math.sin((x / 9) * TAU + (y / 10) * TAU) + Math.sin((y / 10) * TAU * 2) * 0.5 > 0.25;
+          return green ? ['#14614a', '#02150f', '#4fb08a'] : ['#4d5558', '#0b0e10', '#8d989b'];
+        },
+        true,
+      ),
+    g => {
+      for (let i = 0; i < 3; i++) ribbon(g, 30 + i * 86, ['rgba(0,90,60,.7)', '#18d89a', '#d0ffe8'], 9, 20, 1 + (i % 2), i * 1.7);
+    },
+  ],
+  abyss: [
+    g => {
+      flood(g, '#0c0618');
+      grime(g, 'rgba(74,22,140,.75)', 18);
+      grime(g, 'rgba(170,24,130,.6)', 11);
+      grime(g, 'rgba(4,2,12,.9)', 12);
+      dots(g, 80, 1, () => '#e8d8ff');
+    },
+    g => {
+      grime(g, 'rgba(150,20,190,.5)', 12);
+      grime(g, 'rgba(255,40,150,.42)', 8);
+      grime(g, 'rgba(0,0,0,.85)', 12);
+      cracks(g, 3, ['rgba(130,0,160,.7)', '#e838c0', '#ffd0f4'], 5, 7, 19);
+      dots(g, 90, 1.2, i => ['#ffffff', '#ffb8f0', '#b8a0ff'][i % 3]);
+    },
+  ],
 };
+/* these are painted twice as fine */
+const FINE = new Set(['wyrm', 'solaris', 'shatter', 'singular', 'leviathan', 'abyss']);
 const pics = new Map();
 function pictures(id) {
   if (pics.has(id)) return pics.get(id);
   const f = [].concat(DRAW[id]);
   seed = 7 + CAMOS.findIndex(q => q.id === id) * 7919;
+  const fine = FINE.has(id) ? 2 : 1,
+    first = seed;
   const l = f.map(draw =>
-    canvasTex(S, g => {
+    canvasTex(S * fine, g => {
+      g.scale(fine, fine);
+      /* both pictures of these know the same plates */
+      if (fine > 1) seed = first;
       flood(g, '#000');
       draw(g);
     }),
@@ -540,10 +723,11 @@ export function swatch(n) {
     c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.drawImage(a.image, 0, 0, 170, 170, 0, 0, 128, 128);
+  const cut = a.image.width * (FINE.has(id) ? 0.55 : 0.664);
+  g.drawImage(a.image, 0, 0, cut, cut, 0, 0, 128, 128);
   if (b) {
     g.globalCompositeOperation = 'lighter';
-    g.drawImage(b.image, 0, 0, 170, 170, 0, 0, 128, 128);
+    g.drawImage(b.image, 0, 0, cut, cut, 0, 0, 128, 128);
   }
   return (urls[id] = c.toDataURL('image/jpeg', 0.85));
 }
@@ -560,7 +744,16 @@ const clock = { value: 0 },
     oil: [0.9, 0.16, 1.4],
     snowfall: [0.2, 0.12, 1],
     arcade: [0.3, 0.25, 0.8],
-  };
+    wyrm: [0.45, 0.34, 1],
+    solaris: [0.8, 0.25, 1.3],
+    shatter: [0.15, 0.1, 1.6],
+    singular: [0.6, 0.14, 1.4],
+    leviathan: [0.6, 0.28, 1.2],
+    abyss: [0.5, 0.2, 1.1],
+  },
+  /* how far scales and plates stand out */
+  relief = { wyrm: 0.0035, solaris: 0.002, shatter: 0.0026, singular: 0.0028, leviathan: 0.0028 };
+export const camoClock = clock;
 export const camoTick = t => (clock.value = t);
 const made = new Map();
 /* like: the plain material it covers. fire: the picture an upgraded gun has burning in it, or nothing */
@@ -581,6 +774,7 @@ export function camoPaint(n, like, fire) {
       camoGlow: { value: light ? q.glow * 1.5 : fire ? 1.6 : 0 },
       camoT: clock,
       camoMove: { value: q.moves || 0 },
+      camoHigh: { value: relief[q.id] || 0 },
     });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCamo;varying vec3 vCamoN;')
@@ -590,7 +784,7 @@ export function camoPaint(n, like, fire) {
         '#include <common>',
         `#include <common>
         varying vec3 vCamo;varying vec3 vCamoN;
-        uniform sampler2D camoA;uniform sampler2D camoB;uniform float camoGlow;uniform float camoT;uniform float camoMove;
+        uniform sampler2D camoA;uniform sampler2D camoB;uniform float camoGlow;uniform float camoT;uniform float camoMove;uniform float camoHigh;
         vec3 camoSlide=vec3(0.);
         vec3 camoLay(sampler2D t,vec3 w){
           vec3 p=vCamo*3.4;
@@ -600,6 +794,16 @@ export function camoPaint(n, like, fire) {
       )
       /* what was there stays as wear: scratches, grain */
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=camoLay(camoA,camoW())*(.62+.6*diffuseColor.g);')
+      /* light catches the edges of scales and plates. Too far away to see them it lies flat, or it would glitter */
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        if(camoHigh>0.){
+          vec3 cq=camoLay(camoA,camoW()),cx=dFdx(vViewPosition),cy=dFdy(vViewPosition);
+          float ch=dot(cq,vec3(.33))*camoHigh*(1.-smoothstep(.9,2.6,length(vViewPosition)));
+          vec3 r1=cross(cy,normal),r2=cross(normal,cx);float de=dot(cx,r1);
+          normal=normalize(abs(de)*normal+sign(de)*(dFdx(ch)*r1+dFdy(ch)*r2));}`,
+      )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
@@ -615,7 +819,13 @@ export function camoPaint(n, like, fire) {
           else if(camoMove==7.){camoSlide=vec3(sin(t*.7+q.y*9.)*.03,t*.16,0.);k=1.1;}
           else if(camoMove==8.)k=.8+.28*sin(t*11.+q.z*4.)*sin(t*7.3+q.y*5.)+.14*sin(t*23.);
           else if(camoMove==9.){float b=fract(t*.95-q.z*.12);k=.22+1.5*exp(-pow((b-.12)*17.,2.))+1.05*exp(-pow((b-.32)*15.,2.));}
+          /* 10 the wyrm breathes, 11 energy runs through the seams, 12 jade ribbons swim along, 13 two skies slide past each other */
+          else if(camoMove==10.)k=.3+1.1*pow(.5+.5*sin(t*1.5-q.z*5.),2.);
+          else if(camoMove==11.)k=.45+1.5*pow(.5+.5*sin(q.z*13.+t*2.6+sin(q.y*25.)*1.2),4.)+.1*sin(t*17.);
+          else if(camoMove==12.){camoSlide=vec3(0.,sin(q.z*16.+t*1.4)*.03,t*.1);k=.55+.5*sin(q.z*9.+t*2.);}
+          else if(camoMove==13.){camoSlide=vec3(t*.018,t*.011,-t*.03);k=.7+.4*sin(t*.8+q.z*7.);}
           totalEmissiveRadiance+=camoLay(camoB,camoW())*camoGlow*k;
+          if(camoMove==13.){camoSlide=vec3(.31-t*.027,.2+t*.016,.17+t*.02);totalEmissiveRadiance+=camoLay(camoB,camoW()).bgr*camoGlow*.35;}
           if(camoMove==5.){float f=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=vec3(.5,.85,1.)*f*f*.7;}
         }
         /* oil on water: the color turns with the way you look at it */

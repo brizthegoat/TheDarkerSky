@@ -1,5 +1,6 @@
 /* Every message in both directions */
 import { popped } from '../quests/clown.js';
+import { liftOn } from '../quests/liftride.js';
 import { hangOn } from '../quests/zipline.js';
 import { fired } from '../economy/points.js';
 import { blow, maxHp } from '../economy/rules.js';
@@ -231,6 +232,7 @@ export function guestMessage(d) {
   if (d.t === 'ride') return startRide(d.k | 0);
   if (d.t === 'pied') return pied();
   if (d.t === 'zip') return hangOn(d.w);
+  if (d.t === 'lift') return liftOn(d.k | 0, d.w ? 1 : 0);
   if (d.t === 'pop') return popped(d.n | 0);
   if (d.t === 'slew') return counted(d.q);
   if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);

@@ -1,4 +1,4 @@
-/* Traces of the people who were here: marks by the doors, missing posters, chalk, candles, letters, tools put down for
+/* Traces of the people who were here: marks by the doors, notices, chalk, candles, letters, tools put down for
    a moment. Built last on every map, with the dice of lived-in.js */
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
@@ -174,37 +174,28 @@ export function streetTraces(houses, group) {
     /* boots by the door, inside */
     model('rubber_boots', 0, 0.34, 0, X(-0.98), 0.03, Z(-4.1), out + 0.3);
   });
-  /* on the fences between the houses */
-  const lost = [
-    paper('MISSING', ['Mary Ellen, 9', 'red coat, brown shoes'], 'ASK AT NO. 13', 1),
-    paper('MISSING', ['Walter Hayes, 41', 'went out for wood'], 'PLEASE', 1),
-    paper('MISSING', ['Ruth and Anna', 'last seen Tuesday'], 'REWARD', 2),
+  /* what the army put up, and what people left for each other */
+  const left = [
     paper(
       'NOTICE',
       ['Leave by the east road', 'One bag each. No pets.', 'Lights out at 8', 'Do not open the door', 'to people you know'],
       'BY ORDER',
     ),
+    paper('', ['Ruth, we took the truck.', 'Soup is on the stove.', 'Come after us.']),
+    paper('', ['Walter,', 'the back door is open.', 'Do not use the front.', 'They sit on the porch.']),
+    paper('BAKE SALE', ['Saturday at the church', 'Bring your own plate'], 'ALL WELCOME'),
   ];
   for (const [x, z, f, k] of [
-    [-41.4, 1.4, -1, 0],
-    [-40.9, 1.4, -1, 3],
-    [-36.6, 1.4, -1, 1],
-    [37.2, 1.4, -1, 2],
-    [47.6, 1.4, -1, 0],
-    [48.1, 1.4, -1, 3],
-    [-43, -41, 1, 1],
-    [-9.6, -41, 1, 2],
-    [-9.1, -41, 1, 0],
-    [36.4, -41, 1, 3],
-    [36.9, -41, 1, 1],
+    [-40.9, 1.4, -1, 0],
+    [37.2, 1.4, -1, 3],
+    [48.1, 1.4, -1, 0],
+    [-43, -41, 1, 2],
+    [-9.6, -41, 1, 1],
+    [36.4, -41, 1, 0],
   ])
-    pinned(lost[k], x, 1.35 + toss() * 0.2, z + f * 0.045, f > 0 ? 0 : Math.PI);
-  for (const [k, z] of [
-    [-1, 4.4],
-    [1, 6.2],
-    [1, 11],
-  ])
-    pinned(lost[(z | 0) % 4], k * 18.99, 1.4, z, k > 0 ? -Math.PI / 2 : Math.PI / 2);
+    pinned(left[k], x, 1.35 + toss() * 0.2, z + f * 0.045, f > 0 ? 0 : Math.PI);
+  /* there were more sheets here once, and the dice of everything after them still counts on that */
+  for (let i = 0; i < 13; i++) toss();
   /* a game somebody was called in from */
   decal(
     clear_(g => {
@@ -407,11 +398,6 @@ export function parkTraces(group) {
   }
   clothes(walk, 3);
   suitcase([-16, 16, 44, 48]);
-  const lost = paper('LOST CHILD', ['Billy, 6 years', 'holding a red balloon'], 'ASK AT THE BOOTH', 1);
-  for (const [x, z, r] of [
-    [-4.5, 42.58, 0],
-    [4.5, 42.58, 0],
-  ])
-    pinned(lost, x, 1.5, z, r, 0.34);
+  for (let i = 0; i < 98; i++) toss();
   memorial(-7.6, 41.2, 0.3, group);
 }

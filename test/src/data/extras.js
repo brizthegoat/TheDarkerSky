@@ -95,6 +95,8 @@ export const ELWAIT = 1.8;
 /* the pedestal that drinks souls. It leaks when nobody is near. need is for one player, more need more */
 export const JARS = [
   { area: 3, at: [14, 22], need: 24, rule: 'leak', what: 'heart of the organ', where: 'the pedestal beside the carousel', color: 0xc80c34 },
+  /* gift: always hungry. Full, it throws out two power ups, and wants ten more the next time */
+  { area: 3, at: [-53, -30.5], need: 20, rule: 'gift', what: 'strongbox', where: 'the strongbox under the Screamer', color: 0xe0952a },
 ];
 export const JARR = 10;
 

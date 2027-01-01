@@ -127,8 +127,13 @@ export function deepWall(k, g) {
     }
     if (sr() < 0.3) box(0.5, 0.7, 0.14, M.army, (sr() - 0.5) * 2, 1.5, 0.14, g);
     if (sr() < 0.25) {
-      const v = cyl(0.16, 0.16, 0.03, M.red, (sr() - 0.5) * 2.4, 2.4, 0.32, g, 14);
-      v.rotation.x = Math.PI / 2;
+      /* a wheel on a stem that comes out of the lower pipe */
+      const x = (sr() - 0.5) * 2.4,
+        v = put(new THREE.TorusGeometry(0.15, 0.02, 7, 20), M.red, x, 2.56, 0.36, g);
+      v.castShadow = false;
+      for (const a of [0, 1.05, 2.1]) box(0.29, 0.018, 0.018, M.red, x, 2.56, 0.36, g).rotation.z = a;
+      rod(x, 2.56, 0.37, x, 2.56, 0.19, 0.018, M.metal, g);
+      rod(x, 2.56, 0.2, x, 2.75, 0.2, 0.03, M.metal, g);
     }
   } else if (sr() < 0.4) {
     box(1.5, 0.28, 0.2, M.void, 0, 1.75, 0.04, g);
@@ -163,6 +168,9 @@ export const cot = (x, z, ry) => {
   for (const s of [-1, 1]) rod(-1.2, 0.3, s * 0.33, 1.2, 0.3, s * 0.33, 0.025, M.wood, g);
   soft(1.5, 0.22, 0.45, M.linen, 0.1, 0.42, 0, g, 0.1);
   orb(0.1, M.linen, -0.8, 0.45, 0, g);
+  /* crossed legs */
+  for (const x of [-0.85, 0, 0.85])
+    for (const s of [-1, 1]) rod(x, 0.3, s * 0.33, x, 0, -s * 0.26, 0.018, M.dark, g);
 };
 export const cross = (x, z, h) => {
   const g = group(x, z, sr() * 0.6 - 0.3);

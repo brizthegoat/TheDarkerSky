@@ -3,7 +3,7 @@ import { rock } from '../../render/models.js';
 import { S } from '../../audio/sounds.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { aside, sr } from '../../core/rng.js';
+import { aside, sr, startAt } from '../../core/rng.js';
 import { mv, paused, running, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
@@ -34,6 +34,7 @@ import { dressTrenches } from './front-dress.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
 import { tank } from './front-war.js';
 import { buildPit } from './pit.js';
+import { GALLERIES, WARD, frontMore } from './front-more.js';
 import { frontPosts } from './front-posts.js';
 import { settle } from './land.js';
 import { outside } from './thicker.js';
@@ -65,6 +66,7 @@ import {
   under,
   wallGun,
   wire,
+  finger,
 } from '../props.js';
 
 /* the lines run on to the west and east, and everything below row 40 lies deep under the ground. k bunker, u underground hall, v cavern */
@@ -117,6 +119,7 @@ export const UPBENCH = [-10.5, -51.9];
 export let upGlow;
 
 export function buildFront() {
+  startAt(851172872);
   /* ==================== AREA 2: the front. Trenches, a ruined chapel, a tank works, no man's land and the dig ==================== */
   const warSky = canvasTex(1024, (g, s) => {
     const k = g.createLinearGradient(0, 0, 0, s / 2);
@@ -192,7 +195,7 @@ export function buildFront() {
     rain: (x, z) =>
       z < 60 &&
       mapAt(Math.floor((x - MX) / 4), Math.floor((z - MZ) / 4)) !== 'k' &&
-      !ROOFS.some(([a, b, c, d]) => x > a && x < b && z > c && z < d),
+      ![...ROOFS, ...GALLERIES, WARD].some(([a, b, c, d]) => x > a && x < b && z > c && z < d),
     spawns: [
       [-7.6, 35.2],
       [14, 33.5],
@@ -258,7 +261,7 @@ export function buildFront() {
       if (d <= 0) p.setY(i, moundsAt(building.hills, x, z));
       uv.setXY(i, x / 5, z / 5);
       /* the passages run through the earth here */
-      if (inTheWay(1, x, z, 0.8)) p.setXYZ(i, x, -0.2, z);
+      if (inTheWay(1, x, z, 0.8) || (x > WARD[0] - 1 && x < WARD[1] && z > WARD[2] - 1 && z < WARD[3] + 1)) p.setXYZ(i, x, -0.2, z);
     }
     g.computeVertexNormals();
     /* soaked by the rain */
@@ -425,8 +428,9 @@ export function buildFront() {
     const f = box(1.7, 0.95, 0.02, M.cloth, x + 0.9, 5.3, z);
     f.rotation.y = 0.15;
     collider(0.2, 0, 9, 0.2, x, z, TALL);
-    post(-5.6, 29.2, ['CHAPEL TRENCH'], '#5a4630', '#d8cfae', 0, 1.6, 0.34);
-    post(1.9, 29.2, ['TANK WORKS'], '#5a4630', '#d8cfae', 0, 1.6, 0.34);
+    /* each stands in the trench right before the thing it names, and points at it */
+    finger(-18.7, 15.9, ['CHAPEL'], -30, 15.9);
+    finger(18.7, 15.9, ['TANK WORKS'], 30, 15.9);
   }
   for (let i = 0; i < 7; i++) {
     const a = -9 + i * 0.28;
@@ -648,7 +652,7 @@ export function buildFront() {
     box(4.4, 0.5, 0.6, M.stone, X, 3.4, 4.3);
     lantern(X - 1.5, 2.4, 4.8, 1.2, 11);
     lantern(X + 1.5, 2.4, 4.8, 0.9, 9);
-    post(X + 2.9, 5.2, ["NO MAN'S LAND"], '#5a4630', '#d8cfae', 0, 1.5, 0.34);
+    sign(["NO MAN'S LAND"], 2, 0.42, '#5a4630', '#d8cfae', X, 3.42, 4.63, 0);
     /* bell in the corner, rubble kept to the walls */
     const g = group(-43.6, 6.6, 0.4, 0.5);
     g.rotation.z = 1;
@@ -1193,5 +1197,6 @@ export function buildFront() {
   buildPassages(1);
   /* nothing in here has a collider */
   aside(3305, dressTrenches);
+  aside(3306, frontMore);
   endArea();
 }
