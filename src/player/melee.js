@@ -7,6 +7,8 @@ import { S } from '../audio/sounds.js';
 import { MODELS } from './gunmodels.js';
 import { Z, draft, fx, gunS, keys, mv, my, over, padHold, paused, use_ } from '../core/state.js';
 import { BLADES, owned } from '../data/blades.js';
+import { cfg } from '../core/config.js';
+import { cutReload } from './reload.js';
 import { bash } from './shield.js';
 import { doBump } from '../zombies/damage.js';
 
@@ -19,7 +21,7 @@ export function melee() {
     q = BLADES[mv.blade ? mv.tool : 'knife'];
   mv.melee = mv.blade ? q.time : 0.55;
   mv.strikes = (mv.strikes || 0) + 1;
-  fx.reload = 0;
+  if (cfg.reMelee) cutReload();
   S.swing();
   emit('melee:swing');
   if (!blade) push('viewZ', -0.5);

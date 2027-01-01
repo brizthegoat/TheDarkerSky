@@ -2,6 +2,7 @@
 import { $ } from '../core/dom.js';
 import { clockText, splits } from '../quests/clock.js';
 import { STEPS } from '../quests/steps.js';
+import { RULES } from '../economy/rules.js';
 import { P, diff, over, round, runId, running, setRunId, skipped, extra } from '../core/state.js';
 
 export let runs = [];
@@ -127,8 +128,7 @@ export function boardWatch() {
       $('fallenhead').textContent = 'You made it to round ' + r;
       $('fallensub').textContent =
         (skipped ? skipped + ' skipped round' + (skipped > 1 ? 's' : '') + ' not counted. ' : '') +
-        'You wake up at the start of round ' +
-        Math.max(1, round);
+        (RULES.end ? 'The game ends here' : 'You wake up at the start of round ' + Math.max(1, round));
       drawRuns($('fallenruns'), 8);
     } else drawRuns($('menuruns'), 5);
   }

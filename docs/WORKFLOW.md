@@ -1,10 +1,10 @@
 # Workflow
 
-**Now (December 31, 2026, 20:30):** section U of `docs/OWNER-LIST.md`. U1 to U20 are built (0.49). Next: U21 to U32, the map patch.
+**Now (December 31, 2026, 23:10):** V1 to V15 of `docs/OWNER-LIST.md` are built (0.50). **Next: 0.51, the map and looks patch: V16 to V19 and U21 to U32.** Everything you need for it is in `docs/NEXT.md`.
 
-- **Live game (`main`): 0.48**, approved by the owner at 19:59. Behind the Test button: **0.49**
-- **Sounds:** `assets/sounds`, made with ElevenLabs (free plan, a few generations per minute). He heard the takes and said they are fine; the flamethrower was "a little bit loud and obnoxious", so it plays quieter and duller (`flameOn` in `audio/samples.js`). The file host is allowed in his network settings
-- **After U:** R6 (nicer textures on more things), O8 (polish the four maps, ask him what bothers him most). Show him a picture before changing menus or the HUD
+- **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.50**. Nothing goes live until he says so
+- **Sounds:** `assets/sounds`, made with ElevenLabs (free plan, a few generations per minute). He heard the takes and said they are fine, the packed dirt ones of 0.50 too (22:38: "work perfect"); the flamethrower was "a little bit loud and obnoxious", so it plays quieter and duller (`flameOn` in `audio/samples.js`). The file host is allowed in his network settings
+- **After 0.51:** R6 (nicer textures on more things), O8 (polish the four maps, ask him what bothers him most). Show him a picture before changing menus or the HUD
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)

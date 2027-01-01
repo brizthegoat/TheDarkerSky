@@ -98,6 +98,9 @@ export function told(pi, info) {
   if (pi === me) counted(info);
   else sendTo(pi, { t: 'slew', q: info });
 }
+/* a secret nobody is told about: 100 with the pan in one game make it gold, 1000 altogether platinum. 0, 1 or 2 */
+let fried = 0;
+export const panShine = () => (book.s.pan >= 1000 ? 2 : book.s.pangold ? 1 : 0);
 let recent = [],
   sick = [];
 export function counted(d) {
@@ -111,7 +114,14 @@ export function counted(d) {
   if (d.k === BRUTE) bump('brutes');
   if (d.c) bump('cold');
   if (['stab', 'melee', 'spade', 'pan'].includes(d.w)) bump('knife');
-  if (d.w === 'pan') bump('pan');
+  if (d.w === 'pan') {
+    const was = panShine();
+    bump('pan');
+    if (++fried >= 100) best('pangold', 1);
+    const q = panShine();
+    if (q > was)
+      emit('feat:earned', { name: q > 1 ? 'Sunny side up' : 'Golden pan', say: 'Your frying pan has changed', camo: 0, gun: '' });
+  }
   if (d.w === 'dive') bump('dive');
   if (my().down) bump('downed');
   if (ride) bump('ride');

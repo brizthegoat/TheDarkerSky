@@ -61,6 +61,11 @@ export const defaults = () => ({
   /* press once to start and once to stop, instead of holding */
   tapAim: false,
   tapRun: false,
+  /* reloading, never for wonder weapons: what ends it, whether it goes on in a slide, and a second tap to hurry it */
+  reSprint: false,
+  reSlide: true,
+  reMelee: true,
+  reFast: true,
   fps: true,
   /* the four strokes of a hit: true in the middle of the screen whatever the gun does, false on top of the kick */
   hitStill: false,
@@ -85,6 +90,10 @@ const LATER = [
   'song',
   'tapAim',
   'tapRun',
+  'reSprint',
+  'reSlide',
+  'reMelee',
+  'reFast',
   'fps',
   'timer',
   'hitStill',

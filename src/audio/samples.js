@@ -1,8 +1,8 @@
-/* Real recordings, made with ElevenLabs: boots on seven kinds of ground, eight steps in each file, and the flamethrower's jet.
+/* Real recordings, made with ElevenLabs: boots on eight kinds of ground, eight steps in each file, and the flamethrower's jet.
    Until a file is there, the worked out sound plays instead */
 import { ac, dry } from './engine.js';
 
-const GROUND = ['grass', 'leaf', 'mud', 'stone', 'wood', 'metal', 'soft'];
+const GROUND = ['grass', 'leaf', 'dirt', 'mud', 'stone', 'wood', 'metal', 'soft'];
 /* seconds from one step to the next in a file */
 const SLOT = 0.5;
 const files = {},

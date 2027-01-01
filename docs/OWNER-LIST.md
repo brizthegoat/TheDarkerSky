@@ -187,6 +187,32 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
+## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
+First (0.50): fixes, options, fights
+- [x] V1 Mud steps: no squelch, like dirt. At most a squelch every 20 steps in mud
+- [x] V2 Mod menu: guns in drop downs by type (SMGs, rifles, launchers, wonder weapons and so on)
+- [x] V3 Setting for the box: at every place at all times, or as now (one place, moves away)
+- [x] V4 Zip line also back from the farm. Nobody in opposite directions: wait until the last one is off. Same direction: all at once
+- [x] V5 SECRET, not in the guide or the patch notes: 100 kills with the frying pan in one game = gold pan. 1000 in total = platinum, handle in gold and diamonds, an egg frying in it. Also the pan is held backwards
+- [x] V6 Hollow Eye: better looking black hole, no white net round the zombies, weaker: at most 5 zombies per shot
+- [x] V7 Shield floats behind the back: attach it. Also hold it right
+- [x] V8 The two part switches (glow, maps) also under the guide
+- [x] V9 Inspect in first person: left arm comes off. Tilt less far
+- [x] V10 Scroll to switch guns in the mod menu does not work
+- [x] V11 Per player: sprint cancels reload, reload while sliding, melee cancels reload, double tap reload for a fast one. Never for wonder weapons: always the slow one, no cancel
+- [x] V12 While the gate wakes up, zombies do not spawn in that room: they come down the hall
+- [x] V13 Funland light game: zombies leave the one who started it alone until it is over. Make it clearer which one flashes
+- [x] V14 Mod menu and start menu: when everybody is dead, start the round again or end the game
+- [x] V15 Jester cannon: a light pie face on zombies, cheap, maybe one in a few
+Added at 23:02, in 0.50 too: gun groups inside the Guns drop down, the switches for parts as a card in the guide, a slider for the glow from 5 to 75 m (20 by default), and the host's choice counts for everybody.
+
+Then (0.51): maps and looks, with U21 to U32
+- [ ] V16 Camos from his picture (`docs/gun-plan/camos.webp`): six mastery styles. No particles needed
+- [ ] V17 The top of the chapel steeple floats. Check all buildings for that. More window sills, frames, doors. Not overboard
+- [ ] V18 The quest radios look stupid: better model. Go through models nobody touched for 10 to 15 builds and renew what is worth it
+- [ ] V19 The front: the TANK WORKS sign stands at the entrance. Move it near the works, arrow to it. Same rule for every sign
+- Good as they are: the other footsteps, the glow switch, the flamethrower, the zip line
+
 ## U. Asked on December 31, 19:58 (19:59: 0.48 is good for live, done)
 First patch (0.49): fixes, guns, fights, options
 - [x] U1 Cinder flamethrower: sound of spraying, burning gas, not a gun

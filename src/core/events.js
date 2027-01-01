@@ -12,6 +12,7 @@ const EVENTS = {
   'feat:earned': [] /* ({name, say, camo, gun}) an achievement, or with a gun: a camo for that gun */,
   'camo:changed': [] /* () you put another camo on */,
   'pie:face': [] /* () a pie landed on you */,
+  'game:lost': [] /* () host: everybody is down and that was it */,
   voice: [] /* (who, words) somebody talks: a line at the bottom of the screen */,
   'melee:swing': [] /* () you swing a knife or the butt of a gun, whether it hits or not */,
   'mouse:loose': [] /* () back in the game, but the browser keeps the mouse until you click */,

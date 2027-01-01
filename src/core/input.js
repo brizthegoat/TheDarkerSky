@@ -240,7 +240,7 @@ export function bootInput() {
   addEventListener(
     'wheel',
     e => {
-      if (!running || arranging() || mv.swapT > 0) return;
+      if (!running || arranging() || (mv.swapT > 0 && !paused)) return;
       /* in a menu the wheel scrolls what can be scrolled, and switches guns everywhere else. The head of the mod menu
          shows the gun in your hands, and there it always switches */
       if (paused && !wheelFree(e.target)) return;

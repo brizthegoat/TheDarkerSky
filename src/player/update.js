@@ -13,7 +13,7 @@ import { sendTo } from '../net/send.js';
 import { W } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
-import { reloadCues } from './reload.js';
+import { reloadCues, reloadStops } from './reload.js';
 import { bash } from './shield.js';
 import { shoot } from './shooting.js';
 import { zipTick } from '../quests/zipline.js';
@@ -193,7 +193,9 @@ export function update(dt) {
   recoilTick(dt);
   if (mv.dive < 0) mv.dive = 0;
   fx.since += dt;
-  if (fx.reload) {
+  reloadStops();
+  /* a blow in between holds it up */
+  if (fx.reload && !(mv.melee > 0)) {
     fx.reload -= dt;
     reloadCues();
     if (fx.reload <= 0) {

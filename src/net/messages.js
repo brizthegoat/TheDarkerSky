@@ -129,6 +129,7 @@ export function hostMessage(d, pi = 1) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.camo = camoAt(d.c);
+      p.pl = clamp(d.pl | 0, 0, 2);
       p.fit = d.f & 63;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
@@ -229,7 +230,7 @@ export function guestMessage(d) {
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
   if (d.t === 'pied') return pied();
-  if (d.t === 'zip') return hangOn();
+  if (d.t === 'zip') return hangOn(d.w);
   if (d.t === 'pop') return popped(d.n | 0);
   if (d.t === 'slew') return counted(d.q);
   if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);
@@ -356,7 +357,7 @@ export function guestMessage(d) {
     const p = P[i];
     if (!p) return;
     if (i === me) {
-      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, fit, ...rest } = s;
+      const { x, y, z, yaw, pose, rd, sh, gun, gunUp, camo, fit, pl, ...rest } = s;
       Object.assign(p, rest);
     } else {
       Object.assign(p, s);

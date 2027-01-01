@@ -264,6 +264,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
+| `game:lost` | Host: everybody is down and the rule says that ends it | `net/connection.js` |
 
 ## Network messages
 

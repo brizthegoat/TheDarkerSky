@@ -2,9 +2,13 @@
 import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
-import { $ } from '../core/dom.js';
+import { $, el } from '../core/dom.js';
 import { isHost, keys, modOpen, paused, running, setGuideLive, setMPrev, setPaused, others, me } from '../core/state.js';
 import { cfg } from '../core/config.js';
+import { RULES } from '../economy/rules.js';
+import { TUNE } from '../data/difficulty.js';
+import { turn } from './tune.js';
+import { page } from './lobby.js';
 import { emit, on } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
@@ -18,12 +22,45 @@ import { showReport } from './report.js';
 import { status } from './session.js';
 import { showSettings } from './settings.js';
 
+/* the first thing in the guide: help with finding the parts. What the host chose counts for everybody in the room */
+function partHelp(list) {
+  const mine = isHost || page === 'front',
+    far = TUNE.find(q => q.k === 'glowFar');
+  el('p', 'Finding parts', list, 'part_');
+  const box = el('div', null, list, 'parthelp');
+  const row = (k, type, say) => {
+    const l = el('label', say, box),
+      i = el('input', null, box),
+      o = type === 'range' && el('output', null, box);
+    l.htmlFor = i.id = 'guide' + k;
+    i.type = type;
+    i.disabled = !mine;
+    return [i, o];
+  };
+  const [glow] = row('glow', 'checkbox', 'Parts glow through walls'),
+    [near, out] = row('glowFar', 'range', 'The glow starts at'),
+    [maps] = row('ping', 'checkbox', 'Parts show on the mini map and the map');
+  Object.assign(near, { min: far.min, max: far.max, step: far.step });
+  const show = () => {
+    glow.checked = !!RULES.glow;
+    maps.checked = !!RULES.ping;
+    near.value = RULES.glowFar;
+    near.disabled = !mine || !RULES.glow;
+    out.textContent = RULES.glowFar + far.unit;
+  };
+  glow.onchange = () => (turn('glow', +glow.checked), show());
+  maps.onchange = () => (turn('ping', +maps.checked), show());
+  near.oninput = () => (turn('glowFar', +near.value), show());
+  if (!mine) el('small', 'The host decides this for everybody in the game.', box);
+  show();
+}
 export function showGuide(on) {
   $('guide').hidden = !on;
   $('main').hidden = on;
   if (!on) return;
   const l = $('guidelist');
   l.textContent = '';
+  partHelp(l);
   let next = true,
     n = 0;
   guideSteps().forEach(([t, d, ok, c]) => {

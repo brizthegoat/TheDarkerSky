@@ -1,6 +1,6 @@
 /* Everything on screen while you play */
 import { mates } from './mates.js';
-import { share, maxHp } from '../economy/rules.js';
+import { RULES, share, maxHp } from '../economy/rules.js';
 import { ELEMENTS } from '../data/extras.js';
 import { bankNear, bankPrompt } from '../economy/bank.js';
 import { findNear, findPrompt } from '../quests/finds.js';
@@ -46,7 +46,7 @@ import { GUNS } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
-import { boxCost, STAY, boxName, nearBox } from '../economy/box.js';
+import { boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
 import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
@@ -310,7 +310,9 @@ export function hud() {
   const o = P.find((q, i) => i !== me && q.on && q.down && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
   let t = '',
     small = false;
-  if (over) t = 'Everyone went down. Restarting at round ' + Math.max(1, round) + '...';
+  if (over)
+    t =
+      'Everyone went down. ' + (RULES.end ? 'The game is over. Back to the lobby...' : 'Restarting at round ' + Math.max(1, round) + '...');
   else if (p.dead) t = 'You bled out. You come back next round.';
   else if (p.down)
     t =
@@ -408,8 +410,9 @@ export function hud() {
     t = keyName(cfg.key.use) + (entryNear(p).look === 'rubble' ? '  cover' : '  board');
     small = true;
   } else if (nearBox())
-    t =
-      roll.gun === 'doll' && roll.t <= STAY
+    t = otherBox()
+      ? 'Another mystery box is open. Wait until it closes'
+      : roll.gun === 'doll' && roll.t <= STAY
         ? ''
         : roll.gun
           ? roll.by !== me

@@ -3,6 +3,25 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.50',
+    'Your rules',
+    'December 31, 2026',
+    [
+      'Two new rules under Difficulty and in the mod menu: the mystery box stands at every one of its places at once, and when everybody is down the game ends instead of starting the round again',
+      'Settings, Controls: whether a sprint or a blow cancels a reload, whether you can reload in a slide, and a second tap on reload to hurry it, which costs you what is left in the magazine. Wonder weapons keep their own pace and nothing cuts them short',
+      'The zip line also goes back up from the farm. Never both ways at once: wait until the last one is off. Going the same way, everybody can hang on',
+      'The Hollow Eye is a real black hole now, and takes five zombies at most. No more white net around the ones it has got',
+      'The Jester cannon leaves pie on some of their faces',
+      'The shield sits on your back and moves with it. Raised, you hold it with both hands',
+      'Looking at your gun turns it less, and your left arm stays on your shoulder',
+      'You hold the frying pan the right way round',
+      'While the gate wakes up, zombies no longer climb out next to it. They come down the passage',
+      'Funland: whoever winds up the organ is left alone until it is over, and the pipe that sounds lights up from top to bottom while the others go dark',
+      'Mod menu: the guns are sorted into groups, and the wheel switches guns while the game is paused. The guide starts with the switches for finding parts, and a slider for how close you have to be for the glow, from 5 to 75 meters. What the host chose counts for everybody',
+      'Mud sounds like dirt. Only now and then a boot gets stuck',
+    ],
+  ],
+  [
     '0.49',
     'Boots on the ground',
     'December 31, 2026',

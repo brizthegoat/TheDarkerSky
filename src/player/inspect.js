@@ -7,10 +7,10 @@ const LONG = 4.2;
 /* [how far through, right, up, closer, tip up, turn, roll] */
 const WAY = [
   [0, 0, 0, 0, 0, 0, 0],
-  [0.16, -0.1, 0.055, 0.05, 0.3, 0.85, 0.32],
-  [0.42, -0.1, 0.06, 0.05, 0.36, 1.05, 0.42],
-  [0.6, -0.04, 0.05, 0.04, 0.34, -0.3, -0.85],
-  [0.84, -0.04, 0.055, 0.04, 0.4, -0.38, -1],
+  [0.16, -0.06, 0.045, 0.04, 0.16, 0.42, 0.14],
+  [0.42, -0.06, 0.05, 0.04, 0.2, 0.5, 0.18],
+  [0.6, -0.03, 0.04, 0.03, 0.18, -0.14, -0.36],
+  [0.84, -0.03, 0.045, 0.03, 0.22, -0.18, -0.42],
   [1, 0, 0, 0, 0, 0, 0],
 ];
 const at = [0, 0, 0, 0, 0, 0];
@@ -57,4 +57,7 @@ export function lookAt(g) {
   g.rotation.x += at[3];
   g.rotation.y += at[4];
   g.rotation.z += at[5];
+  /* the left arm stays with your shoulder while the gun turns in the hand */
+  const l = g.userData.lh;
+  if (l) l.rotation.set(l.rotation.x - at[3] * 0.8, l.rotation.y - at[4] * 0.9, l.rotation.z - at[5] * 0.8);
 }

@@ -1,15 +1,18 @@
 /* Fine tuning: every number of the difficulty on a slider, before the game and in the host's mod menu */
 import { rulesIn, rulesOut, setRules, RULES, maxHp } from '../economy/rules.js';
 import { $ } from '../core/dom.js';
-import { P, diff, isHost, running } from '../core/state.js';
+import { page } from './lobby.js';
+import { P, diff, isHost } from '../core/state.js';
 import { DIFF, TUNE } from '../data/difficulty.js';
 
 let own = {};
+/* not part of any difficulty */
+const fixed = q => q.flip || q.keep;
 /* how many numbers were moved by hand */
-export const tuned = () => TUNE.filter(q => !q.flip && own[q.k] !== undefined).length;
+export const tuned = () => TUNE.filter(q => !fixed(q) && own[q.k] !== undefined).length;
 const rows = [],
   others = [];
-const say = (q, v = RULES[q.k]) => (q.pct ? Math.round(v * 100) + '%' : String(v));
+const say = (q, v = RULES[q.k]) => (q.pct ? Math.round(v * 100) + '%' : v + (q.unit || ''));
 function show() {
   for (const [q, input, out] of rows) {
     if (q.flip) input.checked = !!RULES[q.k];
@@ -34,7 +37,8 @@ function apply() {
 /* the mod menu turns one of them */
 export const turn = (k, v) => change(k, v);
 function change(k, v) {
-  if (running && !isHost) return show();
+  /* in somebody else's room the host's choice stands, before the game as well */
+  if (!isHost && page !== 'front') return show();
   own[k] = v;
   apply();
   try {
@@ -43,7 +47,7 @@ function change(k, v) {
 }
 /* another difficulty puts every slider where that difficulty has it */
 export function newDifficulty() {
-  own = Object.fromEntries(TUNE.filter(q => q.flip && own[q.k] !== undefined).map(q => [q.k, own[q.k]]));
+  own = Object.fromEntries(TUNE.filter(q => fixed(q) && own[q.k] !== undefined).map(q => [q.k, own[q.k]]));
   apply();
   try {
     localStorage.setItem('dn-rules', JSON.stringify(own));
@@ -76,7 +80,7 @@ export function bootTune() {
           ['hard', 'Hard'],
         ]) {
           const e = document.createElement('span');
-          if (q.flip) continue;
+          if (fixed(q)) continue;
           e.textContent = name + ' ' + say(q, DIFF[d][q.k] === undefined ? q.is : DIFF[d][q.k]);
           all.append(e);
           others.push([d, e]);
@@ -86,7 +90,7 @@ export function bootTune() {
       rows.push([q, i, o]);
     }
     $(id + 'back').onclick = () => {
-      if (running && !isHost) return;
+      if (!isHost && page !== 'front') return;
       newDifficulty();
     };
   }

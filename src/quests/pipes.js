@@ -34,11 +34,12 @@ export const ORGANPIPES = {
   key: 'pipe',
   /* on: 0 silent, 1 playing, 2 listening. r: which time. q: the notes. k: how many came back. p: the next one to play.
      n: the pipe that sounds right now, 0 for none, and it counts up by 8 so the same one twice is heard twice */
-  fresh: () => ({ on: 0, r: 0, q: [], k: 0, p: 0, t: 0, n: 0 }),
+  fresh: () => ({ by: 0, on: 0, r: 0, q: [], k: 0, p: 0, t: 0, n: 0 }),
   near: p => area === 3 && !fun.t[0] && now().on === 0 && Math.hypot(p.x - PIPES.at[0], p.z - PIPES.at[1] - 1) < 2.4,
   prompt: () => pressTo() + 'wind up the organ' + clue('', '. It plays, then you shoot the pipes in the same order'),
-  use() {
+  use(p, pi) {
     const f = now();
+    f.by = pi;
     both('honk', ...PIPES.at);
     play(f);
     tellAll(clue('It wants to play with you', 'Listen first. Then shoot the pipes in the same order'));
@@ -86,8 +87,14 @@ export const ORGANPIPES = {
     }
     lit.forEach((l, i) => {
       glow[i] = Math.max(0, glow[i] - dt * 2.2);
-      l.halo.material.opacity = 0.12 + glow[i] * 0.88;
-      l.halo.scale.setScalar(1.1 + glow[i] * 1.6);
+      /* the one that sounds lights up from top to bottom, and the others go dark until it is done */
+      const g = Math.min(1, glow[i] * 1.8),
+        rest = f.on === 1 ? 0.1 : 0.45;
+      l.halo.material.opacity = (f.on === 1 ? 0 : 0.1) + g * 0.6;
+      l.halo.scale.set(1 + g * 2.2, 1.2 + g * 3.4, 1);
+      l.band.material.color.copy(l.color).multiplyScalar(rest + g * 1.4);
+      l.tube.visible = g > 0.01;
+      l.tube.material.opacity = g;
       l.band.visible = f.on > 0 || !fun.t[0];
     });
   },
@@ -131,11 +138,25 @@ export const ORGANPIPES = {
       live.position.set(px, (y0 + y1) / 2 + 0.2, z);
       halo.position.z = 0.2;
       live.add(halo);
+      const tube = cyl(
+        0.17,
+        0.17,
+        y1 - y0 + 0.14,
+        new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true }),
+        0,
+        -0.2,
+        0,
+        live,
+        20,
+      );
+      tube.castShadow = false;
       AREAS[3].group.add(live);
-      return { band, halo };
+      return { band, halo, tube, color: new THREE.Color(c) };
     });
   },
 };
+/* who wound it up, while it plays and listens. Nobody: -1 */
+export const organist = () => (area === 3 && now().on ? now().by : -1);
 /* your own bullet: which pipe does it go through */
 export function pipeShot(o, d) {
   if (area !== 3 || now().on !== 2) return;

@@ -325,6 +325,7 @@ export const leaveGame = () =>
 /* after a restart or an ended game the page starts here again */
 export function bootConnection() {
   /* another soldier: the host tells everybody */
+  on('game:lost', restartGame);
   on('mods:wanted', () => page === 'lobby' && !isHost && send({ t: 'want', m: wanted() }));
   on('look:picked', i => {
     if (page === 'front') return;

@@ -2437,6 +2437,169 @@ t.ok(
   nine,
 );
 
+/* ---------- 0.50 ---------- */
+const ten = await R(async () => {
+  const o = {},
+    p = P[0],
+    was = { ...RULES };
+  paused = false;
+  setArea(0);
+  Object.assign(p, { x: 0, z: 22, y: 0, hp: 100, god: true, down: false, dead: false, sh: false });
+  for (const id of [...Z.keys()]) removeZombie(id);
+  /* the box at every place: works where you stand, never leaves, and goes back to one */
+  roll.gun = null;
+  roll.fly = 0;
+  turn('boxes', 1);
+  rollTick(0.01);
+  const all = boxPlaces();
+  p.points = 1e5;
+  let doll = 0,
+    got = 0;
+  for (let i = 0; i < 24; i++) {
+    const [x, z] = all[i % all.length];
+    Object.assign(p, { x: x + 1.5, z: z + 1 });
+    const id = nearBox() && buyBox(0, []);
+    if (id) got++;
+    if (id === 'doll') doll++;
+    if (Math.abs(BOX.x - x) > 0.01) got = -99;
+  }
+  o.boxes = (all.length === BOXES[0].length && got === 24 && !doll) || [all.length, got, doll];
+  turn('boxes', 0);
+  rollTick(0.01);
+  o.oneBox = boxPlaces().length === 1;
+  /* reloading: the choices, and wonder weapons that do not care */
+  const melee_ = () => {
+      mv.melee = 0;
+      mv.blade = false;
+      melee();
+      const on = fx.reload > 0;
+      mv.melee = 0;
+      return on;
+    },
+    start = id => {
+      slots = [ammo(id), ammo('pistol')];
+      equip(0);
+      mv.swapT = 0;
+      gunS.mag = Math.max(1, W().mag - 5);
+      fx.reload = 0;
+      mv.slide = 0;
+      reload();
+      return fx.reload;
+    };
+  cfg.reMelee = cfg.reFast = true;
+  const full = start('rifle');
+  reload();
+  o.twice = (full > 0 && fx.reload < full * 0.7 && gunS.mag === 0) || [full, fx.reload, gunS.mag];
+  start('rifle');
+  o.cut = !melee_();
+  cfg.reMelee = false;
+  start('rifle');
+  o.goesOn = melee_();
+  cfg.reMelee = true;
+  const slow = start('coil');
+  reload();
+  o.wonder = (slow > 0 && fx.reload === slow && melee_()) || [slow, fx.reload];
+  fx.reload = 0;
+  /* the wheel while the menu is open */
+  openMods();
+  mv.swapT = 0.35;
+  const held = gunS.id;
+  $('modgun').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
+  o.kinds = document.querySelectorAll('#modlist details.kind').length >= 8 || document.querySelectorAll('#modlist details.kind').length;
+  o.allGuns = Object.keys(GUNS).every(
+    k =>
+      gunKinds()
+        .flatMap(q => q[1])
+        .filter(q => q === k).length === 1,
+  );
+  o.wheel = held !== gunS.id;
+  closeMods();
+  paused = false;
+  /* the Hollow Eye takes five */
+  Object.assign(p, { x: 0, z: 26, y: 0 });
+  cheat.freeze = true;
+  for (let i = 0; i < 9; i++) {
+    const z = addZombie(newId(), 0);
+    Object.assign(z, { x: -2 + i * 0.5, z: 20, tx: -2 + i * 0.5, tz: 20, hp: 100, full: 100 });
+  }
+  launch({ k: 'hole', x: 0, y: 1.5, z: 21, vx: 0, vy: 0, vz: -2, by: 0, up: 1 });
+  for (let i = 0; i < 360; i++) thrownTick(1 / 60);
+  o.hollow = Z.size === 4 || Z.size;
+  for (const id of [...Z.keys()]) removeZombie(id);
+  cheat.freeze = false;
+  /* the cable takes you back up, and nobody can come against you */
+  setArea(2);
+  const zip = ZIPLINE;
+  Object.assign(p, { x: ZIP.to[0], z: ZIP.to[2], y: 0 });
+  extra.f.zip = 1;
+  zip.use(p, 0);
+  o.blocked = !mv.zip;
+  extra.f.zip = 0;
+  zip.use(p, 0);
+  const up = !!mv.zip && extra.f.zip === 2;
+  for (let i = 0; i < 900 && mv.zip; i++) update(1 / 60);
+  for (let i = 0; i < 60; i++) update(1 / 60);
+  for (let i = 0; i < 120; i++) zip.tick(1 / 60);
+  o.zipUp = (up && p.y > 8 && extra.f.zip === 0) || [up, p.x, p.y, p.z, extra.f.zip];
+  /* nobody climbs out next to the gate while it wakes up */
+  setArea(1);
+  DOORS.forEach((d, i) => d.area === 1 && !d.quest && openDoor(i));
+  Object.assign(p, { x: 0, z: -44, y: 0 });
+  flow([p]);
+  quest.wake = 50;
+  let close = 0,
+    came = 0;
+  for (let i = 0; i < 60; i++) if (spawnZombie()) came++;
+  for (const z of Z.values()) if (Math.abs(z.x) < 20 && z.z < -34 && z.z > -58) close++;
+  quest.wake = 0;
+  o.gate = (came > 50 && !close) || [came, close];
+  for (const id of [...Z.keys()]) removeZombie(id);
+  /* whoever plays the organ */
+  setArea(3);
+  extra.f.pipe.on = 2;
+  extra.f.pipe.by = 0;
+  o.organ = organist() === 0;
+  extra.f.pipe.on = 0;
+  o.organOff = organist() === -1;
+  /* how far the glow reaches, and a friend who cannot overrule the host */
+  const host = isHost,
+    where = page;
+  turn('glow', 0);
+  turn('glowFar', 75);
+  o.far = RULES.glowFar === 75;
+  turn('glowFar', 20);
+  isHost = false;
+  showPage('lobby');
+  turn('glow', 1);
+  showGuide(true);
+  o.friend = !RULES.glow && $('guideglow').disabled && $('guideglowFar').disabled;
+  isHost = host;
+  showPage(where);
+  turn('glow', 1);
+  showGuide(true);
+  o.mine = $('guideglow').checked && !$('guideglowFar').disabled && $('guideglowFar').value === '20';
+  showGuide(false);
+  /* the pan */
+  const s = feats().s,
+    kept = [s.pan, s.pangold];
+  Object.assign(s, { pan: 0, pangold: 0 });
+  const a = panShine();
+  s.pangold = 1;
+  const b = panShine();
+  s.pan = 1000;
+  o.pan = (a === 0 && b === 1 && panShine() === 2) || [a, b, panShine()];
+  [s.pan, s.pangold] = kept.map(v => v || 0);
+  for (const k in was) turn(k, was[k]);
+  p.god = false;
+  setArea(0);
+  return o;
+});
+t.ok(
+  '0.50: boxes, reloading, gun groups, the hole, the cable back up, the gate, the organ, the pan',
+  Object.values(ten).every(v => v === true),
+  ten,
+);
+
 /* what strangers type into a report stays words */
 const nasty = await R(async () => {
   let url = '';

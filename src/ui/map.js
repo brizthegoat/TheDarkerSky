@@ -11,7 +11,8 @@ import { glide } from '../net/smoothing.js';
 import { POOL } from '../render/lighting.js';
 import { M } from '../render/materials.js';
 import { cam, hemi, moon, renderer, scene, torch } from '../render/renderer.js';
-import { BOX, CRATE, setArea } from '../world/areas.js';
+import { boxPlaces } from '../economy/box.js';
+import { CRATE, setArea } from '../world/areas.js';
 import { DOORS } from '../world/doors.js';
 import { MAP, MX, MZ } from '../world/maps/front-kit.js';
 import { PASSES, inPass } from '../world/maps/passages.js';
@@ -350,7 +351,7 @@ function marks(g, fn, k, rot) {
     g.textBaseline = 'middle';
     g.fillText(t, 0, k);
   };
-  put_(BOX.x, BOX.z, () => tag('?', '#6fd0ff'));
+  for (const [x, z] of boxPlaces()) put_(x, z, () => tag('?', '#6fd0ff'));
   put_(CRATE.x, CRATE.z, () => tag('A', '#e0b04a'));
   for (const l of a.links) put_(l.x, l.z, () => tag(l.via === 'tunnel' ? 'T' : l.via === 'lift' ? 'L' : '\u2192', '#c8c2b0'));
   JARS.forEach((j, i) => j.area === area && extra.j[i].p < 3 && put_(...j.at, () => tag('S', '#8fe0ff')));
