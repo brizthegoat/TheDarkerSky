@@ -2,9 +2,25 @@
 
 **0.59** is behind the Test button, live is 0.48. Never live without his word.
 
-## Asked on January 1, 04:47, not built yet
-1. **Player symbols.** About 20 small symbols in the style of shooter emblems, zombie themed and our own designs. Picked at the dog tag in the top right of the menu. Shown next to the name in the lobby and over the heads of friends in the game. Draw a sheet with all of them, and how they look at the tag, in the lobby and over a head, and let him choose before building
-2. **New zombie models.** 12 free ones from vinish.dev (https://vinish.dev/free-3d-models/zombies), CC BY 4.0 (credit in `assets/CREDITS.txt` and in the game), Mixamo bone names like ours. 60,000 to 91,000 triangles each: they have to go down to about 6,000 before 24 of them can walk around. He likes the ones he saw and got a picture of four of them (walker, woman, soldier, rotten) in our light: flat cutouts of the full models, not the real thing. The site cannot be reached from the shell: he downloads the GLB files and attaches them, or allows `vinish.dev` in the environment's network settings. Start with one model, show him how it looks after the cut, then the rest
+## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
+Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
+
+**Build thread: new models for the normal zombies**
+- Four from https://vinish.dev/free-3d-models/zombies: Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie. CC BY 4.0, credit in `assets/CREDITS.txt` and in the game. Claude downloads the GLB files itself, and asks him for them only if that fails. The files are on `vinish-models.pages.dev`, not on `vinish.dev`
+- They replace the **normal zombies only**. The clown zombies, the gas mask soldiers and the bosses stay as they are. Clown models: still to be found, later
+- One model first: cut down from 60,000 to 80,000 triangles to about 6,000, then a real picture of it in the game, close up and far away. **Then wait for his OK**
+- After his OK: the other three, a full round still runs smoothly (`tests/bench.mjs`), the credit, and behind Test
+
+**Side thread: story first, then the voices**
+1. The story. Builds on `docs/STORY.md`, `src/data/story.js` and `src/data/places.js`. From home through the woods, the front and Funland to the buried town (Hollow Creek). For each place: why we get drafted and by whom, why we go there and what we find out, what we build there (teleporter, Lamplighter, Thornwood Bow, Gale Horn), why and who tells us to, what the German scientist woman on the radio says she wants and what she really wants (she sounds like she helps, you are never sure), and how Corporal Reed fits in with her. Five minutes to read, choices where it could go two ways. **Then wait for his OK**
+2. After that OK: all lines as text, no audio. The scientist (teleporter, each new place, things we build, special rounds, bosses, easter egg steps), a short call-out for each power-up, a jingle for each perk machine when you walk by and a short one when you drink (our own, nothing like Call of Duty), and what the characters say to each other (reviving, going down, low ammo, big kills, random talk). Several versions of each, how often each may play, and what it costs in ElevenLabs credits. **Then wait for his OK**
+3. After that OK: a few test sounds, then the rest. The scientist is Petra, her settings are below
+
+**Later, not now:** the sheet with the 20 player symbols.
+
+## Asked on January 1, 04:47, the details
+1. **Player symbols (later).** About 20 small symbols in the style of shooter emblems, zombie themed and our own designs. Picked at the dog tag in the top right of the menu. Shown next to the name in the lobby and over the heads of friends in the game. Draw a sheet with all of them, and how they look at the tag, in the lobby and over a head, and let him choose before building
+2. **New zombie models.** See the plan above. 12 on the site, Mixamo bone names like ours, 60,000 to 91,000 triangles each. The picture of four of them he liked was flat cutouts of the full models, not the real thing
 3. **Voice lines.** A mad German scientist, a **woman**, who talks to you over a radio from the moment the teleporter is on. He wants her evil: she sounds as if she helps you, and you are not sure she is on your side. ElevenLabs voice Petra `B1XJcNFgnONPp6VvKGJ6`, model eleven_v4, tags like [sugary], [low, menacing], [evil laugh] work well. He has two takes, "1 sweet and sly" and "2 openly evil", and picks one. Rejected: Markus, Alan Ace. Then write the lines (teleporter on, first trip, rounds, special rounds, bosses, easter egg steps) and show him the text before spending credits. Free plan: 10,000 credits a month, about 360 per 20 seconds, about 4,200 used in January so far, check its rules on credit and commercial use. Radio effect: `tools/radio.sh in.mp3 out.mp3`
 4. **Friends list: done in 0.59.** Only builds from 0.59 on have it, so friends on live (0.48) do not show up until he makes it live. Never tested over the real exchange with two houses: ask him how it went with KingCremen
 

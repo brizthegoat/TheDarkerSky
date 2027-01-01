@@ -6,6 +6,19 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## X. Asked on January 1, 11:52: zombies, story, voices
+Plan and details: `docs/NEXT.md`
+Build thread
+- [ ] X1 One new zombie model in the game, cut down, with a real picture close up and far away. Wait for his OK
+- [ ] X2 The other three (Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie). Normal zombies only: clowns, gas mask soldiers and bosses stay
+- [ ] X3 A full round still runs smoothly, credit to vinish.dev added, behind Test
+- [ ] X4 Later: find clown models
+Side thread
+- [ ] X5 The story from home to Hollow Creek, five minutes to read, with choices. Wait for his OK
+- [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
+- [ ] X7 A few test sounds, then the rest. The scientist is Petra
+- [ ] X8 Later: the sheet with the 20 player symbols
+
 ## A. Fixes
 - [x] A1 Corner shadows crawl like film grain when you walk: keep them still
 - [x] A2 Furniture snags you: smaller hitboxes, same look
