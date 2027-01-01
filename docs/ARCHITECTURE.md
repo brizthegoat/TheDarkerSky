@@ -271,7 +271,7 @@ In `src/core/events.js`. An unknown name is an error.
 Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 70 types and the snapshot:
 
 - **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
-- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) 
+- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) · `lift` (you ride a lift under the front) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
@@ -401,6 +401,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/quests/`**
 
 - `builds.js` Shield and monkey bomb parts and benches
+- `liftride.js` The ride between the two cages of a lift
 - `zipline.js` The cable from the lookout tower to the farm
 - `hints.js` Help with the parts: the glow through walls and the pings on the maps
 - `keeper.js` How the Gatekeeper and the brutes fight
@@ -497,6 +498,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/world/maps/`**
 
+- `front-more.js` Map 1: trims on its houses, covered pieces of trench, the second ward, four rooms under the front
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
 - `front-dress.js` Map 1: board walkways, patched trench walls, lanterns, stakes and fences on the banks. Only for the eye
 - `front-war.js` Map 1: tanks, guns, and what stands in the bunkers

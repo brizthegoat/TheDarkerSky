@@ -136,7 +136,7 @@ t.ok(
   [...sent].every(m => handled.has(m)),
   [...sent].filter(m => !handled.has(m)),
 );
-t.ok('70 messages and the snapshot, all in the docs', handled.size === 71 && [...handled].every(m => arch.includes('`' + m + '`')), [
+t.ok('71 messages and the snapshot, all in the docs', handled.size === 72 && [...handled].every(m => arch.includes('`' + m + '`')), [
   handled.size,
   ...[...handled].filter(m => !arch.includes('`' + m + '`')),
 ]);

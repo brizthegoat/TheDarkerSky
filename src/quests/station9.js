@@ -37,6 +37,7 @@ import { M } from '../render/materials.js';
 import { hemi, moon, scene } from '../render/renderer.js';
 import { box, cyl, orb, put, rod } from '../world/kit.js';
 import { FUSEBOX, LIFTS, VAULT, brass_ } from '../world/maps/front-outer.js';
+import { LIFTTIME, liftOn } from './liftride.js';
 import { RADIO } from '../world/maps/front-posts.js';
 import { DEEP } from '../world/maps/front.js';
 import { haloMat } from '../world/props.js';
@@ -60,11 +61,12 @@ export const FUSES = [
 ];
 export const TRAP = [0, 107.2];
 const liftAt = p => {
-  const l = AREAS[area].links;
-  for (const pr of area === 1 ? LIFTS : [])
-    for (const k of [0, 1]) if (Math.hypot(p.x - pr[k][0], p.z - pr[k][1]) < 1.35) return { to: pr[1 - k], down: k === 0 };
+  if (area !== 1 || (p === my() && mv.lift)) return null;
+  for (const k of [0, 1]) for (const w of [0, 1]) if (Math.hypot(p.x - LIFTS[k][w][0], p.z - LIFTS[k][w][1]) < 1.35) return { k, w, down: w === 0 };
   return null;
 };
+/* until when each player is on a lift */
+const rides = [0, 0, 0, 0];
 const fuseNear = p =>
   area === 1 ? FUSES.findIndex((q, i) => !deep.f[i] && Math.hypot(p.x - q[deep.s[i]][0], p.z - q[deep.s[i]][1]) < 1.6) : -1;
 const boxNear2 = p => area === 1 && Math.hypot(p.x - FUSEBOX[0], p.z - FUSEBOX[1]) < 1.8;
@@ -119,9 +121,11 @@ export function useDeep(pi) {
   const l = liftAt(p),
     i = fuseNear(p);
   if (l) {
-    const [x, z, ry] = l.to,
-      g = [x + Math.sin(ry) * 2.3, z + Math.cos(ry) * 2.3, ry + Math.PI];
-    pi === me ? warp(g) : ((p.x = g[0]), (p.z = g[1]), sendTo(pi, { t: 'warp', g }));
+    /* nobody gets on twice, and nothing bites on the way */
+    if (rides[pi] > worldT && rides[pi] < worldT + 9) return;
+    rides[pi] = worldT + LIFTTIME + 0.3;
+    p.safe = Math.max(p.safe, LIFTTIME + 1.5);
+    pi === me ? liftOn(l.k, l.w) : sendTo(pi, { t: 'lift', k: l.k, w: l.w });
     return;
   }
   if (i >= 0) {

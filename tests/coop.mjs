@@ -353,7 +353,7 @@ t.ok('the guest banks points', (await until(H, () => P[1].points === 2000)) && (
 /* Station Nine */
 const lift = await H(() => LIFTS[0][0]);
 await use(G, lift[0], lift[1]);
-t.ok('the lift goes down', await G(() => my().z > DEEP));
+t.ok('the lift goes down, and lets go at the bottom', (await until(G, () => my().z > DEEP && !mv.lift)) && (await G(() => my().y === 0)));
 await H(() => (P[0].points = P[1].points = 0));
 for (let i = 0; i < 3; i++) {
   const q = await H(i => FUSES[i][deep.s[i]], i);

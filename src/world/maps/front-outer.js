@@ -38,11 +38,44 @@ function ruin(x, z, w, d, o) {
       if (!h) continue;
       const winY = h > 2.6 && i % 2;
       if (winY) {
+        /* a sill, a lintel, and what is left of the frame */
+        const S = tint(M.stone, 0x6e665c),
+          long = L / n,
+          on = (w_, h_, d_, y, t_, m_) => box(ax ? d_ : w_, h_, ax ? w_ : d_, m_, ax ? px : px + t_, y, ax ? pz + t_ : pz);
+        on(long + 0.16, 0.14, 0.56, 1.03, 0, S);
+        on(long + 0.24, 0.22, 0.5, 2.16, 0, S);
+        for (const e of [-1, 1]) {
+          on(0.16, 1.1, 0.42, 1.55, e * (long / 2 - 0.06), m);
+          on(0.07, 1.02, 0.1, 1.56, e * (long / 2 - 0.17), M.dark);
+        }
+        if (i % 4 === 1) on(0.05, 1, 0.07, 1.56, 0, M.dark);
         box(ax ? 0.4 : L / n + 0.02, 1, ax ? L / n + 0.02 : 0.4, m, px, 0.5, pz);
         box(ax ? 0.4 : L / n + 0.02, h - 2.1, ax ? L / n + 0.02 : 0.4, m, px, 2.1 + (h - 2.1) / 2, pz);
       } else box(ax ? 0.4 : L / n + 0.02, h, ax ? L / n + 0.02 : 0.4, m, px, h / 2, pz);
       collider(ax ? 0.45 : L / n, 0, Math.max(h, 2.6), ax ? L / n : 0.45, px, pz, { noClimb: true, shot: winY ? 1 : h });
     }
+  }
+  /* dressed stones on the corners, and a frame where the door was */
+  {
+    const S = tint(M.stone, 0x857b6e),
+      horiz = door === 'n' || door === 's',
+      q = door === 'n' || door === 'w' ? -1 : 1;
+    for (const a of [-1, 1])
+      for (const b of [-1, 1])
+        for (let i = 0; i < 5; i++) box(i % 2 ? 0.62 : 0.5, 0.36, i % 2 ? 0.5 : 0.62, S, x + (a * w) / 2, 0.18 + i * 0.37, z + (b * d) / 2);
+    const dx = horiz ? x : x + (q * w) / 2,
+      dz = horiz ? z + (q * d) / 2 : z;
+    /* the first piece of wall on each side: this far from the middle of the door */
+    const side = horiz ? w : d,
+      n = Math.round(side / 1.5);
+    let near = 9;
+    for (let i = 0; i < n; i++) {
+      const t = Math.abs(((i + 0.5) * side) / n - side / 2);
+      if (t >= 1) near = Math.min(near, t - side / n / 2);
+    }
+    for (const s of [-1, 1]) box(horiz ? 0.18 : 0.44, 2.3, horiz ? 0.44 : 0.18, M.dark, horiz ? dx + s * near : dx, 1.15, horiz ? dz : dz + s * near);
+    box(horiz ? near * 2 + 0.5 : 0.46, 0.22, horiz ? 0.46 : near * 2 + 0.5, M.dark, dx, 2.38, dz);
+    box(horiz ? near * 2 : 0.7, 0.06, horiz ? 0.7 : near * 2, S, dx, 0.03, dz);
   }
   floor(w, d, M.wood, x, z, 0.018, 2);
   for (let i = 0; i < 6; i++) {
@@ -372,19 +405,36 @@ export function buildFrontOuter() {
         pv = q;
       }
     }
+    /* cloth still stretched over the ribs: it lies on the hull, sags between two of them and is torn at the edges */
+    const hull = (u0, long, a0, round, torn) => {
+      const n = 8,
+        m = 9,
+        geo = new THREE.PlaneGeometry(1, 1, n, m),
+        p = geo.attributes.position,
+        uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        const s = p.getX(i),
+          t = p.getY(i),
+          edge = Math.max(Math.abs(s), Math.abs(t)) > 0.49 ? 0.86 + 0.14 * Math.sin(i * 12.9 + torn * 40) : 1,
+          u = Math.min(0.99, Math.max(0.01, u0 + s * long * edge)),
+          a = Math.min(Math.PI * 1.01, Math.max(-0.02, a0 + t * round * edge)),
+          between = Math.sin(((u * 12) % 1) * Math.PI),
+          r = 5.6 * Math.sin(Math.PI * (0.08 + u * 0.86)) + 0.1 - between * 0.14;
+        p.setXYZ(i, cx0 - 19 + u * 38, Math.sin(a) * r, z0 + Math.sin(u * 3) * 0.8 + Math.cos(a) * r);
+        uv.setXY(i, (u * 38) / 4, (a * r) / 4);
+      }
+      geo.computeVertexNormals();
+      put(geo, skinA, 0, 0, 0);
+    };
+    skinA.side = THREE.DoubleSide;
     for (let i = 0; i < 16; i++) {
       const u = 0.1 + sr() * 0.8,
         a = 0.5 + sr() * 2.1,
         rr = 5.6 * Math.sin(Math.PI * (0.08 + u * 0.86)),
-        s = put(
-          new THREE.PlaneGeometry(2.4 + sr() * 1.6, 2.2 + sr() * 2),
-          skinA,
-          cx0 - 19 + u * 38,
-          Math.sin(a) * rr * 1.01,
-          z0 + Math.sin(u * 3) * 0.8 + Math.cos(a) * rr * 1.01,
-        );
-      s.lookAt(cx0 - 19 + u * 38, 0, z0);
-      s.rotateZ((sr() - 0.5) * 0.3);
+        long = (2.4 + sr() * 1.6) / 38,
+        round = (2.2 + sr() * 2) / Math.max(rr, 2),
+        torn = sr();
+      hull(u, long * 1.25, a, round, torn);
     }
     soft(5, 1.5, 1.8, M.army, cx0 - 2, 0.8, z0 + 1, null, 0.25);
     for (let i = 0; i < 6; i++) box(0.6, 0.45, 0.03, M.pane, cx0 - 4 + i * 0.8, 1.05, z0 + 1.91);
@@ -450,7 +500,7 @@ export function buildFrontOuter() {
     rod(83 + i * 4, 0, 14.6, 83 + i * 4, 1.9, 14.6, 0.015, M.chrome);
     soft(0.12, 0.2, 0.06, M.red, 83 + i * 4, 1.75, 14.6, null, 0.03);
   }
-  sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 91, 2, 12.3, 0);
+  sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 86, 2.1, 12.17, 0);
   wallGun('triad', ...against(88, 27.76, Math.PI, 0), Math.PI, 2000);
   for (const pr of LIFTS)
     for (const [x, z, ry] of pr) {

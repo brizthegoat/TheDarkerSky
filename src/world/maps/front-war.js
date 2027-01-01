@@ -529,8 +529,9 @@ export function furnish(brass) {
     shells(4.4, 121, 0, brass);
     rifles(-24, 106, 0);
     rifles(22, 106, 0);
-    pipes(-18, 122, Math.PI, 8);
-    pipes(12, 122, Math.PI, 8);
+    /* against the wall, not across the two ways south */
+    pipes(-23, 122, Math.PI, 8);
+    pipes(23, 122, Math.PI, 8);
     loose_('portable_generator', 0.9, -27.4, 118.4, 1.2, 1);
     for (const [x, z] of [
       [-10.6, 121.2],

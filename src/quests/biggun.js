@@ -10,7 +10,7 @@ import { send } from '../net/send.js';
 import { both, tellAll } from '../net/tell.js';
 import { fireball } from '../render/explosions.js';
 import { M, tint } from '../render/materials.js';
-import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
+import { bake, box, cyl, orb, put, rod } from '../world/kit.js';
 import { haloMat } from '../world/props.js';
 import { fieldRadio } from '../world/radios.js';
 import { lean } from './digging.js';

@@ -34,6 +34,7 @@ import { dressTrenches } from './front-dress.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
 import { tank } from './front-war.js';
 import { buildPit } from './pit.js';
+import { GALLERIES, WARD, frontMore } from './front-more.js';
 import { frontPosts } from './front-posts.js';
 import { settle } from './land.js';
 import { outside } from './thicker.js';
@@ -193,7 +194,7 @@ export function buildFront() {
     rain: (x, z) =>
       z < 60 &&
       mapAt(Math.floor((x - MX) / 4), Math.floor((z - MZ) / 4)) !== 'k' &&
-      !ROOFS.some(([a, b, c, d]) => x > a && x < b && z > c && z < d),
+      ![...ROOFS, ...GALLERIES, WARD].some(([a, b, c, d]) => x > a && x < b && z > c && z < d),
     spawns: [
       [-7.6, 35.2],
       [14, 33.5],
@@ -259,7 +260,7 @@ export function buildFront() {
       if (d <= 0) p.setY(i, moundsAt(building.hills, x, z));
       uv.setXY(i, x / 5, z / 5);
       /* the passages run through the earth here */
-      if (inTheWay(1, x, z, 0.8)) p.setXYZ(i, x, -0.2, z);
+      if (inTheWay(1, x, z, 0.8) || (x > WARD[0] - 1 && x < WARD[1] && z > WARD[2] - 1 && z < WARD[3] + 1)) p.setXYZ(i, x, -0.2, z);
     }
     g.computeVertexNormals();
     /* soaked by the rain */
@@ -1195,5 +1196,6 @@ export function buildFront() {
   buildPassages(1);
   /* nothing in here has a collider */
   aside(3305, dressTrenches);
+  aside(3306, frontMore);
   endArea();
 }
