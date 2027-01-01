@@ -1,6 +1,6 @@
 # Workflow
 
-**Now (January 1, 2027):** section W of `docs/OWNER-LIST.md` is built (0.52) except W1, going to other maps alone. **Next: he tries the test build, and W1.** Fix what he reports, then see `docs/NEXT.md`.
+**Now (January 1, 2027):** section W of `docs/OWNER-LIST.md` is built (0.52). Going to other maps alone was dropped by him. **Next: he tries the test build.** Fix what he reports, then see `docs/NEXT.md`.
 
 - **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.52**. Nothing goes live until he says so
 - **Sounds:** `assets/sounds`, made with ElevenLabs (free plan, a few generations per minute). He heard the takes and said they are fine, the packed dirt ones of 0.50 too (22:38: "work perfect"); the flamethrower was "a little bit loud and obnoxious", so it plays quieter and duller (`flameOn` in `audio/samples.js`). The file host is allowed in his network settings

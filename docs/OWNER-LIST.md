@@ -188,7 +188,7 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
 ## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
-- [ ] W1 Everybody can go to each map alone, except the first time a map is entered for the story. Its own build: the game runs one map at a time for everybody, see `NEXT.md`
+- [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day
 - [x] W2 Grenades off a ride: no rattle, no shaking
 - [x] W3 Easter egg help on screen: the host's choice, for the whole room
 - [x] W4 Label under the minimap centered under it
