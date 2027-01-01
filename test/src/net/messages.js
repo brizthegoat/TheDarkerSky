@@ -213,14 +213,14 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'fall') {
     if (Number.isFinite(d.d)) hurt(pi, clamp(d.d, 0, 1000));
   } else if (d.t === 'buy') {
-    if (buyAmmo(pi)) sendTo(pi, { t: 'ammo' });
+    if (buyAmmo(pi, String(d.g))) sendTo(pi, { t: 'ammo', g: String(d.g) });
   }
 }
 export function guestMessage(d) {
   if (d.t === 'you' || d.t === 'full') return emit('host:seat', d.t === 'you' ? d.i | 0 : 0);
   if (d.t === 'lobby') return emit('host:lobby', d);
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
-  if (d.t === 'ammo') return gotAmmo();
+  if (d.t === 'ammo') return gotAmmo(false, d.g);
   if (d.t === 'kit') return wearKit(d.k, d.p);
   if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);

@@ -1,5 +1,5 @@
 /* What the field workshop does to a gun */
-import { GUNS } from './guns.js';
+import { GUNS, capped } from './guns.js';
 
 /* ---------- the field workshop at the front: pay once, your gun comes back stronger ---------- */
 export const REFILL = 2500;
@@ -101,21 +101,23 @@ const made = LEVELS_.map((l, n) =>
   Object.fromEntries(
     Object.entries(GUNS).map(([id, q]) => [
       id,
-      Object.assign(
-        {},
-        q,
-        {
-          name: (UPNAMES[id] || q.name + ' Special') + ['', ' II', ' III'][n],
-          mag: Math.max(q.mag + 1, Math.round(q.mag * l.mag)),
-          res: Math.round(q.res * l.mag),
-          body: q.body * l.dmg,
-          head: q.head * l.dmg,
-          kick: q.kick * l.kick,
-          reload: q.reload * l.reload,
-        },
-        q.splash ? { splash: q.splash * l.splash } : {},
-        q.pellets || q.flame || q.frost || q.launcher ? {} : { pierce: (q.pierce || 1) + l.through + (q.bolt ? 2 : 0) },
-        TRICKS[id] ? { says: TRICKS[id].says, ...TRICKS[id].set(q, n + 1) } : {},
+      capped(
+        Object.assign(
+          {},
+          q,
+          {
+            name: (UPNAMES[id] || q.name + ' Special') + ['', ' II', ' III'][n],
+            mag: Math.max(q.mag + 1, Math.round(q.mag * l.mag)),
+            res: Math.round(q.res * l.mag),
+            body: q.body * l.dmg,
+            head: q.head * l.dmg,
+            kick: q.kick * l.kick,
+            reload: q.reload * l.reload,
+          },
+          q.splash ? { splash: q.splash * l.splash } : {},
+          q.pellets || q.flame || q.frost || q.launcher ? {} : { pierce: (q.pierce || 1) + l.through + (q.bolt ? 2 : 0) },
+          TRICKS[id] ? { says: TRICKS[id].says, ...TRICKS[id].set(q, n + 1) } : {},
+        ),
       ),
     ]),
   ),

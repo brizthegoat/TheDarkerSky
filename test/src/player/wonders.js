@@ -277,7 +277,7 @@ export function wonderEnd(t) {
     fireball(t.p, 2.2);
     elBurst(t.p.x, Math.max(0, t.p.y - 0.8), t.p.z, 3.2, 1);
     S.shatter(t.p.x, t.p.z);
-    patches.push({ k: 'flames', x: t.p.x, y: groundAt(t.p, 0.1), z: t.p.z, t: 0, life: 6, by: t.by, up: t.up, area, beat: 0.4 });
+    patches.push({ k: 'flames', x: t.p.x, y: groundAt(t.p, 0.1), z: t.p.z, t: 0, life: 4.5, by: t.by, up: t.up, area, beat: 0.4 });
     if (!isHost) return;
     for (const z of [...Z.values()]) {
       const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
@@ -288,16 +288,17 @@ export function wonderEnd(t) {
         else hitZ(z, bareBurn(z, t, q < 2.2 ? 1 : 0.6), P[t.by], 60, false, 'blast');
         continue;
       }
+      if (q > 3.2 && z.kind < KEEPER) continue;
       kindle(z, t);
-      bite(t, z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
+      bite(t, z, (z.kind >= KEEPER ? 1000 : 320 + round * 60) * t.up * (1 - (q / 3.8) * 0.6), P[t.by], 60, false, 'fire');
     }
   }
 }
 const patches = [];
 /* lamp oil sticks: it burns longer and hotter than anything else in the game */
 function kindle(z, q) {
-  z.burn = Math.max(z.burn || 0, 6);
-  z.hot = wonderShare(round) < 1 ? 1 : q.up > 1 ? 4 : 2.5;
+  z.burn = Math.max(z.burn || 0, 4);
+  z.hot = wonderShare(round) < 1 ? 1 : q.up > 1 ? 2.6 : 1.7;
   z.by = q.by;
 }
 /* sick for a moment, then they burst and pass it on. gen: how many bodies it has come through */
