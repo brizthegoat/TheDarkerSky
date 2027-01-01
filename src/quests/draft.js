@@ -46,7 +46,7 @@ import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { RIG } from '../world/maps/home.js';
 import { buildGrid } from '../world/pathfinding.js';
 import { haloMat, mistTex, sign } from '../world/props.js';
-import { mowerBody } from '../world/vehicles.js';
+import { ride } from '../render/models.js';
 import { parlorRadio } from '../world/radios.js';
 import { startTrip } from '../world/trips.js';
 
@@ -164,14 +164,18 @@ function scrapThing(i) {
   bad.name = 'bad';
   g.add(good, bad);
   if (i === 0) {
-    const red = tint(M.enamel, 0x8a1c14);
-    mowerBody(g, red);
+    const red = tint(M.enamel, 0x9a2018),
+      q = new THREE.Group();
+    /* its nose is towards -z, the battery sits on the hood */
+    q.rotation.y = Math.PI / 2;
+    g.add(q);
+    if (!ride(q, 'mower', 1.74, red)) soft(1.7, 0.4, 0.6, red, 0, 0.55, 0, q, 0.05);
     const b = partModel(0);
-    b.position.set(0, 0.74, -0.4);
+    b.position.set(0, 0.74, -0.52);
     good.add(b);
-    const lid = box(0.5, 0.03, 0.55, red, 0, 1.0, -0.08, g);
+    const lid = box(0.42, 0.03, 0.5, red, 0, 0.96, -0.2, g);
     lid.rotation.x = 1.1;
-    box(0.42, 0.03, 0.26, M.void, 0, 0.765, -0.4, bad);
+    box(0.36, 0.03, 0.24, M.void, 0, 0.745, -0.52, bad);
   } else if (i === 1) {
     parlorRadio(g, good, bad);
   } else if (i === 2) {
