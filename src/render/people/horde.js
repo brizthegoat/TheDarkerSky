@@ -7,7 +7,7 @@ const PLAIN = ['sister', 'butcher', 'sack'],
   /* the clowns of Funland and the gas mask soldiers */
   NAMES = [...PLAIN, 'clown', 'gasmask'],
   /* the living, in the order of data/soldiers.js, made by tools/players.py */
-  ALIVE = ['rifleman'],
+  ALIVE = ['rifleman', 'scout', 'gunner', 'engineer'],
   ready = {};
 let asked = 0;
 /* true when every file is in, or has failed: the old bodies are still there for that */
