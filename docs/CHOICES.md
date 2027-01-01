@@ -45,7 +45,7 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Strongbox | 20 souls, more with friends, ten more every time, two different power ups | `JARS` in `data/extras.js`, `jarTick` in `quests/souls.js` |
 | Rooms under the front | Mess, washroom, records, cold room. No doors to buy | `frontMore` in `world/maps/front-more.js` |
 | Stairs in the ring | Walking to the bottom takes you into the mine, no key to press | `tick` in `quests/mine.js` |
-| Elemental effects | Read as one hit in 200. Black Powder Snuff too. The Fireworks modifier stays at one in ten, because that is what you pick it for | `ELCHANCE` in `data/extras.js` |
+| Elemental effects | Read as one hit in 200. Boom Bullet Snuff too. The Fireworks modifier stays at one in ten, because that is what you pick it for | `ELCHANCE` in `data/extras.js` |
 | Wonder weapons and tough zombies | One shot up to three times Normal health, two shots from there to the end of the slider. Brutes and bosses as before | `wonderShare` in `economy/rules.js` |
 | Organ pipes | No special gun: hits closer together than 0.14 s are one, on the same pipe 0.3 s | `quests/pipes.js` |
 | Gas mask soldiers | Vanish every 10 to 17 s instead of 3 to 5.5, never two within 2.5 s | `vanish` in `zombies/host.js` |

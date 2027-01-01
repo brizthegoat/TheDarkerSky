@@ -153,7 +153,7 @@ t.ok(
   }),
 );
 t.ok(
-  'two guns, three with Pack Mule',
+  'two guns, three with Third Gun Tequila',
   await R(() => {
     P[0].perks = 0;
     slots = [ammo('pistol')];
@@ -325,7 +325,7 @@ t.ok(
   }),
 );
 t.ok(
-  "Medic's Lager gets you up alone",
+  "On Your Feet Lager gets you up alone",
   await R(() => {
     P[0].god = false;
     P[0].perks = BEER;

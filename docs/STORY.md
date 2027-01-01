@@ -138,7 +138,7 @@ He worked for Mister Grin, and was locked up when he would not help him empty th
 ### On the whole map
 
 - **Special round every 6 rounds:** the stone cowboys wake up. They only move when nobody looks at them, and they are fast. You can shoot them at any time, but only headshots count: three in the head and they break.
-- **Side quest, the piano:** find the 4 notes around the map and play them on the saloon piano in the right order. A door opens in the saloon, with a new perk machine and a cowboy special weapon behind it.
+- **Side quest, the bartender’s song:** the bartender wants to hear his old song once more. Find the 4 notes around the map and play them on the saloon piano in the right order. He unlocks a door in the saloon. Behind it are a cowboy special weapon and one machine that sells all 10 new perks. The 20 perks we know stand around the map in their own machines.
 
 ## What she says and what you really did
 

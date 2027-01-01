@@ -27,13 +27,13 @@ The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page 
 - Stamina: sprinting, sliding, diving, slamming and double jumps cost it. At zero you are tired until 25
 - Crouch, prone, slide out of a sprint, dive, double jump that can turn you, slam (dive out of a double jump)
 - Mantling onto things up to 2.45 high, ladders, stairs. No climbing on roofs or out of the map
-- Fall damage, unless you have Blast Cap Absinthe
+- Fall damage, unless you have Hard Landing Absinthe
 - Zombies lean on you and push you, hits knock you back
 - First and third person
 
 ### Fighting
 - 40 guns, each with its own model, numbers, sound and reload. Aim zoom, scope, burst, pierce, pellets, splash, launchers, flame, lightning
-- Two guns, three with Pack Mule
+- Two guns, three with Third Gun Tequila
 - Recoil climbs, drifts along a pattern and settles part of the way back. The first shot is the truest
 - Shots pass through windows and dugouts to whoever stands behind them
 - Tap melee: butt of the gun (150, staggers). Hold melee: knife out, 230 a cut, slightly faster on your feet, put away by switching weapons. Grenades: start with 2, two more each round, at most 4. Monkey bombs lure zombies, at most 3
@@ -55,8 +55,8 @@ The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page 
 - When everybody is down the round starts again, and everyone has at least 500 points
 
 ### Going down
-- 30 seconds to bleed out. A friend revives in 3 seconds, 1.5 with Medic's Lager
-- Alone, Medic's Lager gets you up once
+- 30 seconds to bleed out. A friend revives in 3 seconds, 1.5 with On Your Feet Lager
+- Alone, On Your Feet Lager gets you up once
 - Dead players come back next round
 - The host picks what happens to perks: lose all, lose the newest, keep all
 
@@ -129,19 +129,19 @@ Auto, high, medium and low, brightness, color, glow, contact shading, color grad
 
 | Perk | What it does | Cost |
 |---|---|---|
-| Old Widow Whiskey | Double health | 2500 |
-| Black Lung cigarettes | Reload twice as fast | 2500 |
-| Night Fog vape | Run faster and longer | 2000 |
-| Medic's Lager | Revive twice as fast, or get back up once when alone | 1500 |
-| Graveyard Moonshine | Shoot a third faster | 2500 |
-| Dead Eye Cigars | Steadier aim and harder headshots | 2000 |
-| Blast Cap Absinthe | No fall damage, and slams and dives explode | 2500 |
-| Live Wire Vodka | Reloading shocks everything near you | 2000 |
-| Pack Mule Tequila | Carry a third gun | 3500 |
-| Widow Web Wine | Zombies that hit you get stuck in webs | 3000 |
-| Carrion Chew | Kills drop more power ups and spare ammo | 2000 |
-| Slow Burn Hookah | Time slows for the dead when you are nearly down | 3000 |
-| Blood Brandy | Every kill heals you | 2500 |
+| Two Hearts Whiskey | Double health | 2500 |
+| Fast Hands Cigarettes | Reload twice as fast | 2500 |
+| Second Wind Vape | Run faster and longer | 2000 |
+| On Your Feet Lager | Revive twice as fast, or get back up once when alone | 1500 |
+| Quick Trigger Moonshine | Shoot a third faster | 2500 |
+| Headhunter Cigars | Steadier aim and harder headshots | 2000 |
+| Hard Landing Absinthe | No fall damage, and slams and dives explode | 2500 |
+| Shock Vodka | Reloading shocks everything near you | 2000 |
+| Third Gun Tequila | Carry a third gun | 3500 |
+| Sticky Web Wine | Zombies that hit you get stuck in webs | 3000 |
+| Scavenger Chew | Kills drop more power ups and spare ammo | 2000 |
+| Slow Time Hookah | Time slows for the dead when you are nearly down | 3000 |
+| Bloodsucker Brandy | Every kill heals you | 2500 |
 
 Each machine stands in one place in the whole game.
 

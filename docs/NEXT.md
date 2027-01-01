@@ -34,6 +34,7 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - The scientist keeps leading you on, and you fight her at the very end, not in map 1
 - **The story is approved (January 1, 12:12) and is in `docs/STORY.md`.** The new lines come later from the story thread, after his OK
 - Changes this map later, not built yet: two dark nights in the cabin (X12), and the minecart ride as the real ending (X9)
+- **Perks:** the new names of the 20 are on the branch, say so in the next patch notes. The 10 new ones wait for Hollow Creek: `docs/PERKS.md`, X14 and X15
 
 ## To ask him about 0.52
 - Is one hit in 200 for the elemental effects too rare?

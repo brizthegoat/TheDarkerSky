@@ -22,6 +22,9 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
 - [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1. Sections, strongman, Quicksilver, bear trap and bosses: `docs/STORY.md`
 - X11 Paused by him: every map after Hollow Creek
+- [x] X13 The 20 perks have their new names (January 1, 12:26). Ids and bits stay the same
+- [ ] X14 With Hollow Creek: a map choice in the menu, this map or Hollow Creek
+- [ ] X15 With Hollow Creek: 10 new perks (`docs/PERKS.md`, numbers 21 to 30). In menus, icons and lists only when Hollow Creek is picked. All 10 come out of one machine in the saloon, behind a door the bartender's quest opens. The 20 we have stand around that map too. Number 27 needs crawling while down, with animations. 30 perks still fit in the one number that stores them
 - [ ] X12 Cabin lock-in in the woods: two nights, almost completely dark, you cannot really die, then all zombies die and a new round starts
 
 ## A. Fixes
