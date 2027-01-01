@@ -212,6 +212,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] W22 (04:17) The gun in the dugout locker floats, take it or not (0.57)
 - [x] W23 Zombies block the player less (0.57)
 - [x] W24 Best runs of a friend were lost when the host ended the game (0.57)
+- [ ] W25 (04:47) Symbols for players, W26 other zombie models, W27 a mad German scientist over the radio, W28 a way to be friends: see `NEXT.md`
+- [x] W29 (04:48) The round 44 run goes to his friend KingCremen when he joins (0.58)
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
 First (0.50): fixes, options, fights

@@ -270,7 +270,7 @@ In `src/core/events.js`. An unknown name is an error.
 
 Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 70 types and the snapshot:
 
-- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
+- **Both ways:** `runs` (best runs the two of you played together, when a friend says who he is) · `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
 - **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) · `lift` (you ride a lift under the front) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)

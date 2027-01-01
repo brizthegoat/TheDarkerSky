@@ -88,6 +88,19 @@ t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) &&
 await G(() => (paused = false));
 await H(() => (paused = false));
 t.ok(
+  'a run that only one of them has comes over when they meet, somebody else\'s does not',
+  await (async () => {
+    const q = { id: 'abcdefghij1', n: 'Host and Buddy', r: 44, k: 2901, h: 712, d: 'normal', m: 1, t: 5, c: 5704, s: [1, 628] };
+    await H(q => {
+      runs.push(q, { ...q, id: 'abcdefghij2', n: 'Host and Somebody', r: 50 });
+      P[1].name = 'Buddy';
+    }, q);
+    await G(() => send({ t: 'name', n: myName() }));
+    const ok = await until(G, () => runs.some(q => q.id === 'abcdefghij1' && q.r === 44 && q.h === 712 && q.s[1] === 628));
+    return ok && !(await G(() => runs.some(q => q.id === 'abcdefghij2')));
+  })(),
+);
+t.ok(
   'a friend keeps the run too, before the game is even over',
   await (async () => {
     const was = await H(() => round);

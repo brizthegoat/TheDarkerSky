@@ -87,6 +87,7 @@ import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
 import { camoAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
+import { runsWith, takeRuns } from '../ui/leaderboard.js';
 import { cleanLook } from '../ui/looks.js';
 import { cleanMods, heardMods } from '../ui/modifiers.js';
 import { goalText } from '../quests/guide.js';
@@ -103,6 +104,7 @@ import { tripSound } from '../world/trips.js';
 import { bump } from '../zombies/damage.js';
 import { addZombie, dropZombie, removeZombie } from '../zombies/zombies.js';
 
+const gotRuns = n => n && msg((n > 1 ? n + ' runs' : 'A run') + ' you played together came over to your best runs', 6000);
 export const cleanName = n =>
   String(n || '')
     .replace(/\s+/g, ' ')
@@ -185,12 +187,15 @@ export function hostMessage(d, pi = 1) {
     p.name = cleanName(d.n);
     p.id = String(d.id || '').slice(0, 40);
     p.look = cleanLook(d.l);
+    /* runs you played together, both ways */
+    sendTo(pi, { t: 'runs', l: runsWith(p.name) });
     if (welcome(p)) {
       sendTo(pi, { t: 'kit', k: p.kit, p: p.perks });
       sendTo(pi, { t: 'say', m: 'Welcome back. You still have your guns, perks and points' });
     }
     p.hp = maxHp(p);
-  } else if (d.t === 'look') p.look = cleanLook(d.l);
+  } else if (d.t === 'runs') gotRuns(takeRuns(d.l, P[0].name));
+  else if (d.t === 'look') p.look = cleanLook(d.l);
   else if (d.t === 'want') {
     p.wants = cleanMods(d.m);
     heardMods();
@@ -222,6 +227,10 @@ export function guestMessage(d) {
   if (d.t === 'again' || d.t === 'end') return emit('host:gone', d.t === 'again');
   if (d.t === 'ammo') return gotAmmo(false, d.g);
   if (d.t === 'kit') return wearKit(d.k, d.p);
+  if (d.t === 'runs') {
+    gotRuns(takeRuns(d.l, P[me].name));
+    return send({ t: 'runs', l: runsWith(P[0].name) });
+  }
   if (d.t === 'ping') return showPing(d.i | 0, d);
   if (d.t === 'soul') return soulFly(d.i | 0, d.x, d.y, d.z);
   if (d.t === 'banked') return banked();

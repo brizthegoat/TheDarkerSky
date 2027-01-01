@@ -3,6 +3,12 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.58',
+    'Swapping stories',
+    'January 1, 2027',
+    ['When a friend joins your game, the best runs you played together are swapped, so a run that went missing on one side comes back'],
+  ],
+  [
     '0.57',
     'For the record',
     'January 1, 2027',
