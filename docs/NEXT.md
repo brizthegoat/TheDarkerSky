@@ -1,11 +1,13 @@
 # What is next
 
-**0.61** is live since January 1, 13:36. **0.65** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
+**0.61** is live since January 1, 13:36. **0.66** is behind Test: new looks for houses, cars and the mower (0.66), the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
 
-## Now: houses and objects look more real (his words January 1, 16:19)
-- Only looks: no footprint, wall or thing on a wall moves. Cheap, quick, and frame time and loading stay as they are
-- **Not in a build yet.** One house is done as a sample, number 11 across the street (`fine: true` in `house()` of `maps/home.js`): `maps/trims.js`, `panelDoor`, `M.siding`, `M.trim`, made by `tools/surfaces.py`. Pictures: `/mnt/project-files/houses/`. Waiting for his yes, then the other eight houses, his own house, and the objects
-- Cost of that house: 7,500 triangles, 2 draws
+## Now: houses and objects look more real (his words January 1, 16:19, sample liked 17:01)
+- **In 0.66, behind Test.** Waiting for what he says, above all his frames per second on a real card
+- Only looks: no footprint, wall or thing on a wall moved. Walls, lamps, floors and the dice are the same as in 0.65 on all four maps
+- Houses: `world/maps/trims.js` (boards, eaves, porches, `panelDoor`, `ownTrims` for his own house). Pictures on walls: `tools/surfaces.py`. Cars, log truck and mower: `world/vehicles.js`, made in code. Army truck: `assets/models/army_truck.glb`, `truck()` in `render/models.js`, made smaller by `tools/shrink.py`
+- Cost against 0.65, here without a graphics card: same draws, 8 to 11 percent more triangles on the street and about 7 percent more time per frame there, no change in the other maps, loading the same within the noise
+- Not done: the armored car and the tanks at the front, furniture models, and the menu video still shows the old street (`tools/backdrop.mjs`, 12 minutes)
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
@@ -44,7 +46,7 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - Gas mask round: dark enough, and do they still feel special?
 
 ## Then
-- R6 nicer textures on more things, O8 polish the four maps (ask what bothers him most)
+- O8 polish the four maps (ask what bothers him most)
 - E the buried town, Hollow Creek, now a second map of its own (see "Maps from now on"): the stairs, the mine and the round door are there, the town is not
 
 ## Where the new things are

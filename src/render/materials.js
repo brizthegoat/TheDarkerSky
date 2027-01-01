@@ -38,12 +38,18 @@ export function tint(m, color) {
 }
 
 /* a surface photographed in the real world, from Poly Haven (CC0). times: how often it repeats */
+const pictures = new Map();
+const picture = (name, color, times) => {
+  const k = name + times;
+  if (!pictures.has(k)) pictures.set(k, file('surfaces/' + name + '.jpg', color, times, times));
+  return pictures.get(k);
+};
 const scanned = (name, times, o) =>
   std(
     Object.assign(
       {
-        map: file('surfaces/' + name + '.jpg', true, times, times),
-        normalMap: file('surfaces/' + name + '_n.jpg', false, times, times),
+        map: picture(name, true, times),
+        normalMap: picture(name + '_n', false, times),
         roughness: 0.95,
       },
       o,
@@ -251,7 +257,23 @@ export function bootMaterials() {
   /* painted wood, pale so every house tints its own. Made by tools/surfaces.py */
   M.siding = scanned('siding', 1, { roughness: 0.78 });
   M.siding.userData.square = true;
+  /* all white woodwork */
+  M.white.copy(scanned('trim', 1, { roughness: 0.68 }));
+  /* the rooms: one painted wall in four colors, wallpaper and tiles */
+  for (const [k, c] of [
+    ['paintA', 0xb0c0b6],
+    ['paintB', 0xd2bd96],
+    ['paintC', 0x8ba8c8],
+    ['paintD', 0xc39f96],
+  ])
+    M[k].copy(scanned('wallpaint', 1, { color: c }));
+  M.wall.copy(scanned('wallpaper', 1));
+  M.tileK.copy(scanned('tile_kitchen', 1, { roughness: 0.45 }));
+  M.tileB.copy(scanned('tile_bath', 1, { roughness: 0.3 }));
+  /* cloth keeps its colors and gets threads */
+  for (const k of ['carpet', 'cloth', 'blue', 'linen', 'canvas', 'army', 'rug']) M[k].normalMap = picture('weave_n', false, 3);
   M.trim = scanned('trim', 1, { roughness: 0.68 });
+  M.enamel = scanned('enamel', 1, { roughness: 0.34, metalness: 0.2 });
   M.gutter = std({ color: 0x7d8284, metalness: 0.55, roughness: 0.5 });
   M.brass = std({ color: 0x9a7638, metalness: 0.7, roughness: 0.35 });
   /* things that give light are brighter than anything lit, so only they glow in the camera */

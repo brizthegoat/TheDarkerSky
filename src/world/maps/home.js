@@ -1,5 +1,5 @@
 /* Map 0: your house, the street and the woods behind it */
-import { lineUp, trims } from './trims.js';
+import { eaves, lineUp, ownTrims, trims } from './trims.js';
 import { FLOORS } from '../../render/woods.js';
 import { settle, skin } from './land.js';
 import { wear } from '../../render/trail.js';
@@ -63,7 +63,6 @@ import {
   sandbags,
   sign,
   softCloud,
-  std0,
   tufts,
   wallGun,
   wire,
@@ -183,7 +182,7 @@ const inner = (axis, fixed, a, b, ma, mb, ops) => {
 const win = (c, w, curtain, boards, y0, y1) => ({ c, w, win: true, y0: y0 || 1.05, y1: y1 || 2.3, curtain, boards });
 export const way = (c, w) => ({ c, w, win: true, entry: true, y0: 0.95, y1: 2.3 });
 /* gable roof, chimney, gutters, porch */
-export function gable(cx, cz, w, d, y, rise, m, wallM, parent, over) {
+export function gable(cx, cz, w, d, y, rise, m, wallM, parent, over, trim = M.dark) {
   const o = over === undefined ? 0.55 : over,
     h = d / 2 + o,
     l = Math.hypot(h, (rise * h) / (d / 2)),
@@ -204,6 +203,8 @@ export function gable(cx, cz, w, d, y, rise, m, wallM, parent, over) {
     t.rotation.y = Math.PI / 2;
   }
   box(w + 2 * o, 0.12, 0.3, M.roof, cx, y + rise + 0.1, cz, parent);
+  /* the boards along its edges. null: whoever builds the house does that */
+  if (trim) eaves(parent, cx, cz, w, d, y, rise, o, trim, [], trim !== M.dark);
 }
 /* living room */
 export const flat = (w, d, m, x, z, y, ry) => {
@@ -696,7 +697,7 @@ function aloft({ x, z, f, m, W, D, H, X, Y, wallM, trim, o }) {
   const hw = W / 2,
     bk = D / 2,
     li = o.lit || [],
-    paper = tint(M.paintA, [0xb8a890, 0x9aa8a0, 0xa89aa0][Math.abs(Math.round(x)) % 3]),
+    paper = tint(M.paintA, [0xb0a088, 0x93a098, 0xa09298][Math.abs(Math.round(x)) % 3]),
     s = f * m,
     attic = !!o.attic,
     [h0, h1, h2, h3] = attic ? HATCH : [-1.2, 1.6, LOW, bk];
@@ -828,11 +829,10 @@ function house(x, z, f, o) {
     D = 9,
     S = o.two ? 2 : 1,
     H = S * 2.9 + 0.3,
-    /* fine: the sharper boards, and everything a carpenter adds (trims.js) */
-    fine = !!o.fine,
+    /* the sharper boards, and everything a carpenter adds: trims.js */
     from = root.children.length,
-    wallM = tint(o.brick ? M.brick : fine ? M.siding : std0, o.color),
-    trim = fine ? M.trim : o.trim ? tint(M.white, o.trim) : M.white,
+    wallM = tint(o.brick ? M.brick : M.siding, o.color),
+    trim = o.trim ? tint(M.trim, o.trim) : M.trim,
     m = o.m || 1,
     K = o.kind,
     dim = o.boarded;
@@ -918,21 +918,15 @@ function house(x, z, f, o) {
   else floor(W, D, M.plaster, x, z, 3.06, 3).rotation.x = Math.PI / 2;
   /* roof and trim */
   collider(W + 0.2, o.two ? H : HH, 9.5, D + 0.2, x, z, TALL);
-  gable(0, 0, W, D, Math.max(H, HH), o.rise || 2.6, tint(M.shingle, o.roof), wallM, g);
-  if (!fine) for (const s of [-1, 1]) box(0.16, H, 0.16, trim, s * hw, H / 2, -bk - 0.12, g);
+  gable(0, 0, W, D, Math.max(H, HH), o.rise || 2.6, tint(M.shingle, o.roof), wallM, g, undefined, null);
   box(0.9, 2.6, 0.8, M.brick, hw - 1.6, H + 1.3, 1.4, g);
   const li = o.lit || [];
   if (o.two)
     [-3.4, 0, 3.4].forEach((wx, k) => {
-      const zz = -bk - 0.03,
-        wy = 4.6,
+      const wy = 4.6,
         on = li.includes(k);
       if (on) glowAt(X(wx), wy, Y(-bk + 1), 0xffb870, 0.5, 7);
-      if (o.shut && !fine) for (const s of [-1, 1]) box(0.36, 1.4, 0.06, tint(M.white, o.shut), wx + s * 0.92, wy, zz - 0.02, g);
     });
-  if (o.shut && !fine)
-    for (const wx of [-3.4 * m, 3.5 * m])
-      for (const s of [-1, 1]) box(0.36, 1.4, 0.05, tint(M.white, o.shut), wx + s * 1.02, 1.68, -bk - 0.21, g);
   door({
     name: 'front door',
     x: X(0),
@@ -940,8 +934,8 @@ function house(x, z, f, o) {
     w: 1.4,
     d: 0.3,
     cost: 500,
-    m: tint(fine ? M.trim : M.white, o.doorColor || 0x5a2420),
-    panel: fine,
+    m: tint(M.trim, o.doorColor || 0x5a2420),
+    panel: true,
     dir: -1 * f,
   });
   const pw = o.porch || 3;
@@ -957,17 +951,15 @@ function house(x, z, f, o) {
     const s = o.garage,
       gx = s * (hw + 2.1);
     box(4.2, 2.9, 6.4, wallM, gx, 1.45, -bk + 3.6, g);
-    gable(gx, -bk + 3.6, 4.2, 6.4, 2.9, 1.3, tint(M.shingle, o.roof), wallM, g, 0.35);
+    gable(gx, -bk + 3.6, 4.2, 6.4, 2.9, 1.3, tint(M.shingle, o.roof), wallM, g, 0.35, null);
     box(3.2, 2.3, 0.1, trim, gx, 1.15, -bk + 0.36, g);
-    for (let i = 0; i < 4; i++) box(3.05, 0.5, 0.06, fine ? trim : tint(M.white, 0xb0aca0), gx, 0.3 + i * 0.56, -bk + 0.31, g);
+    for (let i = 0; i < 4; i++) box(3.05, 0.5, 0.06, trim, gx, 0.3 + i * 0.56, -bk + 0.31, g);
     const dl = o.drive || 7;
     box(3.4, 0.03, dl, M.slab, gx, 0.02, -bk + 0.4 - dl / 2, g).castShadow = false;
     collider(4.2, 0, 9, 6.4, x + f * gx, z + f * (-bk + 3.6), TALL);
   }
-  if (fine) {
-    aside(1, () => trims(g, { W, D, H, top: Math.max(H, HH), bk, hw, m, o, trim, pw }));
-    if (!o.brick) lineUp(root.children.slice(from), wallM, X(-1.35));
-  }
+  aside(1, () => trims(g, { W, D, H, top: Math.max(H, HH), bk, hw, m, o, trim, pw }));
+  if (!o.brick) lineUp(root.children.slice(from), wallM, X(-1.35));
   const pl = o.path || 6.5;
   box(1.1, 0.03, pl, M.slab, 0, 0.018, -bk - 2.2 - pl / 2, g).castShadow = false;
   g.updateMatrixWorld(true);
@@ -1429,7 +1421,11 @@ export function buildHome() {
     [4.3, 0.04, 6.8, 5.86],
   ])
     box(w, 0.16, d, M.white, x, 0.08, z);
-  gable(0, 7, 18, 14, HH, 3.4, M.shingle, tint(M.white, 0x9a968a));
+  const from = root.children.length,
+    lap = tint(M.siding, 0xc4bfae);
+  gable(0, 7, 18, 14, HH, 3.4, M.shingle, lap, null, undefined, M.trim);
+  lineUp(root.children.slice(from), lap, 0);
+  ownTrims();
   collider(18.8, HH, 3.4, 14.8, 0, 7, TALL);
   box(1.5, 4.6, 1.3, M.brick, -9.2, 5.2, 10);
   box(1.7, 0.2, 1.5, M.slab, -9.2, 7.6, 10);
@@ -1795,7 +1791,6 @@ export function buildHome() {
   const PAINT = [M.paintA, M.paintB, M.paintC, M.paintD, M.wall];
   /* across the road */
   house(-24, FRONT - 4.6, -1, {
-    fine: true,
     kind: 'kid',
     color: 0x9fb0a4,
     roof: 0x6f7278,

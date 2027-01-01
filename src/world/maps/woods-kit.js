@@ -4,9 +4,10 @@ import { rock } from '../../render/models.js';
 import { sr } from '../../core/rng.js';
 import { M } from '../../render/materials.js';
 import { door } from '../doors.js';
-import { TALL, box, collider, cyl, floor, group, orb, put } from '../kit.js';
+import { TALL, box, collider, cyl, floor, group, orb, put, root } from '../kit.js';
 import { HH, gable, wallRun, way } from './home.js';
 import { BAG } from '../props.js';
+import { lineUp } from './trims.js';
 
 export const WX = -60;
 export const WZ = -62;
@@ -14,7 +15,8 @@ export const wx = c => WX + c * 4 + 2;
 export const wz = r => WZ + r * 4 + 2;
 /* a building of planks or concrete with a doorway and boarded windows. o: {doors:[side,c], wins:[side,c]} sides n s e w */
 export function shack(x, z, w, d, o) {
-  const m = o.m || M.dark,
+  const from = root.children.length,
+    m = o.m || M.dark,
     /* walls and floor of a room are never the same boards */
     n = Math.abs(Math.round(x * 3 + z)),
     i = o.inn || WALLBOARDS[n % WALLBOARDS.length],
@@ -89,7 +91,9 @@ export function shack(x, z, w, d, o) {
         b = put(rock(q), M.mud, x + (sr() - 0.5) * w * 0.8, HH + 0.45, z + (sr() - 0.5) * d * 0.7);
       b.scale.y = 0.5;
     }
-  } else gable(x, z, w, d, HH, o.rise || 1.9, M.shingle, m, null, 0.6);
+  } else gable(x, z, w, d, HH, o.rise || 1.9, M.shingle, m, null, 0.6, m.userData.square ? M.trim : M.dark);
+  /* boards run on over all pieces of the walls */
+  if (m.userData.square) lineUp(root.children.slice(from), m, 0);
   collider(w + 0.4, HH, 9, d + 0.4, x, z, TALL);
 }
 export const logs = (x, z, ry, n, l) => {

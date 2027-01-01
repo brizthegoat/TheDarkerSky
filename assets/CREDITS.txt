@@ -55,3 +55,11 @@ January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: c
 Little perk icons (assets/perks): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
 January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of their sheets, a colored tile put behind them,
 made smaller.
+
+Army truck (assets/models/army_truck.glb): "Covered Cargo Truck 4x4" by vinish.dev, https://vinish.dev/free-3d-models (military trucks and 4x4s),
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictures, turned and resized.
+
+Painted walls, wallpaper, tiles, cloth and car paint (assets/surfaces: wallpaint, wallpaper, tile_kitchen, tile_bath,
+weave_n, enamel): made for this game by our own code, tools/surfaces.py. No outside source.
+
+Cars, the log truck's cab, the ride-on mower and the house trims: made for this game in code (src/world/vehicles.js, src/world/maps/trims.js).

@@ -3,6 +3,17 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.66',
+    'Fresh paint',
+    'January 1, 2027',
+    [
+      'Every house has real boards, window frames, porches, gutters and paneled doors. Nothing moved: walls, parts and windows are where they were',
+      'New cars from the forties, a new army truck, a new log truck in the woods and a new ride-on mower',
+      'Sharper wallpaper, tiles, painted walls, carpets and cloth inside',
+      'The cabins, the farm, the chapel and the House of Sorrows got their trims too',
+    ],
+  ],
+  [
     '0.65',
     'New labels',
     'January 1, 2027',
