@@ -6,6 +6,7 @@ import { P, SEATS, area, mapOpen, me } from '../core/state.js';
 import { pings } from '../player/ping.js';
 import { cam } from '../render/renderer.js';
 import { PCOL, seenAt } from './map.js';
+import { wear } from './symbols.js';
 
 const v = new THREE.Vector3(),
   c = new THREE.Vector3();
@@ -51,6 +52,7 @@ export function markers() {
     f.style.color = o.down ? '#ff6a4a' : PCOL[i];
     f.style.opacity = o.down ? 1 : clamp(1.2 - far / 90, 0.5, 1);
     f.className = 'mark' + (o.down ? ' down' : '');
+    wear(f.sym, o.sym);
     put_(
       f,
       (o.name || (i ? 'Friend' : 'Host')) +
@@ -80,7 +82,10 @@ export function bootMarkers() {
     e.hidden = true;
     e.arrow = document.createElement('i');
     e.text = document.createElement('span');
-    e.append(e.arrow, e.text);
+    e.sym = new Image();
+    e.sym.alt = '';
+    e.sym.hidden = true;
+    e.append(e.arrow, e.sym, e.text);
     $('marks').appendChild(e);
     return e;
   });

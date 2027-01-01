@@ -54,6 +54,8 @@ export const newPlayer = i => ({
   name: '',
   /* which soldier, see ui/looks.js. Below 0: never picked */
   look: -1,
+  /* their symbol, see ui/symbols.js. Below 0: none */
+  sym: -1,
   perks: 0,
   order: [],
   hitT: 0,

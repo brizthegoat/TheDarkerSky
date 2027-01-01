@@ -90,6 +90,7 @@ import { camoAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
 import { runsWith, takeRuns } from '../ui/leaderboard.js';
 import { cleanLook } from '../ui/looks.js';
+import { cleanSymbol } from '../ui/symbols.js';
 import { cleanMods, heardMods } from '../ui/modifiers.js';
 import { goalText } from '../quests/guide.js';
 import { WPARTS, setW, useQuest } from '../quests/mainquest.js';
@@ -188,6 +189,7 @@ export function hostMessage(d, pi = 1) {
     p.name = cleanName(d.n);
     p.id = String(d.id || '').slice(0, 40);
     p.look = cleanLook(d.l);
+    p.sym = cleanSymbol(d.s);
     /* runs you played together, both ways */
     sendTo(pi, { t: 'runs', l: runsWith(p.name) });
     if (welcome(p)) {
@@ -196,7 +198,10 @@ export function hostMessage(d, pi = 1) {
     }
     p.hp = maxHp(p);
   } else if (d.t === 'runs') gotRuns(takeRuns(d.l, P[0].name));
-  else if (d.t === 'look') p.look = cleanLook(d.l);
+  else if (d.t === 'look') {
+    p.look = cleanLook(d.l);
+    p.sym = cleanSymbol(d.s);
+  }
   else if (d.t === 'want') {
     p.wants = cleanMods(d.m);
     heardMods();

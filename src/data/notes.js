@@ -3,6 +3,15 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.64',
+    'Marked',
+    'January 1, 2027',
+    [
+      'Twenty player symbols: click the dog tag at the top right of the menu and pick yours',
+      'It is on your tag, next to your name in the lobby, and over your head for your friends',
+    ],
+  ],
+  [
     '0.63',
     'Voices in the dark',
     'January 1, 2027',

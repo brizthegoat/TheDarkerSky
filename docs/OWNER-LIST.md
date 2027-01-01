@@ -17,12 +17,12 @@ Build thread
 - [x] X18 All voices, jingles and slogans in the game, each on the right trigger (January 1, 14:55) (0.63, behind Test)
 - [x] X19 Nutcase speaks with the real voice of TheBurntPeanut, and blows up the second it ends (January 1, 14:57 and 15:03). Replaces G11 (0.63, behind Test)
 - [x] X20 Every modifier checked on the new zombie models (January 1, 15:08): `tests/mods.mjs`, `tests/aim.mjs`
-- [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
+- [ ] X16 **Paused by him (January 1, 15:22):** pictures for the perks. He wants the small icons we have, not the new ones with a background. Change nothing there
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
 - [x] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
 - [x] X7 A few test sounds, then the rest. The scientist is Petra
-- [ ] X8 Later: the sheet with the 20 player symbols
+- [x] X8 The 20 player symbols: dog tag, lobby, over a friend's head. His yes January 1, 15:22 (0.64, behind Test)
 Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
 - [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1. Sections, strongman, Quicksilver, bear trap and bosses: `docs/STORY.md`

@@ -58,7 +58,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 31. `bootDraft` (`quests/draft.js`)
 32. `bootMainquest` (`quests/mainquest.js`)
 33. `bootMenus` (`ui/menus.js`)
-34. `bootLooks` (`ui/looks.js`)
+34. `bootLooks` (`ui/looks.js`), `bootSymbols` (`ui/symbols.js`)
 35. `bootArmory` (`ui/armory.js`)
 36. `bootFeats` (`player/feats.js`)
 37. `bootGunskin` (`player/gunskin.js`)
@@ -260,6 +260,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
 | `camo:changed` | You put another camo on | `player/feats.js` |
 | `look:picked` | You picked another soldier | `ui/looks.js` |
+| `symbol:picked` | You picked a symbol, or none | `ui/symbols.js` |
 | `mods:wanted` | A friend: you voted for a modifier in the lobby | `ui/modifiers.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
@@ -348,6 +349,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
 - `lines.js` Everything that is said: the words and how long they take, and the slogans of the perk machines
 - `notes.js` Patch notes, newest first
+- `symbols.js` The symbols a player can wear
 - `perks.js` The perks, their prices and their bit in player.perks
 - `places.js` Names of the maps and what you read while travelling
 - `powerups.js` Power ups and how long the timed ones last
@@ -480,6 +482,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `stopwatch.js` The timer on the screen
 - `armory.js` The page with your guns, camos and achievements, and the note when you earn one
 - `looks.js` Which of the four soldiers you are. The pictures come from `tools/looks.mjs`
+- `symbols.js` Your symbol: picked at the dog tag, shown in the lobby and over heads
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens
 - `markers.js` Friend and ping markers over the game

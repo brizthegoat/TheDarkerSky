@@ -1,6 +1,6 @@
 # What is next
 
-**0.61** is live since January 1, 13:36. **0.63** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech. Never live without his word.
+**0.61** is live since January 1, 13:36. **0.64** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64). Never live without his word.
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
@@ -15,11 +15,12 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - **Voices: in the game since 0.63.** Words `src/data/lines.js`, sound `assets/voices/`, when `src/quests/cues.js` and `src/quests/voice.js`, check `tests/voices.mjs`. New or changed lines: take the files from the side thread, never `voices/test` or `voices/raw`. His rule from January 1: everything new gets its source in `assets/CREDITS.txt`
   - The scientist says "dark for two nights" in the cabin, but it is one night until X12 is built
   - The Engineer looks like an old miner and talks about radios and wires. Told him, he decides
-- **Perk pictures and the 20 player symbols** are made by a side thread, sheets first, his OK, then it hands the files over (his words January 1, 15:05). Today's perk icons: `perkIcon` in `src/render/perkart.js`
+- **Player symbols: in since 0.64.** `src/data/symbols.js`, `src/ui/symbols.js`, `assets/symbols` (160 pixels, originals in `/mnt/project-files/perks-and-symbols/symbols/`). Sent by number: add new ones at the end
+- **Perk pictures: paused by him** (January 1, 15:22). He did not like the background and wants the little icon we had. Leave `src/render/perkart.js` alone until he says more
 - Test pictures: stand at 0, 35.5 on the front. At 0, 10 the camera is inside a 2.9 m bank and things seem to float
 
 ## Asked on January 1, 04:47, the details
-1. **Player symbols (later).** About 20 small symbols in the style of shooter emblems, zombie themed and our own designs. Picked at the dog tag in the top right of the menu. Shown next to the name in the lobby and over the heads of friends in the game. Draw a sheet with all of them, and how they look at the tag, in the lobby and over a head, and let him choose before building
+1. **Player symbols.** Done, in 0.64
 2. **New zombie models.** See the plan above. 12 on the site, Mixamo bone names like ours, 60,000 to 91,000 triangles each. The picture of four of them he liked was flat cutouts of the full models, not the real thing
 3. **Voice lines.** Done, in 0.63
 4. **Friends list: done in 0.59.** Only builds from 0.59 on have it, so friends on live (0.48) do not show up until he makes it live. Never tested over the real exchange with two houses: ask him how it went with KingCremen
