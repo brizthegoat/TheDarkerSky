@@ -13,8 +13,9 @@ import { entry } from '../entries.js';
 import { TALL, box, building, collider, cyl, glowAt, group, lamp, orb, profile, prop, put, rod, soft } from '../kit.js';
 import { cot } from './front-kit.js';
 import { bed, bottle, flat, gable, picture, plant, plate, shelf, sofa } from './home.js';
+import { lorryCab } from '../vehicles.js';
 import { logs, shack, wx, wz } from './woods-kit.js';
-import { barrel, cards, crate, halo, lantern, mist, sign, std0, under, wallGun, wheel } from '../props.js';
+import { barrel, cards, crate, halo, lantern, mist, sign, under, wallGun, wheel } from '../props.js';
 
 /* ==================== places in the war woods ==================== */
 const chair_ = (x, z, ry, m) => {
@@ -132,21 +133,7 @@ export function buildWoodsPlaces() {
       z = -13,
       g = group(x, z, 0);
     box(6.4, 0.24, 1.2, M.black, 0, 0.85, 0, g);
-    profile(
-      [
-        [2, 0.9],
-        [2, 2.5],
-        [2.6, 2.55],
-        [3, 1.8],
-        [4, 1.65],
-        [4.1, 0.9],
-      ],
-      2,
-      tint(M.army, 0x9a4a30),
-      g,
-      0.06,
-    );
-    box(0.03, 0.5, 1.7, M.pane, 2.86, 2.15, 0, g).rotation.z = 0.45;
+    lorryCab(g, 0x5c2a1e);
     box(4.6, 0.12, 2.3, M.wood, -0.8, 1.05, 0, g);
     for (let i = 0; i < 7; i++) {
       const c = cyl(0.27, 0.28, 4.5, M.bark, -0.8, 1.4 + (i > 3 ? 0.46 : 0), i > 3 ? (i - 5) * 0.55 : (i - 1.5) * 0.55, g, 9);
@@ -222,7 +209,7 @@ export function buildWoodsPlaces() {
       ['s', 2.6],
       ['w', 1.6],
     ],
-    m: tint(std0, 0xb8ad94),
+    m: tint(M.siding, 0xb8ad94),
     inn: M.wall,
     dm: tint(M.white, 0x7a2a20),
     rise: 2.8,
@@ -370,7 +357,7 @@ export function buildWoodsPlaces() {
       ['e', -2.4],
       ['w', 3],
     ],
-    m: tint(std0, 0xa9a79c),
+    m: tint(M.siding, 0xa9a79c),
     inn: M.plaster,
     dm: M.dark,
     rise: 3.6,
@@ -408,7 +395,7 @@ export function buildWoodsPlaces() {
     lantern(x + 2.6, 2.4, z + 3.6, 0.9, 9);
     /* steeple over the doors, with the bell hanging in it and the rope coming down inside */
     /* all the way down into the roof: on the low side it used to stand in the air */
-    box(2.8, 5, 2.8, tint(std0, 0xa9a79c), x + 2.2, 6, z + 4.4);
+    box(2.8, 5, 2.8, tint(M.siding, 0xa9a79c), x + 2.2, 6, z + 4.4);
     /* from inside it is the shaft of the bell rope */
     box(2.5, 0.02, 2.5, M.void, x + 2.2, 3.49, z + 4.4);
     for (const s of [-1, 1]) {

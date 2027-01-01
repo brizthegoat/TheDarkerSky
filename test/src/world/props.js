@@ -1,13 +1,14 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
 import { FURNITURE } from '../render/woods.js';
 import { olivePaint } from './paint.js';
-import { model } from '../render/models.js';
+import { model, truck } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
-import { M, tint } from '../render/materials.js';
+import { M } from '../render/materials.js';
 import { bumpy, canvasTex, grime, siding, std } from '../render/textures.js';
 import { box, building, collider, cyl, glowAt, group, orb, profile, put, rod, root, soft } from './kit.js';
+import { oldCar } from './vehicles.js';
 
 const signs = new Map();
 export function sign(lines, w, h, bg, fg, x, y, z, ry, parent) {
@@ -356,71 +357,7 @@ function coveredCar(x, z, ry) {
 }
 export function car(x, z, color, ry, type, lights) {
   if (type === 'covered' && coveredCar(x, z, ry)) return;
-  const g = group(x, z, ry),
-    paint = tint(M.paint, color);
-  const truck = type === 'pickup',
-    wagon = type === 'wagon';
-  profile(
-    [
-      [-2.2, 0.38],
-      [-2.28, 0.72],
-      [-2.16, 0.98],
-      [-1.3, 1.02],
-      [1.05, 1],
-      [2.06, 0.88],
-      [2.26, 0.66],
-      [2.2, 0.38],
-    ],
-    1.86,
-    paint,
-    g,
-    0.08,
-  );
-  const cab = truck
-    ? [
-        [-0.55, 1],
-        [-0.45, 1.6],
-        [0.42, 1.6],
-        [1.0, 1],
-      ]
-    : wagon
-      ? [
-          [-2.05, 1],
-          [-1.8, 1.52],
-          [0.3, 1.54],
-          [1.0, 1],
-        ]
-      : [
-          [-1.62, 1],
-          [-1.05, 1.48],
-          [0.22, 1.5],
-          [0.98, 1],
-        ];
-  profile(cab, 1.6, M.pane, g, 0.05);
-  const a = cab[1],
-    b = cab[2];
-  soft(b[0] - a[0] + 0.12, 0.07, 1.62, paint, (a[0] + b[0]) / 2, a[1] + 0.06, 0, g, 0.03);
-  for (const s of [-1, 1]) {
-    rod(cab[0][0], 1, s * 0.8, a[0], a[1] + 0.05, s * 0.78, 0.045, paint, g);
-    rod(cab[3][0], 1, s * 0.8, b[0], b[1] + 0.05, s * 0.78, 0.045, paint, g);
-    rod((a[0] + b[0]) / 2, 1, s * 0.83, (a[0] + b[0]) / 2, a[1] + 0.05, s * 0.8, 0.04, paint, g);
-    box(0.16, 0.03, 0.03, M.chrome, -0.1, 0.9, s * 0.95, g);
-    soft(0.1, 0.12, 0.18, paint, 0.85, 1.1, s * 1.0, g, 0.03);
-    box(0.05, 0.15, 0.34, lights ? M.lamp : M.white2, 2.27, 0.72, s * 0.62, g);
-    box(0.05, 0.14, 0.3, lights ? M.redlit : M.red, -2.29, 0.74, s * 0.65, g);
-    for (const wx of [-1.38, 1.4]) {
-      wheel(wx, 0.36, s * 0.86, 0.36, 0.24, g);
-      cyl(0.45, 0.45, 0.05, M.black, wx, 0.42, s * 0.945, g, 18).rotation.x = Math.PI / 2;
-    }
-  }
-  if (truck) {
-    box(1.5, 0.06, 1.5, M.black, -1.4, 1.04, 0, g);
-    for (const s of [-1, 1]) box(1.6, 0.32, 0.07, paint, -1.4, 1.12, s * 0.85, g);
-    box(0.07, 0.32, 1.7, paint, -2.18, 1.12, 0, g);
-  }
-  box(0.05, 0.16, 0.7, M.black, 2.29, 0.52, 0, g);
-  box(0.04, 0.13, 0.42, M.white2, -2.32, 0.5, 0, g);
-  for (const e of [-2.3, 2.28]) soft(0.12, 0.14, 1.8, M.chrome, e, 0.44, 0, g, 0.05);
+  const g = oldCar(group(x, z, ry), color, type, lights);
   const along = Math.abs(Math.cos(ry || 0)) > 0.7;
   collider(along ? 4.6 : 2, 0, 1.5, along ? 2 : 4.6, x, z);
   under(x, z, along ? 0 : 1, along ? 1 : 0, 1.75);
@@ -430,8 +367,8 @@ export function car(x, z, color, ry, type, lights) {
   }
   return g;
 }
-export function armyTruck(x, z, dir) {
-  const g = group(x, z, dir > 0 ? 0 : Math.PI);
+/* stands in when the model does not arrive */
+function codeTruck(g) {
   box(7, 0.28, 1.1, M.black, 0, 0.95, 0, g);
   profile(
     [
@@ -485,6 +422,10 @@ export function armyTruck(x, z, dir) {
   for (const [wx] of [[2.6], [-1.4], [-2.75]]) for (const s of [-1, 1]) wheel(wx, 0.6, s * 1.08, 0.6, 0.36, g);
   box(1.1, 0.08, 2.1, M.wood, -3.7, 0.7, 0, g);
   soft(0.9, 0.5, 0.4, M.army, 0.7, 1, 1.2, g, 0.08);
+}
+export function armyTruck(x, z, dir) {
+  const g = group(x, z, dir > 0 ? 0 : Math.PI);
+  if (!truck(g, 7.3)) codeTruck(g);
   collider(7.4, 0, 3.4, 2.7, x, z, { noClimb: true });
   under(x - dir * 1.5, z, 0, 1, 2.1);
   for (const s of [-1, 1]) glowAt(x + dir * 5, 1.4, z + s * 0.6, 0xffdca0, 0.9, 12);
