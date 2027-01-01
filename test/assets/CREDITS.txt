@@ -62,4 +62,9 @@ CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictur
 Painted walls, wallpaper, tiles, cloth and car paint (assets/surfaces: wallpaint, wallpaper, tile_kitchen, tile_bath,
 weave_n, enamel): made for this game by our own code, tools/surfaces.py. No outside source.
 
-Cars, the log truck's cab, the ride-on mower and the house trims: made for this game in code (src/world/vehicles.js, src/world/maps/trims.js).
+Cars, pickup, log truck and ride-on mower (assets/models/vehicles): "Seventies Luxury Sedan", "Personal Luxury Coupe", "Classic Station Wagon",
+"Seventies Pickup Truck", "Logging Truck" and "Ride-On Mower" by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/. Changed: cut down to a few thousand triangles, insides taken out, wheels made new, other colors
+(tools/vehicles.mjs).
+
+House trims: made for this game in code (src/world/maps/trims.js).

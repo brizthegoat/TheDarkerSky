@@ -1,14 +1,13 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
 import { FURNITURE } from '../render/woods.js';
 import { olivePaint } from './paint.js';
-import { model, truck } from '../render/models.js';
+import { model, truck, vehicle } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
-import { M } from '../render/materials.js';
+import { M, tint } from '../render/materials.js';
 import { bumpy, canvasTex, grime, siding, std } from '../render/textures.js';
 import { box, building, collider, cyl, glowAt, group, orb, profile, put, rod, root, soft } from './kit.js';
-import { oldCar } from './vehicles.js';
 
 const signs = new Map();
 export function sign(lines, w, h, bg, fg, x, y, z, ry, parent) {
@@ -357,7 +356,15 @@ function coveredCar(x, z, ry) {
 }
 export function car(x, z, color, ry, type, lights) {
   if (type === 'covered' && coveredCar(x, z, ry)) return;
-  const g = oldCar(group(x, z, ry), color, type, lights);
+  const g = group(x, z, ry),
+    kind = type === 'pickup' || type === 'wagon' ? type : Math.round(x + z) % 2 ? 'coupe' : 'sedan',
+    paint = tint(M.enamel, color);
+  if (!vehicle(g, kind, 4.75, paint)) {
+    soft(4.5, 0.6, 1.8, paint, 0, 0.65, 0, g, 0.1);
+    soft(2.3, 0.6, 1.6, M.pane, -0.3, 1.2, 0, g, 0.1);
+    for (const q of [-1.4, 1.4]) for (const s of [-1, 1]) wheel(q, 0.34, s * 0.85, 0.34, 0.2, g);
+  }
+  if (lights) for (const s of [-1, 1]) cyl(0.08, 0.08, 0.02, M.lamp, 2.36, 0.58, s * 0.62, g, 14).rotation.z = Math.PI / 2;
   const along = Math.abs(Math.cos(ry || 0)) > 0.7;
   collider(along ? 4.6 : 2, 0, 1.5, along ? 2 : 4.6, x, z);
   under(x, z, along ? 0 : 1, along ? 1 : 0, 1.75);

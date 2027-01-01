@@ -1,7 +1,7 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
 import { olivePaint } from '../paint.js';
 import { WALLBOARDS } from '../../render/woods.js';
-import { rock } from '../../render/models.js';
+import { rock, vehicle } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -13,7 +13,6 @@ import { entry } from '../entries.js';
 import { TALL, box, building, collider, cyl, glowAt, group, lamp, orb, profile, prop, put, rod, soft } from '../kit.js';
 import { cot } from './front-kit.js';
 import { bed, bottle, flat, gable, picture, plant, plate, shelf, sofa } from './home.js';
-import { lorryCab } from '../vehicles.js';
 import { logs, shack, wx, wz } from './woods-kit.js';
 import { barrel, cards, crate, halo, lantern, mist, sign, under, wallGun, wheel } from '../props.js';
 
@@ -132,15 +131,12 @@ export function buildWoodsPlaces() {
     const x = -33.5,
       z = -13,
       g = group(x, z, 0);
-    box(6.4, 0.24, 1.2, M.black, 0, 0.85, 0, g);
-    lorryCab(g, 0x5c2a1e);
-    box(4.6, 0.12, 2.3, M.wood, -0.8, 1.05, 0, g);
-    for (let i = 0; i < 7; i++) {
-      const c = cyl(0.27, 0.28, 4.5, M.bark, -0.8, 1.4 + (i > 3 ? 0.46 : 0), i > 3 ? (i - 5) * 0.55 : (i - 1.5) * 0.55, g, 9);
-      c.rotation.z = Math.PI / 2;
+    const q = vehicle(g, 'log_truck', 8.3, tint(M.enamel, 0x5a2a1c));
+    if (q) q.position.x += 0.3;
+    else {
+      box(6.4, 0.24, 2, M.wood, 0, 0.95, 0, g);
+      box(2, 1.7, 2, M.rust, 3.2, 1.7, 0, g);
     }
-    for (const s of [-1, 1]) for (const q of [-2.4, -0.6, 1]) box(0.09, 1.3, 0.09, M.rust, q, 1.6, s * 1.15, g);
-    for (const q of [3, -1.6, -2.6]) for (const s of [-1, 1]) wheel(q, 0.52, s * 1, 0.52, 0.3, g);
     collider(8.2, 0, 2.6, 2.4, x + 0.3, z, TALL);
     under(x - 1, z, 0, 1, 2);
   }
