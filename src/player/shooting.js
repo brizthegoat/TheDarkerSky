@@ -76,7 +76,7 @@ export function targets(z, wide = 0) {
         k = on ? on / Math.hypot(e[4], e[5], e[6]) : 0;
       return new THREE.Vector3(e[12] + e[4] * k + dx, e[13] + e[5] * k, e[14] + e[6] * k + dz);
     },
-    l = [[at(b.head, 0.1 * S_), (hasMod('big') ? 0.42 : 0.2) * S_ + wide, true]];
+    l = [[at(b.head, 0.1 * S_), (hasMod('big') ? 0.44 : 0.23) * S_ + wide, true]];
   for (const [n, on, r] of PARTS) if (b[n] && !(z.kind === CRAWLER && (n === 'lt' || n === 'rt' || n === 'll'))) l.push([at(b[n], on * S_), r * w + wide, false]);
   return l;
 }

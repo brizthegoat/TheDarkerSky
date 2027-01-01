@@ -166,7 +166,7 @@ export function animate(c, speed, dt, zombie, act, fingers) {
       S.z + (c.oz || 0) + Math.sin(ph * 0.9) * 0.075 * loose + wob(t * 0.7, s + 2) * 0.05,
     );
     H.set(
-      H.x + 0.06 + (c.oh || 0) - c.hunch * 0.6 * loose + wob(t, s + 4) * 0.1 - run * 0.18 + (c.kind === CRAWLER ? 1.15 : 0),
+      H.x + 0.06 + (c.oh || 0) - c.hunch * 0.6 * loose + wob(t, s + 4) * 0.1 - run * 0.18 + (c.kind === CRAWLER ? -1.45 : 0),
       H.y + wob(t * 0.6, s + 6) * 0.16 * (1 - w),
       H.z + (c.tilt_ || 0) * 0.9 + wob(t * 0.8, s + 1) * 0.13,
     );

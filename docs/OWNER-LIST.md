@@ -13,6 +13,7 @@ Build thread
 - [x] X2 Better normal zombies: nurse, butcher, sack head (not the top hat), each crawls on as itself with destroyed legs, hitboxes checked (January 1, 13:06) (0.61)
 - [x] X3 With them: a full round still runs smoothly, behind Test (0.61)
 - [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
+- [ ] X17 Four new player characters with personality, gritty and dirty, clearly more detailed than the clown and the gas mask zombie. Only the four men of the picture, no six: there are only four to pick (January 1, 13:21, 13:27). They keep the names of today: Rifleman, Scout, Gunner, Engineer (13:23). The Rifleman first, shown in the game before the others
 - [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`

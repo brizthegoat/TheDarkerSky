@@ -116,7 +116,8 @@ const guns = await R(async () => {
       my().x = 3;
       my().z = -12;
       my().yaw = 0;
-      my().pitch = 0;
+      /* at the chest: heads sway, and a shot beside one is a miss */
+      my().pitch = W().launcher ? 0 : -0.1;
       mv.ads = mv.adsT = 1;
       update(0.001);
       render(0.001);

@@ -635,7 +635,7 @@ await G(() => {
   my().x = 0;
   my().z = 20;
   my().yaw = 0;
-  my().pitch = 0;
+  my().pitch = -0.1;
   mv.ads = mv.adsT = 1;
   for (let i = 0; i < 3; i++) render(0.001);
   for (let i = 0; i < 6; i++) shoot();
