@@ -9,7 +9,7 @@ import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
 import { AREAS, Z, area, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
 import { reach } from '../data/guns.js';
 import { CIGAR, SHINE } from '../data/perks.js';
-import { BRUTE, CRAWLER, SMOKER, zScale, zWide } from '../data/zombies.js';
+import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { W } from './inventory.js';
 import { reload } from './reload.js';
@@ -27,25 +27,74 @@ import { hillStop } from '../world/hills.js';
 import { shotHit } from '../zombies/elements.js';
 
 /* ---------- shooting ---------- */
-/* the gas mask soldiers stand crooked and taller than the rest: their head, chest and legs are looked up where they really
-   are. Everybody else stands straight enough */
-const crooked = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-function leaning(z) {
-  const b = z.c && z.c.b;
-  if (!b || !b.head || !b.hips) return null;
-  const [head, chest, legs] = crooked,
-    root = z.c.root.position;
-  b.head.getWorldPosition(head);
-  b.hips.getWorldPosition(legs);
-  /* the body is drawn a frame behind where he is */
-  for (const q of [head, legs]) {
-    q.x += z.x - root.x;
-    q.z += z.z - root.z;
+/* where a shot counts, as [center, radius, is it the head]. Looked up at the bones, so it is where you see them: leaning
+   forward to run, climbing, knocked over, crawling. The big ones, and whoever has not been drawn yet, get a head, a chest and
+   legs straight above where they stand */
+const PARTS = [
+  ['spine', 0.14, 0.32],
+  ['hips', 0, 0.3],
+  ['ll', 0, 0.22],
+  ['rl', 0, 0.22],
+  ['lt', 0, 0.16],
+  ['rt', 0, 0.16],
+  ['lf', 0, 0.15],
+  ['rf', 0, 0.15],
+  ['lh', 0, 0.14],
+  ['rh', 0, 0.14],
+];
+export function targets(z, wide = 0) {
+  const S_ = zScale(z),
+    w = zWide(z),
+    flat = z.kind === CRAWLER || z.act === 3,
+    b = z.c && z.c.b,
+    skull = hasMod('big') ? 0.46 : 0.27;
+  if (z.kind >= BRUTE || z.face === undefined || !b || !b.head || !b.lt) {
+    const fx_ = -Math.sin(z.yaw),
+      fz_ = -Math.cos(z.yaw);
+    return [
+      [1.72, skull, true],
+      [1.2, 0.42, false],
+      [0.55, 0.34, false],
+    ].map(([y0, r0, h]) => [
+      new THREE.Vector3(
+        z.x + (flat ? fx_ * (y0 - 0.75) : 0),
+        z.y + (z.lift || 0) + (flat ? (h ? 0.5 : 0.32) : y0 * S_ * (z.down ? 0.2 : 1)),
+        z.z + (flat ? fz_ * (y0 - 0.75) : 0),
+      ),
+      r0 * w + wide,
+      h,
+    ]);
   }
-  chest.lerpVectors(legs, head, 0.55);
-  head.y += 0.1;
-  legs.y = z.y + (legs.y - z.y) * 0.5;
-  return crooked;
+  /* the body is drawn a frame behind where he is. Somebody on the ground is drawn a bit back (render/view.js) */
+  const root = z.c.root.matrixWorld.elements,
+    lie = 0.75 * (z.prone || 0) * (1 - (z.climb || 0)),
+    dx = z.x + Math.sin(z.face) * lie - root[12],
+    dz = z.z + Math.cos(z.face) * lie - root[14],
+    /* a bone, and how far to go on along it */
+    at = (bone, on) => {
+      const e = bone.matrixWorld.elements,
+        k = on ? on / Math.hypot(e[4], e[5], e[6]) : 0;
+      return new THREE.Vector3(e[12] + e[4] * k + dx, e[13] + e[5] * k, e[14] + e[6] * k + dz);
+    },
+    l = [[at(b.head, 0.1 * S_), (hasMod('big') ? 0.44 : 0.23) * S_ + wide, true]];
+  for (const [n, on, r] of PARTS) if (b[n] && !(z.kind === CRAWLER && (n === 'lt' || n === 'rt' || n === 'll'))) l.push([at(b[n], on * S_), r * w + wide, false]);
+  return l;
+}
+/* the nearest of them on a line, or nothing. A chest or a hand just in front of a face does not save it */
+export function struck(ray, spots, far) {
+  let best = far,
+    face = far;
+  for (const [at, r, h] of spots) {
+    sph.center.copy(at);
+    sph.radius = r;
+    if (!ray.intersectSphere(sph, v2)) continue;
+    const d = v2.distanceTo(ray.origin);
+    if (h) face = Math.min(face, d);
+    else best = Math.min(best, d);
+  }
+  const head = face < far && face < best + 0.3;
+  best = Math.min(best, face);
+  return best < far ? { d: best, head } : null;
 }
 const ray = new THREE.Ray();
 const sph = new THREE.Sphere();
@@ -114,6 +163,7 @@ export function shoot() {
   const total = new Map();
   let impact = null;
   const muzzle = barrelEnd() || new THREE.Vector3(0.16, -0.13, -0.8).applyQuaternion(cam.quaternion).add(cam.position);
+  const where = new Map([...Z.values()].filter(z => !(z.gone > 0)).map(z => [z, targets(z, g_.wide || 0)]));
   for (let n = 0; n < (g_.pellets || 1); n++) {
     ray.direction.copy(tmpDir);
     ray.direction.x += rnd(-spread, spread);
@@ -146,36 +196,8 @@ export function shoot() {
     const hits = [];
     for (const z of Z.values()) {
       if (z.gone > 0) continue;
-      let best = wall,
-        head = false;
-      const lean = z.kind === SMOKER && leaning(z),
-        S_ = zScale(z),
-        flat = z.kind === CRAWLER || z.act === 3,
-        fx_ = -Math.sin(z.yaw),
-        fz_ = -Math.cos(z.yaw);
-      for (const [y0, r0, h] of [
-        [1.72, hasMod('big') ? 0.46 : 0.27, true],
-        [1.2, 0.42, false],
-        [0.55, 0.34, false],
-      ]) {
-        const y = y0 * S_,
-          r = r0 * zWide(z) + (g_.wide || 0);
-        sph.center.set(
-          z.x + (flat ? fx_ * (y0 - 0.75) : 0),
-          z.y + (z.lift || 0) + (flat ? (h ? 0.5 : 0.32) : y * (z.down ? 0.2 : 1)),
-          z.z + (flat ? fz_ * (y0 - 0.75) : 0),
-        );
-        if (lean) sph.center.copy(lean[h ? 0 : y0 > 1 ? 1 : 2]);
-        sph.radius = r;
-        if (ray.intersectSphere(sph, v2)) {
-          const d = v2.distanceTo(ray.origin);
-          if (d < best) {
-            best = d;
-            head = h;
-          }
-        }
-      }
-      if (best < wall) hits.push({ z, d: best, head });
+      const q = struck(ray, where.get(z), wall);
+      if (q) hits.push({ z, ...q });
     }
     hits.sort((a_, b_) => a_.d - b_.d);
     const end = ray.at(hits.length ? hits[0].d : wall, new THREE.Vector3());

@@ -7,7 +7,7 @@ import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
-import { hordeMaps, loadHorde, model } from './horde.js';
+import { hordeMaps, loadHorde, model, plain, torn } from './horde.js';
 import { SOLDIERS } from '../../data/soldiers.js';
 import { dressUp, headgear, paint, skinOf } from './soldiers.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
@@ -686,7 +686,6 @@ export const ROT = ['#a9b08a', '#b0a690', '#8f9f94', '#b8a89a'];
 /* swap the plain soldier for the finished body, on the skeleton he came with */
 /* what somebody wears: shape and cloth, picked at random for the dead */
 export function outfit(c, id) {
-  c.torn = false;
   let geo, mats;
   if (c.zombie === 'man') {
     geo = buildBody('plain', 0);
@@ -705,9 +704,8 @@ export function outfit(c, id) {
       set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
       q = set[(Math.random() * set.length) | 0],
       f = (Math.random() * ROT.length) | 0,
-      clown = cl && c.kind !== RINGER && model('clown', glowEye);
-    c.torn = !cl;
-    if (clown) return clown;
+      made = c.kind !== RINGER && (cl ? model('clown', glowEye) : plain(glowEye));
+    if (made) return made;
     geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
     mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
@@ -717,11 +715,11 @@ export function outfit(c, id) {
   }
   return [geo, mats];
 }
-/* legs gone. There is a body for that, with torn stumps. False: shrink the legs, as the clowns do */
+/* legs gone: the same one goes on with torn stumps. False: shrink the legs, for the old bodies */
 export function halve(c) {
-  const q = c.torn && c.skin && model('crawler', glowEye);
-  if (q) [c.skin.geometry, c.skin.material] = q;
-  return !!q;
+  const g = c.skin && torn(c.skin.geometry);
+  if (g) c.skin.geometry = g;
+  return !!g;
 }
 /* the Gatekeeper without his armor: a man in rags, only much too big */
 export function strip(c) {

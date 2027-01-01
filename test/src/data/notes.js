@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.61',
+    'Bedside manner',
+    'January 1, 2027',
+    [
+      'The ordinary zombies are new: a nurse, a butcher and one with a sack over its head (made from models by vinish.dev, CC BY 4.0)',
+      'Lose its legs to a blast and a zombie crawls on as itself, with torn stumps. Crawlers look up at you now',
+      'Shots land where you see the zombie: heads, arms and legs count wherever they are, also when it runs, climbs or crawls',
+    ],
+  ],
+  [
     '0.60',
     'Under the mask',
     'January 1, 2027',

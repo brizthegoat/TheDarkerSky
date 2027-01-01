@@ -63,6 +63,11 @@ export function gore(z, how) {
   }
   if (S.splat) S.splat(x, w, burst);
 }
+/* a blast takes the legs: a burst of blood where they were, over the moment the body changes */
+export function legsOff(z) {
+  spray(new THREE.Vector3(z.x, (z.y || 0) + 0.55, z.z), blood, 26, 2.6);
+  for (let i = 0; i < 3; i++) pool(z.x + rnd(-0.6, 0.6), z.z + rnd(-0.6, 0.6), z.y, rnd(0.25, 0.5));
+}
 /* a heavy hit can take an arm off somebody who keeps walking */
 export function wound(z, dmg, head) {
   if (Math.random() < 0.4) pool(z.x + rnd(-0.4, 0.4), z.z + rnd(-0.4, 0.4), z.y, rnd(0.18, 0.42));
