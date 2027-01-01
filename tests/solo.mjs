@@ -2777,6 +2777,52 @@ const ten = await R(async () => {
   const b = panShine();
   s.pan = 1000;
   o.pan = (a === 0 && b === 1 && panShine() === 2) || [a, b, panShine()];
+  /* its own place in the menu: not before gold, then with platinum and camos to pick from */
+  {
+    const w = feats().w,
+      pans = () => [...$('armguns').children].filter(b => b.dataset.gun === 'pan').length,
+      tile = name => [...$('armcamos').querySelectorAll('button')].find(b => b.title === name),
+      odd = [],
+      want = (what, ok) => ok || odd.push(what),
+      tried = tryOut.on;
+    tryOut.on = false;
+    delete w.pan;
+    Object.assign(s, { pan: 90, pangold: 0 });
+    showArmory(true);
+    want('hidden at first', !pans() && panWear() === 0);
+    wearPan(1);
+    want('nothing to wear at first', w.pan === undefined);
+    Object.assign(s, { pan: 120, pangold: 1 });
+    showArmory(true);
+    want('there with gold', pans() === 1 && panWear() === 1);
+    $('armguns').querySelector('[data-gun=pan]').click();
+    want('platinum is locked', tile('Sunny side up').className === 'locked' && !tile('Golden Boy'));
+    tile('Sunny side up').click();
+    want('locked is not worn', panWear() === 1);
+    tile('Woodland').click();
+    want('wears a camo', panWear() === ONPAN + 1);
+    dressPan(inFist.pan, 0);
+    const coats = [];
+    inFist.pan.traverse(o => o.userData.coat !== undefined && coats.push([o, o.material]));
+    dressPan(inFist.pan, panWear());
+    const painted = coats.filter(([q, m]) => q.material !== m && q.parent.visible).length;
+    want('painted', painted >= 3);
+    tile('Cast iron').click();
+    want('back to iron', panWear() === 0);
+    s.pan = 1000;
+    showArmory(true);
+    $('armguns').querySelector('[data-gun=pan]').click();
+    tile('Sunny side up').click();
+    want('platinum', panWear() === 2);
+    want('odd numbers', [3, 10, 999, -1, NaN].every(v => panAt(v) === 0) && panAt(ONPAN + 1) === ONPAN + 1);
+    delete w.pan;
+    Object.assign(s, { pan: 0, pangold: 0 });
+    showArmory(true);
+    want('gone again', !pans() && $('armname').textContent !== BLADES.pan.name);
+    showArmory(false);
+    tryOut.on = tried;
+    o.panMenu = !odd.length || odd;
+  }
   [s.pan, s.pangold] = kept.map(v => v || 0);
   for (const k in was) turn(k, was[k]);
   p.god = false;

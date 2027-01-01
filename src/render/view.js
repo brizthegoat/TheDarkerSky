@@ -56,7 +56,7 @@ import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
 import { lookAt, lookTick } from '../player/inspect.js';
-import { inFist, shinePan } from '../player/bladework.js';
+import { inFist, dressPan } from '../player/bladework.js';
 import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
@@ -83,7 +83,7 @@ import { drawTimer } from '../ui/stopwatch.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
 import { camoTick } from './camo.js';
-import { camoOf, fitOf, panShine } from '../player/feats.js';
+import { camoOf, fitOf, panWear } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
@@ -171,7 +171,7 @@ export function render(dt) {
   gun.visible = !third && !p.dead && !mv.blade;
   if (gun.userData.lh) gun.userData.lh.visible = !quick;
   for (const k in inFist) inFist[k].visible = false;
-  shinePan(inFist.pan, panShine());
+  dressPan(inFist.pan, panWear());
   const tool = quick ? 'knife' : mv.tool,
     fist = inFist[tool];
   fist.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0) && !(mv.digT > 0);
@@ -413,7 +413,7 @@ export function render(dt) {
       q.gunUp = gunS.up;
       q.camo = camoOf(gunS.id);
       q.fit = fitOf(gunS.id);
-      q.pl = panShine();
+      q.pl = panWear();
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);

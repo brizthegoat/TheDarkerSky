@@ -2,6 +2,7 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
+  ['0.71', 'House special', 'January 1, 2027', ['One of the secrets has more to it now. Whoever finds it will see it under Your guns']],
   [
     '0.70',
     'Cheater',

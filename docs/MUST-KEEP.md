@@ -2,6 +2,9 @@
 
 The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
+## Added in 0.71
+- The frying pan stands under Your guns only after its gold. It wears gold, platinum or any camo that is earned, and friends see it
+
 ## Added in 0.70
 - Mod menu, Hacks: each for one player, the host can give them to a friend. No clip always puts you down where you can stand
 

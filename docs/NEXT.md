@@ -1,8 +1,13 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.70** is behind Test. Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.71** is behind Test. Never live without his word.
 
-## Now: 0.70, the Hacks page (section AA, January 1, 21:34)
+## Now: 0.71, the frying pan under Your guns (section AB, January 1, 22:14)
+- What the pan wears is one number, `panAt()` in `data/camos.js`: 0 iron, 1 gold, 2 platinum, from 10 on a camo. Picked and saved in `player/feats.js` (`panWear`, `wearPan`), painted in `player/bladework.js` (`dressPan`), menu in `ui/armory.js`
+- To look at it without 100 kills: mod menu, Guns, "Try every camo"
+- Waiting for what he says
+
+## 0.70, the Hacks page (section AA, January 1, 21:34)
 - The list is `data/hacks.js`, each player has their own in `P[i].hk`, `hack()` asks for yours. What plays for you and no clip: `player/hacks.js`. What you see: `ui/esp.js`. Check: `tests/wild.mjs`
 - Waiting for what he says
 

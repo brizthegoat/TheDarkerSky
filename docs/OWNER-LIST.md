@@ -6,6 +6,9 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## AB. Asked on January 1, 22:14 (0.71, behind Test)
+- [x] AB1 Frying pan under Your guns, only once its gold camo is earned. Then gold, platinum and the other camos can be picked at will. Still a SECRET: not in the guide, and the patch notes only hint at it
+
 ## AA. Asked on January 1, 21:34 (0.70, behind Test). Nutcase is "good there", "the mod menu's looking great"
 - [x] AA1 Mod menu: a section Hacks with aimbot, ESP and other hacking things for the zombies
 - [x] AA2 No clip, to fly around
