@@ -119,7 +119,9 @@ export const BUILDS = [
     tease: 'Wood shavings, and three arrows with thorns for heads. Nothing here to shoot them with',
     gun: 'thorn',
     bench: [73.9, 9.5, Math.PI / 2],
-    where: 'the bench by the ranger station',
+    where: 'the table with the thorny arrows outside the Ranger station, on the east side of the woods',
+    /* a word or two for the scoreboard */
+    near: 'Ranger station',
     cost: 3000,
     parts: [
       {
@@ -270,7 +272,8 @@ export function takePart(pi, i, k) {
   gain(p, 150);
   both('scrap', p.x, p.z);
   if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + clue(needs.hush, needs.told));
-  if (!help.on) return tellAll('You found the ' + b.parts[k].n);
+  /* with all of it in hand you are told where the bench is, help or no help */
+  if (!help.on) return tellAll('You found the ' + b.parts[k].n + (b.near && !missB(i).length ? '. That is all of it. Take it to ' + b.where : ''));
   const l = missB(i).length;
   tellAll(
     'You found the ' +

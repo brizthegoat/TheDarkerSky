@@ -270,8 +270,9 @@ export function guideSteps() {
     ],
     [
       'Side job: build the Thornwood Bow',
-      partList(3) +
-        ' It is the table with the thorny arrows, outside the station. The jar is empty when you find it: three dead trees bleed orange sap, ' +
+      'You build it in the woods, at the Ranger station on the east side of the map: the table with the thorny arrows and a small lantern, outside the station. ' +
+        partList(3) +
+        ' The jar is empty when you find it: three dead trees bleed orange sap, ' +
         TREES.map(q => spot(2, q)).join('; ') +
         '. Cut all three with the knife or the use key, within ' +
         TREETIME +

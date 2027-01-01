@@ -3,6 +3,12 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.55',
+    'Where was that bench',
+    'January 1, 2027',
+    ['The Thornwood Bow says where you build it: in the guide, on the scoreboard in the woods, and when you pick up the last part'],
+  ],
+  [
     '0.54',
     'Not done yet',
     'January 1, 2027',
