@@ -77,6 +77,28 @@ export const defaults = () => ({
   guidePause: true,
   /* the stopwatch of the run */
   timer: false,
+  /* the little things on the screen, see ui/little.js */
+  ui: {
+    caps: true,
+    capbox: true,
+    capname: true,
+    capsize: 'normal',
+    hit: true,
+    pops: true,
+    hurt: true,
+    flash: true,
+    names: true,
+    far: true,
+    hpnum: true,
+    gunpic: true,
+    plates: true,
+    place: true,
+    why: true,
+    pad: true,
+    earned: true,
+    edges: true,
+    solid: 1,
+  },
 });
 /* kept apart from the older settings, so an older build does not throw them away */
 const LATER = [
@@ -102,6 +124,7 @@ const LATER = [
   'hitStill',
   'hitSound',
   'guidePause',
+  'ui',
 ];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;

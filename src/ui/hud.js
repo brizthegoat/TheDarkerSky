@@ -236,6 +236,7 @@ function bagIcons(p) {
 }
 /* "Press E (or X) to open the gate: 500 points" with the key as a key and the price in its own color */
 function showPrompt(t) {
+  if (!cfg.ui.pad) t = t.replace(/ \(or [^)]*\)/g, '');
   if (t === showPrompt.t) return;
   showPrompt.t = t;
   const box = $('prompt');

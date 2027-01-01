@@ -6,6 +6,11 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## AC. Asked on January 1, 22:51 (0.72, behind Test). About 0.71: "These seem to work"
+- [x] AC1 Captions on and off
+- [x] AC2 The dark box behind the captions on and off
+- [x] AC3 Many small switches, so everybody can set up the screen a little their own way, without changing the game: 14 more and a slider, in Settings, Screen
+
 ## AB. Asked on January 1, 22:14 (0.71, behind Test)
 - [x] AB1 Frying pan under Your guns, only once its gold camo is earned. Then gold, platinum and the other camos can be picked at will. Still a SECRET: not in the guide, and the patch notes only hint at it
 

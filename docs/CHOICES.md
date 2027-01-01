@@ -57,3 +57,4 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Pies | Blind for 0.7 to 1.5 s, then they fall over | `quests/pies.js` |
 | Cold Snap and 48 shots | It is a stream, so a unit of ammo is five puffs: about 4 seconds a clip, 17 seconds in all | `sip` in `data/guns.js` |
 | Friends | Both have to say yes. Nobody sees where you are before that. No code is made until you open the page | `net/friends.js` |
+| Small switches on the screen | Everything starts as it was. Names over friends stay when one is down, so nobody is lost. Gameplay is never behind a switch | `GROUPS` in `ui/little.js` |

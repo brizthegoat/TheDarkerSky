@@ -987,11 +987,9 @@ body::after {
   font-weight: 600;
 }
 
-/* somebody on the radio */
-#talk {
-  left: 50%;
-  bottom: 17%;
-  transform: translateX(-50%);
+/* somebody on the radio, and the same box on the settings page */
+.said {
+  box-sizing: border-box;
   width: max-content;
   max-width: min(640px, 80vw);
   padding: 8px 16px 9px;
@@ -1001,9 +999,57 @@ body::after {
     500 20px/1.35 Typed,
     var(--ui);
 }
-#talk b {
+.said b {
   margin-right: 10px;
   color: var(--ember);
+}
+#talk {
+  left: 50%;
+  bottom: 17%;
+  transform: translateX(-50%);
+}
+/* what is switched off in Settings, Screen: ui/little.js. While the pieces are being moved the captions are there anyway */
+.no-caps:not(:has(#arrange:not([hidden]))) #talk,
+.no-capname .said b,
+.no-hit #hit,
+.no-pops #pops,
+.no-hurt #hurt,
+.no-flash #flash,
+.no-names .mark:not(.ping):not(.down),
+.no-hpnum #hpnum,
+.no-place #place,
+.no-why #why,
+.no-earned #earned,
+.no-edges::after {
+  display: none;
+}
+/* its room stays, so the ammo does not move */
+.no-gunpic #gunpic {
+  visibility: hidden;
+}
+/* without the box the words need an edge of their own */
+.no-capbox .said {
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: center;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000,
+    0 0 7px rgba(0, 0, 0, 0.9);
+}
+.cap-small .said {
+  font-size: 16px;
+}
+.cap-large .said {
+  font-size: 27px;
+}
+.no-plates .plate,
+.no-plates .plate.mine {
+  background: none;
+}
+:is(#left, #corner, #minibox, #top, #powers, #timer, #fps) {
+  opacity: var(--solid, 1);
 }
 
 /* modifiers: bare screen and old film */

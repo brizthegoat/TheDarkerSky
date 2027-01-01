@@ -2,6 +2,18 @@
 
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
+  [
+    '0.72',
+    'Your way',
+    'January 1, 2027',
+    [
+      'Settings, Screen: captions on or off, with or without the dark box, with or without the name, in three sizes. An example shows what you get',
+      'Captions can be moved and resized with the rest of the HUD',
+      'Small switches for the hit marker, points popping up, the red edge, white flashes, names over friends, meters, health as a number, the picture of your gun, the shade behind your health, the texts under the map, controller buttons in hints, the note when you earn something and the dark corners of the picture',
+      'A slider that makes the HUD fade into the background',
+      'Gas mask soldiers find a spot behind you in narrow places too',
+    ],
+  ],
   ['0.71', 'House special', 'January 1, 2027', ['One of the secrets has more to it now. Whoever finds it will see it under Your guns']],
   [
     '0.70',

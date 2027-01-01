@@ -89,7 +89,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 62. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 63. `bootFriendPage` (`ui/friends.js`): the friends list. Opens a line only for somebody who has a code
 
-`bootLayout` and `bootPlants` run right after `bootConfig`.
+`bootLayout`, `drawLittle` (`ui/little.js`) and `bootPlants` run right after `bootConfig`.
 
 ## Dice
 
@@ -496,6 +496,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `esp.js` ESP hacks: boxes, bones, lines and names over the picture
 - `scoreboard.js` The score screen you hold open
 - `layout.js` Where the pieces of the HUD sit and how big they are, and the page to move them
+- `little.js` The small switches in Settings, Screen: captions, names, pop ups, edges. One list, `GROUPS`
 - `session.js` Your name, the status line, and stepping into a game
 - `settings.js` Controls and game settings screens
 
