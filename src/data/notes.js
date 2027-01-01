@@ -3,6 +3,26 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.51',
+    'People lived here',
+    'January 1, 2027',
+    [
+      'Six new camos, the hardest to get: Wyrm\'s Maw, Frostshatter, Leviathan, Chrono-Solaris, Void Singularity and Abyssal Dark Matter. Scales and plates stand out from the gun, and something burns in its side',
+      'The front: the houses have beams, sills, shutters, door frames and a chimney. The ruins have window frames and corner stones',
+      'The front: five covered tunnels in the trenches. The hospital bunker has a second ward and an operating theatre',
+      'The front: the lifts really go down. You ride through the shaft and arrive',
+      'Under the front: a mess, a washroom, a records room and a cold room off the two corridors, and a proper engine. The loose pipes by the workshops are gone',
+      'The airship lies under torn cloth that follows its frame, with a real gondola',
+      'Funland is split into sections: fences, seven gates to buy, a signpost in the middle, and lines in front of the stalls. The gates to the big top open by themselves when the show starts',
+      'Funland: a strongbox under the Screamer. Kill 20 near it and it throws out two power ups, then it wants ten more each time',
+      'Funland: both ways onto the carousel work and the horses look where they are going. You get onto the Screamer at the cart itself',
+      'Funland: after the show there are real stairs in the ring. Walk down and you are in the mine',
+      'Every radio is new: in the field, upstairs in the signal house, in the bunkers and in the bedrooms',
+      'Signs stand by the thing they name and point at it. No more missing posters',
+      'The steeple of the chapel stands on its roof, and we went over all four maps for things that hung in the air',
+    ],
+  ],
+  [
     '0.50',
     'Your rules',
     'December 31, 2026',

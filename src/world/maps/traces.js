@@ -194,6 +194,8 @@ export function streetTraces(houses, group) {
     [36.4, -41, 1, 0],
   ])
     pinned(left[k], x, 1.35 + toss() * 0.2, z + f * 0.045, f > 0 ? 0 : Math.PI);
+  /* there were more sheets here once, and the dice of everything after them still counts on that */
+  for (let i = 0; i < 13; i++) toss();
   /* a game somebody was called in from */
   decal(
     clear_(g => {
@@ -396,5 +398,6 @@ export function parkTraces(group) {
   }
   clothes(walk, 3);
   suitcase([-16, 16, 44, 48]);
+  for (let i = 0; i < 98; i++) toss();
   memorial(-7.6, 41.2, 0.3, group);
 }

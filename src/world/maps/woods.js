@@ -5,7 +5,7 @@ import { thicken } from './thicker.js';
 import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { aside, sr } from '../../core/rng.js';
+import { aside, sr, startAt } from '../../core/rng.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, ironTex, std } from '../../render/textures.js';
@@ -199,6 +199,7 @@ const wFree = (x, z, g) => wTrees.every(t => Math.hypot(t[0] - x, t[1] - z) > g)
 let WG;
 
 export function buildWoods() {
+  startAt(827414030);
   /* ==================== AREA 3 in the list, second in the story: the war woods between home and the front ==================== */
   const woodSky = canvasTex(1024, (g, s) => {
     const k = g.createLinearGradient(0, 0, 0, s / 2);

@@ -198,6 +198,50 @@ export const engine = (x, z) => {
       g,
     );
   cyl(0.2, 0.2, 2, M.rust, -2, 2.8, 0.6, g, 14);
+  /* what makes it an engine: six cylinders with their pipes, a crank, gauges, a stand to run it from, a step to reach it */
+  const green = olivePaint();
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Group();
+      c.position.set(-1.9 + i * 1.25, 1.6, 0);
+      c.rotation.x = s * 0.75;
+      g.add(c);
+      cyl(0.34, 0.36, 0.95, M.metal, 0, 1.45, 0, c, 20);
+      for (let k = 0; k < 5; k++) cyl(0.41, 0.41, 0.045, M.black, 0, 1.15 + k * 0.15, 0, c, 20);
+      cyl(0.3, 0.38, 0.14, green, 0, 1.98, 0, c, 20);
+      for (let k = 0; k < 6; k++) cyl(0.028, 0.028, 0.06, M.chrome, Math.cos(k * 1.047) * 0.3, 2.04, Math.sin(k * 1.047) * 0.3, c, 6);
+      rod(0.16, 2, 0, 0.16, 2.2, 0, 0.05, M.rust, c);
+    }
+    /* the pipe they all blow into */
+    const y = 1.6 + Math.cos(0.75) * 2.24,
+      z_ = s * Math.sin(0.75) * 2.24;
+    rod(-2.3, y, z_, 1.5, y, z_, 0.1, M.rust, g);
+    rod(-2.3, y, z_, -2.3, 3.7, z_ * 0.5, 0.1, M.rust, g);
+  }
+  cyl(0.5, 0.5, 0.5, M.black, 1.95, 1.6, 0, g, 24).rotation.z = Math.PI / 2;
+  cyl(0.2, 0.2, 0.9, M.chrome, 2.35, 1.6, 0, g, 18).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) soft(0.5, 1.2, 0.3, green, 2.5, 0.95, s * 0.42, g, 0.05);
+  cyl(0.8, 0.95, 0.3, green, -2.85, 1.6, 0, g, 26).rotation.z = Math.PI / 2;
+  for (let k = 0; k < 10; k++)
+    cyl(0.04, 0.04, 0.05, M.chrome, -3.02, 1.6 + Math.cos(k * 0.628) * 0.66, Math.sin(k * 0.628) * 0.66, g, 6).rotation.z = Math.PI / 2;
+  {
+    const c = new THREE.Group();
+    c.position.set(0.5, 0.5, 1.22);
+    g.add(c);
+    soft(1.1, 0.85, 0.28, green, 0, 0.42, 0, c, 0.03);
+    const t = box(1.1, 0.42, 0.06, M.metal, 0, 0.98, -0.02, c);
+    t.rotation.x = -0.4;
+    for (let i = 0; i < 3; i++) {
+      const q = cyl(0.13, 0.13, 0.03, M.black, -0.34 + i * 0.34, 1, 0.03, c, 20),
+        f = cyl(0.11, 0.11, 0.01, M.paper, -0.34 + i * 0.34, 1.006, 0.046, c, 20);
+      q.rotation.x = f.rotation.x = Math.PI / 2 - 0.4;
+      box(0.012, 0.08, 0.006, M.red, -0.34 + i * 0.34, 1.02, 0.058, c).rotation.set(-0.4, 0, i - 0.8);
+    }
+    for (let i = 0; i < 3; i++) {
+      rod(-0.3 + i * 0.3, 0.6, 0.14, -0.3 + i * 0.3, 0.72, 0.36, 0.016, M.chrome, c);
+      orb(0.035, i === 1 ? M.red : M.black, -0.3 + i * 0.3, 0.74, 0.38, c);
+    }
+  }
   collider(6.4, 0, 3, 2.8, x, z, TALL);
 };
 /* where you stand, and in the third place how deep the clips sit. Filled in when the wall is known */
@@ -436,8 +480,48 @@ export function buildFrontOuter() {
         torn = sr();
       hull(u, long * 1.25, a, round, torn);
     }
-    soft(5, 1.5, 1.8, M.army, cx0 - 2, 0.8, z0 + 1, null, 0.25);
-    for (let i = 0; i < 6; i++) box(0.6, 0.45, 0.03, M.pane, cx0 - 4 + i * 0.8, 1.05, z0 + 1.91);
+    /* the gondola: a boat of riveted plates with windows all round, its nose dug in, a hatch hanging open */
+    {
+      const g = group(cx0 - 2, z0 + 1, 0, 0.1),
+        plate_ = tint(M.metal, 0x6e7266),
+        dark = tint(M.metal, 0x3c4038);
+      g.rotation.z = -0.045;
+      const hull = new THREE.Shape();
+      hull.moveTo(-2.6, 0.55);
+      hull.quadraticCurveTo(-2.5, 0.05, -1.7, 0);
+      hull.lineTo(1.8, 0);
+      hull.quadraticCurveTo(2.6, 0.1, 2.75, 0.75);
+      hull.lineTo(2.55, 1.5);
+      hull.quadraticCurveTo(2.5, 1.68, 2.2, 1.7);
+      hull.lineTo(-2.3, 1.7);
+      hull.quadraticCurveTo(-2.6, 1.68, -2.62, 1.45);
+      const geo = new THREE.ExtrudeGeometry(hull, { depth: 1.5, bevelEnabled: true, bevelSize: 0.13, bevelThickness: 0.16, bevelSegments: 3, curveSegments: 10 });
+      geo.translate(0, 0, -0.75);
+      put(geo, plate_, 0, 0, 0, g);
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+          box(0.58, 0.48, 0.02, i === 3 ? M.void : M.pane, -2 + i * 0.78, 1.2, s * 0.92, g);
+          for (const [a, b, w_, h_] of [
+            [0, 0.26, 0.68, 0.05],
+            [0, -0.26, 0.68, 0.05],
+            [0.32, 0, 0.05, 0.5],
+            [-0.32, 0, 0.05, 0.5],
+          ])
+            box(w_, h_, 0.05, dark, -2 + i * 0.78 + a, 1.2 + b, s * 0.93, g);
+        }
+        box(4.9, 0.06, 0.05, dark, 0, 0.78, s * 0.93, g);
+        box(4.6, 0.06, 0.05, dark, 0, 0.34, s * 0.93, g);
+        for (let i = 0; i < 20; i++) cyl(0.018, 0.018, 0.02, M.chrome, -2.3 + i * 0.245, 0.68, s * 0.93, g, 6).rotation.x = Math.PI / 2;
+        rod(-2.3, 0.05, s * 0.5, 2.1, 0.05, s * 0.5, 0.06, M.metal, g);
+      }
+      const hatch = box(0.75, 1.15, 0.05, plate_, 1.05, 0.62, 1.32, g);
+      hatch.rotation.set(0, -0.9, 0.12);
+      box(0.72, 1.1, 0.02, M.void, 0.35, 0.72, 0.93, g);
+      /* the struts it hung from */
+      for (const a of [-2, 0, 2]) for (const s of [-1, 1]) rod(a, 1.7, s * 0.6, a + 0.3, 2.9 + (a === 0 ? 0.6 : 0), s * 1.2, 0.035, M.metal, g);
+      cyl(0.16, 0.16, 0.9, dark, -2.5, 1.95, 0, g, 14).rotation.z = Math.PI / 2;
+      for (const s of [-1, 1]) box(0.06, 1.3, 0.16, M.wood, -3, 1.95 + s * 0.02, 0, g).rotation.x = s * 0.9;
+    }
     collider(5, 0, 1.6, 1.8, cx0 - 2, z0 + 1);
     for (const s of [-1, 1]) {
       const g = group(cx0 + 13.5, z0 + s * 3.4, 0, 1.6);

@@ -1589,7 +1589,7 @@ const park = await R(() => {
   /* every ride can be reached, moves you, and sets you down where you got on */
   DOORS.forEach((d, i) => d.area === 3 && openDoor(i));
   flow([{ x: 0, z: 46 }]);
-  o.reach = [...RIDES.map(r => r.at), ...GAMES.map(g => g.at), [STRIKER[0], STRIKER[1] + 1.2], [WHEEL[0] - 1.2, WHEEL[1] + 1.6]].every(
+  o.reach = [...RIDES.map(r => r.off || r.at), ...GAMES.map(g => g.at), [STRIKER[0], STRIKER[1] + 1.2], [WHEEL[0] - 1.2, WHEEL[1] + 1.6]].every(
     q => pathAt(q[0], q[1]) >= 0,
   );
   o.rides = [3, 4, 5, 6].map(k => {

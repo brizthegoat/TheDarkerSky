@@ -421,6 +421,9 @@ export function buildWoodsPlaces() {
     ])
       box(w, h, w, M.white, x + 2.2, y, z + 4.4);
     for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.16, 4.2, 0.16, M.white, x + 2.2 + s * 1.38, 6.4, z + 4.4 + t * 1.38);
+    /* the yoke the bell hangs from */
+    box(2.5, 0.16, 0.16, M.dark, x + 2.2, 9.86, z + 4.4);
+    cyl(0.06, 0.1, 0.24, M.metal, x + 2.2, 9.76, z + 4.4);
     /* louvres, and a cross on the point */
     for (let i = 0; i < 6; i++) {
       for (const s of [-1, 1]) {

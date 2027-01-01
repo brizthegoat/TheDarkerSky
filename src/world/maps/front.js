@@ -3,7 +3,7 @@ import { rock } from '../../render/models.js';
 import { S } from '../../audio/sounds.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { aside, sr } from '../../core/rng.js';
+import { aside, sr, startAt } from '../../core/rng.js';
 import { mv, paused, running, walls } from '../../core/state.js';
 import { perkMachine } from '../../economy/perks.js';
 import { M, tint } from '../../render/materials.js';
@@ -119,6 +119,7 @@ export const UPBENCH = [-10.5, -51.9];
 export let upGlow;
 
 export function buildFront() {
+  startAt(851172872);
   /* ==================== AREA 2: the front. Trenches, a ruined chapel, a tank works, no man's land and the dig ==================== */
   const warSky = canvasTex(1024, (g, s) => {
     const k = g.createLinearGradient(0, 0, 0, s / 2);

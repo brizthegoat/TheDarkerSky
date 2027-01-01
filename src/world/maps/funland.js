@@ -8,7 +8,7 @@ import { HAUNTED_ROLLS, buildHaunted, burn } from './haunted.js';
 import { buildLot } from './funland-lot.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
-import { aside, sr } from '../../core/rng.js';
+import { aside, sr, startAt } from '../../core/rng.js';
 import { rideOn } from '../../core/state.js';
 import { M, tint } from '../../render/materials.js';
 import { canvasTex, grime } from '../../render/textures.js';
@@ -142,6 +142,7 @@ export let coast;
 export let cartG;
 
 export function buildFunland() {
+  startAt(1850932209);
   /* ==================== AREA 4: Hollow Pines Funland. The gate at the front opens into a fairground that never closed ==================== */
   const funSky = canvasTex(1024, (g, s) => {
     const k = g.createLinearGradient(0, 0, 0, s / 2);

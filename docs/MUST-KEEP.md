@@ -2,6 +2,13 @@
 
 The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
+## Added in 0.51
+- Lifts under the front are a ride of 5.4 seconds, nothing bites on the way
+- Seven gates in Funland (750 to 1,500). The two to the big top open when the show starts
+- The strongbox under the Screamer: 20 souls, two power ups, ten more each time
+- The pit in the ring opens after the show; whoever reaches the bottom goes on into the mine
+- Camos 36 to 41: kills or headshots per gun, or Golden Boy on 10 and 20 guns
+
 ## Mechanics
 
 ### Moving

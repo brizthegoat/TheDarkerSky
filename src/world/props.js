@@ -64,6 +64,8 @@ export function finger(x, z, lines, tx, tz, { bg = '#5a4630', fg = '#d8cfae', w 
             const H = (s * h) / w;
             c.fillStyle = bg;
             c.fillRect(0, 0, s, s);
+            /* rolls the dice as often as any other sign */
+            if (way > 0) grime(c, s, 40, '#1a0f04');
             c.scale(1, w / h);
             for (let i = 0; i < 26; i++) {
               c.fillStyle = 'rgba(' + (i % 2 ? '0,0,0' : '190,160,120') + ',.07)';
