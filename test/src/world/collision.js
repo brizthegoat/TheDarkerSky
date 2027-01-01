@@ -40,6 +40,33 @@ export function groundAt(p, r) {
   }
   return g;
 }
+/* is there something solid at chest height between two that stand close together? Exact, for arms: nobody gets hit through a
+   wall. Low things like tables and fences do not count */
+export function wallBetween(a, b) {
+  const y = ((a.y || 0) + (b.y || 0)) / 2 + 1.15,
+    dx = b.x - a.x,
+    dz = b.z - a.z;
+  for (const w of wallsNear(a.x + dx / 2, a.z + dz / 2)) {
+    if (w.slab || w.y0 >= y || w.h <= y) continue;
+    let in_ = 0,
+      out = 1;
+    for (const [p, d, lo, hi] of [
+      [a.x, dx, w.x0, w.x1],
+      [a.z, dz, w.z0, w.z1],
+    ]) {
+      if (Math.abs(d) < 1e-6) {
+        if (p <= lo || p >= hi) out = -1;
+        continue;
+      }
+      const u = (lo - p) / d,
+        v = (hi - p) / d;
+      in_ = Math.max(in_, Math.min(u, v));
+      out = Math.min(out, Math.max(u, v));
+    }
+    if (in_ < out) return true;
+  }
+  return false;
+}
 export function topAt(x, z, under) {
   let t = null;
   for (const w of wallsNear(x, z)) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && w.y0 < under && (!t || w.h > t.h)) t = w;
