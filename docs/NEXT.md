@@ -9,8 +9,9 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - Four from https://vinish.dev/free-3d-models/zombies: Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie. CC BY 4.0, credit in `assets/CREDITS.txt` and in the game. Claude downloads the GLB files itself, and asks him for them only if that fails. The files are on `vinish-models.pages.dev`, not on `vinish.dev`
 - They replace the **normal zombies only**. The clown zombies, the gas mask soldiers and the bosses stay as they are. Clown models: still to be found, later
 - One model first: cut down from 60,000 to 80,000 triangles to about 6,000, then a real picture of it in the game, close up and far away. **Then wait for his OK**
-- **Done on January 1, waiting for his OK:** Zombie Walker is on the branch, not behind Test. 82,000 triangles became 6,600 (the old body had 7,300), one picture of cloth and skin. `assets/zombies/walker.glb`, made by `tools/zombies.py`, read by `render/people/horde.js`, picked in `outfit` of `render/people/body.js`. The glowing eyes stayed. `tests/bench.mjs` with 24 zombies: the same as before within the noise. The long checks have not run yet
-- For the other three: run `tools/zombies.py` on each (it knows their names), add them to `NAMES` in `horde.js`. Idea: the soldier mostly at the front
+- **January 1, 12:14:** he found the first one okay and chose "Darker and dirtier first". Now all four are on the branch, darker and dirtier, not behind Test, waiting for his OK. 82,000 triangles became about 6,500 each (the old body had 7,300). `assets/zombies/*.glb`, made by `tools/zombies.py` (the dirt is in there too), read by `render/people/horde.js`, picked in `outfit` of `render/people/body.js`. The glowing eyes stayed. Still to do: patch notes, credit in the game, the long checks, `tests/bench.mjs` with all four
+- He asked what other kinds there are: runner, crawler, brute, worker, nurse, office worker, bloated, prisoner. He got a picture of them and may pick more
+- The rocks and posts that float in the first pictures: the test camera stood inside the bank at 0, 10 on the front, where the ground is 2.9 m high. Nothing floats in the game. Take pictures at the spawn, 0, 35.5
 - After his OK: the other three, a full round still runs smoothly (`tests/bench.mjs`), the credit, and behind Test
 
 **Side thread: story first, then the voices**
@@ -31,8 +32,8 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - **Map 2 is Hollow Creek, the first DLC map**: picked in the menu and started from there. Also made of separate sections, and probably way bigger than map 1. This is the one to focus on
 - Everything after Hollow Creek is **paused**. Do not plan maps 3 and 4
 - The scientist keeps leading you on, and you fight her at the very end, not in map 1
-- The story text is not approved yet. It comes from the story thread for `docs/STORY.md` after his OK
-- Wish he wrote into the story draft (passed on by the story thread, check the wording with him before building): the cabin lock-in in the woods becomes two nights, almost completely dark, scripted so you cannot really die in there. When both nights are over all zombies die and a new round starts
+- **The story is approved (January 1, 12:12) and is in `docs/STORY.md`.** The new lines come later from the story thread, after his OK
+- Changes this map later, not built yet: two dark nights in the cabin (X12), and the minecart ride as the real ending (X9)
 
 ## To ask him about 0.52
 - Is one hit in 200 for the elemental effects too rare?

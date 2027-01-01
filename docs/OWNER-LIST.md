@@ -14,13 +14,13 @@ Build thread
 - [ ] X3 A full round still runs smoothly, credit to vinish.dev added, behind Test
 - [ ] X4 Later: find clown models
 Side thread
-- [ ] X5 The story from home to Hollow Creek, five minutes to read, with choices. Wait for his OK
+- [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
 - [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
 - [ ] X7 A few test sounds, then the rest. The scientist is Petra
 - [ ] X8 Later: the sheet with the 20 player symbols
 Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
-- [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1
+- [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1. Sections, strongman, Quicksilver, bear trap and bosses: `docs/STORY.md`
 - X11 Paused by him: every map after Hollow Creek
 - [ ] X12 Cabin lock-in in the woods: two nights, almost completely dark, you cannot really die, then all zombies die and a new round starts
 
@@ -319,4 +319,4 @@ Second patch: maps
 - A hedge or mine maze, upstairs and rooftops everywhere
 - New gear: tools you build, a special melee weapon, new perks
 - Easter egg steps: defending something, symbols and codes, Call of Duty style steps. The guide line stays as clear as it is now (good for testing, changes later)
-- Special round every 6 rounds: smoke soldiers (gas masks, vanish in smoke, show up behind you)
+- Special round every 6 rounds: stone cowboy statues, not smoke soldiers any more (January 1). They only move when nobody looks, and three headshots break them

@@ -154,14 +154,16 @@ low.sort(key=lambda l:l['cl']=='eye')
 V=np.vstack([l['v'] for l in low]);WV=np.vstack([l['wv'] for l in low]);WE=np.vstack([l['w'] for l in low]);o=0;F=[];FC=[]
 for k,l in enumerate(low):F.append(l['f']+o);FC+= [k]*len(l['f']);o+=len(l['v'])
 F=np.vstack(F);FC=np.array(FC)
+# strands of hair are many and dark: they get little of the sheet
+WV=WV*np.concatenate([[(.3 if l['cl']=='hair' else 1)]*len(l['v']) for l in low])[:,None]
 fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);VN=np.zeros_like(V)
 for c in range(3):np.add.at(VN,F[:,c],fn)
 bad=np.linalg.norm(VN,axis=1)<1e-14;VN[bad]=[0,1,0];VN/=np.linalg.norm(VN,axis=1,keepdims=True)
 at=xatlas.Atlas();at.add_mesh(WV.astype(np.float32),F.astype(np.uint32),VN.astype(np.float32))
-co=xatlas.ChartOptions();co.max_iterations=3;co.normal_deviation_weight=1.2;co.max_cost=3.0
+co=xatlas.ChartOptions();co.max_iterations=4;co.normal_deviation_weight=2.0;co.max_cost=2.0
 po=xatlas.PackOptions();po.resolution=S;po.padding=3;po.bruteForce=False;po.create_image=False
 best=None
-for tpu in np.linspace(.9,.45,10)*S/1.9:
+for tpu in np.linspace(1.3,.45,18)*S/1.9:
     a2=xatlas.Atlas();a2.add_mesh(WV.astype(np.float32),F.astype(np.uint32),VN.astype(np.float32));po.texels_per_unit=float(tpu);a2.generate(co,po)
     if a2.atlas_count==1:break
 vm,f2,uv=a2[0];f2=f2.astype(np.int64);log('sheet',a2.width,a2.height,'charts',a2.chart_count,'points',len(vm),'tpu',tpu,'use',a2.utilization)
@@ -179,6 +181,7 @@ def raster(t,grow):
     u=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/D;v=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/D;w=1-u-v
     k=(u>=-1e-6)&(v>=-1e-6)&(w>=-1e-6)&(TI[Y,X]<0);TI[Y[k],X[k]]=t;BC[Y[k],X[k]]=np.stack([w,u,v],-1)[k]
 for t in range(len(f2)):raster(t,0)
+cnt_=np.bincount(TI[TI>=0],minlength=len(f2));d_=px[f2];a_=d_[:,1]-d_[:,0];b_=d_[:,2]-d_[:,0];ar=abs(a_[:,0]*b_[:,1]-a_[:,1]*b_[:,0])/2;log('lost to overlap: %.3f'%(1-cnt_.sum()/ar.sum()),{l['cl']:round(float(ar[FC==i].sum()/S/S),3) for i,l in enumerate(low)})
 ty,tx=np.where(TI>=0);ti=TI[ty,tx];b=BC[ty,tx][:,:,None];log('texels',len(ti))
 pp=(P[f2[ti]]*b).sum(1);nn=(N[f2[ti]]*b).sum(1);nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-12
 col=np.zeros((len(ti),3));nor=np.zeros((len(ti),3));ao=np.ones(len(ti))
@@ -199,6 +202,25 @@ M=(TI>=0).astype(float)
 from scipy.ndimage import gaussian_filter,distance_transform_edt
 A=gaussian_filter(np.where(M>0,A,0),1.5)/np.maximum(gaussian_filter(M,1.5),1e-6)
 img*=(.5+.5*np.clip(A*1.15,0,1))[:,:,None]
+# darker and dirtier (his choice, January 1): washed out cloth, grey skin, grime in patches, mud from the ground up, old blood down the front
+from scipy.ndimage import map_coordinates
+def cloud(p,size,seed):
+    g_=np.random.default_rng(seed).random((48,48,48));return map_coordinates(g_,((p/size)%48).T,order=1,mode='grid-wrap')
+def rough(p,size,seed):return (cloud(p,size,seed)*4+cloud(p,size/2.1,seed+1)*2+cloud(p,size/4.3,seed+2)+cloud(p,size/9,seed+3)*.7)/7.7
+step=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1))
+k=np.array([low[c]['cl'] for c in FC])[ti];skin=(k=='skin');cloth=~skin&(k!='eye')&(k!='mouth')&(k!='bone')
+c=img[ty,tx];grey=(c@[.3,.59,.11])[:,None];red=np.clip((c[:,:1]-c[:,1:2]*1.6)/(c[:,:1]+1e-4),0,1)
+t_=np.where(skin,.35,np.where(cloth,.5,0))[:,None]*(1-red);c=c*(1-t_)+grey*t_
+c=c*np.where(skin[:,None],[[.56,.58,.5]],np.where(cloth[:,None],[[.66,.62,.55]],[[.7,.62,.5]]))
+q=rough(pp,.11,3)[:,None];g1=step(.47,.62,q)*np.where(cloth,.78,.5)[:,None]
+c=c*(1-g1)+c*np.array([[.34,.27,.19]])*g1+np.array([[.006,.0045,.003]])*g1
+mud=(1-step(.05,.62,pp[:,1:2]+(q-.5)*.6))*np.where(k=='eye',0,.65)[:,None]
+c=c*(1-mud)+np.array([[.021,.015,.0095]])*(.6+q)*mud
+# the mouth has run down the chin and the chest
+chin=neck+.06;front=step(.0,.05,pp[:,2:3]);run=np.exp(-(pp[:,:1]/(.05+.09*np.clip((chin-pp[:,1:2])/.3,0,1)))**2)*(1-step(chin-.01,chin+.03,pp[:,1:2]))*step(chin-.42,chin-.05,pp[:,1:2])*front
+bl=run*step(.4,.56,rough(pp*[1,.35,1],.05,9)[:,None])*.85;bl=np.where((k=='hair')[:,None],0,bl)
+c=c*(1-bl)+np.array([[.028,.0035,.0025]])*bl
+img[ty,tx]=np.where((k=='eye')[:,None],img[ty,tx],c)
 # turn the directions into the sheet's own
 q=f2;e1=P[q[:,1]]-P[q[:,0]];e2=P[q[:,2]]-P[q[:,0]];d1=uv[q[:,1]]-uv[q[:,0]];d2=uv[q[:,2]]-uv[q[:,0]];r=d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1];r=np.where(abs(r)<1e-12,1e-12,r)[:,None]
 Tu=(e1*d2[:,1:]-e2*d1[:,1:])/r;Tv=(e2*d1[:,:1]-e1*d2[:,:1])/r

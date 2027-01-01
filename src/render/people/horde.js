@@ -2,7 +2,7 @@
 import { THREE } from '../../core/lib.js';
 import { std } from '../textures.js';
 
-const NAMES = ['walker'],
+const NAMES = ['walker', 'woman', 'soldier', 'rotten'],
   ready = [];
 let asked = 0;
 /* true when every file is in, or has failed: the old bodies are still there for that */
