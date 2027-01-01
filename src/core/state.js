@@ -132,6 +132,8 @@ export const newExtra = () => ({
 });
 export let extra = newExtra();
 export const hasMod = k => extra.m.includes(k);
+/* your own hacks, from the mod menu: data/hacks.js */
+export const hack = k => !!my().hk && my().hk.includes(k);
 /* two modifiers that do more together. The list is in data/extras.js */
 export const both_ = (a, b) => hasMod(a) && hasMod(b);
 /* the whole game slower or faster, for everybody the same */

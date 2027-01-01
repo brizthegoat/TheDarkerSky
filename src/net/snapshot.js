@@ -95,6 +95,7 @@ export function snapshot() {
       vote: p.vote | 0,
       god: !!p.god,
       free: !!p.free,
+      hk: p.hk,
       spade: p.spade | 0,
       pan: p.pan | 0,
       hold: p === P[me] ? mine() : !!p.hold,

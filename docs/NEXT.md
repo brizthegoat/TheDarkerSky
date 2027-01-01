@@ -1,8 +1,12 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.69** is behind Test. Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.70** is behind Test. Never live without his word.
 
-## Now: 0.69, the fun mod menu (section Z, January 1, 20:54)
+## Now: 0.70, the Hacks page (section AA, January 1, 21:34)
+- The list is `data/hacks.js`, each player has their own in `P[i].hk`, `hack()` asks for yours. What plays for you and no clip: `player/hacks.js`. What you see: `ui/esp.js`. Check: `tests/wild.mjs`
+- Waiting for what he says
+
+## 0.69, the fun mod menu (section Z, January 1, 20:54)
 - Effects and rules are in `data/funs.js`, by name in the same list as the lobby modifiers (`extra.m`), so `hasMod()` knows them and friends get them by themselves. Looks: `render/party.js` and the last pass of `render/post.js`. Over time: `zombies/wild.js`. Check: `tests/wild.mjs` (30 seconds)
 - A new effect: a line in `funs.js` and a `hasMod()` where it works. The button and the test come by themselves
 - Waiting for what he says

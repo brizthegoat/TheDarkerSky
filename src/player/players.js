@@ -63,6 +63,8 @@ export const newPlayer = i => ({
   /* nothing of whoever had this place before */
   spade: 0,
   pan: 0,
+  /* hacks from the mod menu that are on, by name */
+  hk: [],
   shield: 0,
   sh: false,
   wind: false,

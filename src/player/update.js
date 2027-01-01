@@ -6,7 +6,7 @@ import { aimTick, recoilTick } from './feel.js';
 import { S } from '../audio/sounds.js';
 import { pad } from '../core/input.js';
 import { clamp } from '../core/math.js';
-import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw, hasMod, bag } from '../core/state.js';
+import { P, fx, gunS, hack, has, isHost, keys, mv, my, over, paused, ride, setJumpV, upT, use_, pw, hasMod, bag } from '../core/state.js';
 import { SHINE, VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
 import { sendTo } from '../net/send.js';
@@ -14,6 +14,7 @@ import { W, lastStand } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
 import { reloadCues, reloadStops } from './reload.js';
+import { botTick, flies } from './hacks.js';
 import { bash } from './shield.js';
 import { shoot } from './shooting.js';
 import { liftTick } from '../quests/liftride.js';
@@ -76,6 +77,7 @@ export function update(dt) {
     mx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + g_.x;
     mz = (keys.back ? 1 : 0) - (keys.forward ? 1 : 0) + g_.y;
   }
+  const bot = !paused && up && !over && botTick(p, dt, !!(keys.aim || g_.aim || keys.fire || g_.fire));
   const len = Math.hypot(mx, mz);
   if (len > 1) {
     mx /= len;
@@ -85,7 +87,7 @@ export function update(dt) {
   /* a run you switched on ends when you stop */
   if (cfg.tapRun && len < 0.2) keys.sprint = false;
   /* pulling the trigger ends a sprint. The gun has to come up before it fires */
-  const wantFire = (keys.fire || g_.fire) && !mv.blade && !p.sh,
+  const wantFire = (keys.fire || g_.fire || bot) && !mv.blade && !p.sh,
     wantRun = up && len > 0.2 && !keys.aim && !g_.aim && !wantFire && !!(keys.sprint || g_.sprint);
   mv.sprint = wantRun && !mv.tired;
   if (mv.sprint && mv.dive <= 0 && mv.slide <= 0) {
@@ -113,7 +115,8 @@ export function update(dt) {
             : (mv.blade ? BLADES[mv.tool].run : W().move) *
               (has(VAPE) ? 1.09 : 1) *
               (hasMod('swift') ? 1.22 : 1) *
-              (hasMod('turbo') ? 1.8 : 1)) *
+              (hasMod('turbo') ? 1.8 : 1) *
+              (hack('zoom') ? 2.5 : 1)) *
           (up && !mv.air && mired(p) ? MIRE : 1),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
@@ -141,51 +144,53 @@ export function update(dt) {
     if (mv.dive <= 0) mv.cool = 0.35;
   }
   mv.cool -= dt;
-  const a = 1 - Math.exp(-accel * dt);
-  mv.vx += (tx - mv.vx) * a;
-  mv.vz += (tz - mv.vz) * a;
-  const ox = p.x,
-    oz = p.z;
-  p.x += mv.vx * dt;
-  p.z += mv.vz * dt;
-  collide(p, 0.4, true);
-  /* being pushed out of a wall may stop you or turn you, never speed you up */
-  if (dt > 0) {
-    const nx = (p.x - ox) / dt,
-      nz = (p.z - oz) / dt,
-      was = Math.hypot(mv.vx, mv.vz),
-      now_ = Math.hypot(nx, nz),
-      k = now_ > was ? was / (now_ || 1) : 1;
-    mv.vx = nx * k;
-    mv.vz = nz * k;
-    const far = Math.hypot(p.x - ox, p.z - oz),
-      cap = was * dt + 0.06;
-    if (far > cap) {
-      p.x = ox + ((p.x - ox) * cap) / far;
-      p.z = oz + ((p.z - oz) * cap) / far;
+  if (!flies(p, dt, mx, mz, up)) {
+    const a = 1 - Math.exp(-accel * dt);
+    mv.vx += (tx - mv.vx) * a;
+    mv.vz += (tz - mv.vz) * a;
+    const ox = p.x,
+      oz = p.z;
+    p.x += mv.vx * dt;
+    p.z += mv.vz * dt;
+    collide(p, 0.4, true);
+    /* being pushed out of a wall may stop you or turn you, never speed you up */
+    if (dt > 0) {
+      const nx = (p.x - ox) / dt,
+        nz = (p.z - oz) / dt,
+        was = Math.hypot(mv.vx, mv.vz),
+        now_ = Math.hypot(nx, nz),
+        k = now_ > was ? was / (now_ || 1) : 1;
+      mv.vx = nx * k;
+      mv.vz = nz * k;
+      const far = Math.hypot(p.x - ox, p.z - oz),
+        cap = was * dt + 0.06;
+      if (far > cap) {
+        p.x = ox + ((p.x - ox) * cap) / far;
+        p.z = oz + ((p.z - oz) * cap) / far;
+      }
     }
-  }
-  if (mv.wantJump && !mv.zip && !mv.lift && !paused && up && mv.dive <= 0) {
-    if (mv.stance === 2) mv.stance = 0;
-    else if (!mv.air) {
-      mv.air = true;
-      setJumpV(hasMod('hop') ? 12 : 5.6);
-      mv.jumps = 1;
-      mv.slide = 0;
-      mv.stance = 0;
-    } else if (mv.jumps < 2 && mv.stam >= 10) {
-      setJumpV(hasMod('hop') ? 10 : 5.2);
-      mv.jumps = 2;
-      if (len > 0.2) {
-        mv.vx = tx;
-        mv.vz = tz;
-      } /* double jump can turn you around */
-      spend(10);
-      S.jump();
+    if (mv.wantJump && !mv.zip && !mv.lift && !paused && up && mv.dive <= 0) {
+      if (mv.stance === 2) mv.stance = 0;
+      else if (!mv.air) {
+        mv.air = true;
+        setJumpV(hasMod('hop') ? 12 : 5.6);
+        mv.jumps = 1;
+        mv.slide = 0;
+        mv.stance = 0;
+      } else if (hack('wings') || (mv.jumps < 2 && mv.stam >= 10)) {
+        setJumpV(hasMod('hop') ? 10 : 5.2);
+        mv.jumps = 2;
+        if (len > 0.2) {
+          mv.vx = tx;
+          mv.vz = tz;
+        } /* double jump can turn you around */
+        spend(10);
+        S.jump();
+      }
     }
+    mv.wantJump = false;
+    climb(p, dt, up, mz, len);
   }
-  mv.wantJump = false;
-  climb(p, dt, up, mz, len);
   mv.melee -= dt;
   if (!paused && !mv.zip && !mv.lift) contact(p, dt);
   if (mv.zip) zipTick(p, dt);
@@ -204,7 +209,7 @@ export function update(dt) {
   reloadStops();
   /* a blow in between holds it up */
   if (fx.reload && !(mv.melee > 0)) {
-    fx.reload -= dt;
+    fx.reload -= hack('loaded') ? fx.reload : dt;
     reloadCues();
     if (fx.reload <= 0) {
       const n = Math.min(W().mag - gunS.mag, gunS.res);
@@ -218,7 +223,7 @@ export function update(dt) {
     mv.shotHeld = true;
     bash();
   }
-  const trigger = !!(keys.fire || g_.fire);
+  const trigger = !!(keys.fire || g_.fire || bot);
   windUp(dt, trigger && !paused && up && !over && !fx.reload && !use_ && !(upT > 0) && !p.sh && !mv.swapT && !mv.blade && mv.melee <= 0.15);
   if (!trigger) mv.shotHeld = false;
   if (mv.blade && trigger && !paused && !(mv.melee > 0)) melee();
@@ -238,7 +243,7 @@ export function update(dt) {
     !mv.blade &&
     !(mv.run > 0.4) &&
     !W().hold &&
-    (W().auto || !mv.shotHeld)
+    (W().auto || !mv.shotHeld || bot || hack('rapid'))
   ) {
     mv.shotHeld = true;
     shoot();

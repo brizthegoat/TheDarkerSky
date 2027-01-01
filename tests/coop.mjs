@@ -144,6 +144,21 @@ await H(() => {
 });
 await wait(300);
 t.ok('a double click of the host is only for the friend', (await H(n => P[0].points === n, mine0)) && (await H(() => P[1].points >= 2500)));
+/* hacks are for one player each */
+await H(() => {
+  openMods();
+  const q = [...$('modlist').querySelectorAll('button')].find(q => q.textContent.startsWith('Radar'));
+  q.click();
+  q.click();
+});
+t.ok('a hack given to the friend is on for the friend only', (await until(G, () => hack('radar'))) && !(await H(() => hack('radar'))));
+await G(() => {
+  openMods();
+  [...$('modlist').querySelectorAll('button')].find(q => q.textContent === 'All hacks off').click();
+});
+t.ok('and the friend can switch it off', await until(G, () => !hack('radar')));
+await G(() => closeMods());
+await H(() => closeMods());
 await H(() => (extra.mo = 0));
 /* stand somewhere, wait until the host agrees, press use */
 const use = async (F, x, z) => {

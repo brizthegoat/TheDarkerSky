@@ -141,7 +141,7 @@ In `src/core/state.js`:
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
 | `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/hacks.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
 | `rigDone` | `setRigDone` | `net/messages.js`, `quests/mains.js`, `ui/modmenu.js` |
@@ -343,6 +343,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `difficulty.js` Easy, normal, hard
 - `extras.js` Lobby modifiers, special ammo, soul jars and traps: names and numbers
+- `hacks.js` The mod menu's Hacks page. Each player has their own list, `P[i].hk`, read with `hack()`
 - `funs.js` The mod menu's fun effects, hordes and house rules, and which ones rule each other out
 - `gunfire.js` What each gun sounds like
 - `guns.js` Every gun's numbers
@@ -402,6 +403,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `reload.js` Reloading and the sounds timed to the hands
 - `shield.js` The barricade shield
 - `shieldmodel.js` The barricade shield's model
+- `hacks.js` Hacks that play for you: aimbot, rage bot, trigger bot, magic bullets, no clip
+- `ballistics.js` Where a zombie can be hit, and what stops a shot
 - `shooting.js` What a shot hits
 - `throwables.js` Grenades, monkey bombs, shells, rockets and pies in flight
 - `update.js` One step of your own player: input to movement to trigger
@@ -490,6 +493,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `markers.js` Friend and ping markers over the game
 - `modmenu.js` The host's mod menu
 - `overlay.js` What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter
+- `esp.js` ESP hacks: boxes, bones, lines and names over the picture
 - `scoreboard.js` The score screen you hold open
 - `layout.js` Where the pieces of the HUD sit and how big they are, and the page to move them
 - `session.js` Your name, the status line, and stepping into a game

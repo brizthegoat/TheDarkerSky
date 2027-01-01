@@ -12,7 +12,9 @@ const web = await serve(path.resolve(process.argv[2] || ROOT)),
       window.setInterval = () => 0;
     },
   }),
-  t = checks('Fun effects');
+  all = checks('Fun effects and hacks'),
+  /* a check that is not plainly true says what it saw */
+  t = { ...all, ok: (what, pass, got) => all.ok(what, pass === true, got === undefined ? pass : got) };
 const R = f => run(p, f);
 await R(() => {
   begin(0);
@@ -293,6 +295,231 @@ t.ok(
     paused = false;
     __go(0.3);
     return round === 20 && skipped > 0;
+  }),
+);
+/* ---------- the Hacks page ---------- */
+await R(() => {
+  /* a step of the player with the picture kept up, as in the game */
+  window.__play = (s, hk, set) => {
+    P[0].hk = hk;
+    for (let i = 0; i < s / 0.03; i++) {
+      render(0.03);
+      cam.updateMatrixWorld(true);
+      /* nothing is really drawn here, and that is what moves the bones along */
+      for (const z of Z.values()) z.c.root.updateMatrixWorld(true);
+      update(0.03);
+      if (set) set(i);
+    }
+  };
+  window.__clean = () => {
+    __off();
+    P[0].hk = [];
+    P[0].pitch = 0;
+    P[0].hp = 100;
+    takeGun('pistol');
+    gunS.mag = 8;
+    gunS.res = 80;
+    for (const k in keys) keys[k] = false;
+    Object.assign(mv, { air: false, blade: false, swapT: 0, vx: 0, vz: 0, vy: 0, sprung: 0, climb: 0, drift: 0, recover: 0 });
+    paused = false;
+    fx.cool = fx.reload = 0;
+    flow([P[0]]);
+  };
+  window.__still = (x, z) => Object.assign(__one(x, z), { hp: 1e5, full: 1e5 });
+  window.__aimed = z => {
+    const a = targets(z)[0][0],
+      d = new THREE.Vector3();
+    cam.getWorldDirection(d);
+    return a.sub(cam.position).normalize().angleTo(d);
+  };
+});
+t.ok(
+  'all hack buttons are there, and each is for one player',
+  await R(() => {
+    __clean();
+    const odd = [];
+    for (const [k, name] of ALLHACKS) {
+      const q = [...document.querySelectorAll('#modlist button')].find(q => (q.querySelector('b') || q).textContent === name);
+      if (!q) {
+        odd.push(k);
+        continue;
+      }
+      q.does(0);
+      if (!P[0].hk.includes(k) || P[1].hk.includes(k)) odd.push(k);
+      q.does(0);
+      if (P[0].hk.includes(k)) odd.push(k);
+    }
+    return !odd.length || odd;
+  }),
+);
+t.ok(
+  'the aimbot goes to the head, only while you aim',
+  await R(() => {
+    __clean();
+    const z = __still(5, -29);
+    __play(0.5, ['aimbot']);
+    const before = __aimed(z);
+    __play(0.9, ['aimbot'], () => (keys.aim = true));
+    return (before > 0.15 && __aimed(z) < 0.02) || [before, __aimed(z)];
+  }),
+);
+t.ok(
+  'the rage bot turns around and shoots by itself, and not through a house',
+  await R(() => {
+    __clean();
+    /* that one stands behind a wall */
+    __still(3, -16);
+    __play(0.8, ['rage']);
+    if (gunS.mag < 8) return 'shot at a wall';
+    const z = __still(-3, -22);
+    __play(2, ['rage']);
+    const hit = z.hp < 1e5,
+      shot = gunS.mag + gunS.res < 88;
+    return (hit && shot) || [hit, shot];
+  }),
+);
+t.ok(
+  'the trigger bot waits until somebody is in the crosshair',
+  await R(() => {
+    __clean();
+    __still(9, -24);
+    __play(0.6, ['autofire']);
+    const quiet = gunS.mag === 8,
+      z = __still(3, -27);
+    __play(0.9, ['autofire']);
+    return (quiet && gunS.mag < 8 && z.hp < 1e5) || [quiet, gunS.mag];
+  }),
+);
+t.ok(
+  'magic bullets find the head',
+  await R(() => {
+    const hits = on_ => {
+      __clean();
+      const z = __still(4.5, -28);
+      __play(0.3, on_);
+      shoot();
+      return z.hp < 1e5;
+    };
+    return !hits([]) && hits(['magic']);
+  }),
+);
+t.ok(
+  'shots go through walls with that hack only',
+  await R(() => {
+    const hits = on_ => {
+      __clean();
+      const z = __still(3, -30);
+      walls.push({ x0: 0, x1: 6, y0: 0, h: 4, z0: -26, z1: -25.5 });
+      __play(0.1, on_);
+      shoot();
+      walls.pop();
+      return z.hp < 1e5;
+    };
+    return !hits([]) && hits(['wallbang']);
+  }),
+);
+t.ok(
+  'no recoil, rapid fire, instant reload',
+  await R(() => {
+    __clean();
+    __play(0.1, ['still', 'rapid', 'loaded']);
+    shoot();
+    const fast = fx.cool < W().rate * 0.4;
+    __play(0.5, ['still', 'rapid', 'loaded']);
+    const calm = Math.abs(P[0].pitch) < 1e-4;
+    gunS.mag = 1;
+    reload();
+    __play(0.05, ['still', 'rapid', 'loaded']);
+    return (fast && calm && gunS.mag === W().mag) || [fast, calm, gunS.mag];
+  }),
+);
+t.ok(
+  'no clip flies through houses and up, on every map, and puts you down where you can stand',
+  await R(() => {
+    const odd = [];
+    for (let n = 0; n < 4; n++) {
+      __clean();
+      setArea(n);
+      const p = P[0],
+        b = AREAS[n].bounds;
+      let wall = 0;
+      for (let i = 0; i < 9; i++) {
+        p.x = b[0] + ((b[1] - b[0]) * (1 + (i % 3))) / 4;
+        p.z = b[2] + ((b[3] - b[2]) * (1 + ((i / 3) | 0))) / 4;
+        p.yaw = i;
+        for (let k = 0; k < 60; k++) {
+          P[0].hk = ['noclip'];
+          keys.forward = keys.sprint = true;
+          keys.jump = k < 20;
+          update(0.05);
+          const q = { x: p.x, y: p.y, z: p.z };
+          collide(q, 0.4, true);
+          if (Math.hypot(q.x - p.x, q.z - p.z) > 0.1) wall++;
+        }
+        for (const k in keys) keys[k] = false;
+        const top = p.y;
+        p.hk = [];
+        for (let k = 0; k < 100; k++) update(0.05);
+        const q = { x: p.x, y: p.y, z: p.z };
+        collide(q, 0.4, true);
+        if (top < 5 || mv.air || p.hp < 90 || Math.hypot(q.x - p.x, q.z - p.z) > 0.1) odd.push([n, i, top, mv.air, p.hp, p.x, p.z]);
+      }
+      if (!wall) odd.push([n, 'never in a wall']);
+    }
+    setArea(0);
+    return !odd.length || odd;
+  }),
+);
+t.ok(
+  'speed hack and endless jumps',
+  await R(() => {
+    __clean();
+    const walk = hk => {
+      Object.assign(P[0], { x: 3, z: -22, y: 0, yaw: Math.PI / 2 });
+      Object.assign(mv, { vx: 0, vz: 0 });
+      keys.forward = true;
+      __play(0.9, hk);
+      keys.forward = false;
+      return Math.hypot(P[0].x - 3, P[0].z + 22);
+    };
+    const a = walk([]),
+      b = walk(['zoom']);
+    __play(1, []);
+    __play(1.5, ['wings'], i => i % 8 === 0 && (mv.wantJump = true));
+    return (b > a * 1.9 && P[0].y > 3) || [a, b, P[0].y];
+  }),
+);
+t.ok(
+  'ESP draws, and is gone when it is off',
+  await R(() => {
+    __clean();
+    __still(3, -28);
+    __play(0.1, ['boxes', 'bones', 'lines', 'loot', 'radar']);
+    $('hud').hidden = false;
+    hud();
+    miniMap();
+    const c = $('esp'),
+      d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) n += d[i] > 100;
+    const on_ = !c.hidden;
+    P[0].hk = [];
+    hud();
+    return (on_ && n > 100 && c.hidden) || [on_, n, c.hidden];
+  }),
+);
+t.ok(
+  'every zombie in front of you, and a trip to the box',
+  await R(() => {
+    __clean();
+    for (let i = 0; i < 8; i++) __one(-20 + i, 5);
+    __press('Pull every zombie in front of you').does(0);
+    const near = [...Z.values()].every(z => Math.hypot(z.x - P[0].x, z.z - P[0].z) < 12);
+    __off();
+    [...document.querySelectorAll('#modlist button')].find(q => q.textContent === 'Take me to the mystery box').does(0);
+    closeMods();
+    paused = false;
+    return near && Math.hypot(P[0].x - BOX.x, P[0].z - BOX.z) < 4;
   }),
 );
 t.ok('nothing in the console', !errors.length, errors.slice(0, 3));
