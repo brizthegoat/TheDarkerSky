@@ -1,6 +1,6 @@
 # What is next
 
-**0.61** is behind the Test button, live is 0.48. Never live without his word.
+**0.61** is live since January 1, 13:36. No test build now. Never live without his word.
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
