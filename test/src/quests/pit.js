@@ -2,13 +2,13 @@
 import { S } from '../audio/sounds.js';
 import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
-import { AREAS, P, area, extra, me, mv, my, ride, setJumpV, setShade, setShadeT, shade } from '../core/state.js';
+import { AREAS, P, area, extra, mv, my, ride, setJumpV, setShade, setShadeT, shade } from '../core/state.js';
 import { PIT, PITGUNS, PITPAY } from '../data/finds.js';
+import { GUNS } from '../data/guns.js';
+import { floatGun, floating } from './digging.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
-import { sendTo } from '../net/send.js';
 import { both, say, tellAll } from '../net/tell.js';
-import { takeGun } from '../player/inventory.js';
 import { dirt, spray } from '../render/effects.js';
 import { M } from '../render/materials.js';
 import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
@@ -16,25 +16,27 @@ import { bake, box, cyl, orb, put, rod, soft } from '../world/kit.js';
 const now = () => extra.f.pit;
 const over = p => area === 1 && p.y < 0.6 && Math.hypot(p.x - PIT.at[0], p.z - PIT.at[1]) < PIT.r;
 const by = (p, q) => area === 1 && Math.hypot(p.x - q[0], p.z - q[1]) < 1.6;
+const locker = p => by(p, PIT.chest) && !(now().g & (1 << P.indexOf(p))) && !floating(...PIT.chest);
 let falling = 0;
 export const PITFALL = {
   key: 'pit',
-  /* o: the boards are broken. g: who took a gun, one bit each. t: the money is gone. d: the drop was there */
+  /* o: the boards are broken. g: who opened the locker, one bit each. t: the money is gone. d: the drop was there */
   fresh: () => ({ o: 0, g: 0, t: 0, d: 0 }),
-  near: p => by(p, PIT.chest) || (by(p, PIT.till) && !now().t),
+  /* while a gun floats over the locker, the key is for that */
+  near: p => locker(p) || (by(p, PIT.till) && !now().t),
   prompt(p) {
     const u = pressTo();
-    if (by(p, PIT.chest)) return now().g & (1 << me) ? 'You took yours' : u + 'open his locker';
+    if (locker(p)) return u + 'open his locker';
     return u + 'empty the tin box';
   },
   use(p, pi) {
     const f = now();
-    if (by(p, PIT.chest)) {
-      if (f.g & (1 << pi)) return;
+    if (locker(p)) {
       f.g |= 1 << pi;
       const gun = PITGUNS[(Math.random() * PITGUNS.length) | 0];
       both('scrap', p.x, p.z);
-      return pi === me ? takeGun(gun) : sendTo(pi, { t: 'gift', gun });
+      floatGun(gun, ...PIT.chest);
+      return say(pi, 'In his locker: ' + GUNS[gun].name);
     }
     if (f.t) return;
     f.t = 1;

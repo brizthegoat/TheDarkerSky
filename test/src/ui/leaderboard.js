@@ -118,7 +118,15 @@ function drawRuns(el, n) {
   );
   el.appendChild(t);
 }
+/* a game you are in, as far as it got */
+export const keepRun = () => running && round > 1 && saveRun();
+let kept = 0;
 export function boardWatch() {
+  /* every round, for everybody: then nothing is lost, however the game ends */
+  if (round !== kept) {
+    kept = round;
+    keepRun();
+  }
   if (over !== wasOver) {
     wasOver = over;
     $('fallen').hidden = !over;
@@ -143,6 +151,6 @@ export function bootLeaderboard() {
   drawRuns($('menuruns'), 5);
   drawRuns($('lobbyruns'), 12);
   addEventListener('pagehide', () => {
-    if (running && round > 1) saveRun();
+    keepRun();
   });
 }

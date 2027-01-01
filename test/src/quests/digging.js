@@ -37,6 +37,9 @@ const shovelNear = p =>
 const gunNear = p => now().up.find(q => q.a === area && Math.abs(p.y - hillAt(q.x, q.z)) < 2 && Math.hypot(p.x - q.x, p.z - q.z) < 1.9);
 const LUCK = Object.entries(DIGODDS);
 const total = LUCK.reduce((n, [, k]) => n + k, 0);
+/* host: a gun that floats there for a while. Whoever wants it takes it */
+export const floatGun = (g, x, z) => now().up.push({ g, a: area, x, z, t: DUGTIME });
+export const floating = (x, z) => now().up.some(q => q.a === area && q.x === x && q.z === z);
 /* host: what comes up */
 function comesUp(p, pi, x, z) {
   let r = Math.random() * total;
@@ -58,7 +61,7 @@ function comesUp(p, pi, x, z) {
     const l = Object.keys(GUNS).filter(k => GUNS[k].w >= 1),
       gun = l[(Math.random() * l.length) | 0];
     /* it floats over the hole. Whoever wants it takes it, and nobody has to */
-    now().up.push({ g: gun, a: area, x, z, t: DUGTIME });
+    floatGun(gun, x, z);
     return say(pi, 'Wrapped in oil cloth: ' + GUNS[gun].name);
   }
   if (what === 'power' && addDrop(x, z)) return;
