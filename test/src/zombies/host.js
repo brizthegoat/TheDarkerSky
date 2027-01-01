@@ -2,9 +2,11 @@
 import { gravesTick, leaveGrave } from '../economy/graves.js';
 import { RULES, share, maxHp } from '../economy/rules.js';
 import { findReset, findTick } from '../quests/finds.js';
+import { organist } from '../quests/pipes.js';
 import { jarTick } from '../quests/souls.js';
 import { snareTick } from '../quests/traps.js';
 import { r2, rnd } from '../core/math.js';
+import { emit } from '../core/events.js';
 import { send } from '../net/send.js';
 import { elBurst } from '../render/explosions.js';
 import {
@@ -125,7 +127,11 @@ export function hostStep(dt) {
   }
   if (over) {
     setOverT(overT - dt);
-    if (overT <= 0) restart();
+    if (overT > 0) return;
+    if (!RULES.end) return restart();
+    /* once is enough, the page goes away in a moment */
+    setOverT(99);
+    emit('game:lost');
     return;
   }
   dropsTick(dt);
@@ -149,7 +155,9 @@ export function hostStep(dt) {
     }
   }
   up.length = 0;
-  for (const p of P) if (p.on && !p.dead && !p.down && !p.hold && !cheat.ghost) up.push(p);
+  /* somebody plays the organ: they leave that one alone until it is over */
+  const busy = organist();
+  P.forEach((p, i) => p.on && !p.dead && !p.down && !p.hold && !cheat.ghost && i !== busy && up.push(p));
   const l_ = lures(),
     waking = quest.wake > 0 && area === 1 && !quest.open,
     /* while the gate wakes up they want it to stop more than they want you */

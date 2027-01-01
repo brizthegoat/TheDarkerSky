@@ -1,7 +1,8 @@
 /* Reloading and the sounds timed to the hands */
 import { S } from '../audio/sounds.js';
+import { cfg } from '../core/config.js';
 import { clamp, r2 } from '../core/math.js';
-import { fx, gunS, has, isHost, me, my, use_, hasMod } from '../core/state.js';
+import { fx, gunS, has, isHost, me, mv, my, use_, hasMod } from '../core/state.js';
 import { LIVE, SMOKES } from '../data/perks.js';
 import { send } from '../net/send.js';
 import { MODELS } from './gunmodels.js';
@@ -30,7 +31,20 @@ const CUES = {
   ],
   shell: [[0.9, 'rack']],
 };
+/* a wonder weapon takes the time it takes: nothing cuts it short and nothing hurries it */
+export const cutReload = () => !W().wonder && (fx.reload = 0);
+/* the second tap: what is still in the magazine goes on the ground with it */
+const HURRY = 0.62;
+function hurry() {
+  if (!cfg.reFast || W().wonder || fx.fast || 1 - fx.reload / fx.len > 0.5) return;
+  fx.fast = true;
+  fx.reload *= HURRY;
+  fx.len *= HURRY;
+  if (MODELS[gunS.id].userData.kind !== 'shell') gunS.mag = 0;
+}
 export function reload() {
+  if (fx.reload) return hurry();
+  if (!cfg.reSlide && mv.slide > 0 && !W().wonder) return;
   if (!fx.reload && !use_ && gunS.mag < W().mag && gunS.res > 0) {
     fx.empty = gunS.mag <= 0;
     fx.n = Math.min(W().mag - gunS.mag, gunS.res);
@@ -42,7 +56,16 @@ export function reload() {
     }
     fx.reload = fx.len = W().reload * (has(SMOKES) ? 0.5 : 1) * (hasMod('quick') ? 0.5 : 1);
     fx.last = 0;
+    fx.fast = false;
   }
+}
+/* every step: did you start to run or slide */
+let ran = false,
+  slid = false;
+export function reloadStops() {
+  if (fx.reload && ((cfg.reSprint && mv.sprint && !ran) || (!cfg.reSlide && mv.slide > 0 && !slid))) cutReload();
+  ran = !!mv.sprint;
+  slid = mv.slide > 0;
 }
 export const nearCrate = () => Math.hypot(my().x - CRATE.x, my().z - CRATE.z) < 2.8;
 /* metal sounds timed to the hands */

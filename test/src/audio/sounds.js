@@ -189,10 +189,12 @@ export function bootSounds() {
       N(0, 0.12, 0.22, 'lowpass', 800, 200, 1);
     }),
     step: quiet(run => {
-      const s = surfaceAt(my()),
+      const on = surfaceAt(my()),
+        /* mud sounds like packed earth. Only now and then a boot gets stuck in it */
+        s = on === 'mud' && Math.random() > 0.05 ? 'dirt' : on,
         vol = (run ? 0.62 : 0.4) * ({ metal: 0.7, soft: 0.75, leaf: 0.75, grass: 0.8 }[s] || 1);
       if (bootOn(s, vol, jit(run ? 1.03 : 0.97, 0.05))) return;
-      play(bank('step-' + s, 6, STEP_[s]), vol * 0.5, jit(run ? 0.92 : 0.86, 0.07));
+      play(bank('step-' + on, 6, STEP_[s === 'dirt' ? 'grass' : on]), vol * 0.5, jit(run ? 0.92 : 0.86, 0.07));
     }),
     jump: quiet(() => {
       N(0, 0.12, 0.16, 'bandpass', 500, 1000, 1, null, 0.03);

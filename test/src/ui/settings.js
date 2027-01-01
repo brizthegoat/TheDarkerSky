@@ -70,6 +70,7 @@ function drawSettings() {
   $('fov').value = cfg.fov;
   $('tapaim').checked = cfg.tapAim;
   $('taprun').checked = cfg.tapRun;
+  for (const [id, k] of RELOADS) $(id).checked = cfg[k];
   $('fpson').checked = cfg.fps;
   $('timeron').checked = cfg.timer;
   showTimer(cfg.timer);
@@ -85,6 +86,13 @@ function drawSettings() {
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
 }
+/* the boxes for reloading, and the setting behind each */
+const RELOADS = [
+  ['resprint', 'reSprint'],
+  ['reslide', 'reSlide'],
+  ['remelee', 'reMelee'],
+  ['refast', 'reFast'],
+];
 const none = kind => (kind === 'key' ? '' : -1);
 function unbind(kind, act, i) {
   const more = cfg.more[kind][act] || [];
@@ -219,6 +227,7 @@ export function bootSettings() {
     });
   live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
   live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
+  for (const [id, k] of RELOADS) live(id, v => (cfg[k] = v));
   live('timeron', showTimer);
   live('fpson', v => {
     cfg.fps = v;

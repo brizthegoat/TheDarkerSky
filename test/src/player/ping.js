@@ -8,7 +8,8 @@ import { PERKS } from '../data/perks.js';
 import { send } from '../net/send.js';
 import { BUILDS } from '../quests/builds.js';
 import { cam } from '../render/renderer.js';
-import { BOX, CRATE } from '../world/areas.js';
+import { boxPlaces } from '../economy/box.js';
+import { CRATE } from '../world/areas.js';
 import { wallsNear } from '../world/collision.js';
 import { DOORS } from '../world/doors.js';
 import { hillAt } from '../world/hills.js';
@@ -22,7 +23,7 @@ const o = new THREE.Vector3(),
 /* what stands close to a spot */
 function thing(x, z, far = 2.2) {
   const l = [
-    ['Mystery box', BOX.x, BOX.z],
+    ...boxPlaces().map(q => ['Mystery box', ...q]),
     ['Ammo', CRATE.x, CRATE.z],
     ...(AREAS[area].perks || []).map(q => [PERKS[q.i].name.replace(/"/g, ''), q.x, q.z]),
     ...DOORS.filter(q => q.area === area && !q.open).map(q => [q.name, q.x, q.z]),

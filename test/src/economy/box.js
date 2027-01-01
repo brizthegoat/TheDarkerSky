@@ -7,6 +7,7 @@ import { TAU, clamp } from '../core/math.js';
 import { AREAS, P, area, isHost, me, mv, my, pw, roll, setFlashT } from '../core/state.js';
 import { BOXES } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
+import { RULES } from './rules.js';
 import { send } from '../net/send.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
 import { nadeModel } from '../player/throwables.js';
@@ -20,12 +21,24 @@ import { boxModel, boxStand, haloMat } from '../world/props.js';
 
 export const boxName = k => (k === 'monkey' ? 'Nutcase bombs' : k === 'doll' ? 'doll' : GUNS[k].name);
 export const boxCost = (p = my()) => (pw.sale > 0 ? 0 : p.perks & BITTERS ? 475 : 950);
+/* the host's rule: a box at every place, and it never leaves. There is still only one that works at a time: the one you
+   stand at, as long as nobody is using another */
+const all = () => !!RULES.boxes;
+const placeOf = p => BOXES[area].findIndex(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3);
+function toPlace(p) {
+  const i = placeOf(p);
+  if (!all() || i < 0 || i === roll.at[area] || roll.gun || roll.fly > 0) return;
+  boxAt(roll.at.map((n, a) => (a === area ? i : n)));
+}
+/* where a box stands right now on this map */
+export const boxPlaces = () => (all() ? BOXES[area] : [[BOX.x, BOX.z]]);
 export function buyBox(pi, held) {
   const p = P[pi];
+  toPlace(p);
   if (roll.gun || roll.fly > 0 || p.points < boxCost(p) || Math.hypot(p.x - BOX.x, p.z - BOX.z) > 3) return null;
   p.points -= boxCost(p);
   /* after a few rolls it gets restless: a clown doll in place of a gun, your points back, and off it goes */
-  if (!(pw.sale > 0) && ++roll.uses > 4 && Math.random() < Math.min(0.5, (roll.uses - 4) * 0.13)) {
+  if (!all() && !(pw.sale > 0) && ++roll.uses > 4 && Math.random() < Math.min(0.5, (roll.uses - 4) * 0.13)) {
     p.points += boxCost(p);
     return 'doll';
   }
@@ -67,6 +80,7 @@ function clownOut(g, u, dt) {
   jaw.rotation.x += ((u > 1.45 ? 0.55 + Math.sin(now * 38) * 0.12 : 0.05) - jaw.rotation.x) * Math.min(1, dt * 16);
 }
 export function startRoll(id, by) {
+  toPlace(P[by]);
   roll.wait = false;
   roll.told = false;
   roll.gun = id;
@@ -75,6 +89,10 @@ export function startRoll(id, by) {
   S.crate(BOX.x, BOX.z);
 }
 export function rollTick(dt) {
+  if (all() !== rollTick.all) {
+    rollTick.all = all();
+    lay();
+  }
   roll.wait = Math.max(0, (roll.wait || 0) - dt);
   let show = null;
   if (roll.gun) {
@@ -151,29 +169,55 @@ export function rollTick(dt) {
     }
   }
 }
-export const nearBox = () => !(roll.fly > 0) && Math.hypot(my().x - BOX.x, my().z - BOX.z) < 3;
+const byActive = () => Math.hypot(my().x - BOX.x, my().z - BOX.z) < 3;
+/* at another one than the one that is rolling: nothing to do there until it is done */
+export const nearBox = () => !(roll.fly > 0) && (byActive() || (all() && placeOf(my()) >= 0));
+export const otherBox = () => !!roll.gun && !byActive();
 
 /* puts the box where it belongs on every map. Its wall goes with it */
 const FLY = 3.2;
 export function boxAt(at) {
   let moved = false;
   at.forEach((i, n) => {
-    const s = BOXES[n][i],
-      c = cols[n];
-    if (!s || (roll.at[n] === i && c.x1)) return;
+    const s = BOXES[n][i];
+    if (!s || (roll.at[n] === i && AREAS[n].box.laid)) return;
     moved = true;
     roll.at[n] = i;
-    Object.assign(c, { x0: s[0] - 0.97, x1: s[0] + 0.97, z0: s[1] - 0.47, z1: s[1] + 0.47 });
-    AREAS[n].box = { x: s[0], z: s[1] };
+    AREAS[n].box = { x: s[0], z: s[1], laid: true };
   });
-  if (!moved) return;
+  if (moved) lay();
+}
+/* something to bump into where a box stands, and a closed one at every place that is not the working one */
+function lay() {
+  cols.forEach((l, n) =>
+    l.forEach((c, i) => {
+      const [x, z] = BOXES[n][i],
+        on = all() || roll.at[n] === i;
+      Object.assign(c, on ? { x0: x - 0.97, x1: x + 0.97, z0: z - 0.47, z1: z + 0.47 } : { x0: 0, x1: 0, z0: 0, z1: 0 });
+    }),
+  );
   settle();
   buildGrid();
 }
 function settle() {
-  Object.assign(BOX, AREAS[area].box);
+  const { x, z } = AREAS[area].box;
+  Object.assign(BOX, { x, z });
+  const l = all() ? BOXES[area].filter((_, i) => i !== roll.at[area]) : [];
+  while (closed.length < l.length) closed.push(closedBox());
+  closed.forEach((g, i) => {
+    g.visible = !!l[i];
+    if (l[i]) g.position.set(l[i][0], 0, l[i][1]);
+  });
   body.g.position.set(BOX.x, 0, BOX.z);
   for (const k in shown) shown[k].position.set(BOX.x, 1.45, BOX.z);
+}
+const closed = [];
+function closedBox() {
+  const b = boxModel();
+  b.lid.position.y = 0.75;
+  b.beam.material.opacity = 0.2;
+  scene.add(b.g);
+  return b.g;
 }
 /* filled in by bootBox */
 let body;
@@ -343,10 +387,12 @@ export function bootBox() {
   body = boxModel();
   scene.add(body.g);
   cols = AREAS.map((a, n) => {
-    const c = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, h: 0.75 };
-    a.walls.push(c);
     for (const [x, z] of BOXES[n]) a.group.add(bake(boxStand(x, z)));
-    return c;
+    return BOXES[n].map(() => {
+      const c = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, h: 0.75 };
+      a.walls.push(c);
+      return c;
+    });
   });
   boxAt([0, 0, 0, 0]);
   on('area:change', () => {

@@ -1424,3 +1424,40 @@ body:has(#menu:not([hidden])) #hud {
 .runs .steps i {
   color: var(--fog);
 }
+/* help with the parts, the first card of the guide */
+.parthelp {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 190px) 52px;
+  align-items: center;
+  gap: 12px 14px;
+  margin: 6px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--glass2);
+}
+.parthelp input {
+  justify-self: end;
+}
+.parthelp input[type='checkbox'] {
+  grid-column: 2 / 4;
+}
+.parthelp input[type='range'] {
+  width: 100%;
+}
+.parthelp input:disabled {
+  opacity: 0.45;
+}
+.parthelp output {
+  text-align: right;
+}
+.parthelp small {
+  grid-column: 1 / -1;
+}
+/* gun groups inside the gun group */
+#modlist details.kind {
+  grid-column: 1 / -1;
+}
+#modlist details.kind summary {
+  font-size: 17px;
+}

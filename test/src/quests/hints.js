@@ -8,7 +8,6 @@ import { findThings } from './finds.js';
 import { questThings } from './mainquest.js';
 import { fuseThings } from './station9.js';
 
-const NEAR = 20;
 /* everything on this map that still has to be picked up: [name, x, z, the thing itself] */
 const things = () => [...partThings(), ...buildThings(), ...questThings(), ...fuseThings(), ...findThings()];
 export const partPings = () => (RULES.ping ? things() : []);
@@ -48,7 +47,7 @@ export function hintDraw() {
   if (!RULES.glow) return;
   const p = my();
   for (const [, x, z, g] of things()) {
-    if (!g || Math.hypot(p.x - x, p.z - z) > NEAR) continue;
+    if (!g || Math.hypot(p.x - x, p.z - z) > RULES.glowFar) continue;
     for (const m of shellOf(g)) m.visible = true;
     lit.add(g);
   }

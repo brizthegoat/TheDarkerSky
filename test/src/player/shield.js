@@ -1,5 +1,8 @@
 /* The barricade shield */
 import { S } from '../audio/sounds.js';
+import { THREE } from '../core/lib.js';
+import { GRIP } from '../render/people/reach.js';
+import { hand } from './gunmodels.js';
 import { P, Z, fx, mv, my, paused, third } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { BRUTE } from '../data/zombies.js';
@@ -67,22 +70,39 @@ export function shieldView(dt) {
   const k = bashT > 0.35 ? Math.sin(((0.75 - bashT) / 0.4) * Math.PI) : 0,
     w = Math.sin(mv.bob) * 0.02 * (Math.hypot(mv.vx, mv.vz) > 0.5 ? 1 : 0);
   handShield.position.set(0.02 + w, -1.02 - (1 - shU) * 1.1 + Math.sin(mv.bob * 2) * 0.012, -0.78 - k * 0.42);
-  handShield.rotation.set(-0.06 + k * 0.25, Math.PI + 0.06, w);
+  handShield.rotation.set(0.06 - k * 0.25, 0.06, w);
   buildDraw();
 }
+/* on somebody's back it hangs from the spine and leans with it. Raised, the handle is where both hands are */
+const at = new THREE.Vector3(),
+  turn = new THREE.Quaternion(),
+  own = new THREE.Quaternion(),
+  /* the outside looks away from the back */
+  round_ = new THREE.Quaternion(0, 1, 0, 0);
 export function wearShield(a, q) {
   if (!a.shield) {
     a.shield = bake(shieldModel());
     a.shield.scale.setScalar(0.8);
     a.root.add(a.shield);
   }
-  const on = q.shield > 0;
-  a.shield.visible = on;
-  if (on)
-    q.sh
-      ? (a.shield.position.set(0, 0.35, -0.62), a.shield.rotation.set(0, Math.PI, 0))
-      : (a.shield.position.set(0, 0.62, 0.42), a.shield.rotation.set(-0.08, 0, 0));
-  if (on) a.shield.position.y -= (a.crouch || 0) * 0.42;
+  const on = q.shield > 0 && !!a.b,
+    s = a.shield;
+  s.visible = on;
+  a.guard = on && !!q.sh && !q.down;
+  if (!on) return;
+  if (a.guard) {
+    s.position.set(GRIP[0], GRIP[1] - 0.95 * 0.8 - (a.crouch || 0) * 0.42, GRIP[2] - 0.08);
+    s.rotation.set(-0.08, 0, 0);
+    return;
+  }
+  a.root.updateWorldMatrix(true, true);
+  a.b.spine.getWorldQuaternion(turn);
+  turn.premultiply(a.root.getWorldQuaternion(own).invert());
+  /* the bone's own resting turn is not the back's: remember it from the first time */
+  a.spine0 = a.spine0 || turn.clone().invert();
+  s.quaternion.copy(turn).multiply(a.spine0).multiply(round_);
+  a.root.worldToLocal(a.b.spine.getWorldPosition(at));
+  s.position.set(0, -0.48, -0.21).applyQuaternion(s.quaternion).add(at);
 }
 
 /* filled in by bootShield */
@@ -90,6 +110,14 @@ let handShield;
 
 export function bootShield() {
   handShield = bake(shieldModel());
+  /* both hands round the bar on the inside, the arms coming up from below */
+  for (const s of [-1, 1]) {
+    const h = new THREE.Group();
+    h.position.set(s * 0.11, 0.95, 0.1);
+    h.rotation.y = Math.PI / 2;
+    hand(h, 0, 0, 0, -0.34, -0.36, s * 0.2, 1);
+    handShield.add(h);
+  }
   handShield.scale.setScalar(0.92);
   handShield.visible = false;
   cam.add(handShield);

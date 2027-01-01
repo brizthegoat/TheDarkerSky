@@ -41,7 +41,7 @@ import {
 } from '../core/state.js';
 import { cfg, keyName } from '../core/config.js';
 import { msg, on } from '../core/events.js';
-import { GUNS } from '../data/guns.js';
+import { GUNS, gunKinds } from '../data/guns.js';
 import { PERKS } from '../data/perks.js';
 import { FALLS, POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
@@ -140,8 +140,8 @@ function whoFor() {
 }
 /* a group you can fold. Everything made after it goes inside */
 let into = null;
-function section(title, open, kind) {
-  const d = el('details', null, $('modlist'), kind);
+function section(title, open, kind, inside) {
+  const d = el('details', null, inside || $('modlist'), kind);
   d.open = !!open;
   el('summary', title, d);
   into = el('div', null, d);
@@ -149,15 +149,21 @@ function section(title, open, kind) {
 /* typing narrows the list and opens every group with something in it */
 function find() {
   const want = $('modfind').value.trim().toLowerCase();
-  for (const d of $('modlist').children) {
+  const within = d => {
     let any = false;
     for (const b of d.lastChild.children) {
+      if (b.tagName === 'DETAILS') {
+        any = within(b) || any;
+        continue;
+      }
       b.hidden = (b === share && !isHost) || (!!want && !b.textContent.toLowerCase().includes(want));
       any = any || !b.hidden;
     }
     if (want) d.open = any;
     d.hidden = !!want && !any;
-  }
+    return any;
+  };
+  for (const d of $('modlist').children) within(d);
 }
 /* ---------- the easter egg. A click does that step and every step before it that is still open ---------- */
 /* [name, is it done, do it, is it on a road nobody took this game] */
@@ -253,6 +259,14 @@ const flip = (label, on, fn, shared, own) => {
   lamps.push([b, on]);
   return b;
 };
+const rule = k =>
+  flip(
+    TUNE.find(q => q.k === k).name,
+    () => RULES[k],
+    /* only the host's own click: a friend with this menu cannot overrule him here */
+    () => (actor === me ? turn(k, RULES[k] ? 0 : 1) : say(actor, 'Only the host can change the rules')),
+    true,
+  );
 let share;
 const shareAt = () => does.findIndex(q => q.fn === share.does);
 const wipe = () => {
@@ -323,15 +337,9 @@ export function bootModmenu() {
     p.revive = 0;
   });
   section('Easter egg parts', true);
-  for (const k of ['glow', 'ping']) {
-    const q = TUNE.find(q => q.k === k);
-    flip(
-      q.name,
-      () => RULES[k],
-      () => turn(k, RULES[k] ? 0 : 1),
-      true,
-    );
-  }
+  for (const k of ['glow', 'ping']) rule(k);
+  section('Game rules', true);
+  for (const k of ['boxes', 'end']) rule(k);
   section('Zombies and rounds');
   flip(
     'Freeze zombies',
@@ -381,7 +389,12 @@ export function bootModmenu() {
       addDrop(p.x - Math.sin(p.yaw) * 3, p.z - Math.cos(p.yaw) * 3, k);
     });
   section('Guns');
-  for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
+  const guns = into;
+  for (const [name, l] of gunKinds()) {
+    section(name, false, 'kind', guns);
+    for (const id of l) mod(GUNS[id].name, i => giveGun(i, id));
+  }
+  into = guns;
   mod('Nutcase bombs', i => giveGun(i, 'monkey'));
   mod('Upgrade the gun in your hands', upgradeHeld, false, true);
   mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);

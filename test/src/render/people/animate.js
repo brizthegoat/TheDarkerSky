@@ -1,4 +1,5 @@
 /* How bodies move */
+import { holdUp } from './reach.js';
 import { swingMallet } from './mallet.js';
 import { placeOne, placeTrunk, play } from './motion.js';
 import { TAU, clamp, ease, q1, q2, rnd, va, vb, vc, wob } from '../../core/math.js';
@@ -213,6 +214,7 @@ export function animate(c, speed, dt, zombie, act, fingers) {
       aimLimb(c, b.la, b.lf, -0.3, 0.75 - k * 0.2, -0.7, fl);
       aimLimb(c, b.lf, b.lh, 0.4, 0.9, 0.22, fl);
     }
+    if (c.guard && !c.sit) holdUp(c, aimLimb);
     if (c.sit) {
       /* thighs along the seat, or down the sides of a horse */
       const wide = c.sit > 1;

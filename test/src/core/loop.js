@@ -32,7 +32,7 @@ import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
 import { snapshot } from '../net/snapshot.js';
 import { avatars } from '../player/avatars.js';
-import { camoOf, fitOf } from '../player/feats.js';
+import { camoOf, fitOf, panShine } from '../player/feats.js';
 import { MODELS } from '../player/gunmodels.js';
 import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
@@ -173,6 +173,7 @@ export function bootLoop() {
         u: gunS.up ? 1 : 0,
         c: camoOf(gunS.id),
         f: fitOf(gunS.id),
+        pl: panShine(),
         area,
       });
   }, 33);

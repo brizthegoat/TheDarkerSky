@@ -893,3 +893,23 @@ const ROLES = {
 for (const k in ROLES) Object.assign(GUNS[k], ROLES[k]);
 /* what a hit is worth this far away */
 export const reach = (g, d) => (g.fall ? 1 - (1 - g.fall[2]) * Math.min(1, Math.max(0, (d - g.fall[0]) / (g.fall[1] - g.fall[0]))) : 1);
+
+/* the same guns in groups, for a list somebody has to find one in */
+const KINDS = {
+  Pistols: 'pistol revolver hornet mauler bantam paymaster',
+  SMGs: 'smg dockside grease nightjar',
+  'Assault rifles and rifles': 'rifle garrison viper warden cattleman triad bulldog harrow tallow whitlock testament',
+  'Sniper rifles': 'longfellow hunter boneyard',
+  Shotguns: 'shotgun double sweeper slugger stub',
+  'Machine guns': 'lmg buzzcut ironside thresher',
+  'Launchers and special': 'thumper hammer widow cinder rivet ballista',
+};
+export function gunKinds() {
+  const l = Object.entries(KINDS).map(([n, s]) => [n, s.split(' ').filter(k => GUNS[k])]),
+    in_ = new Set(l.flatMap(q => q[1]));
+  l.push(['Wonder weapons', Object.keys(GUNS).filter(k => GUNS[k].wonder)]);
+  /* a new gun nobody sorted yet must not go missing */
+  const rest = Object.keys(GUNS).filter(k => !GUNS[k].wonder && !in_.has(k));
+  if (rest.length) l.push(['Others', rest]);
+  return l;
+}
