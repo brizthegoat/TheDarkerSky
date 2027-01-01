@@ -207,10 +207,10 @@ First (0.50): fixes, options, fights
 Added at 23:02, in 0.50 too: gun groups inside the Guns drop down, the switches for parts as a card in the guide, a slider for the glow from 5 to 75 m (20 by default), and the host's choice counts for everybody.
 
 Then (0.51): maps and looks, with U21 to U32
-- [ ] V16 Camos from his picture (`docs/gun-plan/camos.webp`): six mastery styles. No particles needed
-- [ ] V17 The top of the chapel steeple floats. Check all buildings for that. More window sills, frames, doors. Not overboard
-- [ ] V18 The quest radios look stupid: better model. Go through models nobody touched for 10 to 15 builds and renew what is worth it
-- [ ] V19 The front: the TANK WORKS sign stands at the entrance. Move it near the works, arrow to it. Same rule for every sign
+- [x] V16 Camos from his picture (`docs/gun-plan/camos.webp`): six mastery styles. No particles needed
+- [x] V17 The top of the chapel steeple floats. Check all buildings for that. More window sills, frames, doors. Not overboard
+- [x] V18 The quest radios look stupid: better model. Go through models nobody touched for 10 to 15 builds and renew what is worth it
+- [x] V19 The front: the TANK WORKS sign stands at the entrance. Move it near the works, arrow to it. Same rule for every sign
 - Good as they are: the other footsteps, the glow switch, the flamethrower, the zip line
 
 ## U. Asked on December 31, 19:58 (19:59: 0.48 is good for live, done)
@@ -236,18 +236,18 @@ First patch (0.49): fixes, guns, fights, options
 - [x] U19 Easter egg guide says exactly where a part is in this run, not the three places
 - [x] U20 Bug reports: make sure nobody can put something in one that makes Claude run it
 Second patch: maps
-- [ ] U21 The front: houses are boxes (the one with The Last Lamb sign). Trims, textures, real buildings
-- [ ] U22 The front: a few more tunnels like the one from the woods, in the trenches
-- [ ] U23 The front: pieces of the crashed airship are flat, they should be curved like its frame
-- [ ] U24 The front: hospital bunker larger, like a real field hospital, more props
-- [ ] U25 The front: lifts to the bunkers get a ride down, then you arrive
-- [ ] U26 The front: loose pipes in the walkway by the workshop in the bunker. More rooms, furniture and props down there
-- [ ] U27 No more generic missing posters anywhere
-- [ ] U28 Funland carousel: two entrances, one works. Horses face the wrong way
-- [ ] U29 Funland: something under the roller coaster, maybe a soul box that drops 2 random power ups
-- [ ] U30 Funland: prompt to ride the Screamer on the cart you would sit in, and easier to hit
-- [ ] U31 Funland: stairs down to the buried town like real stairs, the travel at the bottom
-- [ ] U32 Funland: more closed in and guided, more doors to buy, sections, lines in front of things
+- [x] U21 The front: houses are boxes (the one with The Last Lamb sign). Trims, textures, real buildings
+- [x] U22 The front: a few more tunnels like the one from the woods, in the trenches
+- [x] U23 The front: pieces of the crashed airship are flat, they should be curved like its frame
+- [x] U24 The front: hospital bunker larger, like a real field hospital, more props
+- [x] U25 The front: lifts to the bunkers get a ride down, then you arrive
+- [x] U26 The front: loose pipes in the walkway by the workshop in the bunker. More rooms, furniture and props down there
+- [x] U27 No more generic missing posters anywhere
+- [x] U28 Funland carousel: two entrances, one works. Horses face the wrong way
+- [x] U29 Funland: something under the roller coaster, maybe a soul box that drops 2 random power ups
+- [x] U30 Funland: prompt to ride the Screamer on the cart you would sit in, and easier to hit
+- [x] U31 Funland: stairs down to the buried town like real stairs, the travel at the bottom
+- [x] U32 Funland: more closed in and guided, more doors to buy, sections, lines in front of things
 
 ## T. Asked on December 31, 17:29 to 17:44 (0.48)
 - [x] T1 Make the front faster, only that map ("do it just for that area"). The look stays

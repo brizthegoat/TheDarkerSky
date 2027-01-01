@@ -1,10 +1,10 @@
 # Workflow
 
-**Now (December 31, 2026, 23:10):** V1 to V15 of `docs/OWNER-LIST.md` are built (0.50). **Next: 0.51, the map and looks patch: V16 to V19 and U21 to U32.** Everything you need for it is in `docs/NEXT.md`.
+**Now (January 1, 2027):** everything in sections U and V of `docs/OWNER-LIST.md` is built (0.51). **Next: he tries the test build.** Fix what he reports, then see `docs/NEXT.md`.
 
-- **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.50**. Nothing goes live until he says so
+- **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.51**. Nothing goes live until he says so
 - **Sounds:** `assets/sounds`, made with ElevenLabs (free plan, a few generations per minute). He heard the takes and said they are fine, the packed dirt ones of 0.50 too (22:38: "work perfect"); the flamethrower was "a little bit loud and obnoxious", so it plays quieter and duller (`flameOn` in `audio/samples.js`). The file host is allowed in his network settings
-- **After 0.51:** R6 (nicer textures on more things), O8 (polish the four maps, ask him what bothers him most). Show him a picture before changing menus or the HUD
+- **Then:** R6 (nicer textures on more things), O8 (polish the four maps, ask him what bothers him most). Show him a picture before changing menus or the HUD
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
 - **Nobody has played 0.35 or later on a real PC.** To ask him: frames per second of his friend with the GTX 1660 Ti in the woods, a game with friends and somebody who drops out and comes back, the YouTube link with the bears, the upgrade prices (5,000, 7,500 and 12,000)
@@ -31,6 +31,8 @@ Commits to go back to: `668f681` (`main` before 0.45 went live), `4145eb2` (0.34
 - The easter egg steps are one list, `quests/steps.js`: mod menu buttons, timer and best runs read it. A new step goes where it belongs, but old best runs then shift by one, so add at the end if you can
 - Tests from a script outside `tests/`: `PLAYWRIGHT` has to be exported in every new shell
 - Ground is a shader now (`SOIL`, `BANK`, `TRAIL`, `FRAY` in `render/surface.js`), laid on by position, so UVs do not matter there. Paths: `wear()` in `render/trail.js`. The front costs the most to draw: measure before adding to `BANK`
+- Each map starts its dice from a fixed number (`startAt`), so a sign more or less no longer moves the next map. `toss()` of `lived-in.js` still runs through all maps
+- `node tools/floats.mjs` lists everything on the maps that touches nothing. Lanterns are supposed to be on it
 - `npx eslint` with `no-undef` over `src` finds forgotten imports in seconds. The architecture test does not
 - Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
 - `tools/checks.sh solo coop four finds fresh lobby` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out

@@ -40,3 +40,8 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Restart game | Goes to the lobby, not straight into the next round one | `host` in `net/connection.js`, call `launch` there |
 | Graphics settings from the main menu | The real street is drawn behind that one page, so you see what a setting does | `streetShows` in `ui/backdrop.js` |
 | Stairs or ladder | Ladder and attic in the houses at (50, -45.6) and (-29, 6), stairs in the other three | `attic: true` in the house's line, `world/maps/home.js` |
+| The six hardest camos | 800 kills, 350 headshots, 1,000 kills, 1,200 kills and 300 headshots, then Golden Boy on 10 and on 20 guns | `data/camos.js`, `gold20` in `data/feats.js` |
+| Funland's gates | Seven, 750 to 1,500 points. The front court and the midway stay free | `LINES` in `world/maps/funland-more.js` |
+| Strongbox | 20 souls, more with friends, ten more every time, two different power ups | `JARS` in `data/extras.js`, `jarTick` in `quests/souls.js` |
+| Rooms under the front | Mess, washroom, records, cold room. No doors to buy | `frontMore` in `world/maps/front-more.js` |
+| Stairs in the ring | Walking to the bottom takes you into the mine, no key to press | `tick` in `quests/mine.js` |

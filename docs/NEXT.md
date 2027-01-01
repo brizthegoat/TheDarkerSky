@@ -1,26 +1,19 @@
-# 0.51: maps, camos and looks
+# After 0.51
 
-Read `docs/WORKFLOW.md` first. The lines he asked for are V16 to V19 and U21 to U32 in `docs/OWNER-LIST.md`. Build behind the Test button (`tools/builds.sh test phase-7-list`), never live without his word. It may be split in two: camos, signs, radios and steeple first, the big map work after.
+0.51 is behind the Test button. Never live without his word.
 
-## His words that matter
-- Camos: "dont worry about the particles effects... just make the gun camo/style". Picture: `docs/gun-plan/camos.webp`. 01 Wyrm's Maw: living green dragon scales, a glowing heart. 02 Chrono-Solaris: navy plates trimmed in gold, a solar core. 03 Frostshatter: ice crystals, cyan veins. 04 Void Singularity: obsidian plates, purple energy between them. 05 Leviathan: gray and emerald serpent scales, jade ribbons. 06 Abyssal Dark Matter: purple and magenta nebula with rifts
-- Buildings: "Don't go too overboard. Just make it feel more lively and real." Window sills, door frames, doors. Look at every building for parts that float
-- Signs: near the thing they name, and the arrow points to it. All signs, not only the tank works
-- Radios "look stupid". Renew other models nobody touched for 10 to 15 builds where it is worth it
-- Funland more closed in and guided, more doors to buy, sections, lines: "Not like crazy"
-- The front stays as dark as it is, and no snow lying on things
-- Every generic missing poster goes, on every map
+## To ask him about 0.51
+- The six camos: bright enough, too bright, and are the goals fair (800 kills, 350 headshots, 1,000 kills, 1,200 kills and 300 headshots, Golden Boy on 10 and on 20 guns)?
+- Funland: seven gates from 750 to 1,500. Too many, too expensive?
+- Strongbox under the Screamer: 20 souls, ten more each time
+- The lift takes 5.4 seconds (`LIFTTIME` in `src/quests/liftride.js`)
 
-## Where things are
-- Camos: list `src/data/camos.js` (new ones at the END, ids are saved), pictures in `DRAW` and movement in `camoMove` (modes 1 to 9 are taken) in `src/render/camo.js`, worn by `src/player/gunskin.js`. Each needs a kill goal or a feat in `src/data/feats.js`
-- Missing posters: `src/world/maps/traces.js` (179 on), `home.js` (sign near 2439), the two at the Funland gate
-- Tank works sign: `grep -n TANK src/world/maps/front.js`. The Last Lamb: `grep -rni "lamb" src`
-- New things on a map go in `aside(seed, fn)` and come last in their map, otherwise every random thing moves
-- Doors to buy: `src/world/doors.js`. Rides and lines: `src/world/maps/funland-rides.js`, `funland-lot.js`
-- After work on a map: `buildGrid()` has to find a way to every part. `tests/finds.mjs` measures that
+## Then
+- R6 nicer textures on more things, O8 polish the four maps (ask what bothers him most)
+- E the buried town, Hollow Creek: the stairs, the mine and the round door are there, the town is not
 
-## Done in 0.50, for when he asks
-- Secret frying pans (not in the guide, not in the notes): `panShine()` in `src/player/feats.js`, models in `src/player/bladework.js`. Games where the mod menu was used do not count
-- Box everywhere: one roll at a time, the others wait. No doll then
-- A fast reload throws away what is left in the magazine. The perk that halves reloading still works on wonder weapons, the four settings do not
-- "Everybody down ends the game" brings everybody back to the lobby with the same room code
+## Where the new things are
+- Camos: `render/camo.js` (`scales`, `plates`, `ribbon`, `relief`), the glowing core `render/hearts.js`
+- The front: `world/maps/front-more.js` (house trims, tunnels, ward, four rooms, what holds things up)
+- Funland: `world/maps/funland-more.js` (`LINES` is the whole plan of fences and gates), stairs `ringStairs` in `mine.js`, `PITS` in `world/hills.js`
+- Radios: `world/radios.js`. Signs that point: `finger` in `world/props.js`
