@@ -195,6 +195,9 @@ export function showNotes(on) {
     b.appendChild(u);
     l.appendChild(b);
   });
+  const thanks = document.createElement('p');
+  thanks.textContent = 'Zombie models by vinish.dev, changed for this game (vinish.dev/free-3d-models, CC BY 4.0)';
+  l.appendChild(thanks);
 }
 
 /* two builds live on the same page: the game itself, and in test/ the one that waits for a yes. builds.json next to
