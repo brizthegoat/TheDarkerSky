@@ -4,6 +4,7 @@ import { leanOf } from '../quests/seats.js';
 import { rideDraw, seatNow } from '../quests/funland.js';
 import { cfg } from '../core/config.js';
 import { findDraw } from '../quests/finds.js';
+import { hintDraw } from '../quests/hints.js';
 import { soulDraw } from '../quests/souls.js';
 import { snareDraw } from '../quests/traps.js';
 import { stepBack, wallAhead } from '../player/camera.js';
@@ -12,7 +13,7 @@ import { boardsTick } from '../world/entries.js';
 import { drawCharge, drawCrosshair, drawFlash, drawScope, drawShade } from '../ui/overlay.js';
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
-import { clamp, ease, rnd, v2 } from '../core/math.js';
+import { TAU, clamp, ease, rnd, v2 } from '../core/math.js';
 import {
   hasMod,
   torchOn,
@@ -21,6 +22,7 @@ import {
   area,
   corpses,
   flashT,
+  fun,
   fx,
   gunS,
   isHost,
@@ -298,6 +300,7 @@ export function render(dt) {
   deepDraw(dt);
   soulDraw(dt);
   findDraw(dt);
+  hintDraw();
   snareDraw(dt);
   funDraw(dt);
   useTick(dt);
@@ -436,8 +439,9 @@ export function render(dt) {
     /* bodies behind you rest, far ones move their limbs every second or third frame. Everybody still walks every frame */
     {
       const c = z.c,
-        q = c.skin,
-        dx = z.x - p.x,
+        q = c.skin;
+      if (c.mallet) c.mal = fun.gr;
+      const dx = z.x - p.x,
         dz = z.z - p.z,
         d = Math.sqrt(dx * dx + dz * dz);
       let every = d > 45 ? 3 : d > 24 || (!GFX.fine && d >= 14) ? 2 : 1;
@@ -472,6 +476,12 @@ export function render(dt) {
       (z.c.lean * sway + z.c.lean) * (1 - z.kd),
       'YXZ',
     );
+    /* he spins with the mallet held out */
+    if (z.c.mallet) {
+      const c = z.c;
+      c.whirl = fun.gr && fun.gr[0] === 2 ? (c.whirl || 0) + dt * 9.8 : ((c.whirl || 0) % TAU) * Math.exp(-dt * 9);
+      c.root.rotation.y += c.whirl;
+    }
     z.c.root.position.y += z.kd * 0.18;
     webTick(z);
     iceTick(z);

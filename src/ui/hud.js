@@ -245,8 +245,13 @@ function showPrompt(t) {
       if (cls) e.className = cls;
       box.appendChild(e);
     },
+    bare = t.match(/^(\S.*?)  (board|cover)$/),
     m = t.match(/^(Press|Hold) (.+?)( \(or [^)]*\))?( (?:to|for) .*)$/);
   let rest = t;
+  if (bare) {
+    add('kbd', bare[1]);
+    return add('span', ' ' + bare[2]);
+  }
   if (m) {
     add('span', m[1] + ' ', 'alt');
     add('kbd', m[2]);
@@ -303,7 +308,8 @@ export function hud() {
   bagIcons(p);
   /* a friend on the floor within reach */
   const o = P.find((q, i) => i !== me && q.on && q.down && Math.hypot(q.x - p.x, q.z - p.z) < 2.2);
-  let t = '';
+  let t = '',
+    small = false;
   if (over) t = 'Everyone went down. Restarting at round ' + Math.max(1, round) + '...';
   else if (p.dead) t = 'You bled out. You come back next round.';
   else if (p.down)
@@ -398,16 +404,10 @@ export function hud() {
         : hasMod('sober')
           ? q.name + ': empty. It was last call'
           : 'Press ' + keyName(cfg.key.use) + ' for ' + q.name + ' (' + q.what + '): ' + perkCost(perkNear(p).i) + ' points';
-  } else if (entryNear(p))
-    t =
-      'Hold ' +
-      keyName(cfg.key.use) +
-      ' (or ' +
-      padName(cfg.pad.use) +
-      ') to ' +
-      (entryNear(p).look === 'rubble' ? 'pile rubble on the hole' : 'board it up') +
-      ': 50 points each';
-  else if (nearBox())
+  } else if (entryNear(p)) {
+    t = keyName(cfg.key.use) + (entryNear(p).look === 'rubble' ? '  cover' : '  board');
+    small = true;
+  } else if (nearBox())
     t =
       roll.gun === 'doll' && roll.t <= STAY
         ? ''
@@ -429,6 +429,7 @@ export function hud() {
               : ''
           : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
   else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo: 250 points';
+  $('prompt').classList.toggle('small', small);
   showPrompt(mapOpen || over ? '' : t);
 }
 

@@ -2,21 +2,24 @@
 import { S } from '../audio/sounds.js';
 import { clue, pressTo } from '../core/config.js';
 import { THREE } from '../core/lib.js';
-import { AREAS, P, area, extra, me, mv, my, newId, round, third } from '../core/state.js';
-import { DIGNOW, DIGODDS, DIGS, DIGTIME, SHOVELS } from '../data/finds.js';
+import { clamp, ease } from '../core/math.js';
+import { AREAS, P, area, extra, me, mv, my, newId, round, slots, third, worldT } from '../core/state.js';
+import { DIGNOW, DIGODDS, DIGS, DIGTIME, DUGTIME, SHOVELS } from '../data/finds.js';
 import { GUNS } from '../data/guns.js';
 import { NORMAL } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
 import { addDrop } from '../economy/powerups.js';
 import { say } from '../net/tell.js';
 import { sendTo } from '../net/send.js';
-import { gotAmmo, takeGun } from '../player/inventory.js';
+import { MODELS, cloneGun, hand } from '../player/gunmodels.js';
+import { W, gotAmmo, gunCap, takeGun } from '../player/inventory.js';
 import { dirt, spray } from '../render/effects.js';
 import { M, tint } from '../render/materials.js';
 import { rock } from '../render/models.js';
 import { cam } from '../render/renderer.js';
 import { hillAt } from '../world/hills.js';
 import { bake, box, cyl, put, rod } from '../world/kit.js';
+import { haloMat } from '../world/props.js';
 import { addZombie } from '../zombies/zombies.js';
 
 const now = () => extra.f.dig;
@@ -31,6 +34,7 @@ const shuffled = n => {
 const patchNear = p => now().on[area].find(i => Math.hypot(p.x - DIGS[area][i][0], p.z - DIGS[area][i][1]) < 1.5);
 const shovelNear = p =>
   !p.spade && p.y < 1.5 && now().sv[area].some(i => Math.hypot(p.x - SHOVELS[area][i][0], p.z - SHOVELS[area][i][1]) < 1.7);
+const gunNear = p => now().up.find(q => q.a === area && Math.abs(p.y - hillAt(q.x, q.z)) < 2 && Math.hypot(p.x - q.x, p.z - q.z) < 1.9);
 const LUCK = Object.entries(DIGODDS);
 const total = LUCK.reduce((n, [, k]) => n + k, 0);
 /* host: what comes up */
@@ -53,8 +57,9 @@ function comesUp(p, pi, x, z) {
   if (what === 'gun') {
     const l = Object.keys(GUNS).filter(k => GUNS[k].w >= 1),
       gun = l[(Math.random() * l.length) | 0];
-    say(pi, 'Wrapped in oil cloth: ' + GUNS[gun].name);
-    return pi === me ? takeGun(gun) : sendTo(pi, { t: 'gift', gun });
+    /* it floats over the hole. Whoever wants it takes it, and nobody has to */
+    now().up.push({ g: gun, a: area, x, z, t: DUGTIME });
+    return say(pi, 'Wrapped in oil cloth: ' + GUNS[gun].name);
   }
   if (what === 'power' && addDrop(x, z)) return;
   const q = addZombie(newId(), NORMAL);
@@ -68,11 +73,27 @@ function comesUp(p, pi, x, z) {
 }
 export const DIGGING = {
   key: 'dig',
-  /* on: patches that are there now, by map. sv: which two shovels. r: the last round that brought new ones */
-  fresh: () => ({ on: DIGS.map(l => shuffled(l.length).slice(0, DIGNOW)), sv: SHOVELS.map(l => shuffled(l.length).slice(0, 2)), r: 0 }),
-  near: p => p.pose !== 4 && (shovelNear(p) || patchNear(p) !== undefined),
+  /* up: guns floating over their hole. on: patches that are there now, by map. sv: which two shovels. r: the last round that brought new ones */
+  fresh: () => ({
+    on: DIGS.map(l => shuffled(l.length).slice(0, DIGNOW)),
+    sv: SHOVELS.map(l => shuffled(l.length).slice(0, 2)),
+    r: 0,
+    up: [],
+  }),
+  near: p => p.pose !== 4 && (!!gunNear(p) || shovelNear(p) || patchNear(p) !== undefined),
   prompt(p) {
-    const u = pressTo();
+    const u = pressTo(),
+      q = gunNear(p);
+    if (q)
+      return (
+        u +
+        'take the ' +
+        GUNS[q.g].name +
+        (slots.some(s => s.id === q.g) ? ', for the ammo' : slots.length >= gunCap() ? ' for your ' + W().name : '') +
+        ': ' +
+        Math.ceil(q.t) +
+        ' seconds left'
+      );
     if (shovelNear(p)) return u + 'take the shovel';
     return p.spade
       ? mv.digT > 0
@@ -81,6 +102,11 @@ export const DIGGING = {
       : clue('Loose earth. You would need a shovel', 'Loose earth. You need a shovel. There are two on every map');
   },
   use(p, pi) {
+    const q = gunNear(p);
+    if (q) {
+      now().up = now().up.filter(o => o !== q);
+      return pi === me ? takeGun(q.g) : sendTo(pi, { t: 'gift', gun: q.g });
+    }
     if (shovelNear(p)) {
       p.spade = 1;
       return say(pi, 'You have a shovel, for good. Look for patches of loose earth, or hold melee and hit somebody with it');
@@ -100,8 +126,12 @@ export const DIGGING = {
   },
   marks: () => (my().spade ? now().on[area].map(i => ['Loose earth', ...DIGS[area][i], 'D', '#c8a070']) : []),
   /* host: every round a few new ones, somewhere else */
-  tick() {
+  tick(dt) {
     const f = now();
+    if (f.up.length) {
+      for (const q of f.up) q.t = Math.round((q.t - dt) * 1e3) / 1e3;
+      f.up = f.up.filter(q => q.t > 0);
+    }
     if (round <= f.r) return;
     f.r = round;
     f.on = f.on.map((l, a) => {
@@ -128,21 +158,49 @@ export const DIGGING = {
       m.instanceMatrix.needsUpdate = true;
     });
     leaning.forEach((l, a) => l.forEach((g, i) => (g.visible = a === area && f.sv[a].includes(i) && !my().spade)));
-    /* in your own hands: three strokes */
+    floats(f);
+    /* in your own hands: two strokes */
     mv.digT = Math.max(0, (mv.digT || 0) - dt);
     hand_.visible = mv.digT > 0 && !third;
+    for (const w of gloves) w.visible = hand_.visible;
     if (!hand_.visible) return;
-    const k = (1 - mv.digT / DIGTIME) * 3,
-      s = k % 1,
-      down = s < 0.45 ? s / 0.45 : 1 - (s - 0.45) / 0.55;
-    hand_.position.set(0.16, -0.12 - down * 0.2, -0.55 - down * 0.12);
-    hand_.rotation.set(-0.55 - down * 0.5 + (s > 0.45 ? (s - 0.45) * 0.9 : 0), 0.25, 0.3);
-    if (Math.floor(k + 0.55) !== hand_.n) {
-      hand_.n = Math.floor(k + 0.55);
-      S.dig(my().x, my().z);
-      const at = hand_.at;
-      if (at) spray(new THREE.Vector3(at[0], hillAt(...at) + 0.15, at[1]), dirt, 9, 1.8);
-      mv.dip += 0.03;
+    const k = (1 - mv.digT / DIGTIME) * STROKES,
+      s = k % 1;
+    let at_ = 0;
+    while (at_ < POSES.length - 2 && s > POSES[at_ + 1][0]) at_++;
+    const a = POSES[at_],
+      b = POSES[at_ + 1],
+      u = ease(clamp((s - a[0]) / (b[0] - a[0]), 0, 1)),
+      at = i => a[i] + (b[i] - a[i]) * u;
+    hand_.position.set(at(1), at(2), at(3));
+    /* the shaft runs from the blade up to your hands, and the hollow side of the blade looks back at you */
+    shaft.set(at(4), at(5), at(6)).normalize();
+    side.crossVectors(shaft, faces).normalize();
+    hand_.matrix.makeBasis(side, shaft, over.crossVectors(side, shaft));
+    hand_.quaternion.setFromRotationMatrix(hand_.matrix);
+    hand_.rotateY(at(7));
+    gloves.forEach((w, i) => {
+      const [up, , x, y, z] = HOLDS[i];
+      w.position.copy(hand_.position).addScaledVector(shaft, up);
+      over.copy(w.position).sub(side.set(x, y, z));
+      over.addScaledVector(shaft, -over.dot(shaft)).normalize();
+      w.matrix.makeBasis(side.crossVectors(over, shaft), over, shaft);
+      w.quaternion.setFromRotationMatrix(w.matrix);
+    });
+    load_.visible = s > 0.42 && s < 0.84;
+    for (const [when, what] of [
+      [0.3, 'cut'],
+      [0.84, 'toss'],
+    ]) {
+      const id = Math.floor(k) + what;
+      if (s < when || hand_.did.has(id)) continue;
+      hand_.did.add(id);
+      const to = hand_.at;
+      if (what === 'cut') {
+        S.dig(my().x, my().z);
+        mv.dip += 0.05;
+      }
+      if (to) spray(new THREE.Vector3(to[0], hillAt(...to) + (what === 'cut' ? 0.15 : 0.6), to[1]), dirt, what === 'cut' ? 12 : 7, 1.9);
     }
   },
   boot() {
@@ -189,24 +247,86 @@ export const DIGGING = {
       }),
     );
     hand_ = spade();
-    hand_.scale.setScalar(0.62);
-    hand_.children.forEach(c => (c.castShadow = c.receiveShadow = false));
+    hand_.scale.set(1.15, 1, 1.15);
+    /* one glove on the bar at the top, the other half way down. Both arms come from your own shoulders, see draw */
+    gloves = HOLDS.map(([, side]) => {
+      const w = new THREE.Group();
+      hand(w, 0, 0, 0, 0, -0.95, 0, side);
+      w.traverse(c => (c.castShadow = c.receiveShadow = false));
+      w.visible = false;
+      cam.add(w);
+      return w;
+    });
+    load_ = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const b = put(rock(0.055 + (i % 3) * 0.018), heap, ((i % 3) - 1) * 0.055, 0.12 + (i >> 1) * 0.055, 0.035, load_);
+      b.rotation.set(i, i * 2, 0);
+    }
+    hand_.add(load_);
+    hand_.did = new Set();
+    hand_.traverse(c => (c.castShadow = c.receiveShadow = false));
     hand_.visible = false;
     cam.add(hand_);
   },
 };
+/* one stroke: when, where the blade is, where the shaft points from there, and how far the blade is rolled over.
+   Raised, thrust in, handle pushed down to break it loose, lifted, thrown off to the left, and back */
+const STROKES = 2;
+const POSES = [
+  [0, -0.3, -0.5, -1.62, 0.52, 0.42, 0.74, 0],
+  [0.3, -0.24, -0.98, -1.58, 0.42, 0.72, 0.56, 0],
+  [0.44, -0.24, -0.94, -1.62, 0.5, 0.48, 0.74, 0],
+  [0.68, -0.3, -0.42, -1.56, 0.56, 0.14, 0.82, 0.1],
+  [0.86, -0.85, -0.2, -1.5, 0.88, -0.04, 0.48, 1.3],
+  [1, -0.3, -0.5, -1.62, 0.52, 0.42, 0.74, 0],
+];
+/* how far up the shaft a hand is, which hand, and where that shoulder is */
+const HOLDS = [
+  [1.2, 1, 0.75, -0.85, 0.3],
+  [0.74, -1, 0.05, -1, 0.3],
+];
+const shaft = new THREE.Vector3(),
+  side = new THREE.Vector3(),
+  over = new THREE.Vector3(),
+  faces = new THREE.Vector3(0, 0.45, 0.9);
+/* the guns that came up, turning over their holes. In the last seconds they blink */
+function floats(f) {
+  for (const k in dug) dug[k].visible = false;
+  for (const q of f.up) {
+    if (q.a !== area) continue;
+    let m = dug[q.g];
+    if (!m) {
+      m = dug[q.g] = new THREE.Group();
+      const c = cloneGun(MODELS[q.g]);
+      for (let i = c.children.length; i--;) if (c.children[i].name === 'arm' || c.children[i].isSprite) c.remove(c.children[i]);
+      c.visible = true;
+      c.scale.setScalar(1.5);
+      const h = new THREE.Sprite(haloMat(0xffd08a));
+      h.scale.set(1.7, 1.7, 1);
+      m.add(c, h);
+      cam.parent.add(m);
+    }
+    m.visible = q.t > 4 || Math.sin(q.t * 13) > -0.3;
+    m.position.set(q.x, hillAt(q.x, q.z) + 1 + Math.sin(worldT * 2.2) * 0.06, q.z);
+    m.rotation.y = worldT * 1.1;
+  }
+}
 /* everybody who digs sees their own strokes */
 export function digs(x, z) {
   mv.digT = DIGTIME;
   hand_.at = [x, z];
-  hand_.n = 0;
+  hand_.did.clear();
 }
 /* a shovel standing up, blade on the ground */
 function spade() {
   const g = new THREE.Group();
   cyl(0.018, 0.02, 1.0, M.wood, 0, 0.78, 0, g, 10);
   cyl(0.026, 0.026, 0.16, M.metal, 0, 0.36, 0, g, 10);
-  box(0.2, 0.26, 0.012, M.metal, 0, 0.17, 0, g);
+  /* a little hollow: two halves that lean toward each other, and a fold to put your boot on */
+  for (const q of [-1, 1]) {
+    box(0.108, 0.26, 0.01, M.metal, q * 0.05, 0.17, 0.008, g).rotation.y = -q * 0.22;
+    box(0.08, 0.012, 0.034, M.metal, q * 0.058, 0.302, 0.01, g);
+  }
   const tip = put(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 18, 1, false, 0, Math.PI), M.metal, 0, 0.045, 0, g);
   tip.rotation.set(Math.PI / 2, Math.PI / 2, 0);
   box(0.13, 0.024, 0.024, M.wood, 0, 1.29, 0, g);
@@ -237,3 +357,6 @@ let patches = [];
 let spot;
 let leaning = [];
 let hand_;
+let load_;
+let gloves = [];
+const dug = {};

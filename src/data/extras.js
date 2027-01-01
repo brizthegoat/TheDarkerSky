@@ -83,10 +83,10 @@ export const TOGETHER = [
 /* special ammo from the field workshop. 0 is none */
 export const ELEMENTS = [
   null,
-  { name: 'Cinder', color: '#ff8a3a', does: 'sets a crowd on fire' },
-  { name: 'Grave frost', color: '#8fdcff', does: 'freezes everything around the one you hit' },
-  { name: 'Dead wire', color: '#c9b6ff', does: 'jumps from body to body' },
-  { name: 'Blight', color: '#a8d84a', does: 'spreads a sickness that bursts' },
+  { name: 'Cinder', color: '#ff8a3a', does: 'sets the one you hit on fire' },
+  { name: 'Grave frost', color: '#8fdcff', does: 'freezes the one you hit' },
+  { name: 'Dead wire', color: '#c9b6ff', does: 'shocks the one you hit' },
+  { name: 'Blight', color: '#a8d84a', does: 'slows the one you hit and eats him from the inside' },
 ];
 /* every hit leaves a little of it behind. About one in four sets it off for everybody around, and then it needs a moment */
 export const ELCHANCE = 0.26;

@@ -3,8 +3,9 @@ import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $ } from '../core/dom.js';
-import { isHost, keys, modOpen, paused, running, setMPrev, setPaused, others, me } from '../core/state.js';
-import { on } from '../core/events.js';
+import { isHost, keys, modOpen, paused, running, setGuideLive, setMPrev, setPaused, others, me } from '../core/state.js';
+import { cfg } from '../core/config.js';
+import { emit, on } from '../core/events.js';
 import { VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
@@ -59,17 +60,22 @@ export function resume() {
   if (!ac) audioStart();
   ac.resume();
   setPaused(false);
+  setGuideLive(false);
+  quick = false;
+  if (!$('guide').hidden) showGuide(false);
   $('resume').textContent = 'Resume';
   $('menu').hidden = true;
   const el_ = renderer.domElement;
   let r;
+  /* after Escape the browser wants a click before it gives the mouse away again */
+  const no = () => !document.pointerLockElement && !paused && emit('mouse:loose');
   try {
     r = el_.requestPointerLock({ unadjustedMovement: true });
   } catch (e) {}
   if (r && r.catch)
     r.catch(() => {
       const q = el_.requestPointerLock();
-      if (q && q.catch) q.catch(() => {});
+      if (q && q.catch) q.catch(no);
     });
   setMPrev(0);
 }
@@ -87,8 +93,34 @@ export function pause() {
 }
 /* the pause button of a controller also takes you back into the game */
 export const pauseKey = () => (paused ? running && !$('main').hidden && resume() : pause());
-/* Escape goes one step back: out of the page you are on, and from the menu itself nowhere */
+/* the wheel in a menu: is there nothing under it that scrolls? The head of the mod menu shows your gun, so there it always
+   switches guns */
+const scrolls = e => {
+  for (; e && e !== document.body && e.nodeType === 1; e = e.parentElement)
+    if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return true;
+  return false;
+};
+export const wheelFree = e => !!e.closest('.modhead') || (!scrolls(e) && (modOpen || !$('main').hidden));
+/* the key for the guide: straight there, and the same key straight back. quick: that is how it was opened */
+let quick = false;
+export function guideKey() {
+  if (!running || modOpen) return;
+  if (paused) return quick || !$('guide').hidden ? resume() : undefined;
+  if (cfg.guidePause) pause();
+  else {
+    setPaused(true);
+    setGuideLive(true);
+    status('');
+    $('menu').hidden = false;
+    for (const k in keys) keys[k] = false;
+  }
+  quick = true;
+  showGuide(true);
+  document.exitPointerLock();
+}
+/* Escape goes one step back: out of the page you are on, and from the menu itself into the game */
 export function stepBack() {
+  if (quick && !$('guide').hidden) return resume();
   if (arranging()) arrange(false);
   else if (!$('settings').hidden) showSettings(false);
   else if (!$('guide').hidden) showGuide(false);
@@ -96,6 +128,7 @@ export function stepBack() {
   else if (!$('armory').hidden) showArmory(false);
   else if (!$('notes').hidden) showNotes(false);
   else if (!$('reportpage').hidden) showReport(false);
+  else if (running && !$('main').hidden) resume();
 }
 export function showNotes(on) {
   $('notes').hidden = !on;
@@ -185,7 +218,7 @@ export function bootMenus() {
   bootSwitch();
   bootUpdate();
   $('guidebtn').onclick = () => showGuide(true);
-  $('guidedone').onclick = () => showGuide(false);
+  $('guidedone').onclick = () => (quick ? resume() : showGuide(false));
   $('perksbtn').onclick = () => showPerks(true);
   $('perksdone').onclick = () => showPerks(false);
   try {

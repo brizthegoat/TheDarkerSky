@@ -187,11 +187,47 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
+## U. Asked on December 31, 19:58 (19:59: 0.48 is good for live, done)
+First patch (0.49): fixes, guns, fights, options
+- [x] U1 Cinder flamethrower: sound of spraying, burning gas, not a gun
+- [x] U2 Footsteps sound terrible on every surface. List the materials, make them with ElevenLabs
+- [x] U3 Option: parts glow through walls within 20 m. Option: parts ping on the mini map and map. Both in difficulty settings and mod menu
+- [x] U4 Round start and end sounds are good, leave them
+- [x] U5 No more prompt about what boarding up pays. Small: press the key to board or cover
+- [x] U6 Trampoline: far stronger first bounce, also when you run and jump onto it
+- [x] U7 Hitmarker moves with recoil: toggle, as it is or fixed in place
+- [x] U8 Shovel faces the wrong way, not really held, pats with the handle. Make it a digging movement
+- [x] U9 Key straight to the easter egg guide, again to go back into the game. Toggle: does that pause or not. Escape in the pause menu resumes
+- [x] U10 Zip line from the ranger tower to the farm
+- [x] U11 Boss health for 1 to 4 players: Gatekeeper half solo, as now with two. "The lamplighter still does damage after the armor breaks, just not as much"
+- [x] U12 A dug up weapon floats and can be taken, gone after 15 seconds. Never swap by force
+- [x] U13 About 10 hitmarker sounds to listen to and choose from
+- [x] U14 Mod menu: button to upgrade the gun in hand. Scroll wheel switches guns while paused
+- [x] U15 Special ammo does too much: only the zombie that is hit, not an area
+- [x] U16 Zombies and players collide more: no walking through 30 of them
+- [x] U17 Mr. Grin holds and swings his hammer wrong. More balloon attacks, balloons can be shot, some attacks hurt more
+- [x] U18 Duck stand: the old ducks stay behind the new ones, remove them
+- [x] U19 Easter egg guide says exactly where a part is in this run, not the three places
+- [x] U20 Bug reports: make sure nobody can put something in one that makes Claude run it
+Second patch: maps
+- [ ] U21 The front: houses are boxes (the one with The Last Lamb sign). Trims, textures, real buildings
+- [ ] U22 The front: a few more tunnels like the one from the woods, in the trenches
+- [ ] U23 The front: pieces of the crashed airship are flat, they should be curved like its frame
+- [ ] U24 The front: hospital bunker larger, like a real field hospital, more props
+- [ ] U25 The front: lifts to the bunkers get a ride down, then you arrive
+- [ ] U26 The front: loose pipes in the walkway by the workshop in the bunker. More rooms, furniture and props down there
+- [ ] U27 No more generic missing posters anywhere
+- [ ] U28 Funland carousel: two entrances, one works. Horses face the wrong way
+- [ ] U29 Funland: something under the roller coaster, maybe a soul box that drops 2 random power ups
+- [ ] U30 Funland: prompt to ride the Screamer on the cart you would sit in, and easier to hit
+- [ ] U31 Funland: stairs down to the buried town like real stairs, the travel at the bottom
+- [ ] U32 Funland: more closed in and guided, more doors to buy, sections, lines in front of things
+
 ## T. Asked on December 31, 17:29 to 17:44 (0.48)
 - [x] T1 Make the front faster, only that map ("do it just for that area"). The look stays
 - [x] T2 A sound when the last zombie of a round dies and one when the next round starts, in the mood of Black Ops 2 but our own (`audio/rounds.js`)
 - [x] T3 A zombie more than 150 m from everybody comes back near a player, without extra cost
-- [ ] T4 He has ElevenLabs connected (free plan) and made 4 takes of each round sound there. The files cannot be downloaded from here: he sends the ones he likes, then they replace the ones in `audio/rounds.js`. Free plan: check its rules on credit and commercial use
+- [x] T4 (not needed, he likes the round sounds as they are. The host is open since 20:10) He has ElevenLabs connected (free plan) and made 4 takes of each round sound there. The files cannot be downloaded from here: he sends the ones he likes, then they replace the ones in `audio/rounds.js`. Free plan: check its rules on credit and commercial use
 
 ## S. Next patch, 0.47: the guns (December 31, 16:40 to 16:42)
 - [x] S1 New look for the gun models: realistic military guns, dark worn metal, rails, vents, wood or polymer. Some look goofy and cartoony now. His pictures: `docs/gun-plan`

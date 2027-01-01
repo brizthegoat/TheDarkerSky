@@ -8,7 +8,6 @@ import {
   gunS,
   has,
   hasMod,
-  modOpen,
   mv,
   my,
   paused,
@@ -21,7 +20,7 @@ import {
   stashOpen,
   stashTaken,
 } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { MULE } from '../data/perks.js';
 import { ELEMENTS } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
@@ -56,12 +55,13 @@ export function equip(i) {
   mv.swapT = 0.35;
   fx.burst = 0;
   setSkin(gunS);
+  emit('gun:held');
   S.equip();
 }
-/* menu: also while the mod menu is open */
+/* menu: also while a menu is open */
 export function swapGun(menu) {
   const p = my();
-  if ((paused && !(menu && modOpen)) || p.down || p.dead) return;
+  if ((paused && !menu) || p.down || p.dead) return;
   if (mv.blade) return equip(slot);
   if (slots.length < 2) return;
   equip((slot + 1) % slots.length);

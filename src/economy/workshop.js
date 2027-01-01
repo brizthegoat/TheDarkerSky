@@ -80,6 +80,14 @@ export function workshopGo(re) {
   workshopGo.m = m;
   S.press();
 }
+/* the mod menu: one level up, on the spot and for nothing. At the top it only gets other ammo */
+export function upgradeHeld() {
+  const i = slots.indexOf(gunS);
+  if (i < 0) return;
+  slots[i] = Object.assign(ammo(gunS.id, Math.min(LEVELS_.length, gunS.up + 1)), { el: another(gunS.el) });
+  equip(i);
+  tellEl();
+}
 export function workshopTick(dt) {
   const on = upT > 0;
   upGlow.children[1].material.opacity = on ? 0.75 + Math.sin(worldT * 22) * 0.2 : 0.35;

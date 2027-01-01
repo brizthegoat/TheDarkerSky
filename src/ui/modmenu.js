@@ -1,6 +1,10 @@
 /* The host's mod menu */
 import { say } from '../net/tell.js';
-import { maxHp } from '../economy/rules.js';
+import { RULES, maxHp } from '../economy/rules.js';
+import { upgradeHeld } from '../economy/workshop.js';
+import { TUNE } from '../data/difficulty.js';
+import { ELEMENTS } from '../data/extras.js';
+import { turn } from './tune.js';
 import { $, el } from '../core/dom.js';
 import {
   P,
@@ -17,6 +21,7 @@ import {
   isHost,
   keys,
   me,
+  modOpen,
   parts,
   quest,
   round,
@@ -32,6 +37,7 @@ import {
   skipped,
   extra,
   gunS,
+  slots,
 } from '../core/state.js';
 import { cfg, keyName } from '../core/config.js';
 import { msg, on } from '../core/events.js';
@@ -41,7 +47,7 @@ import { FALLS, POWERS } from '../data/powerups.js';
 import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
 import { tryOut } from '../player/feats.js';
-import { gotAmmo, takeGun } from '../player/inventory.js';
+import { W, gotAmmo, takeGun } from '../player/inventory.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
@@ -228,6 +234,17 @@ function refresh() {
   /* only the host hands it out */
   share.hidden = !isHost;
   for (const [b, on] of lamps) b.className = on() ? 'on' : '';
+  gunLine();
+}
+/* the gun in your hands, in the head of the menu: what the two buttons below work on */
+function gunLine() {
+  const e = ELEMENTS[gunS.el];
+  $('modgun').textContent =
+    'In your hands: ' +
+    W().name +
+    (gunS.up ? ', level ' + gunS.up : '') +
+    (e ? ', ' + e.name : '') +
+    (slots.length > 1 ? '. Scroll here to switch' : '');
 }
 /* buttons that stay lit while something is switched on */
 const lamps = [];
@@ -305,6 +322,16 @@ export function bootModmenu() {
     p.selfUp = 0;
     p.revive = 0;
   });
+  section('Easter egg parts', true);
+  for (const k of ['glow', 'ping']) {
+    const q = TUNE.find(q => q.k === k);
+    flip(
+      q.name,
+      () => RULES[k],
+      () => turn(k, RULES[k] ? 0 : 1),
+      true,
+    );
+  }
   section('Zombies and rounds');
   flip(
     'Freeze zombies',
@@ -356,6 +383,7 @@ export function bootModmenu() {
   section('Guns');
   for (const id in GUNS) mod(GUNS[id].name, i => giveGun(i, id));
   mod('Nutcase bombs', i => giveGun(i, 'monkey'));
+  mod('Upgrade the gun in your hands', upgradeHeld, false, true);
   mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
   flip(
     'Try every camo, until you refresh. You put them on in the menu, Your guns',
@@ -380,6 +408,7 @@ export function bootModmenu() {
   });
   $('modwho').onchange = e => (target = +e.target.value);
   $('modfind').oninput = find;
+  on('gun:held', () => modOpen && gunLine());
   /* typing here is not playing */
   $('modfind').onkeydown = e => e.stopPropagation();
   $('modclose').onclick = closeMods;

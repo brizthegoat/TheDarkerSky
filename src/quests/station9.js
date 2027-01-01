@@ -77,6 +77,9 @@ export const deepNear = p => !!liftAt(p) || fuseNear(p) >= 0 || boxNear2(p) || v
 /* the Gale Horn's valve waits behind the vault door, with the gun */
 const vaultPart = () => !!builds && !builds[2].g[2];
 const SUPPLIES = [-71.2, -16.2];
+/* what still lies around: [name, x, z, the thing itself] */
+export const fuseThings = () =>
+  area === 1 ? FUSES.map((q, i) => ['fuse', ...q[deep.s[i]].slice(0, 2), fuseM[i], !deep.f[i]]).filter(q => q[4]) : [];
 export const fusesGot = () => deep.f.filter(Boolean).length;
 export function deepPrompt(p) {
   const u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ',

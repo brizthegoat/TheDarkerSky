@@ -327,6 +327,17 @@ export function useBuild(pi) {
     pi === me ? takeGun('monkey') : sendTo(pi, { t: 'gift', gun: 'monkey' });
   }
 }
+/* what still lies around: [name, x, z, the thing itself] */
+export const buildThings = () =>
+  !builds
+    ? []
+    : BUILDS.flatMap((b, i) =>
+        b.area !== area || builds[i].d
+          ? []
+          : b.parts
+              .map((q, k) => [q.n, ...q.s[builds[i].s[k]].slice(0, 2), partB[i][k], !builds[i].g[k] && (!q.vault || deep.p)])
+              .filter(q => q[4]),
+      );
 export function buildDraw() {
   if (!builds) return;
   BUILDS.forEach((b, i) => {

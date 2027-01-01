@@ -1,10 +1,11 @@
 /* Mini map and the big map */
 import { findMarks } from '../quests/finds.js';
+import { partPings } from '../quests/hints.js';
 import { BANKS, JARS, TRAPS } from '../data/extras.js';
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, mapOpen, me, my, setMapOpen, track, walls, extra } from '../core/state.js';
+import { AREAS, P, area, mapOpen, me, my, setMapOpen, track, walls, worldT, extra } from '../core/state.js';
 import { perkIcon } from '../render/perkart.js';
 import { glide } from '../net/smoothing.js';
 import { POOL } from '../render/lighting.js';
@@ -354,6 +355,24 @@ function marks(g, fn, k, rot) {
   for (const l of a.links) put_(l.x, l.z, () => tag(l.via === 'tunnel' ? 'T' : l.via === 'lift' ? 'L' : '\u2192', '#c8c2b0'));
   JARS.forEach((j, i) => j.area === area && extra.j[i].p < 3 && put_(...j.at, () => tag('S', '#8fe0ff')));
   for (const [, x, z, t, c] of findMarks()) put_(x, z, () => tag(t, c));
+  /* parts: a ring that spreads, like a ping */
+  const beat = (worldT * 0.8) % 1;
+  for (const [, x, z] of partPings())
+    put_(x, z, () => {
+      g.strokeStyle = g.fillStyle = '#ffd34a';
+      g.lineWidth = 2.5 * k;
+      g.globalAlpha = 1 - beat;
+      g.beginPath();
+      g.arc(0, 0, (6 + beat * 16) * k, 0, TAU);
+      g.stroke();
+      g.globalAlpha = 1;
+      g.beginPath();
+      g.arc(0, 0, 5.5 * k, 0, TAU);
+      g.fill();
+      g.strokeStyle = '#1a1206';
+      g.lineWidth = 1.5 * k;
+      g.stroke();
+    });
   for (const t of TRAPS) if (t.area === area) put_(...t.lever, () => tag('!', '#ff7a5a'));
   put_(BANKS[area][0], BANKS[area][1], () => tag('$', '#a8d080'));
   for (const w of a.guns) put_(w.x, w.z, () => tag('G', '#b9c4a0'));
@@ -378,7 +397,7 @@ export function miniMap() {
     return;
   }
   const p = my(),
-    z = 0.62 * (9 / m.s) * 1.15;
+    zoom = 0.62 * (9 / m.s) * 1.15;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, N, N);
   g.save();
@@ -389,28 +408,39 @@ export function miniMap() {
   g.fillRect(0, 0, N, N);
   g.translate(R, R);
   g.rotate(p.yaw);
-  g.scale(z, z);
+  g.scale(zoom, zoom);
   const px = (p.x - m.b[0]) * m.s,
     pz = (p.z - m.b[2]) * m.s;
   g.drawImage(m.c, -px, -pz);
-  marks(g, (x, y) => [(x - m.b[0]) * m.s - px, (y - m.b[2]) * m.s - pz], (1 / z) * 0.82, -p.yaw);
+  marks(g, (x, y) => [(x - m.b[0]) * m.s - px, (y - m.b[2]) * m.s - pz], (1 / zoom) * 0.82, -p.yaw);
   g.restore();
+  const toRim = (x, y, rim) => {
+    const c = Math.cos(p.yaw),
+      n = Math.sin(p.yaw),
+      a = (x - p.x) * m.s * zoom,
+      b = (y - p.z) * m.s * zoom,
+      u = a * c - b * n,
+      v = a * n + b * c,
+      d = Math.hypot(u, v);
+    return [u, v, d > rim ? rim / d : 1];
+  };
+  /* a part further off waits at the rim, in its direction */
+  for (const [, x, y] of partPings()) {
+    const [u, v, k] = toRim(x, y, R - 9);
+    if (k === 1) continue;
+    g.fillStyle = '#ffd34a';
+    g.strokeStyle = '#1a1206';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(R + u * k, R + v * k, 4.5, 0, TAU);
+    g.fill();
+    g.stroke();
+  }
   P.forEach((q, i) => {
     if (!q.on || i === me) return;
     const s = seenAt(i);
-    let dx = (s.x - p.x) * m.s * z,
-      dz = (s.z - p.z) * m.s * z;
-    const c_ = Math.cos(p.yaw),
-      n_ = Math.sin(p.yaw);
-    let u = dx * c_ - dz * n_,
-      v = dx * n_ + dz * c_;
-    const d = Math.hypot(u, v),
-      mx = R - 13;
-    if (d > mx) {
-      u *= mx / d;
-      v *= mx / d;
-    }
-    arrow(g, R + u, R + v, s.yaw - p.yaw, PCOL[i], 8);
+    const [u, v, k] = toRim(s.x, s.z, R - 13);
+    arrow(g, R + u * k, R + v * k, s.yaw - p.yaw, PCOL[i], 8);
   });
   arrow(g, R, R, 0, PCOL[me], 9);
   g.strokeStyle = '#6a5a3a';

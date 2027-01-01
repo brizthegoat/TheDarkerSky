@@ -113,6 +113,8 @@ export let fun = {
   h: 1,
   g: [0, 1, 2].map(() => ({ t: 0, h: 0, by: 0 })),
   p: { t: 0, v: 0 },
+  /* Mister Grin's mallet: what he does with it, and how far along, 0 to 1. See render/people/mallet.js */
+  gr: [0, 0],
   w8: { t: 0, s: -1, by: 0 },
 };
 /* m: lobby modifiers. j: soul pedestals, p 0 empty 1 filling 2 full 3 emptied, n souls in it, m souls it needs.
@@ -140,8 +142,13 @@ export const others = i => P.filter((p, k) => k !== i && p.on);
 export const crew = () => P.reduce((n, p) => n + (p.on ? 1 : 0), 0);
 /* 1 alone, and share more for everybody who is with you */
 export const forCrew = more => 1 + more * Math.max(0, crew() - 1);
+/* how big a boss is by how many of you there are: one, two, three, four. 1 is what two of you get */
+export const forBoss = () => [0.5, 1, 1.4, 1.75][Math.max(1, Math.min(4, crew())) - 1];
 export const track = [[], [], [], []];
 export let modOpen = false;
+/* the easter egg guide is open over a game that goes on */
+export let guideLive = false;
+export const setGuideLive = v => (guideLive = v);
 /* ---------- input ---------- */
 export const keys = {};
 export let jumpV = 0;

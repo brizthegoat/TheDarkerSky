@@ -17,6 +17,7 @@ import { launch } from './throwables.js';
 import { FLIGHT } from './wonders.js';
 import { shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
+import { popShot } from '../quests/clown.js';
 import { arcTo, blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
 import { boom } from '../render/explosions.js';
 import { wound } from '../render/gore.js';
@@ -119,6 +120,7 @@ export function shoot() {
     }
     if (ray.direction.y < 0) wall = Math.min(wall, -ray.origin.y / ray.direction.y);
     wall = Math.min(wall, hillStop(ray.origin, ray.direction, wall));
+    if (popShot(ray.origin, ray.direction, wall)) emit('hit:landed', false);
     const hits = [];
     for (const z of Z.values()) {
       if (z.gone > 0) continue;

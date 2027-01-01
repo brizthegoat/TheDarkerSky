@@ -15,6 +15,7 @@ import { PANHUNT } from './pans.js';
 import { ORGANPIPES } from './pipes.js';
 import { PITFALL } from './pit.js';
 import { VALVES } from './valves.js';
+import { ZIPLINE } from './zipline.js';
 import { VOICE } from './voice.js';
 
 /* key: where its state lives. fresh: that state at the start. near, prompt, use, tick, draw, marks, boot: whatever it needs */
@@ -33,6 +34,7 @@ const ALL = [
   PANHUNT,
   MAINS,
   STOPWATCH,
+  ZIPLINE,
 ];
 const at = p => ALL.find(q => q.near && q.near(p));
 export const findNear = p => !!at(p);
@@ -46,8 +48,11 @@ export function useFind(pi) {
   if (q && q.use) q.use(p, pi);
 }
 export const findGoal = () => ALL.reduce((t, q) => t || (q.goal && q.goal()) || '', '');
-/* what the map shows and a ping can name right now: [name, x, z, letter, color]. Without help only the patches of earth */
-export const findMarks = () => (extra.f ? ALL.filter(q => cfg.clues || q === DIGGING).flatMap(q => (q.marks && q.marks()) || []) : []);
+/* what the map shows and a ping can name right now: [name, x, z, letter, color]. Without help only the patches of earth and the zip line */
+export const findMarks = () =>
+  extra.f ? ALL.filter(q => cfg.clues || q === DIGGING || q === ZIPLINE).flatMap(q => (q.marks && q.marks()) || []) : [];
+/* parts that still lie around: [name, x, z, the thing itself] */
+export const findThings = () => (extra.f ? ALL.flatMap(q => (q.things && q.things()) || []) : []);
 export const findTick = dt => ALL.forEach(q => q.tick && q.tick(dt));
 export const findDraw = dt => ALL.forEach(q => q.draw && q.draw(dt));
 export const findReset = () => ALL.forEach(q => q.reset && q.reset());

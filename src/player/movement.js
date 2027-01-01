@@ -6,7 +6,7 @@ import { S } from '../audio/sounds.js';
 import { clamp } from '../core/math.js';
 import { Z, area, has, isHost, jumpV, keys, me, mv, my, paused, setJumpV, walls, hasMod } from '../core/state.js';
 import { BLAST } from '../data/perks.js';
-import { BRUTE, CRAWLER } from '../data/zombies.js';
+import { BRUTE, CRAWLER, KEEPER } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { hurt } from './players.js';
 import { slamBlast } from './powers.js';
@@ -40,6 +40,30 @@ export function contact(p, dt) {
       sx += (dx / d) * w;
       sz += (dz / d) * w;
     }
+  }
+  /* and nobody walks through anybody: what is left of the gap is given back at once, a little faster than you can run */
+  if (!(p.safe > 0) && !mv.slide && !(mv.dive > 0)) {
+    let left = 9.5 * dt;
+    for (const z of Z.values()) {
+      if (left <= 0) break;
+      if (z.down || z.st || z.rise > 0 || z.gone > 0 || Math.abs(z.y - p.y) > 1.2) continue;
+      const r = z.kind >= KEEPER ? 1.15 : z.kind >= BRUTE ? 0.85 : z.kind === CRAWLER ? 0.3 : 0.58,
+        dx = p.x - z.x,
+        dz = p.z - z.z,
+        d = Math.hypot(dx, dz);
+      if (d >= r || d < 0.01) continue;
+      const k = Math.min(r - d, left);
+      left -= k;
+      p.x += (dx / d) * k;
+      p.z += (dz / d) * k;
+      /* the speed you had toward him is gone */
+      const into = (mv.vx * dx + mv.vz * dz) / d;
+      if (into < 0) {
+        mv.vx -= (dx / d) * into;
+        mv.vz -= (dz / d) * into;
+      }
+    }
+    if (left < 9.5 * dt) collide(p, 0.4);
   }
   /* bodies lean on you: one is a nudge, a crowd walks you backwards */
   const f = Math.hypot(sx, sz);
@@ -173,18 +197,25 @@ function tryMantle(p) {
   }
   return false;
 }
-/* on the mat? It throws you back up: a little lower each time, higher when you hold jump. Never so high that it hurts */
+/* on the mat? It throws you up, and coming down from it never hurts */
 const onMat = p => area === 0 && Math.abs(p.y - TRAMP.h) < 0.15 && Math.hypot(p.x - TRAMP.x, p.z - TRAMP.z) < TRAMP.r;
 function land(p) {
-  if (onMat(p) && !p.down && !p.dead && (-jumpV > 2.6 || keys.jump)) {
-    const v = keys.jump ? clamp(-jumpV + 1.6, 6.5, 9.4) : Math.min(-jumpV * 0.72, 8);
+  if (onMat(p) && !p.down && !p.dead && (-jumpV > 0.6 || keys.jump)) {
+    /* the first one is the big one, and it throws you the way you were running. Then lower each time, unless you hold jump */
+    const first = !(mv.sprung > 0),
+      v = keys.jump ? (first ? 12.5 : 13.2) : first ? 12 : -jumpV * 0.8;
+    if (first) {
+      mv.vx *= 1.35;
+      mv.vz *= 1.35;
+    }
+    mv.sprung = (mv.sprung | 0) + 1;
     setJumpV(v);
     mv.air = true;
     mv.jumps = 1;
     mv.dive = 0;
     mv.slam = false;
     mv.queued = false;
-    mv.mat = v / 9.4;
+    mv.mat = Math.min(1.2, v / 9.4);
     mv.dip = 0.12;
     S.boing(p.x, p.z, v);
     return;
@@ -210,7 +241,7 @@ function land(p) {
     mv.slam = false;
     mv.dip = 0.45;
     S.slam();
-  } else if (v > 9.5 && !has(BLAST)) {
+  } else if (v > 9.5 && !has(BLAST) && !mv.sprung) {
     const d = Math.round(share((v - 9.5) * 9));
     mv.dip = 0.4;
     S.land(1.6);
@@ -223,6 +254,7 @@ function land(p) {
   }
   setJumpV(0);
   mv.jumps = 0;
+  mv.sprung = 0;
   mv.air = false;
   if (mv.queued) {
     mv.queued = false;

@@ -39,7 +39,7 @@ import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
 import { ridingOf, seatOf, sit } from './seats.js';
 import { std } from '../render/textures.js';
-import { soft } from '../world/kit.js';
+import { orb, put, soft } from '../world/kit.js';
 import { cartG, coast, ferA } from '../world/maps/funland.js';
 import { haloMat } from '../world/props.js';
 
@@ -309,6 +309,9 @@ export function bootFunland() {
       new THREE.MeshBasicMaterial({ color: 0xff5a4a, toneMapped: false }),
     );
     g.add(c);
+    soft(0.26, 0.17, 0.1, M.yellow, 0, -0.02, 0, g, 0.05);
+    orb(0.075, M.yellow, 0.12, 0.12, 0, g);
+    put(new THREE.ConeGeometry(0.03, 0.07, 8), M.orange, 0.2, 0.115, 0, g).rotation.z = -Math.PI / 2;
     AREAS[3].group.add(g);
     return g;
   });

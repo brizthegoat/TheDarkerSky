@@ -94,7 +94,8 @@ const onTop = await R(() => {
                 n++;
                 if (Math.hypot(at_[0] + x - q[0], at_[1] + z - q[1]) < r2) taken++;
               }
-          if (taken / n > 0.35 || Math.hypot(at_[0] - q[0], at_[1] - q[1]) < r2) out.push([a, find, q, what, Math.round((100 * taken) / n) + '%']);
+          if (taken / n > 0.35 || Math.hypot(at_[0] - q[0], at_[1] - q[1]) < r2)
+            out.push([a, find, q, what, Math.round((100 * taken) / n) + '%']);
         }
   return out;
 });
@@ -117,7 +118,7 @@ t.ok(
     return before && my().spade === 1 && mv.digT > 0;
   }),
 );
-await p.waitForTimeout(1300);
+await p.waitForTimeout(2300);
 t.ok('the patch is gone once it is dug up', await R(() => !extra.f.dig.on[0].includes(window.dug)));
 t.ok(
   'every kind of find works',

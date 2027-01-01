@@ -15,7 +15,7 @@ import { collide, groundAt } from '../world/collision.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
 import { hitZ } from '../zombies/damage.js';
-import { lampFloor, lampHit } from '../zombies/plates.js';
+import { bareBurn, lampFloor, lampHit } from '../zombies/plates.js';
 
 /* how fast each flies, how hard it falls, how long it lasts */
 export const FLIGHT = {
@@ -176,9 +176,10 @@ export function wonderEnd(t) {
     for (const z of [...Z.values()]) {
       const q = Math.hypot(z.x - t.p.x, z.z - t.p.z);
       if (q > 3.8) continue;
-      /* his armor has its own rules, and without it a lamp does nothing to him */
+      /* his armor has its own rules, and so does he without it */
       if (z.kind === KEEPER) {
-        lampHit(z, t, q < 2.2 ? 1 : 0.6);
+        if (z.arm > 0) lampHit(z, t, q < 2.2 ? 1 : 0.6);
+        else hitZ(z, bareBurn(z, t, q < 2.2 ? 1 : 0.6), P[t.by], 60, false, 'blast');
         continue;
       }
       kindle(z, t);
@@ -230,7 +231,8 @@ export function wonderTick(dt) {
       for (const z of [...Z.values()])
         if (Math.hypot(z.x - q.x, z.z - q.z) < 3.1) {
           if (z.kind === KEEPER) {
-            lampFloor(z);
+            if (z.arm > 0) lampFloor(z);
+            else hitZ(z, bareBurn(z, q, 0.06), P[q.by], 60, false, 'blast');
             continue;
           }
           kindle(z, q);

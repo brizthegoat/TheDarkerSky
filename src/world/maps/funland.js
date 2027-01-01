@@ -591,11 +591,7 @@ export function buildFunland() {
     }
   }
   booth(-18, -9, 0, 'DUCK SHOOT', 0x3f6470, g => {
-    for (let r = 0; r < 2; r++)
-      for (let i = 0; i < 5; i++) {
-        soft(0.26, 0.17, 0.1, M.yellow, -1.4 + i * 0.7, 1.5 + r * 0.55, -1.05, g, 0.05);
-        orb(0.075, M.yellow, -1.28 + i * 0.7, 1.64 + r * 0.55, -1.05, g);
-      }
+    /* the ducks themselves come and go: quests/funland.js and quests/fair.js */
     for (const y of [1.36, 1.9]) box(3.8, 0.05, 0.2, M.wood, 0, y, -1.1, g);
   });
   booth(-8, -9, 0, 'POPCORN', 0x7a3f36, g => {

@@ -20,6 +20,7 @@ import {
   setWet,
   wet,
 } from './engine.js';
+import { loadSamples } from './samples.js';
 import { gunshot } from './gunfire.js';
 import { cfg } from '../core/config.js';
 import { GUNFIRE } from '../data/gunfire.js';
@@ -83,6 +84,7 @@ export function audioStart(ctx) {
   wet.gain.value = 0.62;
   openLanes();
   mix();
+  loadSamples();
   if (!ctx) {
     wind();
     setTimeout(() => {

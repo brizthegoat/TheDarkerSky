@@ -393,6 +393,11 @@ export const partNear = p =>
 export const stashNear = p =>
   area === 0 && draft > 0 ? STASH.findIndex((s, i) => !stashTaken.has(i) && Math.hypot(p.x - s.x, p.z - s.z) < 1.5) : -1;
 export const rigNear = p => area === 0 && draft > 0 && Math.hypot(p.x - RIG.x, p.z - RIG.z) < 2;
+/* what still lies around: [name, x, z, the thing itself] */
+export const partThings = () =>
+  area === 0 && draft === 2 && !rigDone
+    ? parts.filter(q => !q.got).map(q => [PARTS[q.i].name, ...PARTS[q.i].spots[q.s].slice(0, 2), partM[q.i].getObjectByName('good')])
+    : [];
 export const partsLeft = () => parts.filter(q => !q.got).length;
 export function takePart(pi) {
   const q = partNear(P[pi]);

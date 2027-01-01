@@ -1,4 +1,5 @@
 /* How bodies move */
+import { swingMallet } from './mallet.js';
 import { placeOne, placeTrunk, play } from './motion.js';
 import { TAU, clamp, ease, q1, q2, rnd, va, vb, vc, wob } from '../../core/math.js';
 import { BRUTE } from '../../data/zombies.js';
@@ -178,6 +179,7 @@ export function animate(c, speed, dt, zombie, act, fingers) {
     aimLimb(c, b.lf, b.lh, 0.1 + w * 0.3, -0.24 + wob(t * 1.5, s + 1) * 0.16 + kl * 1.5 - w * 0.45 - h * 0.6, -1, wl);
     aimLimb(c, b.ra, b.rf, 0.16 - kr * 0.25, -0.3 + wob(t * 1.1, s + 3) * 0.13 + kr * 1.35 - w * 0.25 - h * 0.3, -1 + kr * 0.25, wr);
     aimLimb(c, b.rf, b.rh, -0.1 - w * 0.3, -0.16 + wob(t * 1.4, s + 5) * 0.16 + kr * 1.5 - w * 0.45 - h * 0.6, -1, wr);
+    if (c.mallet) swingMallet(c, act, aimLimb);
     if (b.head.scale.x === 1 && hasMod('big')) b.head.scale.setScalar(1.9);
     if (c.lost) for (const n of c.lost) c.b[n].scale.setScalar(0.01);
   } else {

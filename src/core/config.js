@@ -28,6 +28,7 @@ export const ACTIONS = [
   ['ping', 'Ping what you look at', 'Mouse1', -1],
   ['view', 'First / third person', 'KeyV', 8],
   ['map', 'Map', 'KeyM', 13],
+  ['guide', 'Easter egg guide', 'KeyH', -1],
   ['light', 'Flashlight on or off', 'KeyL', pair(12, 3)],
   ['mods', 'Host mod menu', 'KeyN', -1],
   ['report', 'Report a bug', 'F8', -1],
@@ -61,11 +62,35 @@ export const defaults = () => ({
   tapAim: false,
   tapRun: false,
   fps: true,
+  /* the four strokes of a hit: true in the middle of the screen whatever the gun does, false on top of the kick */
+  hitStill: false,
+  /* which set in audio/hits.js */
+  hitSound: 'classic',
+  /* the key for the easter egg guide stops the game too */
+  guidePause: true,
   /* the stopwatch of the run */
   timer: false,
 });
 /* kept apart from the older settings, so an older build does not throw them away */
-const LATER = ['vol', 'hud', 'more', 'cross', 'count', 'compass', 'fov', 'shake', 'tabPause', 'song', 'tapAim', 'tapRun', 'fps', 'timer'];
+const LATER = [
+  'vol',
+  'hud',
+  'more',
+  'cross',
+  'count',
+  'compass',
+  'fov',
+  'shake',
+  'tabPause',
+  'song',
+  'tapAim',
+  'tapRun',
+  'fps',
+  'timer',
+  'hitStill',
+  'hitSound',
+  'guidePause',
+];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;
 export const saveCfg = () => {

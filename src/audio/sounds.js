@@ -3,9 +3,12 @@ import { ALIEN, DRAWN, PEW, PLANK, STEP_, STONES } from './effects.js';
 import { N, ac, bank, blast_, clack, crush, dry, env, from, play, quiet, through, thump, wet } from './engine.js';
 import { gunshot } from './gunfire.js';
 import { throat } from './voices.js';
-import { jit } from '../core/math.js';
+import { jit, rnd } from '../core/math.js';
 import { my } from '../core/state.js';
 import { GUNFIRE } from '../data/gunfire.js';
+import { cfg } from '../core/config.js';
+import { hitSound } from './hits.js';
+import { bootOn, flameOn } from './samples.js';
 import { roundEnds, roundStarts } from './rounds.js';
 import { surfaceAt } from '../world/ground.js';
 
@@ -45,9 +48,17 @@ export function bootSounds() {
         return;
       }
       if (id === 'cinder') {
-        N(0, 0.16, 1.5, 'lowpass', jit(900, 0.2), 420, 0.8, to, 0.02);
-        N(0, 0.12, 0.8, 'bandpass', jit(2400, 0.3), 1300, 0.8, to, 0.02);
-        if (Math.random() < 0.4) thump(0, 0.12, 0.3, 80, 48, to);
+        if (flameOn(to)) return;
+        /* gas under pressure. Every puff swells slowly and runs on under the next four, so what you hear is one long jet */
+        const now = ac.currentTime,
+          cold = now - (S.shot.jet || -9) > 0.3;
+        S.shot.jet = now;
+        N(0, 0.34, 0.5, 'highpass', jit(2600, 0.1), 3400, 0.5, to, 0.09);
+        N(0, 0.42, 0.62, 'bandpass', jit(620, 0.25), 380, 0.5, to, 0.1);
+        N(0, 0.5, 0.75, 'lowpass', jit(190, 0.3), 120, 0.6, to, 0.12);
+        /* the gas catches: a soft whoomp, and a crackle now and then while it burns */
+        if (cold) N(0, 0.4, 1.5, 'lowpass', 160, 620, 0.7, to, 0.07);
+        if (Math.random() < 0.16) N(rnd(0, 0.1), 0.014, 0.5, 'bandpass', rnd(1400, 3200), 1200, 2, to);
         return;
       }
       if (id === 'ray') {
@@ -116,6 +127,8 @@ export function bootSounds() {
       N(0, 0.05, 1.4, 'bandpass', 1500, 600, 0.8, to);
       thump(0, 0.05, 0.7, 260, 90, to);
     }),
+    /* a pulley on a cable. k: how fast, 0 to 1 */
+    whir: quiet(k => N(0, 0.2, 0.05 + k * 0.07, 'bandpass', 900 + k * 1500, 1000 + k * 1700, 5, null, 0.05)),
     honk: quiet((x, z) => {
       const to = from(x, z, 16);
       for (const [a, d] of [
@@ -133,23 +146,9 @@ export function bootSounds() {
       thump(0, 0.4, 0.8, 90, 40, to);
     }),
     /* you hit something: a dry tick, sharper on a head */
-    tick: quiet(head => {
-      N(0, 0.028, head ? 0.5 : 0.36, 'bandpass', head ? 3100 : 2300, head ? 2400 : 1500, 2.2);
-      thump(0, 0.03, head ? 0.32 : 0.22, head ? 1500 : 900, head ? 900 : 420);
-    }),
+    tick: quiet(head => hitSound(cfg.hitSound).tick(head)),
     /* and it is dead. On the head: a wet crack with a small bright ring over it */
-    killed: quiet(head => {
-      if (!head) {
-        N(0.015, 0.05, 0.42, 'bandpass', 1500, 700, 1.6);
-        thump(0.015, 0.07, 0.4, 420, 150);
-        return;
-      }
-      N(0, 0.045, 1.1, 'highpass', 2600, 1700, 0.8);
-      N(0.012, 0.13, 0.95, 'lowpass', 1500, 260, 1.4);
-      thump(0, 0.1, 0.75, 260, 62);
-      thump(0.01, 0.24, 0.17, 2140, 2090);
-      thump(0.01, 0.16, 0.1, 3210, 3160);
-    }),
+    killed: quiet(head => hitSound(cfg.hitSound).kill(head)),
     /* the Storm coil winds up: k from 0 to 1 */
     wind: quiet(k => {
       N(0, 0.16, 0.16 + k * 0.3, 'bandpass', 500 + k * 2600, 700 + k * 3400, 5);
@@ -189,15 +188,11 @@ export function bootSounds() {
       thump(0, 0.18, 0.9, 105, 40);
       N(0, 0.12, 0.22, 'lowpass', 800, 200, 1);
     }),
-    step: quiet((run, x, z) => {
+    step: quiet(run => {
       const s = surfaceAt(my()),
-        b = bank('step-' + s, 6, STEP_[s]);
-      play(
-        b,
-        (run ? 0.2 : 0.12) * ({ stone: 2.4, wood: 1.6, metal: 1.4, soft: 2.2, mud: 1.5, grass: 1.3, leaf: 1.3 }[s] || 1),
-        jit(run ? 0.92 : 0.86, 0.07),
-      );
-      if (s === 'stone' || s === 'metal') play(b, run ? 0.05 : 0.03, 1, wet);
+        vol = (run ? 0.62 : 0.4) * ({ metal: 0.7, soft: 0.75, leaf: 0.75, grass: 0.8 }[s] || 1);
+      if (bootOn(s, vol, jit(run ? 1.03 : 0.97, 0.05))) return;
+      play(bank('step-' + s, 6, STEP_[s]), vol * 0.5, jit(run ? 0.92 : 0.86, 0.07));
     }),
     jump: quiet(() => {
       N(0, 0.12, 0.16, 'bandpass', 500, 1000, 1, null, 0.03);

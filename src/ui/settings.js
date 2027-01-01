@@ -3,8 +3,10 @@ import { showTimer } from './stopwatch.js';
 import { bootTune, newDifficulty } from './tune.js';
 import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
-import { KINDS } from '../audio/engine.js';
-import { mix } from '../audio/start.js';
+import { KINDS, ac } from '../audio/engine.js';
+import { HITSOUNDS } from '../audio/hits.js';
+import { S } from '../audio/sounds.js';
+import { audioStart, mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
@@ -76,6 +78,9 @@ function drawSettings() {
   $('counton').checked = cfg.count;
   $('clueson').checked = cfg.clues;
   $('tabpause').checked = cfg.tabPause;
+  $('guidestop').checked = cfg.guidePause;
+  $('hitstill').checked = cfg.hitStill;
+  $('hitsound').value = cfg.hitSound;
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
@@ -169,6 +174,18 @@ export function showSettings(on) {
   if (on) drawSettings();
 }
 
+/* two hits, one on the head, and the kill */
+function hearHit() {
+  if (!ac) audioStart();
+  /* a paused game holds the sound card still */
+  ac.resume();
+  const id = ++hearHit.n;
+  [() => S.tick(false), () => S.tick(false), () => S.tick(true), () => S.killed(false), () => S.killed(true)].forEach((f, i) =>
+    setTimeout(() => id === hearHit.n && f(), 60 + i * 260),
+  );
+}
+hearHit.n = 0;
+
 export function bootSettings() {
   bootModifiers();
   addEventListener('keydown', e => capture(e, e.code), true);
@@ -217,6 +234,14 @@ export function bootSettings() {
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
   live('clueson', v => (cfg.clues = v));
+  live('guidestop', v => (cfg.guidePause = v));
+  live('hitstill', v => (cfg.hitStill = v));
+  for (const [v, t] of HITSOUNDS) $('hitsound').append(new Option(t, v));
+  live('hitsound', v => {
+    cfg.hitSound = v;
+    hearHit();
+  });
+  $('hittry').onclick = hearHit;
   for (const [id, k] of [
     ['xshape', 'shape'],
     ['xcolor', 'color'],

@@ -140,7 +140,7 @@ In `src/core/state.js`:
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
 | `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
 | `rigDone` | `setRigDone` | `net/messages.js`, `quests/mains.js`, `ui/modmenu.js` |
@@ -166,6 +166,7 @@ In `src/core/state.js`:
 | `paused` | `setPaused` | `ui/menus.js`, `ui/modmenu.js` |
 | `mPrev` | `setMPrev` | `core/input.js`, `ui/menus.js` |
 | `modOpen` | `setModOpen` | `ui/modmenu.js` |
+| `guideLive` | `setGuideLive` | `ui/menus.js` |
 | `perkRule` | `setPerkRule` | `ui/settings.js` |
 | `third` | `setThird` | `core/input.js` |
 | `torchOn` | `setTorchOn` | `core/input.js` |
@@ -251,6 +252,8 @@ In `src/core/events.js`. An unknown name is an error.
 | `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
 | `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
 | `hit:killed` | And that one is dead. Everybody hears it for their own kills | `player/feats.js` |
+| `gun:held` | Another gun is in your hands | `player/inventory.js` |
+| `mouse:loose` | Back in the game, but the browser keeps the mouse until you click | `ui/menus.js` |
 | `gun:fired` | You pulled the trigger and it went off | `player/shooting.js` |
 | `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
 | `camo:changed` | You put another camo on | `player/feats.js` |
@@ -264,10 +267,10 @@ In `src/core/events.js`. An unknown name is an error.
 
 ## Network messages
 
-Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 65 types and the snapshot:
+Handled in `src/net/messages.js`. The host runs the game; the guest asks, the host answers. 70 types and the snapshot:
 
-- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone)
-- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) 
+- **Both ways:** `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
+- **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) 
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
@@ -308,8 +311,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `effects.js` Metal, wood, stone and energy sounds
 - `engine.js` The sound card, and the simple noises everything is made of
 - `gunfire.js` Turns a gun's numbers into its shot
+- `hits.js` Hit markers: ten sets to choose from
 - `organ.js` The steam organ in Funland
 - `rounds.js` What you hear when a round ends and when the next one starts
+- `samples.js` Real recordings: boots on seven kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
 - `voices.js` Zombie throats
@@ -395,6 +400,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/quests/`**
 
 - `builds.js` Shield and monkey bomb parts and benches
+- `zipline.js` The cable from the lookout tower to the farm
+- `hints.js` Help with the parts: the glow through walls and the pings on the maps
 - `keeper.js` How the Gatekeeper and the brutes fight
 - `clown.js` What Mister Grin throws around besides pies: the shock of his mallet, and balloons that are not balloons
 - `draft.js` Accept or dodge, the five parts, the gun cases and the teleporter
@@ -445,6 +452,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `animate.js` How bodies move
 - `body.js` The real bodies: head scan, clothes, wounds
+- `mallet.js` Mister Grin and his mallet: where it is during a swing, and both arms reaching for it
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
 - `soldiers.js` Clothes and gear of the four soldiers. Who they are is in `data/soldiers.js`

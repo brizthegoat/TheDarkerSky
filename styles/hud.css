@@ -341,6 +341,10 @@ body::after {
   opacity: 1;
   animation: hit 0.13s ease-out;
 }
+/* it is just there and gone again: nothing flies inward */
+#hit.still {
+  animation: none;
+}
 #hit.kill {
   color: #ff3a24;
 }
@@ -424,6 +428,10 @@ body::after {
   text-align: center;
   font-size: 23px;
   font-weight: 600;
+}
+#prompt.small {
+  font-size: 16px;
+  opacity: 0.85;
 }
 #prompt .alt {
   color: var(--fog);

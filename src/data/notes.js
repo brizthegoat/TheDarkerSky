@@ -3,6 +3,28 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.49',
+    'Boots on the ground',
+    'December 31, 2026',
+    [
+      'New footsteps, recorded for seven kinds of ground: grass, leaves, mud, stone, wood, metal and carpet. The flamethrower sprays burning gas instead of rattling like a gun',
+      'Ten hit marker sounds to choose from in Settings, Sound, with a button to listen. Settings, Crosshair: the hit marker can stay still',
+      'Key H opens the easter egg guide and closes it again. Settings, Screen: whether that stops the game. Escape in the pause menu takes you back into the game',
+      'The guide says where every part is in this game, not where it could be',
+      'Two switches under Difficulty and in the mod menu: parts glow through walls from 20 meters, and parts show on the mini map and the map',
+      'A zip line from the lookout tower at the ranger station to the farm',
+      'The trampoline throws you properly, and the way you were running. Coming down does not hurt',
+      'You dig with the shovel now, with both hands. A gun from the ground floats over the hole for 15 seconds: take it or leave it',
+      'You cannot walk through a crowd any more',
+      'Special ammo only hits the one you shoot, and does less',
+      'Bosses count heads: alone half the health, two as before, more with three and four. The Lamplighter still burns the Gatekeeper a little once his armor is gone',
+      'Mister Grin holds his mallet in both hands and swings it. He throws more balloons, you can shoot them, and some of his tricks hurt more',
+      'Mod menu: upgrade the gun in your hands, which stands at the top. The wheel switches guns while the game is paused',
+      'The duck stand: the old ducks are gone once you have the ticket. Boarding up only shows the key',
+      'Bug reports are cleaned before they go out: no links, no code, no hidden text',
+    ],
+  ],
+  [
     '0.48',
     'Last one down',
     'December 31, 2026',

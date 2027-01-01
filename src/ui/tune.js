@@ -6,19 +6,20 @@ import { DIFF, TUNE } from '../data/difficulty.js';
 
 let own = {};
 /* how many numbers were moved by hand */
-export const tuned = () => Object.keys(own).length;
+export const tuned = () => TUNE.filter(q => !q.flip && own[q.k] !== undefined).length;
 const rows = [],
   others = [];
 const say = (q, v = RULES[q.k]) => (q.pct ? Math.round(v * 100) + '%' : String(v));
 function show() {
   for (const [q, input, out] of rows) {
-    input.value = RULES[q.k];
-    out.textContent = say(q);
+    if (q.flip) input.checked = !!RULES[q.k];
+    else input.value = RULES[q.k];
+    out.textContent = q.flip ? (RULES[q.k] ? 'On' : 'Off') : say(q);
     out.className = own[q.k] === undefined ? '' : 'own';
   }
   for (const [d, e] of others) e.className = d === diff ? 'on' : '';
   const hits = Math.ceil(RULES.body / RULES.hit),
-    n = Object.keys(own).length;
+    n = tuned();
   for (const e of document.querySelectorAll('.tunesum'))
     e.textContent = 'An ordinary zombie puts you down in ' + hits + (hits === 1 ? ' hit.' : ' hits.');
   for (const e of document.querySelectorAll('.tunecount')) e.textContent = n ? n : '';
@@ -30,6 +31,8 @@ function apply() {
   P.forEach((p, i) => (p.hp = Math.max(p.down || p.dead ? 0 : 1, was[i] * maxHp(p))));
   show();
 }
+/* the mod menu turns one of them */
+export const turn = (k, v) => change(k, v);
 function change(k, v) {
   if (running && !isHost) return show();
   own[k] = v;
@@ -40,7 +43,7 @@ function change(k, v) {
 }
 /* another difficulty puts every slider where that difficulty has it */
 export function newDifficulty() {
-  own = {};
+  own = Object.fromEntries(TUNE.filter(q => q.flip && own[q.k] !== undefined).map(q => [q.k, own[q.k]]));
   apply();
   try {
     localStorage.setItem('dn-rules', JSON.stringify(own));
@@ -60,8 +63,9 @@ export function bootTune() {
       l.htmlFor = i.id = id + '-' + q.k;
       l.id = i.id + '-name';
       l.textContent = q.name;
-      Object.assign(i, { type: 'range', min: q.min, max: q.max, step: q.step });
-      i.oninput = () => change(q.k, +i.value);
+      if (q.flip) i.type = 'checkbox';
+      else Object.assign(i, { type: 'range', min: q.min, max: q.max, step: q.step });
+      i.oninput = () => change(q.k, q.flip ? +i.checked : +i.value);
       box.append(l, i, o);
       /* what the other difficulties have, so you can see what the difference is */
       if (id === 'tune') {
@@ -72,6 +76,7 @@ export function bootTune() {
           ['hard', 'Hard'],
         ]) {
           const e = document.createElement('span');
+          if (q.flip) continue;
           e.textContent = name + ' ' + say(q, DIFF[d][q.k] === undefined ? q.is : DIFF[d][q.k]);
           all.append(e);
           others.push([d, e]);

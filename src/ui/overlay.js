@@ -105,7 +105,7 @@ function mark(look, ms) {
   mark.till = look.includes('kill') ? performance.now() + 120 : 0;
   e.className = '';
   void e.offsetWidth;
-  e.className = look + ' pop';
+  e.className = look + ' pop' + (cfg.hitStill ? ' still' : '');
   clearTimeout(hitT);
   hitT = setTimeout(() => (e.className = 'a'), ms);
 }

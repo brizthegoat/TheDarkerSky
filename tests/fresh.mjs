@@ -15,7 +15,7 @@ const web = await serve(ROOT),
 const sliders = await R(() => {
   const at = d => {
     $('diff').onchange({ target: { value: d } });
-    return Object.fromEntries(TUNE.map(q => [q.k, +$('tune-' + q.k).value]));
+    return Object.fromEntries(TUNE.map(q => [q.k, q.flip ? +$('tune-' + q.k).checked : +$('tune-' + q.k).value]));
   };
   $('tune-body').value = 500;
   $('tune-body').oninput();
@@ -133,7 +133,8 @@ const chase = await R(() => {
         hostStep(0.033);
         hit = m.hp < from - 1;
       }
-      if (!hit) bad.push([i, name, 'never got there', q.x.toFixed(1), q.y.toFixed(1), q.z.toFixed(1), 'wanted', x.toFixed(1), y, z.toFixed(1)]);
+      if (!hit)
+        bad.push([i, name, 'never got there', q.x.toFixed(1), q.y.toFixed(1), q.z.toFixed(1), 'wanted', x.toFixed(1), y, z.toFixed(1)]);
       if (name !== 'hall') continue;
       /* and down again after somebody who left */
       Object.assign(m, { x: s.foot[0], z: s.foot[1], y: 0, hp: 1e6 });
@@ -312,7 +313,21 @@ const egg = await R(() => {
     clean = d => {
       draft = d;
       if (!d) parts = [];
-      quest = Object.assign(quest, { bp: 0, built: 0, lan: [0, 0, 0, 0], lit: 0, bell: 0, power: 0, boss: 0, st: [0, 0, 0], clear: 0, placed: 0, wake: 0, open: 0, oak: 0 });
+      quest = Object.assign(quest, {
+        bp: 0,
+        built: 0,
+        lan: [0, 0, 0, 0],
+        lit: 0,
+        bell: 0,
+        power: 0,
+        boss: 0,
+        st: [0, 0, 0],
+        clear: 0,
+        placed: 0,
+        wake: 0,
+        open: 0,
+        oak: 0,
+      });
       quest.w.forEach(q => (q.got = 0));
       parts.forEach(q => (q.got = 0));
       rigDone = false;
@@ -338,7 +353,9 @@ const egg = await R(() => {
       if (d && i < 5) return;
       clean(d);
       b.click();
-      const not = main.filter((q, k) => ok(q) !== (k <= i && !(d && k > 0 && k < 5)) && !(k > i && ok(q) && k === 12)).map(q => q.textContent);
+      const not = main
+        .filter((q, k) => ok(q) !== (k <= i && !(d && k > 0 && k < 5)) && !(k > i && ok(q) && k === 12))
+        .map(q => q.textContent);
       if (not.length) bad.push([d, b.textContent, not]);
       if (side.some(ok) && !side.every(q => !ok(q))) bad.push([b.textContent, 'did a side job too']);
     });
@@ -366,7 +383,10 @@ const quiet = await R(() => {
     cfg.clues = false;
     return !b.parts.some(q => a.includes(q.n)) && !a.includes(b.name) && b.parts.every(q => c.includes(q.n));
   });
-  const g = guideSteps().map(q => q[1]).join(' ').toLowerCase();
+  const g = guideSteps()
+    .map(q => q[1])
+    .join(' ')
+    .toLowerCase();
   return { bench: o.every(Boolean), guide: BUILDS.every(b => b.parts.every(q => g.includes(q.n))) && !/undefined|nan /.test(g) };
 });
 t.ok('benches keep quiet, the guide says it all', Object.values(quiet).every(Boolean), quiet);

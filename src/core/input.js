@@ -4,9 +4,9 @@ import { flipTimer } from '../ui/stopwatch.js';
 import { ping } from '../player/ping.js';
 import { S } from '../audio/sounds.js';
 import { ACTIONS, bound, cfg, pairOf } from './config.js';
-import { msg } from './events.js';
+import { msg, on } from './events.js';
 import { clamp } from './math.js';
-import { keys, mPrev, modOpen, mv, my, padHold, paused, setMPrev, setThird, setTorchOn, third, torchOn } from './state.js';
+import { keys, mPrev, modOpen, mv, my, padHold, paused, running, setMPrev, setThird, setTorchOn, third, torchOn } from './state.js';
 import { canDrop, letGo, nearBox } from '../economy/box.js';
 import { perkNear } from '../economy/perks.js';
 import { wallNear } from '../economy/wallguns.js';
@@ -28,7 +28,7 @@ import { questNear } from '../quests/mainquest.js';
 import { deepNear } from '../quests/station9.js';
 import { toggleMap } from '../ui/map.js';
 import { arranging } from '../ui/layout.js';
-import { pause, pauseKey, resume, stepBack } from '../ui/menus.js';
+import { guideKey, wheelFree, pause, pauseKey, resume, stepBack } from '../ui/menus.js';
 import { showReport } from '../ui/report.js';
 import { closeMods, openMods } from '../ui/modmenu.js';
 import { stopped } from './hold.js';
@@ -73,6 +73,7 @@ export function press(code, down, repeat) {
     } else if (act === 'light') flashlight();
     else if (act === 'menu') pause();
     else if (act === 'map') toggleMap();
+    else if (act === 'guide') guideKey();
     else if (act === 'shield') canDrop() ? letGo() : raiseShield();
     else if (act === 'jump') mv.wantJump = true;
   }
@@ -154,6 +155,7 @@ export function pad(dt) {
   padHold.score = b('score');
   padHold.melee = b('melee');
   if (once('map')) toggleMap();
+  if (once('guide')) guideKey();
   if (once('ping')) ping();
   if (once('inspect')) inspect();
   if (once('timer')) flipTimer();
@@ -208,10 +210,15 @@ export function bootInput() {
       return;
     }
     if (e.code === 'Escape') return paused ? stepBack() : pause();
+    if (paused && bound('key', 'guide').includes(e.code) && !e.repeat) return guideKey();
     if (stopped()) return;
     if (press(e.code, true, e.repeat)) e.preventDefault();
   });
   addEventListener('keyup', e => press(e.code, false));
+  on('mouse:loose', () => {
+    roam = true;
+    msg('Click to look around again', 4000);
+  });
   addEventListener('focus', () => roam && msg('Click to look around again', 4000));
   addEventListener('blur', () => {
     for (const k in keys) keys[k] = false;
@@ -233,8 +240,11 @@ export function bootInput() {
   addEventListener(
     'wheel',
     e => {
-      /* with the mod menu open the wheel scrolls the menu, and switches guns everywhere else */
-      if (modOpen ? !e.target.closest('#mods > div, #mods details') : !paused && !arranging()) mv.swapT <= 0 && swapGun(true);
+      if (!running || arranging() || mv.swapT > 0) return;
+      /* in a menu the wheel scrolls what can be scrolled, and switches guns everywhere else. The head of the mod menu
+         shows the gun in your hands, and there it always switches */
+      if (paused && !wheelFree(e.target)) return;
+      swapGun(true);
     },
     { passive: true },
   );

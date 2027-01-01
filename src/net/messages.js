@@ -1,4 +1,6 @@
 /* Every message in both directions */
+import { popped } from '../quests/clown.js';
+import { hangOn } from '../quests/zipline.js';
 import { fired } from '../economy/points.js';
 import { blow, maxHp } from '../economy/rules.js';
 import { heardRules } from '../ui/tune.js';
@@ -169,7 +171,10 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'fun') useFun(pi);
   else if (d.t === 'ticket') takeTicket(d.i | 0, pi);
   else if (d.t === 'duck') hitDuck(d.i | 0, pi);
-  else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
+  else if (d.t === 'pop') {
+    popped(d.n | 0);
+    send({ t: 'pop', n: d.n | 0 }, pi);
+  } else if (d.t === 'pied') hurt(pi, clamp(+d.k || blow(18), 0, 700));
   else if (d.t === 'fair') useFair(pi, d.k);
   else if (d.t === 'target') hitTarget(d.i | 0, d.k | 0, pi);
   else if (d.t === 'up') workshopPay(pi, clamp(d.n | 0, 0, 3));
@@ -224,6 +229,8 @@ export function guestMessage(d) {
   if (d.t === 'up') return workshopGo(!!d.re);
   if (d.t === 'ride') return startRide(d.k | 0);
   if (d.t === 'pied') return pied();
+  if (d.t === 'zip') return hangOn();
+  if (d.t === 'pop') return popped(d.n | 0);
   if (d.t === 'slew') return counted(d.q);
   if (d.t === 'warp') return Array.isArray(d.g) && d.g.every(Number.isFinite) && warp(d.g);
   if (d.t === 'gib') {

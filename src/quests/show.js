@@ -1,8 +1,8 @@
 /* The show in the big top and Mister Grin */
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
-import { TAU, clamp, rnd } from '../core/math.js';
-import { AREAS, P, Z, area, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT, forCrew } from '../core/state.js';
+import { TAU, clamp, r2, rnd } from '../core/math.js';
+import { AREAS, P, Z, area, dropLeft, fun, me, newId, round, setDropLeft, showNow, worldT, forBoss, forCrew } from '../core/state.js';
 import { RULES, zombieHp } from '../economy/rules.js';
 import { BRUTE, NORMAL, RINGER, SCREAMER, SMOKER } from '../data/zombies.js';
 import { gain } from '../economy/points.js';
@@ -58,6 +58,15 @@ function turn(boss, part, dt) {
   boss.pace = boss.pace || boss.speed;
   boss.pie -= dt;
   const m = boss.move;
+  boss.after = Math.max(0, (boss.after || 0) - dt);
+  fun.gr =
+    m && m.k === 'mallet'
+      ? [1, r2(1 - Math.max(0, m.t) / (m.again ? 0.75 : 1.05))]
+      : m && m.k === 'spin'
+        ? [2, r2(1 - Math.max(0, m.t) / 3.2)]
+        : boss.after > 0
+          ? [3, r2(1 - boss.after / 0.7)]
+          : [0, 0];
   if (m && m.k === 'spin') {
     /* the mallet goes round and round. Keep away until he is dizzy */
     m.t -= dt;
@@ -93,29 +102,42 @@ function turn(boss, part, dt) {
       }
     } else boss.speed = boss.pace * (part > 1 ? 2.7 : 2.2);
     if (m.t <= 0) {
+      if (m.k === 'mallet') boss.after = 0.7;
       boss.move = null;
       boss.lift = 0;
       boss.speed = boss.pace * (1 + part * 0.18);
-      boss.pie = part > 1 ? 1.1 : 1.9;
+      boss.pie = part > 1 ? 0.9 : 1.6;
     }
     return;
   }
   if (boss.pie > 0) return;
   const d = Math.hypot(t.x - boss.x, t.z - boss.z),
-    dice = Math.random();
-  if (d < 7 && dice < 0.45) {
-    boss.move = { k: 'mallet', t: 1.05 };
+    far = d > 9;
+  /* what he feels like, never the same twice in a row. Balloons most of all */
+  const l = [
+    ['balloons', 5],
+    ['mallet', d < 7 ? 4 : 0],
+    ['charge', far ? 2 : 0],
+    ['spin', 1 + part * 0.6],
+    ['weights', 1.6],
+    ['pie', 2],
+  ].filter(q => q[0] !== boss.last);
+  let r = Math.random() * l.reduce((n, q) => n + q[1], 0);
+  const k = (l.find(q => (r -= q[1]) <= 0) || l[0])[0];
+  boss.last = k;
+  if (k === 'mallet') {
+    boss.move = { k, t: 1.05 };
     both('honk', boss.x, boss.z);
-  } else if (d > 9 && dice < 0.35) {
-    boss.move = { k: 'charge', t: 2.6 };
+  } else if (k === 'charge') {
+    boss.move = { k, t: 2.6 };
     S.roar(boss.x, boss.z, 3);
     send({ t: 'roar', x: boss.x, z: boss.z, k: 3 });
-  } else if (dice > 0.86 || (part > 1 && dice > 0.78)) {
-    boss.move = { k: 'spin', t: 3.2 };
+  } else if (k === 'spin') {
+    boss.move = { k, t: 3.2 };
     both('giggle', boss.x, boss.z);
-  } else if (dice > 0.62) {
+  } else if (k === 'weights') {
     /* somebody up in the roof lets go of the weights */
-    boss.pie = 2.4;
+    boss.pie = 2.2;
     both('honk', boss.x, boss.z);
     for (const o of live)
       for (let i = 0; i < 3 + part * 2; i++) {
@@ -123,25 +145,27 @@ function turn(boss, part, dt) {
           r = i ? rnd(1.6, 5) : 0;
         loose({ k: 'weight', x: o.x + Math.cos(a) * r, y: 0, z: o.z + Math.sin(a) * r, vx: 0, vy: 0, vz: 0 });
       }
-  } else if (part && dice < 0.62) {
-    boss.pie = 2.6;
-    for (let i = 0; i < 3 + part; i++) {
-      const o = live[i % live.length],
-        a = rnd(0, TAU),
-        r = i ? rnd(1.5, 4) : 0;
-      loose({
-        k: 'balloon',
-        x: boss.x,
-        y: 3.2,
-        z: boss.z,
-        vx: (o.x + Math.cos(a) * r - boss.x) / 3.2,
-        vy: 0,
-        vz: (o.z + Math.sin(a) * r - boss.z) / 3.2,
-      });
-    }
+  } else if (k === 'balloons') {
+    /* a bunch for everybody. Shoot them, or be somewhere else */
+    boss.pie = part > 1 ? 1.6 : 2.1;
+    for (const o of live)
+      for (let i = 0; i < 4 + part; i++) {
+        const a = rnd(0, TAU),
+          r = i ? rnd(1.2, 4.2) : 0;
+        loose({
+          k: 'balloon',
+          n: (turn.n = ((turn.n || 0) + 1) % 1e6),
+          x: boss.x + rnd(-0.7, 0.7),
+          y: 3.2 + rnd(-0.3, 0.9),
+          z: boss.z + rnd(-0.7, 0.7),
+          vx: (o.x + Math.cos(a) * r - boss.x) / 3.2,
+          vy: 0,
+          vz: (o.z + Math.sin(a) * r - boss.z) / 3.2,
+        });
+      }
     both('giggle', boss.x, boss.z);
   } else {
-    boss.pie = part > 1 ? 1.5 : 2.7;
+    boss.pie = part > 1 ? 1.3 : 2.2;
     const n = part > 1 ? 3 : 1,
       T = clamp(Math.max(2, d) / 13, 0.45, 1.5);
     for (let i = 0; i < n; i++) {
@@ -200,7 +224,7 @@ export function showTick(dt) {
         z.x = z.tx = RING[0];
         z.z = z.tz = RING[1] + 2;
         z.rise = 2.2;
-        z.max = z.hp = (9000 + round * 900) * RULES.hp * RULES.boss * forCrew(0.5);
+        z.max = z.hp = (9000 + round * 900) * RULES.hp * RULES.boss * forBoss();
         z.speed = 2.5 * RULES.speed;
         z.pie = 4;
         S.roar(z.x, z.z, 3);
