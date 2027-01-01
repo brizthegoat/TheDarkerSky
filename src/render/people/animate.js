@@ -51,7 +51,7 @@ function turnOf(m, q) {
   return q;
 }
 /* swing a limb so it points along dir (given relative to the character, -z is forward) */
-function aimLimb(c, bone, child, dx, dy, dz, w) {
+export function aimLimb(c, bone, child, dx, dy, dz, w) {
   if (w === 0) return;
   const parent = bone.parent;
   placeOne(parent, parent.parent.matrixWorld.elements);

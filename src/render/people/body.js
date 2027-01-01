@@ -7,7 +7,7 @@ import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
-import { hordeMaps, loadHorde, model, plain, torn } from './horde.js';
+import { alive, hordeMaps, joints, loadHorde, model, plain, torn } from './horde.js';
 import { SOLDIERS } from '../../data/soldiers.js';
 import { dressUp, headgear, paint, skinOf } from './soldiers.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
@@ -709,6 +709,8 @@ export function outfit(c, id) {
     geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
     mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
+    const made = alive(c.seat | 0);
+    if (made) return made;
     const [suit, canvas, hard] = paint(c.seat | 0);
     geo = buildBody('man', c.seat | 0);
     mats = [suit, face('p' + (c.seat | 0), null, skinOf(c.seat | 0)), canvas, hard];
@@ -754,6 +756,12 @@ export function wear(c, id) {
   m.scale.copy(o.scale);
   m.bind(o.skeleton, o.bindMatrix);
   c.skin = m;
+  const own = joints(m.geometry);
+  for (const b of o.skeleton.bones) {
+    const at = own && own[b.name.replace('mixamorig', '')],
+      rest = (b.userData.rest = b.userData.rest || b.position.clone());
+    if (/Hand./.test(b.name)) at ? b.position.fromArray(at) : b.position.copy(rest);
+  }
 }
 /* paint everybody's clothes and faces before anyone needs them, one at a time, so nothing stutters when they first show up */
 export let warmed = 0;

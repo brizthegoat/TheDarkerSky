@@ -6,6 +6,9 @@ import { MODELS, cloneGun } from './gunmodels.js';
 import { dressFit } from './fittings.js';
 import { dressGun } from './gunskin.js';
 import { person } from '../render/people/person.js';
+import { aimLimb } from '../render/people/animate.js';
+import { gripGun } from '../render/people/grip.js';
+import { joints } from '../render/people/horde.js';
 
 /* what a player really carries, in their hands, pointing where their hands point */
 const holdA = new THREE.Vector3();
@@ -20,6 +23,8 @@ export function holdGun(a, q) {
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
     const g = cloneGun(inFist[id] || MODELS[id]);
+    /* where your own hands are on it is where his go too */
+    a.spots = inFist[id] ? null : g.children.filter(o => o.name === 'arm').map(o => o.position.clone());
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
       if (o.isMesh) o.castShadow = true;
@@ -54,6 +59,7 @@ export function holdGun(a, q) {
   /* a gun hangs from its grip, a blade is held by the handle */
   (inFist[id] ? holdB.set(0, 0, -0.06) : holdB.set(0, 0.085, -0.1)).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
+  if (a.spots && a.spots.length && a.skin && joints(a.skin.geometry)) gripGun(a, g, a.spots, short, aimLimb);
 }
 
 /* the color of everybody's clothes, by seat */

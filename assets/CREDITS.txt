@@ -19,6 +19,10 @@ Zombies (assets/zombies): "Zombie Prisoner" (now the clown and the one with the 
 (now the gas mask soldier), "Zombie Nurse" (the nurse) and "Zombie Brute" (the butcher) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: other clothes,
 masks and paint, fewer triangles, darker and dirtier, baked on one picture, other skeleton (tools/zombies.py, tools/costumes.py)
 
+Players (assets/players): "Average Man" (the Rifleman) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changed: another face, hair, beard and clothes, fewer triangles, baked on one picture,
+other skeleton (tools/zombies.py, tools/players.py)
+
 Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, CC0, makehumancommunity.org
 
 Fonts: see assets/fonts/LICENSES.txt

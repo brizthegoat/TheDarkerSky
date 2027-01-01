@@ -457,7 +457,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `animate.js` How bodies move
 - `body.js` The real bodies: head scan, clothes, wounds
-- `horde.js` The ordinary dead, the clowns and the gas mask soldiers, and each of them with torn legs: models by vinish.dev, cut down by `tools/zombies.py`, dressed by `tools/costumes.py`
+- `horde.js` The ordinary dead, the clowns and the gas mask soldiers, and each of them with torn legs: models by vinish.dev, cut down by `tools/zombies.py`, dressed by `tools/costumes.py`. Also the living players that have a model of their own (`assets/players/`, made by `tools/players.py`)
+- `grip.js` Puts both hands of a player on the gun: wrists, palms and fingers, at the places where your own hands are on it
 - `mallet.js` Mister Grin and his mallet: where it is during a swing, and both arms reaching for it
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
