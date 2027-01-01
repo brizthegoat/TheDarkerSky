@@ -14,9 +14,16 @@ export function moundsAt(list, x, z) {
   }
   return y;
 }
+/* a hole in the floor of a map that opens during the game: inside the rectangle the ground lies as deep as at() says */
+export const PITS = [];
+const pitAt = (x, z) => {
+  for (const q of PITS) if (q.on && q.area === area && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return q.at(x, z);
+  return 0;
+};
 export const hillAt = (x, z) => {
-  const l = AREAS[area].hills;
-  return l ? moundsAt(l, x, z) : 0;
+  const l = AREAS[area].hills,
+    y = l ? moundsAt(l, x, z) : 0;
+  return y || pitAt(x, z);
 };
 /* how far a straight line gets before it goes into a hill. Endless when it does not */
 export function hillStop(o, d, far) {

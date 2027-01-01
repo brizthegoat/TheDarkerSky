@@ -370,8 +370,11 @@ t.ok(
     setArea(3);
     fun.s = 2;
     tick(2);
+    /* the leaves are open: walk down, and the mine comes by itself */
     at(...MINE.hole);
-    useOnce();
+    tick(3);
+    const top = my().z < 60 && Math.abs(my().y) < 0.1;
+    at((MINE.pit[0] + MINE.pit[1]) / 2, MINE.pit[2] + 0.8, -MINE.pit[4]);
     tick(3);
     const down = my().z > 92 && extra.f.mine.in === 1;
     flow([my()]);
@@ -383,8 +386,8 @@ t.ok(
     const opened = extra.f.mine.d === 1 && AREAS[3].walls.length === wall - 1;
     at(...MINE.up);
     useOnce();
-    window.mi = [down, free, opened, my().z];
-    return down && free && opened && my().z < 60;
+    window.mi = [top, down, free, opened, my().z];
+    return top && down && free && opened && my().z < 60;
   }),
   await R(() => window.mi),
 );

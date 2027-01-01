@@ -41,13 +41,16 @@ import { ridingOf, seatOf, sit } from './seats.js';
 import { std } from '../render/textures.js';
 import { orb, put, soft } from '../world/kit.js';
 import { cartG, coast, ferA } from '../world/maps/funland.js';
+import { DOORS, openDoor } from '../world/doors.js';
 import { haloMat } from '../world/props.js';
 
 /* s: the show, 0 waiting 1 running 2 over. w: act. h: bar */
 export const RIDES = [
-  { n: 'carousel', at: [7.6, 10], r: 2.2 },
+  /* also: a second way on. off: where you get down, when that is somewhere else */
+  { n: 'carousel', at: [7.6, 10], also: [-7.6, 10], r: 2.2 },
   { n: 'ferris wheel', at: [38, -30.4], r: 2.6 },
-  { n: 'Screamer', at: [-22, -40.6], r: 2.8 },
+  /* beside the cart, where it waits */
+  { n: 'Screamer', at: [-21.4, -43.8], off: [-22, -40.6], r: 3.2 },
   { n: 'Gallows Drop', at: [0, -86.6], r: 2.2 },
   { n: 'Flying Coffins', at: [-34, -69.2], r: 2.4 },
   { n: 'Drowned Man', at: [34, -93.2], r: 2.4 },
@@ -56,7 +59,7 @@ export const RIDES = [
 /* the ticket office, where you can read what is left */
 export const OFFICE = [0, -37];
 const near3 = (p, s, r) => area === 3 && s && Math.hypot(p.x - s[0], p.z - s[1]) < r;
-const rideNear = p => RIDES.findIndex(q => near3(p, q.at, q.r));
+const rideNear = p => RIDES.findIndex(q => near3(p, q.at, q.r) || near3(p, q.also, q.r));
 const officeNear = p => near3(p, OFFICE, 2.4);
 const missing = () => TICKETS.filter((_, i) => !fun.t[i]).map(t => t[0].toLowerCase() + t.slice(1));
 export const DRUM = [-47, 21];
@@ -118,6 +121,8 @@ export function useFun(pi) {
     fun.s = 1;
     fun.w = 0;
     showNow.t = 3;
+    /* nobody is shut in with him, and the dead find their way */
+    DOORS.forEach((d, i) => d.lot && openDoor(i));
     both('bell', p.x, p.z);
     tellAll('Ladies and gentlemen. Boys and ghouls');
     return;
@@ -145,7 +150,8 @@ export function startRide(k) {
   const gone = there && (k === 1 ? 0.35 : k === 2 ? 0.1 : k === 3 ? 4 : 0),
     along = there && (k === 1 ? turned(there) : there[2]);
   if (gone && along > gone) return msg('It has left. Wait until it is back', 2500);
-  setRide({ k, t: 0, s: 0, got: false, a: -Math.PI / 2 });
+  const { at, also, off } = RIDES[k];
+  setRide({ k, t: 0, s: 0, got: false, a: -Math.PI / 2, off: near3(p, also, RIDES[k].r + 1) ? also : off || at });
   if (k === 1) {
     let b = 0,
       bd = 9;
@@ -166,8 +172,9 @@ export function startRide(k) {
   if (k === 0) {
     /* the outside horse that is closest, unless somebody sits on it */
     let best = -2;
+    const side = ride.off[0] < 0 ? -1 : 1;
     for (let i = 1; i < 14; i += 2) {
-      const c = Math.cos((i / 14) * TAU - worldT * 0.32);
+      const c = side * Math.cos((i / 14) * TAU - worldT * 0.32);
       if (c > best && !all.some(q => q[1] === i)) {
         best = c;
         ride.s = i;

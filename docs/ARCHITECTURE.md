@@ -505,6 +505,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms
 - `front.js` Map 1: the trenches and the dig
+- `funland-more.js` Funland in sections: fences, gates to buy, the signpost, lines to stand in
 - `funland-lot.js` The back lot of Funland: the big rides, the game booths and where the show people lived
 - `lived-in.js` Furniture, clothes, stains and half packed bags, inside and out
 - `traces.js` Traces of the people who were here: marks, posters, letters, tools

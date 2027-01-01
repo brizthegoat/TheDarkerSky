@@ -37,6 +37,7 @@ import { HILLS, flat } from './home.js';
 import { overgrow } from './overgrown.js';
 import { parkTraces } from './traces.js';
 import { perkMachine } from '../../economy/perks.js';
+import { buildSections } from './funland-more.js';
 import { buildMine } from './mine.js';
 import { buildPassages } from './passages.js';
 import { storm, ammoCrate, barrel, deadTree, fire, mysteryBox, perch, pine, sign, softCloud, std0, tufts, wallGun } from '../props.js';
@@ -76,10 +77,11 @@ function carved(m) {
 export const CAR = [0, 10];
 const horse = (g, m) => {
   /* carved horses, painted over so often the detail is going */
-  const real = model('horse_statue_01', 0, 1.35, 0, 0, 0.62, 0, Math.PI / 2, g, carved(m));
+  const real = model('horse_statue_01', 0, 1.35, 0, 0, 0.62, 0, -Math.PI / 2, g, carved(m));
   if (real) {
     soft(0.42, 0.07, 0.46, M.red, 0, 1.45, 0.02, g, 0.03);
-    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, 0.36, g, 10);
+    /* they look the way the carousel turns, and the pole stands in front of you */
+    cyl(0.03, 0.03, 3.2, brass_, 0, 1.8, -0.36, g, 10);
     return;
   }
   soft(0.3, 0.42, 1.05, m, 0, 1.05, 0, g, 0.14);
@@ -691,6 +693,7 @@ export function buildFunland() {
     settle();
   });
   aside(7704, buildMine);
+  aside(7706, buildSections);
   aside(7705, () => {
     wallGun('nightjar', 36, 8.18, 0, 1600);
     perkMachine(16, -12, -55.2, 0);

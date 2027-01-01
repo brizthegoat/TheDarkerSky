@@ -141,7 +141,7 @@ export function buildRides(bulbs, booth, CAR, FER) {
       }
       last = Object.assign(q, { gap });
     }
-    /* you step on in the east and off in the west */
+    /* on and off in the east and in the west */
     for (const s of [-1, 1]) {
       box(1.5, 0.3, 3, M.wood, x + s * 7.6, 0.15, z);
       collider(1.5, 0, 0.3, 3, x + s * 7.6, z);
@@ -150,8 +150,8 @@ export function buildRides(bulbs, booth, CAR, FER) {
         orb(0.13, M.lamp, x + s * 9, 3.45, z + k * 2.1).castShadow = false;
         collider(0.2, 0, 3.4, 0.2, x + s * 9, z + k * 2.1, TALL);
       }
-      sign([s > 0 ? 'CAROUSEL' : 'WAY OFF'], 3.9, 0.7, '#3a1a4a', '#ffcf5a', x + s * 9.02, 3.05, z, (s * Math.PI) / 2);
-      sign([s > 0 ? 'CAROUSEL' : 'WAY OFF'], 3.9, 0.7, '#3a1a4a', '#ffcf5a', x + s * 8.96, 3.05, z, (-s * Math.PI) / 2);
+      sign(['CAROUSEL'], 3.9, 0.7, '#3a1a4a', '#ffcf5a', x + s * 9.02, 3.05, z, (s * Math.PI) / 2);
+      sign(['CAROUSEL'], 3.9, 0.7, '#3a1a4a', '#ffcf5a', x + s * 8.96, 3.05, z, (-s * Math.PI) / 2);
       for (let i = 0; i < 9; i++) orb(0.06, bulbs[i % 4], x + s * 9, 3.48, z - 1.8 + i * 0.45).castShadow = false;
     }
     kiosk(x + 11.4, z + 3.9, Math.PI / 2, 'CAROUSEL', 0x3a5a6a);

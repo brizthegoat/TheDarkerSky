@@ -239,11 +239,12 @@ export const MARKS = [
 export const GLYPHS = ['an eye', 'a key', 'a hook', 'a sun', 'a tooth', 'a bell'];
 /* under the big top: where the ring opens, where the stairs come out below, the round door, the cart and the way back up */
 export const MINE = {
-  hole: [-42, 23.5],
-  r: 1.5,
+  /* the pit in the ring: top step in the south, bottom in the north, and how deep */
+  hole: [-44, 27.9],
+  pit: [-45.2, -42.8, 21.4, 27.2, 3.5],
   lands: [-59, 107, -1.57],
   up: [-61.4, 107],
-  back: [-39.6, 23.5, 1.57],
+  back: [-44, 28.7, Math.PI],
   door: [-32, 107],
   cart: [-46.5, 107],
 };
