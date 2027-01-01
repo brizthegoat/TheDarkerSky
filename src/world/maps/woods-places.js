@@ -1,7 +1,7 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
 import { olivePaint } from '../paint.js';
 import { WALLBOARDS } from '../../render/woods.js';
-import { ride, rock } from '../../render/models.js';
+import { rock, vehicle } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -131,7 +131,7 @@ export function buildWoodsPlaces() {
     const x = -33.5,
       z = -13,
       g = group(x, z, 0);
-    const q = ride(g, 'log_truck', 8.3, tint(M.enamel, 0x5a2a1c));
+    const q = vehicle(g, 'log_truck', 8.3, tint(M.enamel, 0x5a2a1c));
     if (q) q.position.x += 0.3;
     else {
       box(6.4, 0.24, 2, M.wood, 0, 0.95, 0, g);

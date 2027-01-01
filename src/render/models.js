@@ -169,7 +169,7 @@ async function loadRide(from, name) {
   rides.set(name, { list, all });
 }
 /* stands one in g, nose towards x, that long, the paint in this material. Gives nothing if it never loaded */
-export function ride(g, name, long, paint) {
+export function vehicle(g, name, long, paint) {
   const r = rides.get(name);
   if (!r) return null;
   const { list, all } = r,

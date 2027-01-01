@@ -46,7 +46,7 @@ import { bake, box, cyl, put, rod, soft } from '../world/kit.js';
 import { RIG } from '../world/maps/home.js';
 import { buildGrid } from '../world/pathfinding.js';
 import { haloMat, mistTex, sign } from '../world/props.js';
-import { ride } from '../render/models.js';
+import { vehicle } from '../render/models.js';
 import { parlorRadio } from '../world/radios.js';
 import { startTrip } from '../world/trips.js';
 
@@ -169,7 +169,7 @@ function scrapThing(i) {
     /* its nose is towards -z, the battery sits on the hood */
     q.rotation.y = Math.PI / 2;
     g.add(q);
-    if (!ride(q, 'mower', 1.74, red)) soft(1.7, 0.4, 0.6, red, 0, 0.55, 0, q, 0.05);
+    if (!vehicle(q, 'mower', 1.74, red)) soft(1.7, 0.4, 0.6, red, 0, 0.55, 0, q, 0.05);
     const b = partModel(0);
     b.position.set(0, 0.74, -0.52);
     good.add(b);

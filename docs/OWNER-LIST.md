@@ -211,7 +211,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [x] R3 Small cheap checks, fix what turns up
 - [x] R4 Keep the water, put mud around it that slows you down by about 15% (16:25)
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
-- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66 (his words January 1, 16:19 and 17:01), behind Test
+- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), behind Test
 
 ## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
 - [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day

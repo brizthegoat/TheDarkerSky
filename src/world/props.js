@@ -1,7 +1,7 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
 import { FURNITURE } from '../render/woods.js';
 import { olivePaint } from './paint.js';
-import { model, ride, truck } from '../render/models.js';
+import { model, truck, vehicle } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -359,7 +359,7 @@ export function car(x, z, color, ry, type, lights) {
   const g = group(x, z, ry),
     kind = type === 'pickup' || type === 'wagon' ? type : Math.round(x + z) % 2 ? 'coupe' : 'sedan',
     paint = tint(M.enamel, color);
-  if (!ride(g, kind, 4.75, paint)) {
+  if (!vehicle(g, kind, 4.75, paint)) {
     soft(4.5, 0.6, 1.8, paint, 0, 0.65, 0, g, 0.1);
     soft(2.3, 0.6, 1.6, M.pane, -0.3, 1.2, 0, g, 0.1);
     for (const q of [-1.4, 1.4]) for (const s of [-1, 1]) wheel(q, 0.34, s * 0.85, 0.34, 0.2, g);

@@ -3,6 +3,15 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.67',
+    'Parked for good',
+    'January 1, 2027',
+    [
+      'Real models for the cars: sedans, coupes, station wagons and pickups from the seventies',
+      'A real log truck in the woods, and a real ride-on mower with the battery on its hood',
+    ],
+  ],
+  [
     '0.66',
     'Fresh paint',
     'January 1, 2027',
