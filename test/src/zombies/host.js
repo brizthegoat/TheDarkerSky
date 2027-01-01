@@ -432,10 +432,11 @@ function vanish(z, t, far, dt) {
     if (z.gone > 0) return true;
     const mark = t.yaw === undefined ? null : t;
     let q = null;
-    for (let i = 0; mark && i < 10 && !q; i++) {
-      /* behind you first. If there is no room, to one side */
-      const a = mark.yaw + Math.PI + rnd(-0.5, 0.5) * (1 + i * 0.7),
-        r = rnd(2.1, 2.9) + i * 0.1,
+    for (let i = 0; mark && i < 40 && !q; i++) {
+      /* behind you first. If there is no room, to one side. Ten tries were too few in a narrow spot: he came back where he left */
+      const w = Math.min(i, 9),
+        a = mark.yaw + Math.PI + rnd(-0.5, 0.5) * (1 + w * 0.7),
+        r = rnd(2.1, 2.9) + w * 0.1,
         c = { x: mark.x - Math.sin(a) * r, z: mark.z - Math.cos(a) * r, y: mark.y };
       if (pathAt(c.x, c.z) >= 0 && clearLine(c, mark)) q = c;
     }

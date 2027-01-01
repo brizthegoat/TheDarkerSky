@@ -1,4 +1,5 @@
 /* Markers over the game: where your friend is, and what was pinged. Off screen they wait at the edge with an arrow */
+import { cfg } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
@@ -57,7 +58,7 @@ export function markers() {
       f,
       (o.name || (i ? 'Friend' : 'Host')) +
         (o.down ? '  DOWN ' + Math.ceil(o.bleed) + 's' : '') +
-        (far > 8 ? '  ' + Math.round(far) + ' m' : ''),
+        (far > 8 && cfg.ui.far ? '  ' + Math.round(far) + ' m' : ''),
     );
   });
   pings.forEach((q, i) => {
@@ -68,7 +69,7 @@ export function markers() {
     e.className = 'mark ping' + (q.hot ? ' hot' : '');
     e.style.color = q.hot ? '#ff6a4a' : PCOL[i];
     e.style.opacity = Math.min(1, q.t);
-    put_(e, q.name + '  ' + Math.round(far) + ' m');
+    put_(e, q.name + (cfg.ui.far ? '  ' + Math.round(far) + ' m' : ''));
   });
 }
 

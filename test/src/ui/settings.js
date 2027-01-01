@@ -10,6 +10,7 @@ import { audioStart, mix } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
+import { drawLittle, makeLittle } from './little.js';
 import { diff, keys, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
@@ -85,6 +86,7 @@ function drawSettings() {
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
+  drawLittle();
 }
 /* the boxes for reloading, and the setting behind each */
 const RELOADS = [
@@ -196,6 +198,7 @@ hearHit.n = 0;
 
 export function bootSettings() {
   bootModifiers();
+  makeLittle();
   addEventListener('keydown', e => capture(e, e.code), true);
   addEventListener(
     'mousedown',
