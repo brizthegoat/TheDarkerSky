@@ -45,7 +45,8 @@ const weapon = (p, how) => {
 export function damage(pi, id, dmg, head, gun) {
   const z = Z.get(id),
     p = P[pi];
-  if (!z || p.down || p.dead) return;
+  /* on the ground you still have the pistol */
+  if (!z || p.dead || (p.down && gun !== 'pistol')) return;
   const G_ = GUNS[gun] || {};
   if (G_.flame || (pw.hot > 0 && !G_.frost)) {
     z.burn = Math.max(z.burn || 0, 4);

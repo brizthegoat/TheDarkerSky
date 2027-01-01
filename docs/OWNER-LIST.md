@@ -203,6 +203,10 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] W13 Cold Snap and everything elemental: 5% for every ten bullets
 - [x] W14 Gas mask soldiers: quieter, vanish less often, their round darker and foggier
 - [x] W15 (01:40) Skipping many rounds killed the sound: 200 rounds stacked 5,858 sounds, now 5. Limit in `audio/engine.js` (`MOST`), watchdog in `audio/start.js`
+- [x] W16 (02:29) Zombies hit through walls, mostly in houses (0.53)
+- [x] W17 (02:51) Fire sale: a box at every place for the 30 seconds, then back to the one (0.54)
+- [x] W18 Shoot while down: first pistol up to round 10, upgraded after that (0.54)
+- [x] W19 Gas mask soldiers did not register shots, and new models for them (0.54)
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
 First (0.50): fixes, options, fights

@@ -4,7 +4,7 @@
 export const POWERS = {
   double: 'Double points',
   insta: 'One hit kills',
-  sale: 'Fire sale: the box is free',
+  sale: 'Fire sale: a free box at every place',
   carp: 'Carpenter: everything is boarded up',
   ammo: 'Max ammo',
   nuke: 'Nuke',

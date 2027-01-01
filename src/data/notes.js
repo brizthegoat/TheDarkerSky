@@ -3,6 +3,17 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.54',
+    'Not done yet',
+    'January 1, 2027',
+    [
+      'Down is not out: you can aim, shoot and reload a pistol while you wait for help. Past round 10 it is an upgraded one. Your own guns are back in your hands when you get up',
+      'A fire sale opens a free box at every place on the map for 30 seconds. After that only the one box is left, where it stood before',
+      'Gas mask soldiers can be hit where you see them: head, chest and legs',
+      'Gas mask soldiers look the part: rubber hood, brass goggles, a hose to the box on their chest, gas bottles and a long coat',
+    ],
+  ],
+  [
     '0.53',
     'Solid walls',
     'January 1, 2027',

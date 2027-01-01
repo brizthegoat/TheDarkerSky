@@ -2053,6 +2053,104 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.54: pistol while down, fire sale, gas mask soldiers */
+const last_ = await R(() => {
+  const o = {},
+    p = P[0],
+    keepRound = round,
+    guns = slots,
+    clear = () => [...Z.keys()].forEach(k => dropZombie(k));
+  setArea(1);
+  clear();
+  over = false;
+  pw.insta = pw.sale = 0;
+  paused = false;
+  Object.assign(p, { x: -30, z: -18, y: 0, yaw: 0, pitch: 0, god: false, dead: false, down: false, sh: false });
+  for (const k in keys) keys[k] = false;
+  slots = [ammo('rifle'), ammo('smg')];
+  equip(1);
+  const fire = () => {
+    for (let i = 0; i < 20; i++) update(0.03);
+    const z = addZombie(7200, 0);
+    Object.assign(z, { x: -30, z: -22, tx: -30, tz: -22, y: 0, hp: 1e6, full: 1e6 });
+    for (let i = 0; i < 12; i++) render(0.03);
+    p.pitch = Math.atan2(1.2 - cam.position.y, 4);
+    render(0.001);
+    keys.fire = true;
+    update(0.01);
+    keys.fire = false;
+    const hit = z.hp < 1e6;
+    clear();
+    return hit;
+  };
+  setRound(5);
+  p.down = true;
+  p.bleed = 30;
+  o.shoots = fire();
+  o.plain = gunS.id === 'pistol' && !gunS.up;
+  p.down = false;
+  p.hp = 100;
+  update(0.01);
+  o.back = gunS === slots[1] && slots.length === 2;
+  setRound(11);
+  p.down = true;
+  update(0.01);
+  o.better = gunS.id === 'pistol' && gunS.up === 1;
+  p.down = false;
+  update(0.01);
+  /* aim at the head, the chest and the legs you see */
+  o.masks = true;
+  slots = [ammo('pistol')];
+  equip(0);
+  cheat.freeze = true;
+  for (let n = 0; n < 9; n++) {
+    clear();
+    const z = addZombie(7300 + n, 3);
+    Object.assign(z, { x: -30, z: -23, tx: -30, tz: -23, y: 0, yaw: Math.PI + n, hp: 1e6, full: 1e6 });
+    p.pitch = p.yaw = 0;
+    for (let i = 0; i < 10; i++) render(0.03);
+    const at = z.c.b[['head', 'spine', 'll'][n % 3]].getWorldPosition(new THREE.Vector3());
+    if (n % 3 === 0) at.y += 0.08;
+    at.sub(cam.position);
+    p.yaw = Math.atan2(-at.x, -at.z);
+    p.pitch = Math.atan2(at.y, Math.hypot(at.x, at.z));
+    mv.ads = mv.adsT = 1;
+    for (let i = 0; i < 2; i++) render(0.0001);
+    z.hp = 1e6;
+    gunS.mag = 5;
+    shoot();
+    if (!(z.hp < 1e6)) o.masks = [n, at.toArray()];
+  }
+  cheat.freeze = false;
+  clear();
+  mv.ads = mv.adsT = 0;
+  /* the sale */
+  roll.gun = null;
+  roll.fly = 0;
+  const was = roll.at[1];
+  pw.sale = 30;
+  rollTick(0.01);
+  o.every = boxPlaces().length === BOXES[1].length && BOXES[1].length > 1;
+  const other = BOXES[1][(was + 1) % BOXES[1].length];
+  [p.x, p.z] = other;
+  p.points = 0;
+  const got = buyBox(0, []);
+  o.free = !!got && p.points === 0;
+  startRoll(got, 0);
+  pw.sale = 0;
+  rollTick(0.01);
+  o.waits = !!roll.gun;
+  roll.gun = null;
+  rollTick(0.01);
+  o.one = boxPlaces().length === 1 && roll.at[1] === was;
+  slots = guns;
+  equip(0);
+  setRound(keepRound);
+  p.god = true;
+  p.pitch = 0;
+  return o;
+});
+t.ok('down: a pistol to shoot with. Fire sale: every box. Gas mask soldiers: hit where they are seen', Object.values(last_).every(q => q === true), last_);
 /* 0.53: arms do not go through walls */
 const reachIn = await R(() => {
   const o = {};
