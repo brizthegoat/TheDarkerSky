@@ -248,6 +248,12 @@ export function bootMaterials() {
   ])
     M[k].copy(scanned(k, times, o));
   M.paint = scanned('paint', 1, { roughness: 0.42, metalness: 0.35 });
+  /* painted wood, pale so every house tints its own. Made by tools/surfaces.py */
+  M.siding = scanned('siding', 1, { roughness: 0.78 });
+  M.siding.userData.square = true;
+  M.trim = scanned('trim', 1, { roughness: 0.68 });
+  M.gutter = std({ color: 0x7d8284, metalness: 0.55, roughness: 0.5 });
+  M.brass = std({ color: 0x9a7638, metalness: 0.7, roughness: 0.35 });
   /* things that give light are brighter than anything lit, so only they glow in the camera */
   for (const [k, v] of [
     ['lamp', 2.4],

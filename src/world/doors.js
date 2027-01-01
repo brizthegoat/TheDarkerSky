@@ -7,6 +7,7 @@ import { M } from '../render/materials.js';
 import { bake, box, collider, group, orb, put, rod, root, setRoot } from './kit.js';
 import { buildGrid } from './pathfinding.js';
 import { BAG, sandbags } from './props.js';
+import { panelDoor } from './maps/trims.js';
 
 /* doors: bought with points */
 export const DOORS = [];
@@ -49,7 +50,8 @@ export function door(o) {
           c,
         );
       for (const y of [0.35, h - 0.2]) box(lw, 0.1, 0.09, d.m || M.white, 0, y, 0, c);
-    } else if (!d.look) {
+    } else if (d.panel) panelDoor(lw, d.m, c);
+    else if (!d.look) {
       box(lw, 2.3, 0.08, d.m || M.wood, 0, 1.15, 0, c);
       for (const e of lw > 1 ? [-1, 1] : [0])
         for (const y of [0.6, 1.65]) box(lw * (lw > 1 ? 0.34 : 0.66), 0.8, 0.1, M.dark, e * lw * 0.22, y, 0, c);

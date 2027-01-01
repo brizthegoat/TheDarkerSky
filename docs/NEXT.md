@@ -2,6 +2,11 @@
 
 **0.61** is live since January 1, 13:36. **0.65** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
 
+## Now: houses and objects look more real (his words January 1, 16:19)
+- Only looks: no footprint, wall or thing on a wall moves. Cheap, quick, and frame time and loading stay as they are
+- **Not in a build yet.** One house is done as a sample, number 11 across the street (`fine: true` in `house()` of `maps/home.js`): `maps/trims.js`, `panelDoor`, `M.siding`, `M.trim`, made by `tools/surfaces.py`. Pictures: `/mnt/project-files/houses/`. Waiting for his yes, then the other eight houses, his own house, and the objects
+- Cost of that house: 7,500 triangles, 2 draws
+
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
 

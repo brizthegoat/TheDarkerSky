@@ -1,4 +1,5 @@
 /* Map 0: your house, the street and the woods behind it */
+import { lineUp, trims } from './trims.js';
 import { FLOORS } from '../../render/woods.js';
 import { settle, skin } from './land.js';
 import { wear } from '../../render/trail.js';
@@ -827,8 +828,11 @@ function house(x, z, f, o) {
     D = 9,
     S = o.two ? 2 : 1,
     H = S * 2.9 + 0.3,
-    wallM = tint(o.brick ? M.brick : std0, o.color),
-    trim = o.trim ? tint(M.white, o.trim) : M.white,
+    /* fine: the sharper boards, and everything a carpenter adds (trims.js) */
+    fine = !!o.fine,
+    from = root.children.length,
+    wallM = tint(o.brick ? M.brick : fine ? M.siding : std0, o.color),
+    trim = fine ? M.trim : o.trim ? tint(M.white, o.trim) : M.white,
     m = o.m || 1,
     K = o.kind,
     dim = o.boarded;
@@ -915,7 +919,7 @@ function house(x, z, f, o) {
   /* roof and trim */
   collider(W + 0.2, o.two ? H : HH, 9.5, D + 0.2, x, z, TALL);
   gable(0, 0, W, D, Math.max(H, HH), o.rise || 2.6, tint(M.shingle, o.roof), wallM, g);
-  for (const s of [-1, 1]) box(0.16, H, 0.16, trim, s * hw, H / 2, -bk - 0.12, g);
+  if (!fine) for (const s of [-1, 1]) box(0.16, H, 0.16, trim, s * hw, H / 2, -bk - 0.12, g);
   box(0.9, 2.6, 0.8, M.brick, hw - 1.6, H + 1.3, 1.4, g);
   const li = o.lit || [];
   if (o.two)
@@ -924,12 +928,22 @@ function house(x, z, f, o) {
         wy = 4.6,
         on = li.includes(k);
       if (on) glowAt(X(wx), wy, Y(-bk + 1), 0xffb870, 0.5, 7);
-      if (o.shut) for (const s of [-1, 1]) box(0.36, 1.4, 0.06, tint(M.white, o.shut), wx + s * 0.92, wy, zz - 0.02, g);
+      if (o.shut && !fine) for (const s of [-1, 1]) box(0.36, 1.4, 0.06, tint(M.white, o.shut), wx + s * 0.92, wy, zz - 0.02, g);
     });
-  if (o.shut)
+  if (o.shut && !fine)
     for (const wx of [-3.4 * m, 3.5 * m])
       for (const s of [-1, 1]) box(0.36, 1.4, 0.05, tint(M.white, o.shut), wx + s * 1.02, 1.68, -bk - 0.21, g);
-  door({ name: 'front door', x: X(0), z: Y(-bk), w: 1.4, d: 0.3, cost: 500, m: tint(M.white, o.doorColor || 0x5a2420), dir: -1 * f });
+  door({
+    name: 'front door',
+    x: X(0),
+    z: Y(-bk),
+    w: 1.4,
+    d: 0.3,
+    cost: 500,
+    m: tint(fine ? M.trim : M.white, o.doorColor || 0x5a2420),
+    panel: fine,
+    dir: -1 * f,
+  });
   const pw = o.porch || 3;
   box(pw, 0.06, 2, M.slab, 0, 0.03, -bk - 1.15, g);
   box(pw + 0.5, 0.14, 2.4, tint(M.shingle, o.roof), 0, 2.85, -bk - 1.25, g).rotation.x = -0.1;
@@ -945,10 +959,14 @@ function house(x, z, f, o) {
     box(4.2, 2.9, 6.4, wallM, gx, 1.45, -bk + 3.6, g);
     gable(gx, -bk + 3.6, 4.2, 6.4, 2.9, 1.3, tint(M.shingle, o.roof), wallM, g, 0.35);
     box(3.2, 2.3, 0.1, trim, gx, 1.15, -bk + 0.36, g);
-    for (let i = 0; i < 4; i++) box(3.05, 0.5, 0.06, tint(M.white, 0xb0aca0), gx, 0.3 + i * 0.56, -bk + 0.31, g);
+    for (let i = 0; i < 4; i++) box(3.05, 0.5, 0.06, fine ? trim : tint(M.white, 0xb0aca0), gx, 0.3 + i * 0.56, -bk + 0.31, g);
     const dl = o.drive || 7;
     box(3.4, 0.03, dl, M.slab, gx, 0.02, -bk + 0.4 - dl / 2, g).castShadow = false;
     collider(4.2, 0, 9, 6.4, x + f * gx, z + f * (-bk + 3.6), TALL);
+  }
+  if (fine) {
+    aside(1, () => trims(g, { W, D, H, top: Math.max(H, HH), bk, hw, m, o, trim, pw }));
+    if (!o.brick) lineUp(root.children.slice(from), wallM, X(-1.35));
   }
   const pl = o.path || 6.5;
   box(1.1, 0.03, pl, M.slab, 0, 0.018, -bk - 2.2 - pl / 2, g).castShadow = false;
@@ -1119,14 +1137,13 @@ function house(x, z, f, o) {
     collider(1.1, 0, 1, 0.8, a, b);
     orb(0.1, M.bread, a + 0.2, 0.52, b);
     rod(a, 3, b, a, 2.1, b, 0.006, M.black);
-    for (let i = 0; i < 4; i++)
-      {
-        /* each on its thread, all on one cross */
-        const q = [a + Math.cos(i * 1.6) * 0.22, 2 + 0.05 * i, b + Math.sin(i * 1.6) * 0.22];
-        orb(0.05, [M.red, M.yellow, M.blue, M.teal][i], ...q);
-        rod(...q, q[0], 2.42, q[2], 0.003, M.linen);
-        rod(q[0], 2.42, q[2], a, 2.42, b, 0.006, M.wood);
-      }
+    for (let i = 0; i < 4; i++) {
+      /* each on its thread, all on one cross */
+      const q = [a + Math.cos(i * 1.6) * 0.22, 2 + 0.05 * i, b + Math.sin(i * 1.6) * 0.22];
+      orb(0.05, [M.red, M.yellow, M.blue, M.teal][i], ...q);
+      rod(...q, q[0], 2.42, q[2], 0.003, M.linen);
+      rod(q[0], 2.42, q[2], a, 2.42, b, 0.006, M.wood);
+    }
   } else if (K === 'trash') {
     for (let i = 0; i < 7; i++)
       crate(X(4.6 + (i % 2) * 0.4), Y(1.9 + (i % 3) * 0.85), 0.6 + sr() * 0.15, i % 2 ? M.wood : M.bread, i > 2 ? 0.7 : 0);
@@ -1778,6 +1795,7 @@ export function buildHome() {
   const PAINT = [M.paintA, M.paintB, M.paintC, M.paintD, M.wall];
   /* across the road */
   house(-24, FRONT - 4.6, -1, {
+    fine: true,
     kind: 'kid',
     color: 0x9fb0a4,
     roof: 0x6f7278,

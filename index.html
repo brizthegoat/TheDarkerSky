@@ -22,7 +22,7 @@ const FILES = {
   'render/people': 'mallet reach grip dead horde animate body motion person soldiers',
   'ui': 'modifiers stopwatch armory backdrop compass friends perklist gunart hud leaderboard loading lobby looks symbols map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit paint pathfinding props travel trips storeys hills radios',
-  'world/maps': 'front front-dress front-halls front-kit front-more front-outer front-tent front-war funland funland-more funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places',
+  'world/maps': 'front front-dress front-halls front-kit front-more front-outer front-tent front-war funland funland-more funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places trims',
   'zombies': 'attack damage entry host plates spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
