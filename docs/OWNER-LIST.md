@@ -214,6 +214,9 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] W24 Best runs of a friend were lost when the host ended the game (0.57)
 - [ ] W25 (04:47) Symbols for players, W26 other zombie models, W27 a mad German scientist over the radio, W28 a way to be friends: see `NEXT.md`
 - [x] W29 (04:48) The round 44 run goes to his friend KingCremen when he joins (0.58)
+- [x] W30 (05:12) Friends list: who is on, Live or Test, quick join (0.59)
+- [ ] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
+- [ ] W32 (05:12) The new zombie models as they would look in the game. Picture sent
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
 First (0.50): fixes, options, fights

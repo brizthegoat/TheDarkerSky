@@ -22,6 +22,13 @@ export function comeBack(plan) {
   setRunning(false);
   location.reload();
 }
+/* to the other build, and what to do there */
+export function goTo(url, plan) {
+  try {
+    sessionStorage.setItem('dn-back', JSON.stringify(plan));
+  } catch (e) {}
+  location.href = url;
+}
 export function plan() {
   try {
     const p = JSON.parse(sessionStorage.getItem('dn-back'));

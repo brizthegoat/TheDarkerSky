@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.59',
+    'Good company',
+    'January 1, 2027',
+    [
+      'A friends list: the Friends button is under your name in the menu. Send your code to a friend, they type it in, you accept, done',
+      'You see who is on, whether they are in the menu, in a lobby or playing and in which round, and if they have the Live or the Test build open',
+      'Join brings you straight into their game. If they are on the other build, the button switches you over first',
+    ],
+  ],
+  [
     '0.58',
     'Swapping stories',
     'January 1, 2027',

@@ -87,6 +87,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 60. `bootQuality` (`render/quality.js`)
 61. `bootLoop` (`core/loop.js`)
 62. `bootConnection` (`net/connection.js`): goes back into the room after a restart
+63. `bootFriendPage` (`ui/friends.js`): the friends list. Opens a line only for somebody who has a code
 
 `bootLayout` and `bootPlants` run right after `bootConfig`.
 
@@ -362,6 +363,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 **`src/net/`**
 
+- `friends.js` (also in `ui/`: the page) Friend codes, who is there and where, over the same exchange as the rooms. Its own messages (`hi`), not part of the game's
 - `connection.js` Room codes and the connection itself, restarting and leaving
 - `messages.js` Every message in both directions
 - `send.js` One way to send a message to the other side

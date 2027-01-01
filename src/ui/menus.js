@@ -1,4 +1,5 @@
 /* Main menu, pausing, patch notes and guide screens */
+import { showFriends } from './friends.js';
 import { bootUpdate } from './update.js';
 import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
@@ -10,7 +11,7 @@ import { TUNE } from '../data/difficulty.js';
 import { turn } from './tune.js';
 import { page } from './lobby.js';
 import { emit, on } from '../core/events.js';
-import { VERSION } from '../core/version.js';
+import { BUILD, VERSION } from '../core/version.js';
 import { NOTES } from '../data/notes.js';
 import { host, launch, join, leaveGame, restartGame } from '../net/connection.js';
 import { guideSteps } from '../quests/guide.js';
@@ -162,6 +163,7 @@ export function stepBack() {
   else if (!$('perkpage').hidden) showPerks(false);
   else if (!$('armory').hidden) showArmory(false);
   else if (!$('notes').hidden) showNotes(false);
+  else if (!$('friends').hidden) showFriends(false);
   else if (!$('reportpage').hidden) showReport(false);
   else if (running && !$('main').hidden) resume();
 }
@@ -198,7 +200,7 @@ export function showNotes(on) {
 /* two builds live on the same page: the game itself, and in test/ the one that waits for a yes. builds.json next to
    the live game says which test build there is, if any. tools/builds.sh writes it */
 async function bootSwitch() {
-  const testing = /\/test\/(index\.html)?$/.test(location.pathname),
+  const testing = BUILD === 'test',
     here = $(testing ? 'btest' : 'blive'),
     there = $(testing ? 'blive' : 'btest');
   here.className = 'on';

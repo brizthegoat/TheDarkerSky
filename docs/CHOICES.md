@@ -51,3 +51,4 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Gas mask soldiers | Vanish every 10 to 17 s instead of 3 to 5.5, never two within 2.5 s | `vanish` in `zombies/host.js` |
 | Pies | Blind for 0.7 to 1.5 s, then they fall over | `quests/pies.js` |
 | Cold Snap and 48 shots | It is a stream, so a unit of ammo is five puffs: about 4 seconds a clip, 17 seconds in all | `sip` in `data/guns.js` |
+| Friends | Both have to say yes. Nobody sees where you are before that. No code is made until you open the page | `net/friends.js` |

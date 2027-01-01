@@ -2,7 +2,7 @@
 
 **Now (January 1, 2027):** section W of `docs/OWNER-LIST.md` is built (0.52). Going to other maps alone was dropped by him. **Next: he tries the test build.** Fix what he reports, then see `docs/NEXT.md`.
 
-- **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.58** (0.58: friends swap the runs they played together, `runsWith` and `takeRuns` in `ui/leaderboard.js`. 0.57: friends keep their best runs, `keepRun` in `ui/leaderboard.js`, softer bodies, `contact` in `player/movement.js`. 0.56: the host's pause stops nobody else, `core/hold.js`. 0.55: the bow says where its bench is. 0.53: no hits through walls, `wallBetween` in `world/collision.js`. 0.54: pistol while down `lastStand` in `player/inventory.js`, fire sale at every box `saleTick` in `economy/box.js`, gas mask soldiers rebuilt `gasGear` in `render/people/body.js` and hit by their bones `leaning` in `player/shooting.js`). Nothing goes live until he says so
+- **Live game (`main`): 0.48**, approved by the owner at 19:59 on December 31. Behind the Test button: **0.59** (0.59: friends list, `net/friends.js` and `ui/friends.js`, check `tests/friends.mjs`. 0.58: friends swap the runs they played together, `runsWith` and `takeRuns` in `ui/leaderboard.js`. 0.57: friends keep their best runs, `keepRun` in `ui/leaderboard.js`, softer bodies, `contact` in `player/movement.js`. 0.56: the host's pause stops nobody else, `core/hold.js`. 0.55: the bow says where its bench is. 0.53: no hits through walls, `wallBetween` in `world/collision.js`. 0.54: pistol while down `lastStand` in `player/inventory.js`, fire sale at every box `saleTick` in `economy/box.js`, gas mask soldiers rebuilt `gasGear` in `render/people/body.js` and hit by their bones `leaning` in `player/shooting.js`). Nothing goes live until he says so
 - **Sounds:** `assets/sounds`, made with ElevenLabs (free plan, a few generations per minute). He heard the takes and said they are fine, the packed dirt ones of 0.50 too (22:38: "work perfect"); the flamethrower was "a little bit loud and obnoxious", so it plays quieter and duller (`flameOn` in `audio/samples.js`). The file host is allowed in his network settings
 - **Then:** R6 (nicer textures on more things), O8 (polish the four maps, ask him what bothers him most). Show him a picture before changing menus or the HUD
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
@@ -35,7 +35,7 @@ Commits to go back to: `668f681` (`main` before 0.45 went live), `4145eb2` (0.34
 - `node tools/floats.mjs` lists everything on the maps that touches nothing. Lanterns are supposed to be on it
 - `npx eslint` with `no-undef` over `src` finds forgotten imports in seconds. The architecture test does not
 - Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
-- `tools/checks.sh solo coop four finds fresh lobby` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
+- `tools/checks.sh solo coop four finds fresh lobby friends` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
 - `node tools/ask.mjs '() => ...'` runs code inside the game: the quickest way to find out why something happens
 - A check that fails now and then has a reason. Print what it saw before calling it slow
 
