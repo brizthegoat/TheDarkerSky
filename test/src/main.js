@@ -69,6 +69,7 @@ import { bootPost } from './render/post.js';
 import { bootQuality } from './render/quality.js';
 import { bootLoop } from './core/loop.js';
 import { bootConnection } from './net/connection.js';
+import { bootFriendPage } from './ui/friends.js';
 import { bootLayout } from './ui/layout.js';
 import { bootPlants } from './render/plants.js';
 
@@ -151,4 +152,5 @@ bootQuality();
 await prepare(68, 98);
 bootLoop();
 bootConnection();
+bootFriendPage();
 await loaded();

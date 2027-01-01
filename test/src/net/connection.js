@@ -214,6 +214,13 @@ export function host(old, tries = 0) {
     status('Connection problem: ' + e.type + '. Try again.');
   });
 }
+export const roomNow = () => room;
+/* a friend's room, straight from the friends page */
+export function joinRoom(code) {
+  $('joincode').value = clean(code);
+  emit('menu:join');
+  join();
+}
 /* back: the host is starting over, so the room may take a while to appear */
 export function join(back) {
   const code = clean($('joincode').value),
