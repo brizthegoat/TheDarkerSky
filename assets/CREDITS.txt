@@ -56,8 +56,15 @@ Little perk icons (assets/perks): made with ElevenLabs image generation (model g
 January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of their sheets, a colored tile put behind them,
 made smaller.
 
-Army truck (assets/models/army_truck.glb): "Covered Cargo Truck 4x4" by vinish.dev, https://vinish.dev/free-3d-models (military trucks and 4x4s),
-CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictures, turned and resized.
+Jeep and TVs (assets/models/things): "Light Utility 4x4", "TV On Splayed Legs" and "Portable CRT TV" by vinish.dev, https://vinish.dev/free-3d-models/,
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictures, turned and resized (tools/shrink.py).
+
+Army truck: made for this game in code (cargoTruck).
+
+Nutcase's look: modeled after the character of TheBurntPeanut, who is fine with it (the owner's word, January 1, 2027).
+Built for this game in our own code (src/player/throwables.js).
+
+Hit marker sounds: made for this game in code (src/audio/hits.js). No recordings.
 
 Painted walls, wallpaper, tiles, cloth and car paint (assets/surfaces: wallpaint, wallpaper, tile_kitchen, tile_bath,
 weave_n, enamel): made for this game by our own code, tools/surfaces.py. No outside source.

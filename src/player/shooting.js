@@ -1,6 +1,5 @@
 /* What a shot hits */
 import { fired } from '../economy/points.js';
-import { jolt } from '../render/people/animate.js';
 import { recoil } from './feel.js';
 import { emit } from '../core/events.js';
 import { S } from '../audio/sounds.js';
@@ -77,7 +76,8 @@ export function targets(z, wide = 0) {
       return new THREE.Vector3(e[12] + e[4] * k + dx, e[13] + e[5] * k, e[14] + e[6] * k + dz);
     },
     l = [[at(b.head, 0.1 * S_), (hasMod('big') ? 0.44 : 0.23) * S_ + wide, true]];
-  for (const [n, on, r] of PARTS) if (b[n] && !(z.kind === CRAWLER && (n === 'lt' || n === 'rt' || n === 'll'))) l.push([at(b[n], on * S_), r * w + wide, false]);
+  for (const [n, on, r] of PARTS)
+    if (b[n] && !(z.kind === CRAWLER && (n === 'lt' || n === 'rt' || n === 'll'))) l.push([at(b[n], on * S_), r * w + wide, false]);
   return l;
 }
 /* the nearest of them on a line, or nothing. A chest or a hand just in front of a face does not save it */
@@ -100,8 +100,6 @@ const ray = new THREE.Ray();
 const sph = new THREE.Sphere();
 const bx = new THREE.Box3();
 function dealt(z, dmg, head) {
-  z.flinch = 1;
-  jolt(z.c, tmpDir.x, tmpDir.z, dmg, head);
   if (!W().flame) wound(z, dmg, head);
   if (isHost) shotHit(me, z.id, dmg, head, gunS.id, gunS.el);
   else send({ t: 'hit', id: z.id, dmg, head, g: gunS.id, e: gunS.el || 0 });

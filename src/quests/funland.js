@@ -33,7 +33,7 @@ import { both, tellAll } from '../net/tell.js';
 import { takeGun } from '../player/inventory.js';
 import { M } from '../render/materials.js';
 import { fairDraw, fairShot } from './fair.js';
-import { TICKETS, punched } from '../world/maps/funland-rides.js';
+import { TICKETS, punched, trackBoards } from '../world/maps/funland-rides.js';
 import { pipeShot } from './pipes.js';
 import { bootScares, scareDraw } from './scares.js';
 import { thrillDraw } from './thrills.js';
@@ -239,7 +239,7 @@ export function rideDraw(dt) {
     q.y = 0.71;
   }
   const cart = onRides.find((q, i) => q && P[i].rd[0] === 2),
-    v = cart ? Math.max(0, Math.min(0.9999, cart.u)) : 0.985,
+    v = (cartG.userData.busy = !!cart) ? Math.max(0, Math.min(0.9999, cart.u)) : 0.985,
     q = coast.getPointAt(v),
     d = coast.getTangentAt(v);
   cartG.position.copy(q);
@@ -277,6 +277,7 @@ export function parkDraw(dt) {
     tickets[2].position.set(lies[0], lies[1] + 1.05 + Math.sin(worldT * 3) * 0.06, lies[2]);
     tickets[2].rotation.y = worldT * 1.6;
   }
+  trackBoards.visible = !trackBoards.userData.gate.open && !(cartG.userData.busy || (ride && ride.k === 2));
   punched.forEach((l, i) => (l.material = fun.t[i] ? M.lit : M.redlit));
   scareDraw(dt);
   fairDraw(dt);

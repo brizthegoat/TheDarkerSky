@@ -291,8 +291,8 @@ export function hostStep(dt) {
     const above = t.y - z.y;
     const ax = z.x + Math.cos(Math.atan2(dz, dx)) * 0.65,
       az = z.z + Math.sin(Math.atan2(dz, dx)) * 0.65,
-      led = above > 0.3 ? topAt(ax, az, z.y + 1.6) : null;
-    if (led && !led.noClimb && led.h > z.y + STEP && led.h - z.y <= 6.5) {
+      led = above > 0.3 ? topAt(ax, az, z.y + 1.6, t.y + 1) : null;
+    if (led && !led.noClimb && led.h > z.y + STEP && led.h - z.y <= (led.track ? 14 : 6.5)) {
       z.y = Math.min(led.h, z.y + 1.8 * dt);
       if (z.y >= led.h - STEP) {
         z.x = ax;

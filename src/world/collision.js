@@ -67,17 +67,29 @@ export function wallBetween(a, b) {
   }
   return false;
 }
-export function topAt(x, z, under) {
+/* over: how high a track may be and still count. Nobody wants the coaster far above them */
+export function topAt(x, z, under, over = -1) {
   let t = null;
-  for (const w of wallsNear(x, z)) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && w.y0 < under && (!t || w.h > t.h)) t = w;
+  for (const w of wallsNear(x, z))
+    if ((w.track ? w.h <= over : w.y0 < under) && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && (!t || w.h > t.h)) t = w;
   return t;
 }
+/* walking on the coaster: fences and roofs under it or beside it are nobody's business up there */
+const onTrack = p => {
+  for (const w of wallsNear(p.x, p.z))
+    if (w.track && p.y > w.h - 0.5 && p.y < w.h + 1.6 && p.x > w.x0 - 0.35 && p.x < w.x1 + 0.35 && p.z > w.z0 - 0.35 && p.z < w.z1 + 0.35)
+      return true;
+  return false;
+};
 /* tall: for players. Anything over head height counts as endless, so nobody ends up on a roof or over the edge of the map */
 export const TOO_HIGH = 2.45;
 export function collide(p, size, tall) {
   const y = p.y || 0,
-    up = storeyOf(p);
+    up = storeyOf(p),
+    rails = area === 3 && y > 0.8 && onTrack(p);
   for (const w of wallsNear(p.x, p.z)) {
+    /* the fence of the yard still counts until somebody has bought its gate */
+    if (rails && !(w.gate && !w.gate.open)) continue;
     /* a floor holds you up and never stands in your way. Upstairs, the walls below you are gone */
     if (w.slab || (up && w.h <= up.y + 0.05 && y >= w.h - STEP)) continue;
     if ((y >= w.h - STEP && !(tall && w.h > TOO_HIGH)) || y + 1.6 <= w.y0) continue;

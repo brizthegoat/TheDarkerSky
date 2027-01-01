@@ -3,6 +3,25 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.68',
+    'Nailed down',
+    'January 1, 2027',
+    [
+      'The Screamer: walk along the whole track on foot, and the cart rolls on the second you have the ticket. Past the fence, the yard gate has to be open',
+      'Zombies no longer jerk back at every bullet. The knife, the butt of a gun and the shield still knock them back',
+      'Nine of the ten hit marker sounds are new. The dry tick stays',
+      'Mystery box: you can buy again once the lid is closed',
+      'Mod menu: pages on the left, one open at a time, and a search over all of them',
+      'The Friends button sits next to your name, nothing covers it any more',
+      'Nutcase looks the part, the old army truck is back, a real jeep stands at the Ranger Station, and real TVs in the houses',
+      'Other players hold their guns in front of the shoulder, not inside it',
+      'The lumber yard is darker and the floodlights light only their own spot. The floating lanterns are gone',
+      'Gas mask rounds are 15 percent darker',
+      'Nothing stands in front of guns on the wall any more. No trim runs across doorways, and symbols sit on walls, not on windows',
+      'The ranger tower: up the ladder only, for you and for zombies',
+    ],
+  ],
+  [
     '0.67',
     'Parked for good',
     'January 1, 2027',

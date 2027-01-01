@@ -46,7 +46,7 @@ import { GUNS, refillCost } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
-import { boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
+import { lidUp, boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
 import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
 import { compass, placeTick } from './compass.js';
@@ -430,8 +430,20 @@ export function hud() {
                 padName(cfg.pad.shield) +
                 ') to let it go'
               : ''
-          : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
-  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo for your ' + W().name + ': ' + refillCost(gunS.id).toLocaleString('en-US') + ' points';
+          : lidUp()
+            ? ''
+            : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
+  else if (nearCrate())
+    t =
+      'Press ' +
+      keyName(cfg.key.use) +
+      ' (or ' +
+      padName(cfg.pad.use) +
+      ') for ammo for your ' +
+      W().name +
+      ': ' +
+      refillCost(gunS.id).toLocaleString('en-US') +
+      ' points';
   $('prompt').classList.toggle('small', small);
   showPrompt(mapOpen || over ? '' : t);
 }

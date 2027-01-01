@@ -66,6 +66,7 @@ export function openMods() {
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
   whoFor();
+  find();
   refresh();
   document.exitPointerLock();
 }
@@ -74,7 +75,7 @@ export function closeMods() {
   $('mods').hidden = true;
   resume();
 }
-/* one click acts on you, a double click only on the others. The friend's menu, once the host allows it, asks the host
+/* one click acts on whoever is picked in the row at the top, a double click only on the others. The friend's menu, once the host allows it, asks the host
    to press the button for him. does: every button by number, so both sides mean the same one. actor: whose menu it is */
 const does = [];
 let actor = 0;
@@ -99,6 +100,12 @@ export function mod(label, fn, shared, own) {
   b.type = 'button';
   b.does = fn;
   b.textContent = label;
+  const give = () => {
+    const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
+    if (!to.length) return note(': nobody else is here');
+    to.forEach(act);
+    note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
+  };
   let t = null;
   b.onclick = () => {
     if (shared || own) {
@@ -108,11 +115,9 @@ export function mod(label, fn, shared, own) {
     if (t) {
       clearTimeout(t);
       t = null;
-      const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
-      if (!to.length) return note(': nobody else is here');
-      to.forEach(act);
-      note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
-    } else
+      give();
+    } else if (target > -2) give();
+    else
       t = setTimeout(() => {
         t = null;
         act(me);
@@ -122,48 +127,78 @@ export function mod(label, fn, shared, own) {
   into.appendChild(b);
   return b;
 }
-/* who a double click is for: one friend, or -1 for all of them */
-let target = -1;
+/* who a click is for: -2 me, -1 all my friends, or one of them */
+let target = -2;
 function whoFor() {
-  const e = $('modwho'),
-    l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on);
-  if (!l.some(([i]) => i === target)) target = -1;
-  e.parentNode.hidden = l.length < 2;
-  e.textContent = '';
-  for (const [v, t] of [[-1, 'All my friends'], ...l.map(([i, p]) => [i, p.name || 'Friend'])]) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = t;
-    e.appendChild(o);
+  const l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on),
+    box = $('modwho');
+  if (target > -1 && !l.some(([i]) => i === target)) target = -2;
+  if (!l.length) target = -2;
+  box.hidden = !l.length;
+  box.textContent = '';
+  el('span', 'Give to', box);
+  for (const [v, t] of [[-2, 'Me'], ...l.map(([i, p]) => [i, p.name || 'Friend']), ...(l.length > 1 ? [[-1, 'All friends']] : [])]) {
+    const b = el('button', t, box, v === target ? 'on' : '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', v === target);
+    b.onclick = () => {
+      target = v;
+      whoFor();
+    };
   }
-  e.value = target;
 }
-/* a group you can fold. Everything made after it goes inside */
+/* one page for each kind of thing, its name down the left side. Everything made after it goes inside */
 let into = null;
-function section(title, open, kind, inside) {
-  const d = el('details', null, inside || $('modlist'), kind);
-  d.open = !!open;
-  el('summary', title, d);
+const pages = [];
+let at = null;
+function tab(title, kind) {
+  const d = el('section', null, $('modlist'), kind || ''),
+    b = el('button', title, $('modtabs'));
+  el('h3', title, d);
+  into = el('div', null, d);
+  b.type = 'button';
+  b.onclick = () => {
+    $('modfind').value = '';
+    at = d;
+    find();
+    $('modlist').scrollTop = 0;
+  };
+  pages.push([d, b]);
+  at = at || d;
+}
+/* a smaller group on the same page, with its name over it */
+function part(title, kind) {
+  const d = el('section', null, pages[pages.length - 1][0], kind || '');
+  el('h4', title, d);
   into = el('div', null, d);
 }
-/* typing narrows the list and opens every group with something in it */
+/* without a search you see one page. Typing looks through all of them and shows only what fits */
 function find() {
   const want = $('modfind').value.trim().toLowerCase();
   const within = d => {
     let any = false;
-    for (const b of d.lastChild.children) {
-      if (b.tagName === 'DETAILS') {
-        any = within(b) || any;
-        continue;
-      }
-      b.hidden = (b === share && !isHost) || (!!want && !b.textContent.toLowerCase().includes(want));
-      any = any || !b.hidden;
+    for (const b of d.children) {
+      if (b.tagName === 'SECTION') any = within(b) || any;
+      else if (b.tagName === 'DIV')
+        for (const q of b.children) {
+          q.hidden = (q === share && !isHost) || (!!want && !q.textContent.toLowerCase().includes(want));
+          any = any || !q.hidden;
+        }
     }
-    if (want) d.open = any;
     d.hidden = !!want && !any;
     return any;
   };
-  for (const d of $('modlist').children) within(d);
+  let all = false;
+  for (const [d, b] of pages) {
+    const any = within(d),
+      here = !want && d === at;
+    d.hidden = want ? !any : !here;
+    all = all || any;
+    b.className = here ? 'on' : want && any ? 'has' : '';
+    b.setAttribute('aria-pressed', here);
+  }
+  $('mods').classList.toggle('finding', !!want);
+  $('modnote').textContent = all ? '' : 'Nothing is called that';
 }
 /* ---------- the easter egg. A click does that step and every step before it that is still open ---------- */
 /* [name, is it done, do it, is it on a road nobody took this game] */
@@ -290,21 +325,7 @@ export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
     me_ = () => P[actor],
     self = () => P[me];
-  section('Easter egg steps. A click also does every step before it', true, 'steps');
-  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
-  section('Side jobs', false, 'steps');
-  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
-  section('Perks');
-  mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
-  mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
-  PERKS.forEach((q, k) =>
-    flip(
-      q.name + ': ' + q.what,
-      () => self().perks & (1 << k),
-      i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
-    ),
-  );
-  section('Players', true);
+  tab('Players');
   share = flip(
     'The others may use this menu too',
     () => extra.mo,
@@ -336,11 +357,33 @@ export function bootModmenu() {
     p.selfUp = 0;
     p.revive = 0;
   });
-  section('Easter egg parts', true);
-  for (const k of ['glow', 'ping']) rule(k);
-  section('Game rules', true);
-  for (const k of ['boxes', 'end']) rule(k);
-  section('Zombies and rounds');
+  tab('Guns', 'guns');
+  for (const [name, l] of gunKinds()) {
+    part(name, 'kind');
+    for (const id of l) mod(GUNS[id].name, i => giveGun(i, id));
+  }
+  part('More');
+  mod('Nutcase bombs', i => giveGun(i, 'monkey'));
+  mod('Upgrade the gun in your hands', upgradeHeld, false, true);
+  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
+  flip(
+    'Try every camo, until you refresh. You put them on in the menu, Your guns',
+    () => tryOut.on,
+    () => (tryOut.on = !tryOut.on),
+    false,
+    true,
+  );
+  tab('Perks', 'wide');
+  mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
+  mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
+  PERKS.forEach((q, k) =>
+    flip(
+      q.name + ': ' + q.what,
+      () => self().perks & (1 << k),
+      i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
+    ),
+  );
+  tab('Zombies and rounds');
   flip(
     'Freeze zombies',
     () => cheat.freeze,
@@ -380,7 +423,7 @@ export function bootModmenu() {
       setToSpawn(0);
       setBetween(0.1);
     });
-  section('Drops');
+  tab('Drops');
   for (const k of FALLS)
     all(POWERS[k].split(':')[0], () => {
       const p = me_();
@@ -388,24 +431,7 @@ export function bootModmenu() {
       flow([p]);
       addDrop(p.x - Math.sin(p.yaw) * 3, p.z - Math.cos(p.yaw) * 3, k);
     });
-  section('Guns');
-  const guns = into;
-  for (const [name, l] of gunKinds()) {
-    section(name, false, 'kind', guns);
-    for (const id of l) mod(GUNS[id].name, i => giveGun(i, id));
-  }
-  into = guns;
-  mod('Nutcase bombs', i => giveGun(i, 'monkey'));
-  mod('Upgrade the gun in your hands', upgradeHeld, false, true);
-  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
-  flip(
-    'Try every camo, until you refresh. You put them on in the menu, Your guns',
-    () => tryOut.on,
-    () => (tryOut.on = !tryOut.on),
-    false,
-    true,
-  );
-  section('Maps and doors');
+  tab('Maps and doors');
   all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
   all('Go home', () => startTrip(0, 'tunnel'));
   all('Go to the war woods', () => go(2, 'truck'));
@@ -413,13 +439,23 @@ export function bootModmenu() {
   all('Go to Funland', () => go(3, 'gate'));
   all('Fog now', () => (haze.on = 40));
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
+  tab('Easter egg', 'steps');
+  part('Steps in order. A click also does every step before it', 'steps');
+  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
+  part('Side jobs', 'steps');
+  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
+  part('Parts');
+  for (const k of ['glow', 'ping']) rule(k);
+  tab('Game rules');
+  for (const k of ['boxes', 'end']) rule(k);
+  /* the lists and sliders of the difficulty belong on this page */
+  pages[pages.length - 1][0].append($('modtune'));
   on('mod:asked', (i, who, from) => {
     const q = does[i];
     if (!q || q.own || !extra.mo || !P[who] || !P[who].on || !P[from]) return;
     if (i === shareAt()) return;
     run(i, who);
   });
-  $('modwho').onchange = e => (target = +e.target.value);
   $('modfind').oninput = find;
   on('gun:held', () => modOpen && gunLine());
   /* typing here is not playing */

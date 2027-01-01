@@ -5,9 +5,26 @@ import { findNear, useFind } from '../quests/finds.js';
 import { jarNear, useJar } from '../quests/souls.js';
 import { snareNear, useSnare } from '../quests/traps.js';
 import { S } from '../audio/sounds.js';
-import { AREAS, area, draft, gunS, isHost, me, mv, my, rigDone, roll, slots, stashOpen, stashTaken, ride, extra, hasMod } from '../core/state.js';
+import {
+  AREAS,
+  area,
+  draft,
+  gunS,
+  isHost,
+  me,
+  mv,
+  my,
+  rigDone,
+  roll,
+  slots,
+  stashOpen,
+  stashTaken,
+  ride,
+  extra,
+  hasMod,
+} from '../core/state.js';
 import { msg } from '../core/events.js';
-import { STAY, boxCost, buyBox, nearBox, otherBox, startRoll } from '../economy/box.js';
+import { STAY, boxCost, buyBox, lidUp, nearBox, otherBox, startRoll } from '../economy/box.js';
 import { buyPerk, perkCost, perkNear } from '../economy/perks.js';
 import { buyWall, wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, useWorkshop } from '../economy/workshop.js';
@@ -121,7 +138,7 @@ export function useOnce() {
       }
       return;
     }
-    if (roll.wait) return;
+    if (roll.wait || lidUp()) return;
     if (p.points < boxCost()) {
       S.deny();
       return msg('You need ' + boxCost() + ' points');

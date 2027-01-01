@@ -68,7 +68,7 @@ import { DIFF } from '../data/difficulty.js';
 import { GUNS } from '../data/guns.js';
 import { VIA } from '../data/places.js';
 import { POWERS } from '../data/powerups.js';
-import { boxAt, buyBox, shown, startRoll } from '../economy/box.js';
+import { boxAt, buyBox, lidUp, shown, startRoll } from '../economy/box.js';
 import { buyPerk } from '../economy/perks.js';
 import { gotPower } from '../economy/powerups.js';
 import { buyWall } from '../economy/wallguns.js';
@@ -201,12 +201,12 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'look') {
     p.look = cleanLook(d.l);
     p.sym = cleanSymbol(d.s);
-  }
-  else if (d.t === 'want') {
+  } else if (d.t === 'want') {
     p.wants = cleanMods(d.m);
     heardMods();
   } else if (d.t === 'box') {
-    const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
+    /* his own lid is down, mine may be a moment behind */
+    const id = !lidUp(0.3) && buyBox(pi, Array.isArray(d.held) ? d.held : []);
     if (id) {
       startRoll(id, pi);
       send({ t: 'roll', gun: id, by: pi });

@@ -66,6 +66,8 @@ export function buyBox(pi, held) {
   return pool[0][0];
 }
 /* how long it rolls, and how long a gun waits to be taken */
+/* somebody took the gun, but the lid is still coming down: not for sale until it is shut */
+export const lidUp = (ajar = 0.03) => !roll.gun && (rollTick.up || 0) > ajar;
 export const SPIN = 3;
 export const STAY = 20;
 /* the one who paid does not want it: down it goes, and the box can be opened again */

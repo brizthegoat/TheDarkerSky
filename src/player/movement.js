@@ -185,7 +185,7 @@ function tryMantle(p) {
   for (const d of [0.6, 0.9, 1.2]) {
     const x = p.x + fx * d,
       z = p.z + fz * d,
-      w = topAt(x, z, p.y + 3.6);
+      w = topAt(x, z, p.y + 3.6, p.y + 2.3);
     if (!w || w.noClimb || w.h > TOO_HIGH || w.h <= p.y + STEP) continue;
     if (w.h > p.y + 2.3) return false;
     const spot = { x: x + fx * 0.15, y: w.h, z: z + fz * 0.15 },
@@ -293,7 +293,17 @@ export function climb(p, dt, up, mz, len) {
     }
     return;
   }
-  const lad = up && !paused && LADDERS.find(l => l.area === area && Math.hypot(p.x - l.x, p.z - l.z) < 0.75 && p.y < l.top);
+  /* from the ground only on the side the rungs are on, not from behind it */
+  const lad =
+    up &&
+    !paused &&
+    LADDERS.find(
+      l =>
+        l.area === area &&
+        Math.hypot(p.x - l.x, p.z - l.z) < 0.75 &&
+        p.y < l.top &&
+        (p.y > 1.5 || (p.x - l.x) * l.nx + (p.z - l.z) * l.nz > -0.2),
+    );
   if (lad && jumpV <= 0) {
     const facing = Math.sin(p.yaw) * lad.nx + Math.cos(p.yaw) * lad.nz > 0.3;
     if (facing && (mz < -0.3 || (p.y > 0.05 && len < 0.2) || (p.y > 0.05 && mz > 0.3))) {

@@ -129,6 +129,8 @@ export function stairsFor(z, t, dt) {
     q.d = Math.max(0, Math.min(all, q.d + (q.up ? 1 : -1) * dt * Math.max(0.9, z.speed * 0.8)));
     [z.x, z.z, z.y] = along(l, q.d);
     if (Math.hypot(z.x - was[0], z.z - was[1]) > 0.001) z.yaw = Math.atan2(was[0] - z.x, was[1] - z.z);
+    /* on a ladder he looks at the rungs */
+    if (q.s.ladder && z.y > 0.1 && z.y < q.s.y - 0.1) z.yaw = Math.atan2(q.s.foot[0] - q.s.head[0], q.s.foot[1] - q.s.head[1]);
     if (q.d <= 0 || q.d >= all) z.steps = null;
     return true;
   }

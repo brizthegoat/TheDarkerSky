@@ -506,69 +506,6 @@ input[type='checkbox'] {
   height: 20px;
   accent-color: var(--ember);
 }
-/* the host's mod menu: a drawer down the left side */
-#mods {
-  position: fixed;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: min(470px, 100vw);
-  box-sizing: border-box;
-  overflow: auto;
-  padding: 26px 28px;
-  background: rgba(11, 16, 19, 0.93);
-  border-right: 3px solid var(--ember);
-  scrollbar-color: #45545a transparent;
-}
-.modhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.modhead h2 {
-  margin: 0;
-  font-size: 40px;
-}
-#modfind {
-  margin-top: 14px;
-}
-#modnote {
-  min-height: 1.35em;
-  color: var(--ember);
-}
-#modlist details {
-  border-top: 1px solid var(--line);
-  padding: 6px 0;
-}
-#modlist summary {
-  cursor: pointer;
-  font-size: 20px;
-  font-weight: 600;
-  padding: 3px 0;
-}
-#modlist details > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  margin-top: 6px;
-}
-#modlist details.steps > div {
-  grid-template-columns: 1fr;
-}
-#modlist button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-#modlist button.on {
-  border-color: var(--ember);
-  color: var(--ember);
-}
-#modlist button {
-  text-align: left;
-  font-size: 17px;
-  padding: 5px 10px;
-}
-
 /* live or test build */
 #builds {
   display: flex;
@@ -1469,11 +1406,4 @@ body:has(#menu:not([hidden])) #hud {
 }
 .parthelp small {
   grid-column: 1 / -1;
-}
-/* gun groups inside the gun group */
-#modlist details.kind {
-  grid-column: 1 / -1;
-}
-#modlist details.kind summary {
-  font-size: 17px;
 }

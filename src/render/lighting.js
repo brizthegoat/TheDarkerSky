@@ -3,6 +3,7 @@ import { THREE } from '../core/lib.js';
 import { AREAS, Z, area, baseFog, extra, haze, setWorldT, toSpawn, worldT, hasMod } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { canvasTex } from './textures.js';
+import { clamp } from '../core/math.js';
 import { hemi, moon, scene } from './renderer.js';
 import { DEEP } from '../world/maps/front.js';
 import { passDepth } from '../world/maps/passages.js';
@@ -33,6 +34,18 @@ function underRoof(a, d) {
   moon.intensity = a.sun[1] * (1 - d);
   ash.visible = !!a.ash && d < 0.4;
 }
+/* the lumber yard has lights of its own on poles. In between them it is darker than the woods around it, so that you see them */
+const YARD = [-33, -24, 15, 24];
+let gloom = 0;
+function yardDark(a, at) {
+  const was = gloom;
+  gloom = area === 2 ? clamp((YARD[3] - Math.hypot(at.x - YARD[0], at.z - YARD[1])) / (YARD[3] - YARD[2]), 0, 1) : 0;
+  if (!gloom && !was) return;
+  scene.fog.color.set(a.fog).multiplyScalar(1 - gloom * 0.35);
+  scene.background.copy(scene.fog.color);
+  hemi.intensity = a.hemi[2] * (1 - gloom * 0.4);
+  moon.intensity = a.sun[1] * (1 - gloom * 0.4);
+}
 /* the gas mask soldiers bring their own weather: for their round alone the fog is thicker and darker */
 let smoke = 0;
 const SOOT = new THREE.Color(0x0a0b0a);
@@ -45,8 +58,9 @@ function smokeRound(a, at, dt) {
   scene.fog.density *= 1 + smoke * 1.15;
   scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.78);
   scene.background.copy(scene.fog.color);
-  hemi.intensity = a.hemi[2] * (1 - smoke * 0.42);
-  moon.intensity = a.sun[1] * (1 - smoke * 0.6);
+  /* 15 percent darker than it was: without the flashlight you hardly see them come */
+  hemi.intensity = a.hemi[2] * (1 - smoke * 0.51) * (1 - gloom * 0.25);
+  moon.intensity = a.sun[1] * (1 - smoke * 0.66);
 }
 /* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
 export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);
@@ -90,6 +104,7 @@ export function ambience(dt, at) {
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
   underRoof(a, passDepth(at));
+  yardDark(a, at);
   smokeRound(a, at, dt);
   poolT -= dt;
   if (poolT <= 0) {

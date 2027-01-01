@@ -502,6 +502,23 @@ export function buildFunland() {
       a0 = a;
     }
   }
+  /* you can walk all of it: planks between the rails, and a floor that follows them */
+  {
+    const n = Math.ceil(coast.getLength()),
+      wood = tint(M.wood, 0xa89a84);
+    let y = -9;
+    for (let i = 0; i < n * 4; i++) {
+      const q = coast.getPointAt(i / (n * 4)),
+        t = coast.getTangentAt(i / (n * 4));
+      if (i % 4 === 0) box(0.62, 0.05, 1.04, wood, q.x, q.y - 0.02, q.z).lookAt(q.x + t.x, q.y - 0.02 + t.y, q.z + t.z);
+      /* one every meter, and closer together where it is steep */
+      if (i % 4 && Math.abs(q.y - y) < 0.28) continue;
+      y = q.y;
+      collider(1.3, y - 0.12, y, 1.3, q.x, q.z, { slab: true, track: true, noClimb: false });
+    }
+  }
+  box(1.6, 0.36, 0.5, M.wood, -22, 0.68, -44.95);
+  collider(1.6, 0, 0.86, 0.5, -22, -44.95);
   box(7, 0.5, 3.4, M.wood, -22, 0.25, -43);
   collider(7, 0, 0.5, 3.4, -22, -43);
   sign(['THE SCREAMER'], 4, 0.9, '#1a1a2a', '#ff5a4a', -22, 4.5, -40.66, 0);
@@ -696,7 +713,7 @@ export function buildFunland() {
   aside(7704, buildMine);
   aside(7706, buildSections);
   aside(7705, () => {
-    wallGun('nightjar', 36, 8.18, 0, 1600);
+    wallGun('nightjar', 35.15, 8.18, 0, 1600);
     perkMachine(16, -12, -55.2, 0);
     perkMachine(19, 27.5, 41.3, Math.PI);
   });

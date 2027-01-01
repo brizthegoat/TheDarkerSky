@@ -62,7 +62,7 @@ export function holdGun(a, q) {
   (inFist[id] ? holdB.set(0, 0, -0.06) : holdB.set(0, 0.085, -0.1)).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
   if (a.spots && a.spots.length && a.skin && joints(a.skin.geometry)) {
-    if (f < 0.05 && !a.sit) shoulderGun(a, g, short, a.butt);
+    if (f < 0.05 && !a.sit) shoulderGun(a, g, short, a.butt, a.spots[0]);
     gripGun(a, g, a.spots, short, aimLimb);
   }
 }

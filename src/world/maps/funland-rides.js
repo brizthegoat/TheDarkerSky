@@ -239,24 +239,30 @@ export function buildRides(bulbs, booth, CAR, FER) {
         ax = Math.abs(x1 - x0) > 1;
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n,
-          h = 1.5 + ((i * 7) % 5) * 0.04;
-        box(
-          ax ? 0.2 : 0.05,
-          h,
-          ax ? 0.05 : 0.2,
-          tint(M.white, i % 9 === 4 ? 0x6e2620 : 0x857b64),
-          x0 + (x1 - x0) * t,
-          h / 2,
-          z0 + (z1 - z0) * t,
-        );
+          z = z0 + (z1 - z0) * t,
+          /* lower where the track comes through */
+          h = !ax && Math.abs(z + 49.1) < 1.15 ? 0.85 : 1.5 + ((i * 7) % 5) * 0.04;
+        box(ax ? 0.2 : 0.05, h, ax ? 0.05 : 0.2, tint(M.white, i % 9 === 4 ? 0x6e2620 : 0x857b64), x0 + (x1 - x0) * t, h / 2, z);
       }
-      for (const y of [0.4, 1.15]) box(ax ? l : 0.07, 0.1, ax ? 0.07 : l, M.dark, (x0 + x1) / 2, y, (z0 + z1) / 2);
-      collider(ax ? l : 0.24, 0, 9, ax ? 0.24 : l, (x0 + x1) / 2, (z0 + z1) / 2, { noClimb: true, shot: 1.4 });
+      for (const y of ax ? [0.4, 1.15] : [0.4, 0.75]) box(ax ? l : 0.07, 0.1, ax ? 0.07 : l, M.dark, (x0 + x1) / 2, y, (z0 + z1) / 2);
+      return collider(ax ? l : 0.24, 0, 9, ax ? 0.24 : l, (x0 + x1) / 2, (z0 + z1) / 2, {
+        noClimb: true,
+        shot: 1.4,
+      });
     };
-    wall(-65.8, -10.4, -31.7, -10.4);
-    wall(-27, -10.4, -28.3, -10.4);
-    wall(-27, -10.4, -27, -55.8);
-    door({ name: 'yard under the Screamer', x: -30, z: -10.4, w: 3.2, d: 0.3, cost: 750, m: tint(M.white, 0x6e2620), dir: -1 });
+    const fence = [wall(-65.8, -10.4, -31.7, -10.4), wall(-27, -10.4, -28.3, -10.4), wall(-27, -10.4, -27, -55.8)];
+    const gate = door({
+      name: 'yard under the Screamer',
+      x: -30,
+      z: -10.4,
+      w: 3.2,
+      d: 0.3,
+      cost: 750,
+      m: tint(M.white, 0x6e2620),
+      dir: -1,
+    });
+    for (const c of fence) c.gate = gate;
+    shutTrack(gate);
     for (const s of [-1.75, 1.75]) {
       cyl(0.12, 0.14, 3.3, M.dark, -30 + s, 1.65, -10.4, null, 10);
       orb(0.15, M.redlit, -30 + s, 3.4, -10.4).castShadow = false;
@@ -362,4 +368,19 @@ export function buildRides(bulbs, booth, CAR, FER) {
     building.group.attach ? building.group.add(l) : 0;
     return l;
   });
+}
+/* boards across the track where it goes into the yard, until the gate of the yard is open. They lift for the cart */
+export let trackBoards;
+function shutTrack(gate) {
+  const g = (trackBoards = group(0, 0, 0));
+  g.userData.live = true;
+  g.userData.gate = gate;
+  for (const [x, y, z] of [
+    [-26.8, 1.1, -49],
+    [-26.8, 3.55, -37.4],
+  ]) {
+    for (const s of [-1, 1]) cyl(0.06, 0.07, 1.5, M.dark, x, y + 0.65, z + s * 0.95, g, 8);
+    for (const s of [-1, 1]) box(0.05, 0.16, 2.1, tint(M.white, 0x8a3026), x, y + 0.7, z, g).rotation.x = s * 0.5;
+    sign(['TRACK CLOSED', 'OPEN THE YARD GATE'], 1.5, 0.42, '#17120f', '#ff5a4a', x + 0.06, y + 0.72, z, Math.PI / 2, g);
+  }
 }

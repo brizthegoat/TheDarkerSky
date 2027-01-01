@@ -49,6 +49,8 @@ export function rideTick(p, dt) {
     r.u = r.u || 0;
     const y = coast.getPointAt(r.u % 1).y;
     if (r.v === undefined) r.v = 3;
+    /* it only stops for the ticket, and goes on the moment somebody has it */
+    if (fun.t[2] || r.got) r.wait = 0;
     stop = r.u > 0.49 && r.wait !== 0;
     if (stop) {
       r.wait = (r.wait === undefined ? 6 : r.wait) - dt;

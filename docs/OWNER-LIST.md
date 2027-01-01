@@ -6,6 +6,26 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## Y. Asked on January 1, 19:35 to 19:53 (0.68, behind Test). 0.67 went live on his word at 20:07
+- [x] Y1 Guns of other players sit too deep in the armpit
+- [x] Y2 TVs are blocks: real TV models
+- [x] Y3 The bottom trim runs across doorways
+- [x] Y4 Nutcase closer to his picture
+- [x] Y5 The army truck back to the old one
+- [x] Y6 The bell symbol hangs over a window: symbols only on walls
+- [x] Y7 The car with the terrible windshield (the jeep at the Ranger Station): a real model
+- [x] Y8 Hit markers: keep the dry tick, the rest more like Call of Duty
+- [x] Y9 Gas mask rounds 15 percent darker
+- [x] Y10 Zombies do not jerk back at every bullet
+- [x] Y11 The Screamer: walk along the whole track, and it goes on the second the ticket is grabbed
+- [x] Y12 The mystery box cannot be bought before the lid is closed
+- [x] Y13 The Friends button was covered by the best runs
+- [x] Y14 Mod menu easier to find your way in, no endless scrolling, no drop downs
+- [x] Y15 Nothing in front of guns on walls (shelves, windows, a sign)
+- [x] Y16 The ranger tower: nobody climbs the back of the ladder
+- [x] Y17 The campfire at the start of the woods floats
+- [x] Y18 The lumber yard: floating lanterns gone, darker, floodlights light only their own spot
+
 ## X. Asked on January 1, 11:52: zombies, story, voices
 Plan and details: `docs/NEXT.md`
 Build thread
@@ -211,7 +231,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [x] R3 Small cheap checks, fix what turns up
 - [x] R4 Keep the water, put mud around it that slows you down by about 15% (16:25)
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
-- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), behind Test
+- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), live since 0.67
 
 ## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
 - [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day

@@ -346,7 +346,7 @@ const egg = await R(() => {
   setArea(0);
   hostStep(0.01);
   clean(0);
-  const [main, side] = [...document.querySelectorAll('#modlist .steps')].map(d => [...d.querySelectorAll('button')]),
+  const [main, side] = [...document.querySelectorAll('#modlist .steps .steps')].map(d => [...d.querySelectorAll('button')]),
     ok = b => b.textContent.startsWith('\u2713');
   for (const d of [0, 1])
     main.forEach((b, i) => {

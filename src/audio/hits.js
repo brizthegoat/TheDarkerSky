@@ -1,10 +1,19 @@
-/* Hit markers: ten sets to choose from in the settings. tick: a hit, head says where. kill: the one that finished it */
+/* Hit markers: ten sets to choose from in the settings. tick: a hit, head says where. kill: the one that finished it.
+   All but the first are built the way the markers of a shooter are: a hard edge of a few thousandths of a second, a short
+   dry body right behind it, and nothing that rings on. A kill is the same marker once more, lower and heavier */
 import { N, clack, thump } from './engine.js';
 
-/* a clear note that rings out */
-const ting = (at, f, vol, long) => {
-  thump(at, long, vol, f, f * 0.995);
-  thump(at, long * 0.5, vol * 0.3, f * 2.76, f * 2.75);
+/* at: when. top: how high the edge is. body: how high the knock under it. hard: how loud, long: how long the body lasts */
+function tap(at, top, body, hard, long = 0.03) {
+  N(at, 0.007, hard * 0.62, 'highpass', top, top * 0.8, 0.8);
+  N(at + 0.002, long * 0.8, hard * 0.55, 'bandpass', top * 0.62, top * 0.4, 1.8);
+  thump(at, long, hard * 0.45, body, body * 0.55);
+}
+const low = (at, vol, f = 190, long = 0.085) => thump(at, long, vol * 0.8, f, f * 0.35);
+/* a hair of metal on top, for the head */
+const ping = (at, f, vol, long = 0.07) => {
+  thump(at, long, vol, f, f * 0.985);
+  thump(at, long * 0.6, vol * 0.45, f * 1.51, f * 1.49);
 };
 const wet = (at, vol, long) => N(at, long, vol, 'lowpass', 1500, 260, 1.4);
 
@@ -31,108 +40,124 @@ const SETS = [
   },
   {
     id: 'snap',
-    name: 'Sharp snap',
+    name: 'Classic marker',
     tick(head) {
-      N(0, 0.012, head ? 0.9 : 0.65, 'highpass', 3800, 2600, 0.9);
-      N(0.004, 0.03, 0.3, 'bandpass', head ? 2700 : 1900, 1200, 3);
+      tap(0, head ? 4600 : 3800, head ? 1500 : 1050, head ? 0.62 : 0.5);
+      if (head) ping(0.004, 2350, 0.1);
     },
     kill(head) {
-      N(0, 0.014, 1, 'highpass', 3800, 2400, 0.9);
-      N(0.055, 0.016, 1.1, 'highpass', 3200, 2000, 0.9);
-      thump(0.055, 0.07, head ? 0.6 : 0.4, 300, 90);
+      tap(0, 3600, 900, 0.62);
+      tap(0.052, head ? 4200 : 3000, head ? 1100 : 640, 0.78, 0.045);
+      low(0.052, 0.5);
+      if (head) ping(0.056, 2350, 0.14, 0.12);
     },
   },
   {
     id: 'steel',
-    name: 'Steel',
+    name: 'Steel marker',
     tick(head) {
-      clack(0, head ? 0.42 : 0.3, head ? 1.5 : 1.15);
+      tap(0, 4200, 1300, head ? 0.45 : 0.36, 0.022);
+      clack(0.001, head ? 0.3 : 0.22, head ? 1.45 : 1.15);
     },
     kill(head) {
-      clack(0, 0.45, 1);
-      ting(0.01, head ? 1870 : 1400, 0.2, 0.28);
+      tap(0, 4000, 1100, 0.5, 0.025);
+      clack(0.045, 0.42, head ? 1.25 : 0.9);
+      low(0.045, 0.55, 210);
+      if (head) ping(0.05, 2900, 0.11, 0.11);
     },
   },
   {
     id: 'bell',
-    name: 'Small bell',
+    name: 'Marker with a ping',
     tick(head) {
-      ting(0, head ? 2640 : 1980, head ? 0.24 : 0.18, 0.11);
+      tap(0, 4000, 1200, 0.4, 0.024);
+      ping(0.003, head ? 3100 : 2200, head ? 0.16 : 0.09, head ? 0.1 : 0.06);
     },
     kill(head) {
-      ting(0, 1980, 0.22, 0.14);
-      ting(0.07, head ? 3300 : 2640, 0.26, 0.34);
+      tap(0, 3800, 1000, 0.55);
+      low(0, 0.5);
+      ping(0.01, 2200, 0.12, 0.08);
+      ping(0.06, head ? 3300 : 2770, 0.16, 0.16);
     },
   },
   {
     id: 'glass',
-    name: 'Glass',
+    name: 'Crisp',
     tick(head) {
-      ting(0, head ? 4200 : 3300, 0.15, 0.06);
-      N(0, 0.02, 0.3, 'bandpass', 5200, 4400, 8);
+      tap(0, head ? 6400 : 5400, head ? 2100 : 1700, head ? 0.52 : 0.42, 0.016);
     },
     kill(head) {
-      for (let i = 0; i < (head ? 6 : 4); i++) ting(i * 0.022, 2600 + ((i * 1370) % 2400), 0.14, 0.12);
-      N(0, 0.09, 0.5, 'highpass', 4200, 3000, 0.9);
+      tap(0, 5600, 1700, 0.5, 0.016);
+      tap(0.038, 5000, 1300, 0.55, 0.018);
+      tap(0.076, head ? 6200 : 4200, head ? 1900 : 800, 0.7, 0.04);
+      low(0.076, 0.45);
     },
   },
   {
     id: 'wood',
-    name: 'Wood block',
+    name: 'Knock',
     tick(head) {
-      thump(0, 0.045, head ? 0.75 : 0.55, head ? 980 : 720, head ? 900 : 660);
-      N(0, 0.008, 0.3, 'bandpass', 2200, 1500, 2);
+      tap(0, 2600, head ? 980 : 700, head ? 0.55 : 0.45, 0.034);
+      thump(0, 0.03, 0.3, head ? 620 : 430, 260);
     },
     kill(head) {
-      thump(0, 0.05, 0.7, 720, 660);
-      thump(0.075, 0.08, 0.8, head ? 1080 : 480, head ? 1000 : 430);
+      tap(0, 2600, 760, 0.55, 0.034);
+      tap(0.06, 2200, head ? 900 : 420, 0.7, 0.06);
+      low(0.06, 0.65, 165, 0.11);
     },
   },
   {
     id: 'thud',
-    name: 'Deep thud',
+    name: 'Heavy caliber',
     tick(head) {
-      thump(0, 0.07, head ? 1 : 0.75, head ? 260 : 190, 80);
-      N(0, 0.02, 0.35, 'lowpass', 1500, 600, 1);
+      tap(0, head ? 3600 : 2900, 640, head ? 0.5 : 0.42);
+      low(0, head ? 0.75 : 0.6, 230, 0.06);
     },
     kill(head) {
-      thump(0, 0.17, 1.2, head ? 240 : 170, 42);
-      wet(0, 0.6, 0.12);
+      tap(0, 3000, 600, 0.7, 0.04);
+      low(0, 1, 200, 0.16);
+      N(0.01, 0.1, 0.5, 'lowpass', 1100, 220, 1.1);
+      if (head) tap(0.055, 4400, 1300, 0.55);
     },
   },
   {
     id: 'meat',
-    name: 'Wet',
+    name: 'Flesh marker',
     tick(head) {
-      wet(0, head ? 1 : 0.75, 0.06);
-      N(0, 0.02, 0.35, 'bandpass', 2400, 900, 1.6);
+      tap(0, head ? 4200 : 3400, 900, head ? 0.5 : 0.4, 0.024);
+      wet(0.004, head ? 0.62 : 0.45, 0.05);
     },
     kill(head) {
-      wet(0, 1.1, 0.16);
-      N(0.02, 0.12, 0.6, 'bandpass', 900, 380, 3);
-      if (head) N(0, 0.03, 1, 'highpass', 2500, 1500, 0.8);
+      tap(0, 3600, 800, 0.6);
+      wet(0.004, 0.95, 0.13);
+      low(0.01, 0.55, 170, 0.11);
+      if (head) N(0.02, 0.07, 0.55, 'bandpass', 2600, 1200, 2.2);
     },
   },
   {
     id: 'arcade',
-    name: 'Arcade blip',
+    name: 'Double tap',
     tick(head) {
-      thump(0, 0.05, 0.34, head ? 1560 : 1040, head ? 1580 : 1050);
+      tap(0, 4400, 1400, head ? 0.45 : 0.36, 0.016);
+      tap(0.026, head ? 5200 : 3600, head ? 1700 : 1100, head ? 0.55 : 0.42, 0.022);
     },
     kill(head) {
-      const l = head ? [1040, 1560, 2080] : [1040, 1560];
-      l.forEach((f, i) => thump(i * 0.05, 0.07, 0.34, f, f));
+      tap(0, 4400, 1400, 0.45, 0.016);
+      tap(0.026, 3800, 1100, 0.55, 0.02);
+      tap(0.08, head ? 4600 : 2800, head ? 1200 : 560, 0.75, 0.05);
+      low(0.08, 0.6);
     },
   },
   {
     id: 'soft',
-    name: 'Soft click',
+    name: 'Quiet marker',
     tick(head) {
-      N(0, 0.012, head ? 0.3 : 0.2, 'bandpass', head ? 2600 : 1700, 1400, 1.5);
+      tap(0, head ? 4000 : 3200, head ? 1300 : 900, head ? 0.3 : 0.22, 0.022);
     },
     kill(head) {
-      N(0, 0.014, 0.35, 'bandpass', 1700, 1200, 1.5);
-      N(0.05, 0.02, head ? 0.5 : 0.35, 'bandpass', head ? 2600 : 1300, 1000, 1.5);
+      tap(0, 3200, 900, 0.26, 0.022);
+      tap(0.05, head ? 3600 : 2600, head ? 1000 : 560, 0.36, 0.035);
+      low(0.05, 0.3);
     },
   },
 ];

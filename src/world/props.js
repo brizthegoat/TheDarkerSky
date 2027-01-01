@@ -1,7 +1,7 @@
 /* Things to put on a map: signs, trees, cars, crates, lamps, the box */
 import { FURNITURE } from '../render/woods.js';
 import { olivePaint } from './paint.js';
-import { model, truck, vehicle } from '../render/models.js';
+import { model, vehicle } from '../render/models.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { sr } from '../core/rng.js';
@@ -374,8 +374,8 @@ export function car(x, z, color, ry, type, lights) {
   }
   return g;
 }
-/* stands in when the model does not arrive */
-function codeTruck(g) {
+/* made by hand, and it stays: the owner likes it better than the model that was here in 0.66 and 0.67 */
+function cargoTruck(g) {
   box(7, 0.28, 1.1, M.black, 0, 0.95, 0, g);
   profile(
     [
@@ -432,7 +432,7 @@ function codeTruck(g) {
 }
 export function armyTruck(x, z, dir) {
   const g = group(x, z, dir > 0 ? 0 : Math.PI);
-  if (!truck(g, 7.3)) codeTruck(g);
+  cargoTruck(g);
   collider(7.4, 0, 3.4, 2.7, x, z, { noClimb: true });
   under(x - dir * 1.5, z, 0, 1, 2.1);
   for (const s of [-1, 1]) glowAt(x + dir * 5, 1.4, z + s * 0.6, 0xffdca0, 0.9, 12);

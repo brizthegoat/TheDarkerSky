@@ -1041,7 +1041,7 @@ const wonder = await R(() => {
   mix();
   $('modfind').value = 'gale';
   $('modfind').oninput();
-  o.find = [...$('modlist').querySelectorAll('details:not([hidden]) button')].filter(e => !e.hidden).length === 3;
+  o.find = [...$('modlist').querySelectorAll('section:not([hidden]) > div > button')].filter(e => !e.hidden).length === 3;
   $('modfind').value = '';
   $('modfind').oninput();
   return o;
@@ -1771,10 +1771,10 @@ t.ok(
 /* the mod menu and the screens */
 const mods = await R(() => {
   openMods();
-  const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
+  const l = [...$('modlist').querySelectorAll('section:not(.steps) > div > button')];
   const n = l.length;
   /* every easter egg step can be picked. tests/fresh.mjs clicks them all */
-  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length < 10) return 0;
+  if ([...$('modlist').querySelectorAll('.steps .steps button')].filter(b => !b.disabled).length < 10) return 0;
   for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;
@@ -2694,7 +2694,7 @@ const ten = await R(async () => {
   mv.swapT = 0.35;
   const held = gunS.id;
   $('modgun').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
-  o.kinds = document.querySelectorAll('#modlist details.kind').length >= 8 || document.querySelectorAll('#modlist details.kind').length;
+  o.kinds = document.querySelectorAll('#modlist section.kind').length >= 8 || document.querySelectorAll('#modlist section.kind').length;
   o.allGuns = Object.keys(GUNS).every(
     k =>
       gunKinds()

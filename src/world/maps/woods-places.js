@@ -1,7 +1,7 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
 import { olivePaint } from '../paint.js';
 import { WALLBOARDS } from '../../render/woods.js';
-import { rock, vehicle } from '../../render/models.js';
+import { rock, thing, vehicle } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -106,7 +106,6 @@ export function buildWoodsPlaces() {
     boardsStack(x - 1.6, z - 2, 0, 8);
     boardsStack(x - 1.6, z + 1.9, 0, 6);
     boardsStack(x + 2.3, z - 0.2, Math.PI / 2, 7);
-    lantern(x, 2.4, z, 0.9, 10);
   }
   /* gantry crane over the log deck */
   {
@@ -498,7 +497,7 @@ export function buildWoodsPlaces() {
     bed(x - 3.4, z + 2, 1, 2, 0, M.army);
     bed(x - 1.8, z + 2, 1, 2, 0, M.green);
     prop(0.5, 0.6, 0.45, M.wood, x - 2.6, z + 3);
-    shelf(x + 0.6, z + 3.25, 1.4, 0, 5);
+    shelf(x + 3.2, z + 3.25, 1.4, 0, 5);
     for (let i = 0; i < 5; i++) rod(x + 4.3, 0.5, z + 1.6 + i * 0.3, x + 4.3, 1.7, z + 1.6 + i * 0.3, 0.022, i % 2 ? M.dark : M.black);
     flat(2.6, 2, M.rug, x + 0.4, z + 0.4, 0.03);
     {
@@ -561,6 +560,13 @@ export function buildWoodsPlaces() {
       y: 9.1,
       foot: [x + 2.85, z],
       head: [x + 1.2, z],
+      /* straight up the rungs, and only then in over the edge. They used to float up through the back of the tower */
+      path: [
+        [x + 2.8, z, 0],
+        [x + 2.72, z, 8.9],
+        [x + 2.2, z, 9.1],
+        [x + 1.2, z, 9.1],
+      ],
       ladder: true,
     });
   }
@@ -587,26 +593,8 @@ export function buildWoodsPlaces() {
   {
     const x = 70,
       z = 17,
-      g = group(x, z, 1.57);
-    profile(
-      [
-        [-1.9, 0.5],
-        [-1.95, 1.1],
-        [-0.6, 1.15],
-        [-0.5, 1.15],
-        [0.5, 1.12],
-        [1.9, 1],
-        [1.95, 0.5],
-      ],
-      1.6,
-      M.green,
-      g,
-      0.06,
-    );
-    box(0.05, 0.6, 1.4, M.pane, 0.5, 1.4, 0, g).rotation.z = 0.2;
-    for (const s of [-1, 1]) rod(-0.6, 1.1, s * 0.7, -0.6, 1.9, s * 0.7, 0.04, M.black, g);
-    rod(-0.6, 1.9, -0.7, -0.6, 1.9, 0.7, 0.04, M.black, g);
-    for (const q of [-1.3, 1.3]) for (const s of [-1, 1]) wheel(q, 0.42, s * 0.78, 0.42, 0.26, g);
+      g = group(x, z, 0);
+    thing(g, 'jeep', 3.9);
     collider(1.9, 0, 1.4, 4, x, z);
     under(x, z, 1, 0, 1.7);
   }

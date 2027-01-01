@@ -7,7 +7,6 @@ import { GLYPHS, MARKS } from '../data/finds.js';
 import { gain } from '../economy/points.js';
 import { both, tellAll } from '../net/tell.js';
 import { canvasTex } from '../render/textures.js';
-import { lean } from './digging.js';
 
 const now = () => extra.f.mark;
 const by = p =>
@@ -66,13 +65,14 @@ export const WALLMARKS = {
             polygonOffsetFactor: -4,
           }),
         );
-        lean(m, a, q, 0, 0.09);
-        m.position.y = 1.5;
+        m.position.set(q[0], 1.5, q[1]);
+        m.rotation.y = q[2];
         AREAS[a].group.add(m);
         return m;
       }),
     );
-    spots = cards.map(l => l.map(m => [m.position.x, m.position.z]));
+    /* where you stand to read it */
+    spots = MARKS.map(l => l.map(([x, z, ry]) => [x + Math.sin(ry) * 0.5, z + Math.cos(ry) * 0.5]));
   },
 };
 /* pictures somebody scratched in a hurry: every line three times, never quite in the same place */

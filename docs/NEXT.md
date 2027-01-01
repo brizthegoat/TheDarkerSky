@@ -1,12 +1,17 @@
 # What is next
 
-**0.61** is live since January 1, 13:36. **0.67** is behind Test: new looks for houses (0.66), real models for the cars, log truck and mower (0.67), the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.68** is behind Test. Never live without his word.
 
-## Now: houses and objects look more real (his words January 1, 16:19, sample liked 17:01)
-- **In 0.66 and 0.67, behind Test.** Waiting for what he says, above all his frames per second on a real card
-- Only looks: no footprint, wall or thing on a wall moved. Walls, lamps, floors and the dice are the same as in 0.65 on all four maps
-- Houses: `world/maps/trims.js` (boards, eaves, porches, `panelDoor`, `ownTrims` for his own house). Pictures on walls: `tools/surfaces.py`. Cars, log truck and mower: in 0.66 they were made in code and he did not like them (17:44: "don't really make sense, please find models"). Real models from vinish.dev are in 0.67 (he liked the picture, 18:01): `assets/models/vehicles`, `vehicle()` in `render/models.js`, cut down by `tools/vehicles.mjs`. Lighter to draw than those of 0.66. Army truck: `assets/models/army_truck.glb`, `truck()` in `render/models.js`, made smaller by `tools/shrink.py`
-- Cost against 0.65, here without a graphics card: same draws, 8 to 11 percent more triangles on the street and about 7 percent more time per frame there, no change in the other maps, loading the same within the noise
+## Now: 0.68, his list from January 1, 19:35 to 19:53 (section Y of `docs/OWNER-LIST.md`)
+- Behind Test, waiting for what he says
+- Read from dictation: "draft struct" is the army truck, "subtract button" is the Friends button, the car with the terrible windshield is the green jeep at the Ranger Station
+- **After it, suggested and not yet asked for: an optimization build** for slower computers. His own PC: 75 to 140 frames per second in Funland with 45 to 50 zombies, the same on 0.61 and 0.67
+
+## Where the looks are
+- Houses: `world/maps/trims.js` (boards, eaves, porches, `panelDoor`, `ownTrims` for his own house). Pictures on walls: `tools/surfaces.py`
+- **Real found models, not shapes made in code** (his words, 17:44). Cars, log truck, mower: `assets/models/vehicles`, `vehicle()` in `render/models.js`, cut down by `tools/vehicles.mjs`. Jeep and TVs: `assets/models/things`, `thing()` in `render/models.js`, made smaller by `tools/shrink.py`. The one exception is the army truck: he wants the old one made in code (`cargoTruck`)
+- Every symbol of the easter egg stands at a measured spot (`MARKS`, x, z and the way it faces). Nothing works them out from the walls
+- The Screamer's track is ground to walk on: planks and colliders along `coast` in `funland.js`. `onTrack` in `world/collision.js`, `shutTrack` in `funland-rides.js` closes it at the fence until the yard gate is bought
 - Not done: the armored car and the tanks at the front, furniture models, and the menu video still shows the old street (`tools/backdrop.mjs`, 12 minutes)
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)

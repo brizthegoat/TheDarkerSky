@@ -10,7 +10,11 @@ import { goTo } from './session.js';
 const NAMES = { live: 'Live', test: 'Test' };
 const say = t => ($('friendsay').textContent = t);
 const where = s =>
-  s.w === 'menu' ? 'In the menu' : s.w === 'lobby' ? 'In a lobby, ' + s.k + ' of ' + P.length : 'Playing, round ' + s.o + ', ' + s.k + ' of ' + P.length;
+  s.w === 'menu'
+    ? 'In the menu'
+    : s.w === 'lobby'
+      ? 'In a lobby, ' + s.k + ' of ' + P.length
+      : 'Playing, round ' + s.o + ', ' + s.k + ' of ' + P.length;
 function button(text, to, f, cls) {
   const b = el('button', text, to, cls);
   b.type = 'button';
@@ -24,18 +28,28 @@ function row(q, box) {
   el('span', q.s ? where(q.s) : q.ok ? 'Offline' : 'Waiting until they add you too', who);
   if (q.s) el('em', NAMES[q.s.b], li, q.s.b).title = 'Version ' + q.s.v;
   if (q.s && q.s.r && q.s.k < P.length && page === 'front')
-    button(q.s.b === BUILD ? 'Join' : 'Switch to ' + NAMES[q.s.b] + ' and join', li, () => {
-      if (q.s.b === BUILD) {
-        showFriends(false);
-        return joinRoom(q.s.r);
-      }
-      goTo(BUILD === 'test' ? '../' : './test/', { join: q.s.r });
-    }, 'go');
-  const x = button('Remove', li, () => {
-    if (x.sure) return dropFriend(q.c);
-    x.sure = true;
-    x.textContent = 'Sure?';
-  }, 'drop');
+    button(
+      q.s.b === BUILD ? 'Join' : 'Switch to ' + NAMES[q.s.b] + ' and join',
+      li,
+      () => {
+        if (q.s.b === BUILD) {
+          showFriends(false);
+          return joinRoom(q.s.r);
+        }
+        goTo(BUILD === 'test' ? '../' : './test/', { join: q.s.r });
+      },
+      'go',
+    );
+  const x = button(
+    'Remove',
+    li,
+    () => {
+      if (x.sure) return dropFriend(q.c);
+      x.sure = true;
+      x.textContent = 'Sure?';
+    },
+    'drop',
+  );
 }
 let drawn = '';
 function draw() {
@@ -43,7 +57,13 @@ function draw() {
     on = l.filter(q => q.s).length,
     asks = asking();
   $('friendbtn').hidden = running;
-  $('friendnum').textContent = asks.length ? asks.length + (asks.length > 1 ? ' requests' : ' request') : on ? on + ' online' : '';
+  $('friendnum').textContent = asks.length
+    ? asks.length + (asks.length > 1 ? ' requests' : ' request')
+    : on
+      ? on + ' online'
+      : l.length
+        ? 'Nobody online'
+        : 'Add a friend';
   $('friendbtn').classList.toggle('some', on > 0 || asks.length > 0);
   if ($('friends').hidden) return;
   const now = JSON.stringify([l, asks, page, friendCode()]);
@@ -62,7 +82,12 @@ function draw() {
     button('No', li, () => dropFriend(q.c), 'drop');
   }
   for (const q of l) row(q, b);
-  if (!l.length) el('p', 'Nobody yet. Send your code to a friend, or type theirs above. Once both of you have added the other, you see when they are on.', b);
+  if (!l.length)
+    el(
+      'p',
+      'Nobody yet. Send your code to a friend, or type theirs above. Once both of you have added the other, you see when they are on.',
+      b,
+    );
 }
 export function showFriends(on) {
   if (on) wantCode();
