@@ -197,7 +197,7 @@ export function boardTick() {
       const got = builds[i].g.filter(q => q === 1).length;
       const d = el('div', null, row, got ? 'part' : 'part no');
       el('b', got + '/' + b.parts.length, d);
-      el('span', got ? clue('Something to build', b.name) : clue('?', b.name), d);
+      el('span', got ? clue('Something to build', b.name) + (b.near ? ', at the ' + b.near : '') : clue('?', b.name), d);
     });
 }
 export const boardTickS = { t: 0 };
