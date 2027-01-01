@@ -27,8 +27,10 @@ import {
   rod,
   root,
   soft,
+  mire,
 } from '../kit.js';
 import { buildFrontHalls } from './front-halls.js';
+import { dressTrenches } from './front-dress.js';
 import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent } from './front-kit.js';
 import { tank } from './front-war.js';
 import { buildPit } from './pit.js';
@@ -93,6 +95,15 @@ const UNDER = [
 ];
 const mapAt = (c, r) => (MAP[r] || '')[c] || '#';
 export const DEEP = 92;
+/* houses with a roof on them, and the tents */
+const ROOFS = [
+  [-73.2, -64.8, -12.9, -7.6],
+  [-124.2, -117.8, -11.7, -6.8],
+  [7.8, 17.2, -8.7, -4],
+  [-18.7, -12.3, -21, -16],
+  [88.3, 96.7, -31.4, -27.2],
+  [-12.8, -9.6, 30.6, 39.5],
+];
 const post2 = (x, z, h) => box(0.16, h, 0.16, M.dark, x, h / 2, z);
 const duck = (x, z, ry, n) => {
   const g = group(x, z, ry);
@@ -120,8 +131,8 @@ export function buildFront() {
         w = 26 + sr() * 70;
       softCloud(g, sr() * s, y, w, w * (0.16 + sr() * 0.2), sr() < 0.68 ? '#100d0b' : '#b06a40', 0.2 + sr() * 0.3);
     }
-    storm(g, s, { top: '#45423f', low: '#94775f', dark: '#262321', light: '#9c8e82', glow: '#d8824a', cover: 0.85 });
-    HILLS(g, s, 0.508, '#7a6759');
+    storm(g, s, { top: '#33424c', low: '#7d919d', dark: '#1b252c', light: '#8fa2ae', glow: '#b07a5c', cover: 0.95 });
+    HILLS(g, s, 0.508, '#5f717c');
   });
   buildFrontKit();
   while (MAP.length < 40) MAP.push('#'.repeat(68));
@@ -169,12 +180,19 @@ export function buildFront() {
       { x: -78, z: -22, rx: 10, rz: 6, h: 0.5 },
       { x: 122.5, z: -18, rx: 7, rz: 6.5, h: 0.5 },
     ],
-    fog: 0x56473d,
+    fog: 0x4b5e6a,
     density: 0.0165,
-    hemi: [0xaa9c90, 0x2e241c, 0.75],
-    sun: [0xf2c09a, 1.05, -26, 24, -30],
+    hemi: [0x9fb6c6, 0x2a2e30, 0.9],
+    sun: [0xc4dcf0, 1.15, -26, 24, -30],
     sky: warSky,
-    ash: true,
+    ash: 'rain',
+    /* the ground is cut into squares of this many meters */
+    tiles: 36,
+    /* where it rains: not in the bunkers, the houses and the tents, and never under the ground */
+    rain: (x, z) =>
+      z < 60 &&
+      mapAt(Math.floor((x - MX) / 4), Math.floor((z - MZ) / 4)) !== 'k' &&
+      !ROOFS.some(([a, b, c, d]) => x > a && x < b && z > c && z < d),
     spawns: [
       [-7.6, 35.2],
       [14, 33.5],
@@ -243,9 +261,24 @@ export function buildFront() {
       if (inTheWay(1, x, z, 0.8)) p.setXYZ(i, x, -0.2, z);
     }
     g.computeVertexNormals();
-    put(g, M.mud, 0, 0, 0);
-    const b = put(new THREE.PlaneGeometry(760, 760), M.mud, 0, -0.5, 0);
+    /* soaked by the rain */
+    /* most of it is level, and that part gets by with a much cheaper surface */
+    const n = g.attributes.normal,
+      level = [],
+      banks = [];
+    for (let i = 0, q = g.index.array; i < q.length; i += 3) {
+      const t = [q[i], q[i + 1], q[i + 2]];
+      (t.every(k => n.getY(k) > 0.9 && p.getY(k) < 1.4) ? level : banks).push(...t);
+    }
+    const flat_ = g.clone();
+    flat_.setIndex(level);
+    g.setIndex(banks);
+    put(flat_, tint(M.level, 0x99948f), 0, 0, 0);
+    put(g, tint(M.mud, 0x99948f), 0, 0, 0);
+    /* and far out, under everything: nothing of it is seen from close by, so it comes last of all */
+    const b = put(new THREE.PlaneGeometry(760, 760), M.level, 0, -0.5, 0);
     b.rotation.x = -Math.PI / 2;
+    b.castShadow = false;
   })();
   /* earth colliders, one per run in each row */
   MAP.forEach((row, r) => {
@@ -326,7 +359,7 @@ export function buildFront() {
         for (let i = 0; i < 9; i++)
           box(sr() < 0.1 ? 0.9 : 1.5, 0.05, 0.3, M.wood, X, 0.04, Zc - 1.78 + i * 0.445).rotation.y = (sr() - 0.5) * 0.1;
         if (sr() < 0.4) {
-          const p = cyl(0.5, 0.5, 0.006, M.wet, X + 1.3, 0.03, Zc + (sr() - 0.5) * 2, null, 12);
+          const p = cyl(0.5, 0.5, 0.006, M.puddle, X + 1.3, 0.03, Zc + (sr() - 0.5) * 2, null, 12);
           p.scale.x = 0.6;
         }
       }
@@ -723,8 +756,14 @@ export function buildFront() {
   {
     const x = 2,
       z = -13;
-    const w = cyl(3.6, 3.6, 0.02, M.wet, x, 0.024, z, null, 6);
+    const w = cyl(3.6, 3.6, 0.02, M.puddle, x, 0.024, z, null, 6);
     w.scale.z = 1.35;
+    for (const [a, b, q] of [
+      [0, -3.4, 4.2],
+      [0.6, 3.6, 4],
+      [-3.8, 0.4, 2.6],
+    ])
+      mire(x + a, z + b, q);
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * TAU,
         s = 0.4 + sr() * 0.5,
@@ -798,7 +837,7 @@ export function buildFront() {
   sandbags(-22, -8, 3, 4, Math.PI / 2);
   sandbags(20, -20, 3.4, 4, Math.PI / 2);
   sandbags(36, -8, 4, 3, 0);
-  tufts(700, () => [-42 + sr() * 84, -27 + sr() * 26], M.deadTuft, 0.24);
+  tufts(700, () => [-42 + sr() * 84, -27 + sr() * 26], M.paleTuft, 0.24);
   for (let i = 0; i < 26; i++) {
     const a = -41 + sr() * 82,
       b = -27 + sr() * 25;
@@ -1039,10 +1078,10 @@ export function buildFront() {
     [0, -70, 50, 0.16],
     [0, 32, 16, 0.05],
   ])
-    mist(x, z, s, 0xa88a72, o);
+    mist(x, z, s, 0x7f95a3, o);
   /* the Walker: a bell tower on four legs that patrols the horizon */
   (function () {
-    const m = new THREE.MeshBasicMaterial({ color: 0x120b08, fog: false, toneMapped: false }),
+    const m = new THREE.MeshBasicMaterial({ color: 0x1c2a33, fog: false, toneMapped: false }),
       eye = new THREE.MeshBasicMaterial({ color: 0xff7a2a, fog: false, toneMapped: false }),
       g = new THREE.Group();
     g.userData.live = true;
@@ -1152,5 +1191,7 @@ export function buildFront() {
     perkMachine(14, 9, 105, 0);
   });
   buildPassages(1);
+  /* nothing in here has a collider */
+  aside(3305, dressTrenches);
   endArea();
 }

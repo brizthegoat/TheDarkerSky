@@ -18,6 +18,7 @@ import { bash } from './shield.js';
 import { shoot } from './shooting.js';
 import { rideTick } from '../quests/rides.js';
 import { collide } from '../world/collision.js';
+import { MIRE, mired } from '../world/ground.js';
 
 /* the bomb squad modifier: seconds since the last free grenade */
 let bombT = 0;
@@ -104,7 +105,8 @@ export function update(dt) {
       : p.dead
         ? 9
         : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : 4.8 + 2.4 * mv.rush) *
-          (p.down || p.dead ? 1 : (mv.blade ? BLADES[mv.tool].run : W().move) * (has(VAPE) ? 1.09 : 1) * (hasMod('swift') ? 1.22 : 1)),
+          (p.down || p.dead ? 1 : (mv.blade ? BLADES[mv.tool].run : W().move) * (has(VAPE) ? 1.09 : 1) * (hasMod('swift') ? 1.22 : 1)) *
+          (up && !mv.air && mired(p) ? MIRE : 1),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
   let tx = (mx * c + mz * s) * sp,

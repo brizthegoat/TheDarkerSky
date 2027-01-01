@@ -13,6 +13,7 @@ import {
   Z,
   area,
   between,
+  brutes,
   cheat,
   builds,
   draft,
@@ -25,6 +26,7 @@ import {
   quest,
   round,
   setBetween,
+  setBrutes,
   setDrops,
   setFlowT,
   setOver,
@@ -72,6 +74,8 @@ const up = [],
   /* side by side along the foot of the gate, facing it */
   GATEBAIT = [-2.5, -1.25, 0, 1.25, 2.5].map(x => ({ x: GATE[0] + x, z: GATE[1] - 3.5, y: 0, lure: true, gate: true }));
 let steps = 0;
+/* meters. Further from everybody than this and a zombie starts over closer by */
+const TOOFAR = 150;
 /* over a table or a fence you still see him, through a wall you do not */
 function inSight(p, x, z, d) {
   const n = Math.ceil(d / 0.4),
@@ -214,6 +218,15 @@ export function hostStep(dt) {
     }
     z.down = false;
     if (!t) continue;
+    /* nobody within 150 m, whatever it is doing: it is taken back and comes up near somebody. How far the nearest one is was
+       worked out above anyway, so this costs nothing */
+    if (best > TOOFAR && !t.lure && z.kind < KEEPER) {
+      if (z.kind === BRUTE) setBrutes(brutes + 1);
+      Z.delete(z.id);
+      dropCorpse(z.c.root);
+      setToSpawn(toSpawn + 1);
+      continue;
+    }
     if (hasMod('angry') && z.kind < KEEPER) z.speed = Math.min(Math.max(5.6, z.speed), z.speed * (1 + 0.011 * dt));
     if (z.st >= 3) {
       arriving(z, dt);

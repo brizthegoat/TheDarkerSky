@@ -1,6 +1,7 @@
 /* Map 0: your house, the street and the woods behind it */
 import { FLOORS } from '../../render/woods.js';
 import { settle, skin } from './land.js';
+import { wear } from '../../render/trail.js';
 import { thicken, roomFor, outside } from './thicker.js';
 import { model } from '../../render/models.js';
 import { rock } from '../../render/models.js';
@@ -2301,26 +2302,12 @@ export function buildHome() {
     box(2.85, 0.05, 0.95, M.mud, -11.5, 0.24, z - 1);
     for (let i = 0; i < 6; i++) rod(-12.7 + i * 0.5, 0.2, z - 1, -12.6 + i * 0.5, 0.8 + sr() * 0.4, z - 0.95, 0.012, M.bread);
   }
+  /* the trail behind the house used to be round patches: their dice */
   for (let i = 0; i < TRAIL.length - 1; i++) {
-    const a = TRAIL[i],
-      b = TRAIL[i + 1],
-      n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.9);
-    for (let k = 0; k < n; k++) {
-      const p = cyl(
-        1,
-        1,
-        0.004,
-        M.mud,
-        a[0] + ((b[0] - a[0]) * k) / n + (sr() - 0.5) * 0.4,
-        0.012 + ((i * 3 + k) % 7) * 0.0012,
-        a[1] + ((b[1] - a[1]) * k) / n + (sr() - 0.5) * 0.4,
-        null,
-        11,
-      );
-      p.scale.set(0.85 + sr() * 0.35, 1, 0.85 + sr() * 0.35);
-      p.castShadow = false;
-    }
+    const n = Math.ceil(Math.hypot(TRAIL[i + 1][0] - TRAIL[i][0], TRAIL[i + 1][1] - TRAIL[i][1]) / 0.9);
+    for (let k = 0; k < n * 4; k++) sr();
   }
+  building.trail = wear(M.grass, [-24, 8, 52, 44], { lines: [[...TRAIL, TRAIL[0], TRAIL[1]]], wide: 0.8 }, 8);
   for (let i = 0; i < 900 && trees.length < 112; i++) {
     const x = -27 + sr() * 54,
       z = 22 + sr() * 27.5;

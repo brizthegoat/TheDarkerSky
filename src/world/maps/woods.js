@@ -1,5 +1,6 @@
 /* Map 2: the war woods */
 import { settle, skin } from './land.js';
+import { wear } from '../../render/trail.js';
 import { thicken } from './thicker.js';
 import { model, rock } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
@@ -10,7 +11,7 @@ import { M, tint } from '../../render/materials.js';
 import { canvasTex, ironTex, std } from '../../render/textures.js';
 import { door } from '../doors.js';
 import { entry } from '../entries.js';
-import { TALL, beginArea, box, building, collider, cyl, endArea, floor, glowAt, group, orb, put, rod, soft } from '../kit.js';
+import { TALL, beginArea, box, building, collider, cyl, endArea, floor, glowAt, group, mire, orb, put, rod, soft } from '../kit.js';
 import { cot, tent } from './front-kit.js';
 import { HILLS, bed, bottle, flat, gable, mug, picture, plate, post, shelf } from './home.js';
 import { clearOut } from './cut.js';
@@ -331,11 +332,28 @@ export function buildWoods() {
     ],
   });
   {
-    const gr = put(new THREE.PlaneGeometry(300, 300), M.leaf, 0, 0, 0);
+    const gr = put(new THREE.PlaneGeometry(300, 300), M.forest, 0, 0, 0);
     gr.rotation.x = -Math.PI / 2;
     gr.castShadow = false;
     const uv = gr.geometry.attributes.uv;
     for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 50, uv.getY(i) * 50);
+  }
+  /* the path: from cell to cell, a little off the middle of each, so it wanders */
+  {
+    const on = (c, r) => '.12345'.includes(wAt(c, r)),
+      way = (c, r) => [wx(c) + Math.sin(c * 2.7 + r * 1.9) * 0.75, wz(r) + Math.sin(c * 1.3 - r * 3.1) * 0.75],
+      lines = [];
+    for (let r = -4; r < 32; r++)
+      for (let c = -13; c < 43; c++) {
+        if (!on(c, r)) continue;
+        lines.push([way(c, r), way(c, r)]);
+        if (on(c + 1, r)) lines.push([way(c, r), way(c + 1, r)]);
+        if (on(c, r + 1)) lines.push([way(c, r), way(c, r + 1)]);
+        for (const s of [-1, 1]) if (on(c + s, r + 1) && !on(c + s, r) && !on(c, r + 1)) lines.push([way(c, r), way(c + s, r + 1)]);
+        /* a clearing is trodden all over */
+        if (on(c + 1, r) && on(c, r + 1) && on(c + 1, r + 1)) lines.push([way(c, r), way(c + 1, r + 1)], [way(c + 1, r), way(c, r + 1)]);
+      }
+    building.trail = wear(M.forest, [wx(-13) - 2, wz(-4) - 2, 56 * 4, 36 * 4], { lines, wide: 1.1 });
   }
   WG.forEach((row, r) => {
     let s = -1;
@@ -401,22 +419,7 @@ export function buildWoods() {
           b.scale.y = 0.6;
           b.rotation.y = sr() * 3;
         }
-      } else if ('.12345'.includes(k))
-        for (let i = 0; i < 4; i++) {
-          const p = cyl(
-            1.5,
-            1.5,
-            0.004,
-            M.mud,
-            wx(c) + (sr() - 0.5) * 2,
-            0.012 + ((c * 3 + r * 5 + i) % 9) * 0.0011,
-            wz(r) + (sr() - 0.5) * 2,
-            null,
-            12,
-          );
-          p.scale.set(0.9 + sr() * 0.5, 1, 0.9 + sr() * 0.5);
-          p.castShadow = false;
-        }
+      } else if ('.12345'.includes(k)) for (let i = 0; i < 16; i++) sr(); /* the path used to be round patches: their dice */
       else if (k === '~') {
         const w = box(4.02, 0.02, 4.02, M.wet, wx(c), 0.03, wz(r));
         w.castShadow = false;
@@ -425,6 +428,15 @@ export function buildWoods() {
       }
     }
   edges();
+  /* the shore of the pond is soaked */
+  for (const [c, q, d] of [
+    [12, 2.6, 0.5],
+    [13, 2.1, 0.9],
+    [14.2, 3, 0.4],
+    [15.4, 2.2, 0.8],
+    [16.2, 2.5, 0.3],
+  ])
+    mire(wx(c), wz(11) + d, q);
   tufts(
     4200,
     () => {
@@ -776,7 +788,7 @@ export function buildWoods() {
     const floor_ = (x, z) =>
       wAt(Math.floor((x - WX) / 4), Math.floor((z - WZ) / 4)) === ',' && !indoors(x, z) && !(Math.abs(x) < 9 && z > 30);
     thicken(150, [-92, 92, -58, 34], floor_, wTrees, 3);
-    skin(M.leaf, 6);
+    skin(M.forest, 6);
     /* after the trees: they look for free space, and a new thing in their way would move all of them */
     aside(4402, () => {
       wallGun('whitlock', 84.48, -23.2, Math.PI / 2, 1400);

@@ -3,6 +3,45 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.48',
+    'Last one down',
+    'December 31, 2026',
+    [
+      'When the last zombie of a round falls you hear it: old strings and a ghostly choir swell up and sink away over a low piano',
+      'When the next round starts they climb out of the dark and break off on two blows. Then the zombies come',
+      'Fixed: players who picked another soldier than the first one were invisible, to others and to themselves in third person',
+      'A zombie with nobody within 150 meters gives up and comes back up near somebody',
+      'The front runs faster and looks the same',
+    ],
+  ],
+  [
+    '0.47',
+    'Heavy metal',
+    'December 31, 2026',
+    [
+      'Every gun has a new model: real receivers, rails, vents, magazines, stocks and grips, with paint worn off along the edges',
+      'The Sidearm, Ripper, Marauder, Boomstick, Ballista and Hellcat are built from scratch. Drums, muzzles, trigger guards and sights no longer look like toys',
+      'The ray pistol is a new thing: glowing valves, a copper coil, a meter, and claws that hold the spark',
+      'Camos cover more of each gun: also the handguard, the stock and the lower half',
+      'The Jester cannon lost its party hats',
+    ],
+  ],
+  [
+    '0.46',
+    'Down in the mud',
+    'December 31, 2026',
+    [
+      'The front has new weather: a cold storm, driving rain and warm lanterns in the dark',
+      'The trenches look used: walkways of broken boards, patched walls, pipes, and splintered stakes and torn fences along the top',
+      'Deep mud lies around the water at the front and by the pond in the woods. It slows you down by 15% while you walk in it',
+      'The front: the earth walls look like cut earth, with layers, damp at the bottom and turf on top. The dirt is no longer pulled down the walls like syrup',
+      'Mud looks like mud: brown, damp in places, and it does not shine white any more. Craters hold muddy water with ragged edges instead of gray discs',
+      'Paths are real paths. In the woods and behind your house the ground is worn down to the dirt, with leaves and grass creeping in from the sides. The round patches are gone',
+      'Funland: the ground is trodden along the walks',
+      'Leaves, grass and mud no longer repeat like tiles, and the blades of grass are finer',
+    ],
+  ],
+  [
     '0.45',
     'New glass',
     'December 31, 2026',

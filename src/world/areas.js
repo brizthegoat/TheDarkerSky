@@ -3,7 +3,7 @@ import { emit } from '../core/events.js';
 import { AREAS, area, baseFog, haze, setAreaIndex, setBaseFog, setWalls, walls } from '../core/state.js';
 import { SOLIDS } from '../data/solids.js';
 import { GFX } from '../data/quality.js';
-import { POOL, ash, setPoolT, sky } from '../render/lighting.js';
+import { POOL, airOf, setPoolT, sky } from '../render/lighting.js';
 import { hemi, moon, scene } from '../render/renderer.js';
 import { buildGrid } from './pathfinding.js';
 
@@ -27,7 +27,7 @@ export function setArea(n) {
   moon.intensity = a.sun[1];
   sky.material.map = a.sky;
   sky.material.needsUpdate = true;
-  ash.visible = !!a.ash;
+  airOf(a);
   Object.assign(CRATE, a.crate);
   Object.assign(BOX, a.box);
   emit('area:change');

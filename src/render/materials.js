@@ -218,10 +218,11 @@ export function bootMaterials() {
     /* leaves have no shine, and there are thousands of them behind each other: the cheap kind of light will do */
     needles: new THREE.MeshLambertMaterial({ map: needleTex, alphaTest: 0.35, side: THREE.DoubleSide, color: 0xb4a88c }),
     tuft: new THREE.MeshLambertMaterial({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, color: 0x55583f }),
+    paleTuft: new THREE.MeshLambertMaterial({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, color: 0x6e6a5a }),
     deadTuft: new THREE.MeshLambertMaterial({ map: grassTex, alphaTest: 0.4, side: THREE.DoubleSide, color: 0x6e5c42 }),
   };
   /* leaf cards are lit the same from both sides, otherwise half of them turn black */
-  for (const m of [M.needles, M.tuft, M.deadTuft]) {
+  for (const m of [M.needles, M.tuft, M.deadTuft, M.paleTuft]) {
     m.onBeforeCompile = s => {
       s.fragmentShader = s.fragmentShader.replace(
         '#include <normal_fragment_begin>',
@@ -261,13 +262,41 @@ export function bootMaterials() {
   M.tube.userData.alone = true;
   /* how much rain stands on it */
   M.asphalt.userData.wet = 1;
-  M.mud.userData.wet = 0.85;
+  /* the ground of the woods and of the fair: the same leaves, each with its own paths worn into it (render/trail.js) */
+  M.forest = M.leaf.clone();
+  M.fair = M.leaf.clone();
+  M.forest.userData = { wet: 0.6 };
+  M.fair.userData = { wet: 0.5 };
+  M.grass.userData = { wet: 0.5 };
+  /* rain in a hollow. Round discs only: the edge frays from the middle out */
+  M.puddle = M.mud.clone();
+  M.puddle.color.set(0x8a7862);
+  M.puddle.userData = { wet: 1, fray: 1, puddle: 1 };
+  /* deep mud around the water: dark and slick, and it holds on to your boots. The same earth as M.mud at its ragged edge */
+  M.mire = M.mud.clone();
+  M.mire.color.setRGB(0.65, 0.55, 0.446);
+  M.mire.userData = { wet: 1, fray: 1, mire: 1 };
+  /* what is ground, and how many meters one picture of it covers. bank: it also stands up as a wall of earth */
+  for (const [k, l] of [
+    ['mud', 3.4],
+    ['puddle', 3.4],
+    ['mire', 3.4],
+    ['leaf', 6.5],
+    ['forest', 6.5],
+    ['fair', 6.5],
+    ['grass', 5],
+  ])
+    M[k].userData.soil = l;
+  M.mud.userData.bank = 1;
+  /* the front's ground where it is level */
+  M.level = M.mud.clone();
+  M.level.userData = { soil: M.mud.userData.soil, flat: 1, surf: 'mud' };
   /* what each floor sounds like underfoot */
   for (const [k, l] of Object.entries({
     wood: ['floor', 'wood', 'dark'],
     stone: ['slab', 'stone', 'asphalt', 'tileK', 'tileB', 'brick'],
     soft: ['carpet', 'rug', 'cloth', 'linen', 'blue'],
-    mud: ['mud', 'wet'],
+    mud: ['mud', 'puddle', 'mire', 'wet'],
     metal: ['rust', 'metal'],
   }))
     for (const m of l) M[m].userData.surf = k;

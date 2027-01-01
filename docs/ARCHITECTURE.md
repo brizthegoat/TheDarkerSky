@@ -123,7 +123,7 @@ In `src/core/state.js`:
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
-| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/spawner.js` |
+| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
 | `slowBurn` | `setSlowBurn` | `zombies/attack.js`, `zombies/host.js` |
@@ -309,6 +309,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `engine.js` The sound card, and the simple noises everything is made of
 - `gunfire.js` Turns a gun's numbers into its shot
 - `organ.js` The steam organ in Funland
+- `rounds.js` What you hear when a round ends and when the next one starts
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
 - `voices.js` Zombie throats
@@ -371,6 +372,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `avatars.js` The bodies you see for players, and the gun in their hands
 - `camera.js` Keeps the camera and the gun out of the walls
 - `feel.js` How a gun handles: kick, drift, settling, aiming, and the small lag of heavy things in your hands
+- `gunbody.js` What guns are made of, by family: receivers, handguards, stocks, grips, rails, muzzles, and the ray pistol
 - `gunmodels.js` Builds every gun's model
 - `gunskin.js` The black and fire finish of an upgraded gun
 - `interact.js` The use key: works out what is in front of you
@@ -419,6 +421,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `camo.js` Paint for guns
 - `gunstage.js` A gun on a turntable in the menu
 - `bricks.js` The camo that rebuilds a gun from toy bricks
+- `trail.js` Paths painted into the ground: where feet have worn it down to the mud
 - `woods.js` Woods, wall boards, floors, wear on paint and steel, so rooms do not repeat one picture
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
@@ -484,6 +487,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/world/maps/`**
 
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
+- `front-dress.js` Map 1: board walkways, patched trench walls, lanterns, stakes and fences on the banks. Only for the eye
 - `front-war.js` Map 1: tanks, guns, and what stands in the bunkers
 - `front-kit.js` Map 1: its floor plan and the props only the front uses
 - `front-outer.js` Map 1: the outer lines, the village, the bunkers' insides and Station Nine's rooms

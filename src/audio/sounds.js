@@ -6,6 +6,7 @@ import { throat } from './voices.js';
 import { jit } from '../core/math.js';
 import { my } from '../core/state.js';
 import { GUNFIRE } from '../data/gunfire.js';
+import { roundEnds, roundStarts } from './rounds.js';
 import { surfaceAt } from '../world/ground.js';
 
 /* filled in by bootSounds */
@@ -562,26 +563,8 @@ export function bootSounds() {
       throat({ at: 0.12, dur: 1.1, f: [58, 64, 44], vol: 0.5, breath: 0.7, rough: 15, growl: 0.1, size: 0.72, att: 0.2 });
       throat({ at: 0.12, dur: 1.1, f: [58, 64, 44], vol: 0.3, breath: 0.7, rough: 15, growl: 0.1, size: 0.72, att: 0.2 }, wet);
     }),
-    round: quiet(() => {
-      for (const t of [0, 0.55, 1.1]) {
-        thump(t, 0.7, 0.5, 64, 34);
-        N(t, 0.25, 0.12, 'lowpass', 500, 120, 1, wet);
-      }
-      for (let i = 0; i < 3; i++)
-        throat(
-          {
-            at: 1.3 + i * 0.12,
-            dur: 1.9,
-            f: [jit(82), jit(110), jit(62)],
-            vol: 0.17,
-            breath: 0.8,
-            rough: 17 + i * 4,
-            growl: 0.12,
-            size: 0.9,
-          },
-          wet,
-        );
-    }),
+    round: quiet(() => roundStarts()),
+    roundEnd: quiet(() => roundEnds()),
     truck: quiet(() => {
       const t = ac.currentTime,
         o = ac.createOscillator(),

@@ -130,7 +130,13 @@ export function ambience(dt, at) {
       s.scale.set(f.size * (0.85 + w * 0.12), f.size * (1.35 + Math.sin(worldT * (7 + i * 2.3) + f.p) * 0.28), 1);
     });
   for (const t of a.ticks) t(worldT, dt);
-  if (ash.visible) {
+  if (rain.visible) {
+    /* not in the bunkers, and not under a roof */
+    rain.material.uniforms.t.value = worldT % 600;
+    const u = rain.material.uniforms.dim;
+    u.value += ((a.rain && a.rain(at.x, at.z) && at.z < DEEP ? 1 : 0) - u.value) * Math.min(1, dt * 6);
+  }
+  if (ash.visible && flakes.visible) {
     for (let i = 0; i < ASH; i++) {
       const k = i * 3;
       ashPos[k] = around(ashPos[k] + (Math.sin(worldT * 0.7 + i) * 0.4 + 0.5) * dt, at.x);
@@ -147,6 +153,45 @@ export const setPoolT = v => (poolT = v);
 export let sky;
 let ashGeo;
 export let ash;
+/* what is in the air: slow flakes, or rain that the wind drives past */
+let flakes, rain;
+export function airOf(a) {
+  ash.visible = !!a.ash;
+  flakes.visible = a.ash !== 'rain';
+  rain.visible = a.ash === 'rain';
+}
+/* one draw, and the graphics chip moves it all by itself */
+const DROPS = 1100;
+function makeRain() {
+  const g = new THREE.InstancedBufferGeometry(),
+    at = new Float32Array(DROPS * 4);
+  for (let i = 0; i < at.length; i++) at[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4));
+  g.instanceCount = DROPS;
+  const m = new THREE.Mesh(
+    g,
+    new THREE.ShaderMaterial({
+      uniforms: { t: { value: 0 }, dim: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexShader: `attribute vec4 at;uniform float t;varying float a;varying vec2 u;
+        void main(){vec3 box=vec3(26.,13.,26.),v=vec3(4.6+at.w*1.6,-13.-at.w*5.,2.2);
+          vec3 p=at.xyz*box+v*t;p=mod(p-cameraPosition+box*.5,box)-box*.5;float d=length(p);
+          vec3 l=normalize(v),s=normalize(cross(l,p+vec3(.001)));
+          a=smoothstep(.9,2.6,d)*(1.-smoothstep(8.,13.,d));u=position.xy;
+          p+=l*position.y*(.22+at.w*.34)+s*position.x*(.0035+d*.00075);
+          gl_Position=projectionMatrix*viewMatrix*vec4(p+cameraPosition,1.);}`,
+      fragmentShader: `uniform float dim;varying float a;varying vec2 u;
+        void main(){gl_FragColor=vec4(vec3(.52,.6,.68),a*dim*.5*(1.-u.x*u.x)*sin(u.y*3.1416));}`,
+    }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 5;
+  return m;
+}
 
 export function bootLighting() {
   for (let i = 0; i < 8; i++) {
@@ -171,10 +216,13 @@ export function bootLighting() {
     g.fillStyle = k;
     g.fillRect(0, 0, s, s);
   });
-  ash = new THREE.Points(
+  flakes = new THREE.Points(
     ashGeo,
     new THREE.PointsMaterial({ map: flakeTex, color: 0xb8aca0, size: 0.06, transparent: true, opacity: 0.75, depthWrite: false }),
   );
-  ash.frustumCulled = false;
+  flakes.frustumCulled = false;
+  rain = makeRain();
+  ash = new THREE.Group();
+  ash.add(flakes, rain);
   scene.add(ash);
 }

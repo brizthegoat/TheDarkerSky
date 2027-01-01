@@ -2,8 +2,8 @@
 
 **Now (December 31, 2026, evening):** section P of `docs/OWNER-LIST.md` is done (0.44). Open: O8, O9 and E (the buried town).
 
-- **Live game (`main`): 0.45**, promoted by the owner on December 31, 15:36 (it was 0.34 before). No test build right now. In it since 0.34: (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
-- **Next:** O8 (polish the four maps). Ask him first what bothers him most on each map. The menus follow his two pictures in `docs/ui-plan`, the look is in `styles/glass.css`. Show him a picture before changing the UI again. The HUD in the game is unchanged
+- **Live game (`main`): 0.45**, promoted by the owner on December 31, 15:36 (it was 0.34 before). Behind the Test button: **0.48** (front faster, round sounds, 150 m rule. In 0.47: new models for all 49 guns. In 0.46: new ground on every map, mud that slows you down, the front as a cold storm with dressed trenches). In it since 0.34: (0.41: soldiers, recoil. 0.42: achievements, camos. 0.43: pan and shovel. 0.44: attachments, inspect, hit markers, bleed-out drop, power switch, timer, new furniture and floors, the new name. 0.45: new look for all menus after his pictures, voting on modifiers). All work is on branch `phase-7-list`
+- **Next:** R6 (nicer textures on more things), then O8 (polish the four maps). Ask him first what bothers him most on each map. The menus follow his two pictures in `docs/ui-plan`, the look is in `styles/glass.css`. Show him a picture before changing the UI again. The HUD in the game is unchanged
 - **Waiting for the owner:** he plays 0.45 and says what to fix. **He asked for a refresher of what is left and wants to confirm before the next work starts**
 - **After that:** the buried town (E, with O9 and O10). The way down is built (mine station under the big top), the town is not
 - **The repository stays public for now** (his choice, December 31). Do not change the visibility: on the free plan that takes the website down
@@ -20,12 +20,16 @@ Commits to go back to: `668f681` (`main` before 0.45 went live), `4145eb2` (0.34
 - Reports from inside the game (F8): `gh issue list --search "[in game]"`
 
 ### Things that cost time before
+- The browser here draws without a graphics card and shades ground that is hidden behind walls, which a real card skips. Times from `draw()` make big hidden ground look far worse than it is
+- What hangs on a player's bones is moved by a list in `render/people/motion.js` (`rig.extras`). Swap a part and that list has to be emptied, or the new part stays at 0, 0
 - Text at a step of the easter egg goes through `clue(quiet, plain)`: quiet is what everybody reads, plain is for Settings, Screen, Easter egg help. What to do belongs in `quests/guide.js`
 - Never copy the camera with what hangs on it (`cam.clone()`): three.js writes every texture out as a PNG. That was half of the loading time in 0.36
 - The menu shows `assets/menu.webm`. When the street in front of the house changes, film it again: `tools/backdrop.mjs` (12 minutes)
 - Achievement and camo ids are saved in people's browsers, and friends send camos by number: never rename one, add new ones at the end
 - The easter egg steps are one list, `quests/steps.js`: mod menu buttons, timer and best runs read it. A new step goes where it belongs, but old best runs then shift by one, so add at the end if you can
 - Tests from a script outside `tests/`: `PLAYWRIGHT` has to be exported in every new shell
+- Ground is a shader now (`SOIL`, `BANK`, `TRAIL`, `FRAY` in `render/surface.js`), laid on by position, so UVs do not matter there. Paths: `wear()` in `render/trail.js`. The front costs the most to draw: measure before adding to `BANK`
+- `npx eslint` with `no-undef` over `src` finds forgotten imports in seconds. The architecture test does not
 - Something new on a map goes in `aside()` and comes **last** in its map, after the trees. Anything earlier moves all of them
 - `tools/checks.sh solo coop four finds fresh lobby` runs the long checks one by one (about 12 minutes). Never two browsers at once, memory runs out
 - `node tools/ask.mjs '() => ...'` runs code inside the game: the quickest way to find out why something happens

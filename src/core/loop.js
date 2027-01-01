@@ -4,7 +4,27 @@ import { S } from '../audio/sounds.js';
 import { cfg } from './config.js';
 import { $ } from './dom.js';
 import { r2, rnd } from './math.js';
-import { P, Z, area, gunS, isHost, keys, me, mv, my, over, paused, ride, roll, round, running, slots } from './state.js';
+import {
+  P,
+  Z,
+  area,
+  gunS,
+  isHost,
+  keys,
+  me,
+  mv,
+  my,
+  over,
+  paused,
+  ride,
+  roll,
+  round,
+  running,
+  slots,
+  fun,
+  toSpawn,
+  trip,
+} from './state.js';
 import { msg } from './events.js';
 import { padMenu } from './input.js';
 import { VERSION } from './version.js';
@@ -87,6 +107,11 @@ function frame(now) {
       frame.round = round;
       if (round) S.round();
     }
+    /* the last one of a round has fallen. Walking into another map empties it too, and that is no victory */
+    const left = toSpawn + Z.size;
+    if (!left && frame.left && frame.area === area && round && !over && !(trip > 0) && !(fun.s === 1 && area === 3)) S.roundEnd();
+    frame.left = left;
+    frame.area = area;
   } else if (streetShows()) {
     cam.position.set(4 + Math.sin(now / 9000) * 9, 3.6, -29);
     cam.lookAt(1 + Math.sin(now / 9000) * 3, 2.2, 0);
