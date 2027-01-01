@@ -38,6 +38,13 @@ export const CAMOS = [
   { id: 'snowfall', name: 'Snow Globe', feat: 'heads', glow: 0.8, moves: 7 },
   { id: 'candle', name: 'Candlelight', kills: 600, glow: 1, moves: 8 },
   { id: 'pulse', name: 'Still Beating', heads: 250, glow: 1.1, moves: 9 },
+  /* 0.51, the six hardest. heart: what burns in the side of the gun, see render/hearts.js */
+  { id: 'wyrm', name: "Wyrm's Maw", kills: 800, glow: 0.9, moves: 10, all: true, heart: 1 },
+  { id: 'shatter', name: 'Frostshatter', heads: 350, glow: 0.9, moves: 11, all: true, heart: 3 },
+  { id: 'leviathan', name: 'Leviathan', kills: 1000, glow: 0.9, moves: 12, all: true, heart: 5 },
+  { id: 'solaris', name: 'Chrono-Solaris', kills: 1200, heads: 300, glow: 0.9, moves: 11, all: true, heart: 2 },
+  { id: 'singular', name: 'Void Singularity', feat: 'gold10', glow: 1, moves: 11, all: true, heart: 4 },
+  { id: 'abyss', name: 'Abyssal Dark Matter', feat: 'gold20', glow: 0.9, moves: 13, all: true, heart: 6 },
 ];
 export const camoAt = n => (Number.isInteger(n) && CAMOS[n] ? n : 0);
 /* guns that cannot hit a head get by on kills alone */

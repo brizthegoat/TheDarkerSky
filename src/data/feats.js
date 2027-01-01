@@ -32,6 +32,7 @@ export const FEATS = [
   { id: 'guns30', name: 'Quartermaster', say: 'Kill with 30 different guns', of: k('guns'), goal: 30 },
   { id: 'gold1', name: 'All that glitters', say: 'Earn Golden Boy on a gun', of: k('golds'), goal: 1 },
   { id: 'gold10', name: 'Fort Knox', say: 'Earn Golden Boy on ten guns', of: k('golds'), goal: 10 },
+  { id: 'gold20', name: 'Nothing left to prove', say: 'Earn Golden Boy on twenty guns', of: k('golds'), goal: 20 },
   ['The road'],
   { id: 'dodge', name: 'Return to sender', say: 'Dodge the draft and get out anyway', of: k('rig'), goal: 1 },
   { id: 'lamp', name: 'Light bearer', say: 'Build the Lamplighter', of: k('lamp'), goal: 1 },
