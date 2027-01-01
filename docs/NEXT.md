@@ -26,13 +26,21 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 3. **Voice lines.** A mad German scientist, a **woman**, who talks to you over a radio from the moment the teleporter is on. He wants her evil: she sounds as if she helps you, and you are not sure she is on your side. ElevenLabs voice Petra `B1XJcNFgnONPp6VvKGJ6`, model eleven_v4, tags like [sugary], [low, menacing], [evil laugh] work well. He has two takes, "1 sweet and sly" and "2 openly evil", and picks one. Rejected: Markus, Alan Ace. Then write the lines (teleporter on, first trip, rounds, special rounds, bosses, easter egg steps) and show him the text before spending credits. Free plan: 10,000 credits a month, about 360 per 20 seconds, about 4,200 used in January so far, check its rules on credit and commercial use. Radio effect: `tools/radio.sh in.mp3 out.mp3`
 4. **Friends list: done in 0.59.** Only builds from 0.59 on have it, so friends on live (0.48) do not show up until he makes it live. Never tested over the real exchange with two houses: ask him how it went with KingCremen
 
+## Maps from now on (his words in the story thread, January 1, 12:33). Nothing to build yet
+- What is there now is **map 1**. It ends with riding the minecart down
+- Hollow Creek becomes a **second map you pick in the menu** and start from there, "like the first downloadable map"
+- About four separate playable maps. The scientist keeps leading you on through all of them, and is the **final boss at the end**. For somebody else there is a side quest on one of the maps
+- Where the mine goes: to this town, but the town is not the end of the story
+- The story text is not approved yet. It comes from the story thread for `docs/STORY.md` after his OK
+- Wish he wrote into the story draft (passed on by the story thread, check the wording with him before building): the cabin lock-in in the woods becomes two nights, almost completely dark, scripted so you cannot really die in there. When both nights are over all zombies die and a new round starts
+
 ## To ask him about 0.52
 - Is one hit in 200 for the elemental effects too rare?
 - Gas mask round: dark enough, and do they still feel special?
 
 ## Then
 - R6 nicer textures on more things, O8 polish the four maps (ask what bothers him most)
-- E the buried town, Hollow Creek: the stairs, the mine and the round door are there, the town is not
+- E the buried town, Hollow Creek, now a second map of its own (see "Maps from now on"): the stairs, the mine and the round door are there, the town is not
 
 ## Where the new things are
 - Mess tent and vault room: `world/maps/front-tent.js`. The vault door itself: `quests/station9.js`

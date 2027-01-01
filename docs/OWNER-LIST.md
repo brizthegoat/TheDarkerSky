@@ -18,6 +18,11 @@ Side thread
 - [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
 - [ ] X7 A few test sounds, then the rest. The scientist is Petra
 - [ ] X8 Later: the sheet with the 20 player symbols
+Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
+- [ ] X9 Map 1 ends with riding the minecart down
+- [ ] X10 Hollow Creek is a second map, picked in the menu and started from there
+- [ ] X11 About four playable maps, the scientist is the final boss after them
+- [ ] X12 Cabin lock-in in the woods: two nights, almost completely dark, you cannot really die, then all zombies die and a new round starts
 
 ## A. Fixes
 - [x] A1 Corner shadows crawl like film grain when you walk: keep them still
@@ -305,6 +310,8 @@ Second patch: maps
 - [x] S3 Camos must work on every gun afterwards. Check all of them
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
+**Changed on January 1:** a second map of its own, picked in the menu, not a part of map 1 (X9 to X11)
+
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
 - Feel: Buried in Black Ops 2 (its mechanics, own names, own designs, own layout)
