@@ -17,7 +17,7 @@ Build thread
 - [x] X18 All voices, jingles and slogans in the game, each on the right trigger (January 1, 14:55) (0.63, behind Test)
 - [x] X19 Nutcase speaks with the real voice of TheBurntPeanut, and blows up the second it ends (January 1, 14:57 and 15:03). Replaces G11 (0.63, behind Test)
 - [x] X20 Every modifier checked on the new zombie models (January 1, 15:08): `tests/mods.mjs`, `tests/aim.mjs`
-- [ ] X16 **Paused by him (January 1, 15:22):** pictures for the perks. He wants the small icons we have, not the new ones with a background. Change nothing there
+- [x] X16 New little icons for the 20 perks, his pick on the card January 1, 15:44 (0.65, behind Test). No big perk pictures anywhere, he turned those down. The 10 for Hollow Creek wait for that map
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
 - [x] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK

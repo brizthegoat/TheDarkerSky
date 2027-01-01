@@ -50,3 +50,7 @@ January 1, 2027. Changed: cut and made equally loud.
 
 Player symbols (assets/symbols): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
 January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of one sheet, resized, a pale edge put round them, made smaller.
+
+Little perk icons (assets/perks): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of their sheets, a colored tile put behind them,
+made smaller.

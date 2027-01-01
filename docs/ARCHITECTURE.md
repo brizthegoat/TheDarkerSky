@@ -350,7 +350,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `lines.js` Everything that is said: the words and how long they take, and the slogans of the perk machines
 - `notes.js` Patch notes, newest first
 - `symbols.js` The symbols a player can wear
-- `perks.js` The perks, their prices and their bit in player.perks
+- `perks.js` The perks, their prices and their bit in player.perks. A new one needs a picture `assets/perks/<id>.webp`
 - `places.js` Names of the maps and what you read while travelling
 - `powerups.js` Power ups and how long the timed ones last
 - `quality.js` What each graphics level means

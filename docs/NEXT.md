@@ -1,11 +1,11 @@
 # What is next
 
-**0.61** is live since January 1, 13:36. **0.64** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64). Never live without his word.
+**0.61** is live since January 1, 13:36. **0.65** is behind Test: the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
 
-**Build thread: zombies, then the perk pictures**
+**Build thread: zombies, voices, symbols, perk icons**
 - **0.60** (his words, January 1, 12:50): the new perk names, the new clown in Funland, the new gas mask soldier, and the new crawler for whoever loses the legs. Made from the prisoner, the soldier and the crawler of https://vinish.dev/free-3d-models/zombies (CC BY 4.0, files on `vinish-models.pages.dev`): `tools/zombies.py` cuts them down and puts the dirt on, `tools/costumes.py` dresses them, `render/people/horde.js` loads them, `outfit` and `halve` in `render/people/body.js` use them. The bosses stay
 - **0.61:** the plain vinish ones were not good enough next to the clown (12:49), so the ordinary zombies got costumes too: nurse, butcher, sack (`sister`, `butcher`, `sack` in `tools/costumes.py`). He dropped the one with the top hat (13:06). Every zombie crawls on as itself with torn legs. Shots count at the bones, `tests/aim.mjs`. Only three kinds: if he sees the same faces too often, make more the same way and show him pictures first
 - **Now: four new player characters** (13:21 to 13:27, only the four men of the picture). Only the looks, no powers. About three times the shapes of a zombie, skin and clothes twice as sharp. Base bodies (CC BY 4.0) from `characters.vinish.dev`, dressed by `tools/players.py`. They keep the names of today: Rifleman (drafted dad: flannel shirt, braces, greatcoat too big, his kid's red scarf, dog tags), Scout (knife thrower from the fair: striped waistcoat, smeared face paint, knives), Gunner (gravedigger, huge, wide hat, oilskin, lantern), Engineer (old miner: beard, dented helmet with lamp, rope, apron). Rifleman first, picture in the game, his OK, then the rest. Today's looks: `src/data/soldiers.js`, lobby pictures by `tools/looks.mjs`
@@ -16,7 +16,7 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
   - The scientist says "dark for two nights" in the cabin, but it is one night until X12 is built
   - The Engineer looks like an old miner and talks about radios and wires. Told him, he decides
 - **Player symbols: in since 0.64.** `src/data/symbols.js`, `src/ui/symbols.js`, `assets/symbols` (160 pixels, originals in `/mnt/project-files/perks-and-symbols/symbols/`). Sent by number: add new ones at the end
-- **Perk pictures: paused by him** (January 1, 15:22). He did not like the background and wants the little icon we had. Leave `src/render/perkart.js` alone until he says more
+- **Perk icons: in since 0.65** (his pick January 1, 15:44). `assets/perks`, named after the perk id, shown by `src/render/perkart.js`. The 10 for Hollow Creek are ready in `/mnt/project-files/perks-and-symbols/perk-icons/ready/` and wait for that map. No big perk pictures, he turned those down
 - Test pictures: stand at 0, 35.5 on the front. At 0, 10 the camera is inside a 2.9 m bank and things seem to float
 
 ## Asked on January 1, 04:47, the details
