@@ -298,6 +298,8 @@ node tests/four.mjs               four players in one room
 node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
 node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
 node tests/lobby.mjs              the start screen with its real buttons: host, join, pick, start, leave
+node tests/voices.mjs             who says what and when, a whole game in a minute
+node tests/mods.mjs               every modifier that changes zombies, on every kind of body
 node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 
@@ -317,7 +319,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `hits.js` Hit markers: ten sets to choose from
 - `organ.js` The steam organ in Funland
 - `rounds.js` What you hear when a round ends and when the next one starts
-- `samples.js` Real recordings: boots on seven kinds of ground, and the flamethrower
+- `samples.js` Real recordings: boots on eight kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
 - `talk.js` Recorded voices: fetched when they are wanted, and following whoever speaks
@@ -344,6 +346,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `guns.js` Every gun's numbers
 - `fittings.js` Attachments: what they do and how many kills they take
 - `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
+- `lines.js` Everything that is said: the words and how long they take, and the slogans of the perk machines
 - `notes.js` Patch notes, newest first
 - `perks.js` The perks, their prices and their bit in player.perks
 - `places.js` Names of the maps and what you read while travelling
@@ -424,6 +427,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin: what is left of the clown who owned the place
 - `show.js` The show in the big top and Mister Grin
+- `cues.js` The story, line by line: when each is said
+- `voice.js` Who speaks and when: the queue on the host, what everybody hears, the jingles
 - `souls.js` Pedestals that drink souls: some parts have to be filled there
 - `traps.js` Levers on every map that turn a way through into a killing ground
 - `station9.js` Lifts, fuses, vault and trap under the front

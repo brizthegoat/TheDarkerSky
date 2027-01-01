@@ -14,11 +14,14 @@ Build thread
 - [x] X3 With them: a full round still runs smoothly, behind Test (0.61)
 - [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
 - [x] X17 Four new player characters with personality, gritty and dirty, clearly more detailed than the clown and the gas mask zombie. Only the four men of the picture, no six: there are only four to pick (January 1, 13:21, 13:27). They keep the names of today: Rifleman, Scout, Gunner, Engineer (13:23). The Rifleman first, shown in the game before the others (0.62, behind Test. He said yes on January 1, 15:02)
+- [x] X18 All voices, jingles and slogans in the game, each on the right trigger (January 1, 14:55) (0.63, behind Test)
+- [x] X19 Nutcase speaks with the real voice of TheBurntPeanut, and blows up the second it ends (January 1, 14:57 and 15:03). Replaces G11 (0.63, behind Test)
+- [x] X20 Every modifier checked on the new zombie models (January 1, 15:08): `tests/mods.mjs`, `tests/aim.mjs`
 - [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
-- [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
-- [ ] X7 A few test sounds, then the rest. The scientist is Petra
+- [x] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
+- [x] X7 A few test sounds, then the rest. The scientist is Petra
 - [ ] X8 Later: the sheet with the 20 player symbols
 Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
@@ -238,7 +241,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] W25 (04:47) Symbols for players, W26 other zombie models, W27 a mad German scientist over the radio, W28 a way to be friends: see `NEXT.md`
 - [x] W29 (04:48) The round 44 run goes to his friend KingCremen when he joins (0.58)
 - [x] W30 (05:12) Friends list: who is on, Live or Test, quick join (0.59)
-- [ ] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
+- [x] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
 - [ ] W32 (05:12) The new zombie models as they would look in the game. Picture sent
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so

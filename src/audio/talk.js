@@ -30,6 +30,9 @@ export function speak(name, { vol = 1, at = null, ref = 9, skip } = {}) {
     const s = ac.createBufferSource();
     q.gain = ac.createGain();
     q.pan = ac.createStereoPanner();
+    /* out in the world it gets duller with distance and echoes, as in from() in engine.js */
+    q.dull = ac.createBiquadFilter();
+    q.dull.type = 'lowpass';
     q.place = () => {
       const o = typeof at === 'function' ? at() : at,
         p = my(),
@@ -37,11 +40,19 @@ export function speak(name, { vol = 1, at = null, ref = 9, skip } = {}) {
         dz = o ? o.z - p.z : 0,
         d = Math.hypot(dx, dz);
       q.gain.gain.setTargetAtTime(vol / (1 + Math.pow(d / ref, 1.6)), ac.currentTime, 0.05);
+      q.dull.frequency.value = Math.max(500, 15000 / (1 + d * 0.09));
       q.pan.pan.value = d < 0.5 ? 0 : clamp((dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) / d, -1, 1) * 0.8;
     };
     s.buffer = b;
     q.gain.gain.value = 0;
-    s.connect(q.gain);
+    if (at) {
+      const w = ac.createGain();
+      w.gain.value = 0.35;
+      q.pan.connect(w);
+      w.connect(lanes.voices[1]);
+      s.connect(q.dull);
+      q.dull.connect(q.gain);
+    } else s.connect(q.gain);
     q.gain.connect(q.pan);
     q.pan.connect(lanes.voices[0]);
     q.place();

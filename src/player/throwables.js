@@ -210,7 +210,8 @@ function hitsAny(test) {
   for (const z of Z.values()) if (test(z)) return true;
   return false;
 }
-const within_ = (w, p) => p.x > w.x0 - 0.1 && p.x < w.x1 + 0.1 && p.z > w.z0 - 0.1 && p.z < w.z1 + 0.1 && p.y > w.y0 - 0.1 && p.y < w.h + 0.1;
+const within_ = (w, p) =>
+  p.x > w.x0 - 0.1 && p.x < w.x1 + 0.1 && p.z > w.z0 - 0.1 && p.z < w.z1 + 0.1 && p.y > w.y0 - 0.1 && p.y < w.h + 0.1;
 export function launch(m) {
   if (
     !(FLIGHT[m.k] || CLOWN[m.k] || ['nade', 'monkey', 'shell', 'rocket', 'pie'].includes(m.k)) ||
@@ -346,7 +347,7 @@ export function thrownTick(dt) {
       t.g.rotation.y += dt * (t.said ? 0.3 : 1.6 * Math.sin(t.t * 1.7));
       if (!t.said && t.fuse < LONG) {
         t.said = true;
-        t.talk = speak(SPEECH, { vol: 0.75, at: t.p, ref: 9, skip: () => LONG - t.fuse });
+        t.talk = speak(SPEECH, { vol: 1, at: t.p, ref: 9, skip: () => LONG - t.fuse });
       }
       const b = Math.sin(t.t * (t.fuse < 1.5 ? 34 : 15)),
         m = t.g.getObjectByName('mouth');

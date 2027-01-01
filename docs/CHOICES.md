@@ -32,7 +32,8 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Bears | A set of three on every map, any set plays the song. No text on the screen, they hum. The host's link counts | `BEARS` in `data/finds.js`, `quests/bears.js` |
 | Trap door | One, in the south west of no man's land. A gun for everybody once, 1,500 points once, max ammo once | `PIT`, `PITGUNS`, `PITPAY` in `data/finds.js` |
 | The town's door | Four marks, one on each map, flashlight only. Behind it the cart stops: the town is the next map. Its name is a suggestion: Hollow Creek | `quests/mine.js` |
-| Reed's lines | Written, switched off | `SPOKEN` in `data/story.js` |
+| How often voices may be heard | His list of January 1: story once a game, down and up every time, small talk rarely | Numbers in `quests/voice.js`, story moments in `quests/cues.js` |
+| Jingles and slogans | Jingle one time in three, only you hear it. Slogan every time a perk is bought | `jingles` and `crewTick` in `quests/voice.js` |
 | Upgrades | 5,000, 7,500 and 12,000 points for 1.45, 1.9 and 2.45 times the damage. It was one level with 2.2 | `LEVELS_` in `data/upgrades.js` |
 | Zombie health | From round 10 on 3.5% more per round on top, no end. Hits 1% harder per round after 20, at most half again | `zombieHp`, `harder` in `economy/rules.js` |
 | Smoke rounds | Fog 1.75 times as thick and darker, moon and sky dimmer | `smokeRound` in `render/lighting.js` |

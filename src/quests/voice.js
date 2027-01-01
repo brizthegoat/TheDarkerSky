@@ -3,7 +3,27 @@
 import { speak, talkDraw } from '../audio/talk.js';
 import { cfg } from '../core/config.js';
 import { emit, on } from '../core/events.js';
-import { AREAS, P, Z, area, between, extra, fun, gunS, isHost, me, mv, my, over, quest, rigDone, round, running, toSpawn, trip } from '../core/state.js';
+import {
+  AREAS,
+  P,
+  Z,
+  area,
+  between,
+  extra,
+  fun,
+  gunS,
+  isHost,
+  me,
+  mv,
+  my,
+  over,
+  quest,
+  rigDone,
+  round,
+  running,
+  toSpawn,
+  trip,
+} from '../core/state.js';
 import { GUNS } from '../data/guns.js';
 import { JINGLES, LINES, SPEAKERS, isBanter } from '../data/lines.js';
 import { PERKS } from '../data/perks.js';
@@ -32,7 +52,13 @@ const ONLY = {
   'E6-3': () => rigDone || !!quest.built,
 };
 const fits = id => !ONLY[id] || ONLY[id]();
-const TALKS = [...new Set(Object.keys(LINES).filter(k => k[0] === 'T').map(k => k.slice(0, 2)))];
+const TALKS = [
+  ...new Set(
+    Object.keys(LINES)
+      .filter(k => k[0] === 'T')
+      .map(k => k.slice(0, 2)),
+  ),
+];
 /* who says which part of a talk */
 const PARTS = { T1: 'SA', T2: 'UE', T3: 'ES', T4: 'AUA', T5: 'SU', T6: 'EA' };
 const takes = id => (LINES[id] ? [id] : Object.keys(LINES).filter(k => k.startsWith(id + '-')));
@@ -146,7 +172,8 @@ function crewTick(p, i) {
   }
   /* nothing left to load, and the last magazine more than half gone. A friend's pockets are told twice a second */
   const k = i === me ? null : p.kit,
-    g = i === me ? gunS : k && Array.isArray(k.g) && Array.isArray(k.g[k.s]) ? { id: k.g[k.s][0], mag: k.g[k.s][3], res: k.g[k.s][4] } : null,
+    g =
+      i === me ? gunS : k && Array.isArray(k.g) && Array.isArray(k.g[k.s]) ? { id: k.g[k.s][0], mag: k.g[k.s][3], res: k.g[k.s][4] } : null,
     low = !!g && !!GUNS[g.id] && GUNS[g.id].mag > 4 && g.res === 0 && g.mag <= GUNS[g.id].mag * 0.5;
   if (low && !w.low && !p.down && !(i === me && mv.blade) && clock - w.lowAt > 90) {
     w.lowAt = clock;
@@ -250,12 +277,8 @@ export function talk({ id, by, x, z }) {
   const p = P[by];
   if (voice) voice.stop();
   if (tune) tune.stop();
-  emit(
-    'voice',
-    perk >= 0 ? PERKS[perk].name : p ? p.name || SOLDIERS[lookOf(by)].title : SPEAKERS[id[0]] || '',
-    line[1],
-    line[0] * 1000 + 500,
-  );
+  const name = perk >= 0 ? PERKS[perk].name : p ? p.name || SOLDIERS[lookOf(by)].title : SPEAKERS[id[0]] || '';
+  emit('voice', name, line[1], line[0] * 1000 + 500);
   voice =
     perk >= 0
       ? speak('voices/jingles/P' + (perk + 1) + '-slogan', { vol: 0.8, at: { x: +x || 0, z: +z || 0 }, ref: 7 })

@@ -3,6 +3,19 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.63',
+    'Voices in the dark',
+    'January 1, 2027',
+    [
+      'The story is told out loud: a scientist on the radio and Corporal Reed talk to you at every step of the easter egg, once in a game, with the words on the screen',
+      'Mister Grin calls out every power up, and he has a few words for you in his tent',
+      'The four soldiers have voices: going down, helping somebody up, running low, a good fight, and now and then they talk to each other',
+      'Every perk machine has a jingle when you walk by, and a slogan when you buy',
+      'Nutcase makes his speech in the real voice of TheBurntPeanut, and goes off the second it is over',
+      'Settings, Sound: the slider Voices and dialogue, and a switch for jingles and small talk',
+    ],
+  ],
+  [
     '0.62',
     'Fresh recruits',
     'January 1, 2027',
