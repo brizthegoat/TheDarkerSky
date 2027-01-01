@@ -1,6 +1,6 @@
 /* The bodies you see for players, and the gun in their hands */
 import { on } from '../core/events.js';
-import { inFist, shinePan } from './bladework.js';
+import { inFist, dressPan } from './bladework.js';
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from './gunmodels.js';
 import { dressFit } from './fittings.js';
@@ -35,7 +35,7 @@ export function holdGun(a, q) {
     if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id], q.fit | 0);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
     g.scale.setScalar(SHORT.has(id) ? 0.7 : 0.8);
-    if (id === 'pan') shinePan(g, q.pl | 0);
+    if (id === 'pan') dressPan(g, q.pl | 0);
     a.root.add(g);
     a.gun = g;
     a.gunK = k;

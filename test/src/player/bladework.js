@@ -1,5 +1,7 @@
 /* The knife, the trench shovel and the frying pan in your own hand. They point forward, the way the knife always did */
 import { THREE } from '../core/lib.js';
+import { ONPAN, CAMOS } from '../data/camos.js';
+import { camoPaint } from '../render/camo.js';
 import { cam } from '../render/renderer.js';
 import { M } from '../render/materials.js';
 import { bake, soft } from '../world/kit.js';
@@ -140,13 +142,8 @@ export function bootBladework() {
   };
   held('knife', knifeModel(), 0);
   held('spade', spadeModel(), 0);
-  /* held up in front of you, the bottom toward whoever gets it, so you look into it. All three are there, one shows */
-  const pans = new THREE.Group();
-  for (let n = 0; n < 3; n++) {
-    const q = bake(panModel(n));
-    q.name = 'shine' + n;
-    pans.add(q);
-  }
+  /* held up in front of you, the bottom toward whoever gets it, so you look into it. All of them are there, one shows */
+  const pans = allPans();
   const g = new THREE.Group(),
     tip = new THREE.Group();
   pans.position.set(0, -0.045, -0.29);
@@ -158,8 +155,36 @@ export function bootBladework() {
   g.visible = false;
   cam.add(g);
   inFist.pan = g;
-  shinePan(g, 0);
+  dressPan(g, 0);
 }
-export function shinePan(g, n) {
-  g.traverse(o => o.name.startsWith('shine') && (o.visible = o.name === 'shine' + n));
+/* iron, gold, platinum, and an iron one to paint */
+let bare;
+export function allPans() {
+  const g = new THREE.Group();
+  for (let n = 0; n < 4; n++) {
+    const q = bake(panModel(n % 3));
+    q.name = 'shine' + n;
+    g.add(q);
+    if (n < 3) continue;
+    /* what may be painted: the iron and the neck, and the handle. By number, so a copy of the pan knows it too */
+    if (!bare) bare = [q.children.map(o => o.material).find(m => m !== worn && m !== grip && m !== brass), worn, grip];
+    for (const o of q.children) {
+      const i = bare.indexOf(o.material);
+      if (i >= 0 || o.material.side === THREE.DoubleSide) o.userData.coat = Math.max(0, i);
+    }
+  }
+  return g;
+}
+/* v: see panAt in data/camos.js */
+export function dressPan(g, v) {
+  if (g.userData.wears === v) return;
+  g.userData.wears = v;
+  const n = v > ONPAN ? v - ONPAN : 0,
+    q = CAMOS[n];
+  g.traverse(o => {
+    if (o.name.startsWith('shine')) o.visible = o.name === 'shine' + (n ? 3 : v);
+    /* like on a gun: the all-metal ones leave the wood */
+    if (n && o.userData.coat !== undefined)
+      o.material = o.userData.coat < 2 || !q.all || q.heart ? camoPaint(n, bare[o.userData.coat]) : grip;
+  });
 }

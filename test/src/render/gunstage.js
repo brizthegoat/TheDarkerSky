@@ -1,6 +1,7 @@
 /* A gun on a slow turntable, drawn onto a canvas in the menu. It borrows the game's renderer for one small picture at a time */
 import { THREE } from '../core/lib.js';
 import { MODELS, cloneGun } from '../player/gunmodels.js';
+import { allPans, dressPan } from '../player/bladework.js';
 import { dressFit } from '../player/fittings.js';
 import { dressGun } from '../player/gunskin.js';
 import { renderer } from './renderer.js';
@@ -34,10 +35,18 @@ function put(id, up, camo, bits) {
   if (k === shown) return;
   shown = k;
   table.clear();
-  const g = cloneGun(MODELS[id]);
+  const g = id === 'pan' ? new THREE.Group() : cloneGun(MODELS[id]);
   for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
-  dressFit(g, id, bits);
-  dressGun(g, up, camo, MODELS[id], bits);
+  if (id === 'pan') {
+    /* stood up, so you look into it */
+    const q = allPans();
+    dressPan(q, camo);
+    q.rotation.z = Math.PI / 2;
+    g.add(q);
+  } else {
+    dressFit(g, id, bits);
+    dressGun(g, up, camo, MODELS[id], bits);
+  }
   g.visible = true;
   g.position.set(0, 0, 0);
   g.rotation.set(0, 0, 0);

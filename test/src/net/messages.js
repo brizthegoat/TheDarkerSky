@@ -86,7 +86,7 @@ import { BUILDS, useBuild } from '../quests/builds.js';
 import { manNear, useMan } from '../quests/hideout.js';
 import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
-import { camoAt } from '../data/camos.js';
+import { camoAt, panAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
 import { runsWith, takeRuns } from '../ui/leaderboard.js';
 import { cleanLook } from '../ui/looks.js';
@@ -134,7 +134,7 @@ export function hostMessage(d, pi = 1) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.camo = camoAt(d.c);
-      p.pl = clamp(d.pl | 0, 0, 2);
+      p.pl = panAt(d.pl | 0);
       p.fit = d.f & 63;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
