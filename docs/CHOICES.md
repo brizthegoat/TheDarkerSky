@@ -6,7 +6,9 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 |---|---|---|
 | GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
 | New clown and gas mask soldier | Both made from the vinish.dev models, he approved the pictures. Mister Grin and the other bosses keep their looks | `outfit` in `render/people/body.js`, clothes in `tools/costumes.py` |
-| The crawler | "Keep the current crawler" read as the new one from the pictures. It is the body of whoever loses the legs. Clowns keep their own body | `halve` in `render/people/body.js` |
+| Crawlers | The same zombie with torn legs, no other model (January 1, 13:06). One leg off at the thigh, one below the knee. Made by `tools/zombies.py` as other triangles on the same points and cloth, so the change costs nothing | `torn` in `render/people/horde.js`, `halve` in `render/people/body.js` |
+| Ordinary zombies | Three: nurse, butcher, sack. Everywhere, equally often, on the front too | `PLAIN` in `render/people/horde.js` |
+| Where shots count | Balls on the bones: head, chest, hips, knees, feet, elbows, hands. A hand in front of a face does not save it. Bosses as before | `PARTS`, `targets`, `struck` in `player/shooting.js`, check `tests/aim.mjs` |
 | Four players | Four soldiers, everybody picks in the lobby, two can pick the same. No abilities | `SOLDIERS` in `data/soldiers.js` |
 | Soldier models | Built on the bodies the game already has, so every move and gun still fits. No downloaded models | `render/people/soldiers.js` |
 | Gatekeeper's armor | About 17 lamp hits or 14 s alone, 12 hits or 9 s with a full upgrade, a bit more with friends. Other fire takes a tiny bit | `HIT`, `BURN`, `LAYERS` in `zombies/plates.js` |

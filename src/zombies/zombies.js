@@ -6,7 +6,7 @@ import { rnd } from '../core/math.js';
 import { Z, corpses } from '../core/state.js';
 import { BRUTE, CRAWLER, KEEPER, RINGER, SMOKER, zSize } from '../data/zombies.js';
 import { dressRinger } from '../quests/ringer.js';
-import { gore } from '../render/gore.js';
+import { gore, legsOff } from '../render/gore.js';
 import { halve } from '../render/people/body.js';
 import { person, reuse } from '../render/people/person.js';
 import { scene } from '../render/renderer.js';
@@ -102,6 +102,7 @@ export function dropCorpse(root) {
 export function cripple(z) {
   z.kind = CRAWLER;
   z.c.kind = CRAWLER;
+  legsOff(z);
   if (!halve(z.c) && z.c.b) for (const k of ['lu', 'ru']) if (z.c.b[k]) z.c.b[k].scale.setScalar(0.01);
 }
 export function removeZombie(id) {

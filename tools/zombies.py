@@ -248,6 +248,13 @@ tv=np.cross(nn,tu);sg=np.sign((tv*Tv[ti]).sum(1,keepdims=True));tv*=np.where(sg=
 ts=np.stack([(nor*tu).sum(1),-(nor*tv).sum(1),np.maximum(.15,(nor*nn).sum(1))],1);ts/=np.linalg.norm(ts,axis=1,keepdims=True)
 nm=np.zeros((S,S,3));nm[:]=[.5,.5,1];nm[ty,tx]=ts*.5+.5
 ix=distance_transform_edt(M==0,return_distances=False,return_indices=True);img=img[ix[0],ix[1]];nm=nm[ix[0],ix[1]]
+# two spots nothing uses, for what shows when the legs are torn off: flesh and bone
+free=distance_transform_edt(np.pad(M==0,1))[1:-1,1:-1];spot=[]
+for q_,(r_,base) in enumerate(((20,[.095,.008,.006]),(9,[.42,.34,.22]))):
+    y_,x_=np.unravel_index(free.argmax(),free.shape);r_=min(r_,int(free[y_,x_])-3);assert r_>3,'no room on the sheet'
+    ya,xa=slice(y_-r_,y_+r_+1),slice(x_-r_,x_+r_+1);n_=gaussian_filter(rng.random((2*r_+1,)*2),1.6);n_=(n_-n_.min())/np.ptp(n_)
+    img[ya,xa]=np.array(base)*(.25+1.1*n_[:,:,None]);nm[ya,xa]=[.5,.5,1];spot.append((x_/S,y_/S,(r_-3)/S))
+    gy,gx=np.mgrid[0:S,0:S];free=np.minimum(free,np.maximum(abs(gx-x_),abs(gy-y_))-r_)
 C8=Image.fromarray((np.clip(srgb(img),0,1)*255+.5).astype(np.uint8));N8=Image.fromarray((nm*255+.5).astype(np.uint8))
 # ---- onto the soldier's skeleton (centimeters, z up, looking along -y in his own space)
 so=G(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/Soldier.glb'));ss=so.g['skins'][0];SJ=[so.g['nodes'][i]['name'].split(':')[-1] for i in ss['joints']]
@@ -278,19 +285,72 @@ for k,n in enumerate(J):
 XN/=np.linalg.norm(XN,axis=1,keepdims=True)
 bp=np.stack([-X[:,0],X[:,2],X[:,1]],1)*100;bn=np.stack([-XN[:,0],XN[:,2],XN[:,1]],1)
 top=np.argsort(-SW,1)[:,:4];tw=np.take_along_axis(SW,top,1);tw/=tw.sum(1,keepdims=True);w8=np.round(tw*255).astype(int);w8[:,0]+=255-w8.sum(1);top=np.where(w8>0,top,0)
+# ---- the same body after a grenade: one leg gone at the thigh, the other below the knee. Same points, same sheet, other triangles
+ne=int((np.array([low[c]['cl']=='eye' for c in FC])).sum());split=len(F)-ne
+def line(x,y):
+    a=np.arctan2(y,abs(x)-9.8);t=np.clip((x+5)/10,0,1);return 70+(36-70)*t+2.6*np.sin(a*3+x*.2)+1.7*np.sin(a*7+1)
+gv=bp[:,2]-line(bp[:,0],bp[:,1]);add_={k_:[] for k_ in('p','n','u','j','w')};keep_=[];made_={};base_=len(bp)
+def cutpoint(a,b):
+    if (a,b) in made_:return made_[(a,b)]
+    t=gv[a]/(gv[a]-gv[b]);n_=bn[a]*(1-t)+bn[b]*t
+    for k_,x_ in zip('pnujw',(bp[a]*(1-t)+bp[b]*t,n_/(np.linalg.norm(n_)+1e-9),uv[a]*(1-t)+uv[b]*t,top[a],w8[a])):add_[k_].append(x_)
+    made_[(a,b)]=base_+len(add_['p'])-1;return made_[(a,b)]
+for tri in f2[:split]:
+    up_=gv[tri]>0
+    if up_.all():keep_.append(tri);continue
+    if not up_.any():continue
+    i_=int(np.where(up_==(up_.sum()==1))[0][0]);a,b,c=np.roll(tri,-i_)
+    if up_.sum()==1:keep_.append([a,cutpoint(a,b),cutpoint(a,c)])
+    else:p_,q_=cutpoint(b,a),cutpoint(c,a);keep_+=[[p_,b,c],[p_,c,q_]]
+cls_=np.zeros(len(bp),int);cls_[f2.ravel()]=np.repeat(FC,3);solid=np.array([low[c]['cl'] in('skin','legs','top','shoe','vest') for c in cls_])
+def part(v,f,bone,s_):
+    v=np.array(v,float);f=np.array(f);n_=np.zeros_like(v);q_=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+    for c in range(3):np.add.at(n_,f[:,c],q_)
+    n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-9;o_=base_+len(add_['p']);r2=np.random.default_rng(7)
+    for p_,m_ in zip(v,n_):
+        for k_,x_ in zip('pnujw',(p_,m_,np.array(s_[:2])+(r2.random(2)*2-1)*s_[2],[SJ.index(bone),0,0,0],[255,0,0,0])):add_[k_].append(x_)
+    keep_.extend((f+o_).tolist())
+r1=np.random.default_rng(11)
+for bone,nxt,h_ in(('LeftUpLeg','LeftLeg',70),('RightLeg','RightFoot',36)):
+    A_,B_=SB[SJ.index(bone)],SB[SJ.index(nxt)];t=(A_[2]-h_)/(A_[2]-B_[2]);c_=A_+(B_-A_)*t
+    near=bp[solid&(abs(bp[:,2]-h_)<5)&(np.hypot(bp[:,0]-c_[0],bp[:,1]-c_[1])<15)];near=near if len(near)>5 else bp[(abs(bp[:,2]-h_)<9)&(np.hypot(bp[:,0]-c_[0],bp[:,1]-c_[1])<15)]
+    c_[:2]=(near[:,:2].max(0)+near[:,:2].min(0))/2;R_=np.median(np.hypot(*(near[:,:2]-c_[:2]).T))*.97;log('stump',bone,'radius %.1f'%R_)
+    m_=14;v=[[c_[0],c_[1],h_-3.5]];f=[]
+    for k_,(r_,z_) in enumerate(((.45,-2.5),(.8,.5),(1.,5.))):
+        for i in range(m_):
+            a=i/m_*2*np.pi;r_2=R_*r_*(1+(.16*r1.random()-.08 if k_<2 else 0));v.append([c_[0]+r_2*np.cos(a),c_[1]+r_2*np.sin(a),h_+z_+(r1.random()-.5)*(3 if k_<2 else 0)])
+    for i in range(m_):
+        j=(i+1)%m_;f.append([0,1+j,1+i])
+        for k_ in(0,1):p_,q_=1+k_*m_,1+(k_+1)*m_;f+=[[p_+i,p_+j,q_+i],[p_+j,q_+j,q_+i]]
+    part(v,f,bone,spot[0])
+    # shreds
+    for i in range(7):
+        a=(i+r1.random()*.6)/7*2*np.pi;d=np.array([np.cos(a),np.sin(a)]);e=np.array([-d[1],d[0]]);w_=1.1+r1.random()*1.6;l_=5+r1.random()*9;p_=c_[:2]+d*R_*.96
+        part([[*(p_-e*w_),h_+4],[*(p_+e*w_),h_+4],[*(p_+e*w_*.7+d*.8),h_-l_*.5],[*(p_-e*w_*.5+d*1.1),h_-l_*.45],[*(p_+d*.2+e*.4),h_-l_]],[[0,1,2],[0,2,3],[3,2,4]],bone,spot[0])
+    # the bone that sticks out, broken off at a slant
+    v=[];f=[];m_=7
+    for z_,r_ in((3,1.9),(-5.5,1.6),(-7.5,2.1)):
+        for i in range(m_):a=i/m_*2*np.pi;v.append([c_[0]+1+r_*np.cos(a),c_[1]+r_*np.sin(a),h_+z_-(2.6*np.cos(a)+r1.random() if z_<-7 else 0)])
+    v.append([c_[0]+1,c_[1],h_-6]);
+    for i in range(m_):
+        j=(i+1)%m_
+        for k_ in(0,1):p_,q_=k_*m_,(k_+1)*m_;f+=[[p_+i,q_+i,p_+j],[p_+j,q_+i,q_+j]]
+        f.append([2*m_+i,3*m_,2*m_+j])
+    part(v,f,bone,spot[1])
+crawl=np.array(keep_);log('crawling',len(crawl)+ne,'triangles')
+bp=np.vstack([bp,add_['p']]);bn=np.vstack([bn,add_['n']]);uv=np.vstack([uv,add_['u']]);top=np.vstack([top,add_['j']]);w8=np.vstack([w8,add_['w']])
 log('feet at',bp[:,2].min(),'top',bp[:,2].max())
 # ---- the file
-ne=int((np.array([low[c]['cl']=='eye' for c in FC])).sum());split=len(F)-ne
 blobs=[];bv=[];ac=[]
 def add(b,target=None):
     o=sum(len(x) for x in blobs);bv.append(dict(buffer=0,byteOffset=o,byteLength=len(b),**({'target':target} if target else {})));blobs.append(b+b'\0'*(-len(b)%4));return len(bv)-1
 def acc(a,ct,ty,t,**k):ac.append(dict(bufferView=add(a.tobytes(),t),componentType=ct,count=len(a) if a.ndim>1 else a.size,type=ty,**k));return len(ac)-1
 bf=bp.astype(np.float32);at_=dict(POSITION=acc(bf,5126,'VEC3',34962,min=bf.min(0).tolist(),max=bf.max(0).tolist()),NORMAL=acc(bn.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=acc(uv.astype(np.float32),5126,'VEC2',34962),JOINTS_0=acc(top.astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=acc(w8.astype(np.uint8),5121,'VEC4',34962,normalized=True))
-i1=acc(f2[:split].astype(np.uint16).ravel(),5123,'SCALAR',34963);i2=acc(f2[split:].astype(np.uint16).ravel(),5123,'SCALAR',34963)
+i1=acc(f2[:split].astype(np.uint16).ravel(),5123,'SCALAR',34963);i2=acc(f2[split:].astype(np.uint16).ravel(),5123,'SCALAR',34963);i3=acc(crawl.astype(np.uint16).ravel(),5123,'SCALAR',34963)
 def jpg(i,q):b=io.BytesIO();i.save(b,'JPEG',quality=q,subsampling=0 if q>86 else 2);return b.getvalue()
 im=[dict(mimeType='image/jpeg',bufferView=add(jpg(C8,86)),name='cloth'),dict(mimeType='image/jpeg',bufferView=add(jpg(N8,84)),name='relief')]
 cr=g.g['asset'];doc=dict(asset=dict(version='2.0',generator='The Darker Sky, tools/zombies.py',copyright=cr['copyright']+'. Cut down to fewer triangles, baked on one picture and laid on another skeleton',extras=dict(bones=SJ)),
- scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=name)],meshes=[dict(primitives=[dict(attributes=at_,indices=i1,material=0),dict(attributes=at_,indices=i2,material=1)])],
+ scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=name)],meshes=[dict(primitives=[dict(attributes=at_,indices=i1,material=0),dict(attributes=at_,indices=i2,material=1),dict(attributes=at_,indices=i3,material=0)])],
  materials=[dict(name='body',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.8),normalTexture=dict(index=1)),dict(name='eyes')],
  textures=[dict(source=0),dict(source=1)],images=im,accessors=ac,bufferViews=bv)
 B=b''.join(blobs);doc['buffers']=[dict(byteLength=len(B))];js=json.dumps(doc,separators=(',',':')).encode();js+=b' '*(-len(js)%4)

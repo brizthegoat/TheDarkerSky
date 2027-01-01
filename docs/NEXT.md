@@ -1,14 +1,14 @@
 # What is next
 
-**0.60** is behind the Test button, live is 0.48. Never live without his word.
+**0.61** is behind the Test button, live is 0.48. Never live without his word.
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)
 Two threads. Only the build thread changes, pushes and publishes the game. The side thread hands its texts and files over.
 
 **Build thread: zombies, then the perk pictures**
 - **0.60** (his words, January 1, 12:50): the new perk names, the new clown in Funland, the new gas mask soldier, and the new crawler for whoever loses the legs. Made from the prisoner, the soldier and the crawler of https://vinish.dev/free-3d-models/zombies (CC BY 4.0, files on `vinish-models.pages.dev`): `tools/zombies.py` cuts them down and puts the dirt on, `tools/costumes.py` dresses them, `render/people/horde.js` loads them, `outfit` and `halve` in `render/people/body.js` use them. The bosses stay
-- **Now: better normal zombies.** He saw the plain vinish ones in the game and found them not good enough next to the clown and the gas mask, "those are the quality I'm looking for" (12:49). So they get the same treatment: real costumes and painted faces in `tools/costumes.py` (sister from the nurse, butcher from the brute, undertaker from the office worker, sack from the prisoner). All four are made: `zombies.py zombie-nurse.glb sister.glb` and so on, not in `assets/` yet, pictures shown to him on January 1. **Pictures in the game first, wait for his OK**, then `horde.js`
-- **After that: a picture for each perk** (12:34, he is fine with the names, prices and what they do: `docs/PERKS.md`, list with everything https://claude.ai/artifact/CfrtBc4Z9gy6vo6Pm49rW5). 20 now, the 10 new ones only show in Hollow Creek. Today's are drawn by `perkIcon` in `ui/hud.js`. Show a sheet first
+- **0.61:** the plain vinish ones were not good enough next to the clown (12:49), so the ordinary zombies got costumes too: nurse, butcher, sack (`sister`, `butcher`, `sack` in `tools/costumes.py`). He dropped the one with the top hat (13:06). Every zombie crawls on as itself with torn legs. Shots count at the bones, `tests/aim.mjs`. Only three kinds: if he sees the same faces too often, make more the same way and show him pictures first
+- **Now: a picture for each perk** (12:34, he is fine with the names, prices and what they do: `docs/PERKS.md`, list with everything https://claude.ai/artifact/CfrtBc4Z9gy6vo6Pm49rW5). 20 now, the 10 new ones only show in Hollow Creek. Today's are drawn by `perkIcon` in `ui/hud.js`. Show a sheet first
 - Test pictures: stand at 0, 35.5 on the front. At 0, 10 the camera is inside a 2.9 m bank and things seem to float
 
 **Side thread: story first, then the voices**

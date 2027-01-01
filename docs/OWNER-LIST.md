@@ -10,8 +10,8 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 Plan and details: `docs/NEXT.md`
 Build thread
 - [x] X1 One new zombie model in the game, cut down, with a real picture close up and far away. Wait for his OK
-- [ ] X2 Better normal zombies. He saw all twelve of the site and eight of them in the game: not as good as the clown and the gas mask (January 1, 12:49). Show new ones first
-- [ ] X3 With them: a full round still runs smoothly, behind Test
+- [x] X2 Better normal zombies: nurse, butcher, sack head (not the top hat), each crawls on as itself with destroyed legs, hitboxes checked (January 1, 13:06) (0.61)
+- [x] X3 With them: a full round still runs smoothly, behind Test (0.61)
 - [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
 - [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
 Side thread
