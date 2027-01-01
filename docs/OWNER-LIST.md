@@ -19,9 +19,9 @@ Side thread
 - [ ] X7 A few test sounds, then the rest. The scientist is Petra
 - [ ] X8 Later: the sheet with the 20 player symbols
 Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
-- [ ] X9 Map 1 ends with riding the minecart down
-- [ ] X10 Hollow Creek is a second map, picked in the menu and started from there
-- [ ] X11 About four playable maps, the scientist is the final boss after them
+- [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
+- [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1
+- X11 Paused by him: every map after Hollow Creek
 - [ ] X12 Cabin lock-in in the woods: two nights, almost completely dark, you cannot really die, then all zombies die and a new round starts
 
 ## A. Fixes
@@ -310,7 +310,7 @@ Second patch: maps
 - [x] S3 Camos must work on every gun afterwards. Check all of them
 
 ## E. Next map: the buried town (answers from December 30, after A to D)
-**Changed on January 1:** a second map of its own, picked in the menu, not a part of map 1 (X9 to X11)
+**Changed on January 1:** a second map of its own, picked in the menu, not a part of map 1 (X9 and X10)
 
 - **Name: Hollow Creek.** A creek runs through the whole town, under the ground (his wish, December 31). Bridges, a mill, wet stone: build the layout around it
 - When the clown boss dies, stairs open under the big top. You ride a minecart down to the town
