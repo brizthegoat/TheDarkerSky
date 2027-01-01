@@ -8,6 +8,7 @@ import { BRUTE, CRAWLER, KEEPER, RINGER, SMOKER, zSize } from '../data/zombies.j
 import { dressRinger } from '../quests/ringer.js';
 import { gore, legsOff } from '../render/gore.js';
 import { halve } from '../render/people/body.js';
+import { partyDeath, partyLeave } from '../render/party.js';
 import { person, reuse } from '../render/people/person.js';
 import { scene } from '../render/renderer.js';
 import { haloMat } from '../world/props.js';
@@ -30,6 +31,9 @@ export function addZombie(id, kind) {
     c.lean = rnd(0, 1) < 0.5 ? -0.05 : 0.05;
     c.tilt_ = c.lean * 4;
   } else c.root.scale.setScalar(kind === RINGER ? 1.75 : kind === KEEPER ? 2.05 : rnd(0.94, 1.07));
+  /* his own size, before anything switched on changes it: render/party.js */
+  c.size = c.root.scale.clone();
+  c.shape = '';
   c.root.scale.multiplyScalar(zSize(kind | 0));
   if (kind === RINGER) dressRinger(c);
   if (kind === BRUTE && !old)
@@ -109,9 +113,11 @@ export function removeZombie(id) {
   const z = Z.get(id);
   if (!z) return;
   Z.delete(id);
-  if (z.gib) gore(z, z.gib);
+  const burst = !!z.gib && partyDeath(z);
+  if (z.gib && !burst) gore(z, z.gib);
   if (corpses.length < 9) S.die(z.x, z.z);
-  corpses.push({
+  if (burst) return dropCorpse(z.c.root);
+  const d = {
     neck: z.neck || 0,
     root: z.c.root,
     c: z.c,
@@ -119,7 +125,8 @@ export function removeZombie(id) {
     t: 0,
     side: rnd(-0.5, 0.5),
     dir: Math.random() < 0.7 ? 1 : -1,
-  });
+  };
+  corpses.push(z.gib ? partyLeave(d) : d);
 }
 
 export function bootZombies() {

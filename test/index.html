@@ -7,23 +7,23 @@
 /* ===== THE ONLY PLACE THE VERSION LIVES =====
    Change this line with every update and every file is fetched fresh. Nothing else needs editing.
    A new file in src/ also needs its name in FILES below: tests/architecture.mjs tells you if one is missing. */
-window.GAME_VERSION = '0.68';
+window.GAME_VERSION = '0.69';
 (() => {
 const FILES = {
   '.': 'main',
   'audio': 'samples hits effects engine gunfire organ sounds start tune voices rounds talk',
   'core': 'config dom events hold input lib loop math rng state version',
-  'data': 'fittings blades camos feats finds soldiers lines symbols solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras',
+  'data': 'fittings blades camos feats finds soldiers lines symbols solids difficulty gunfire guns gunspecs notes perks places powerups quality upgrades zombies extras funs',
   'economy': 'rules box perks points powerups wallguns workshop bank graves',
   'net': 'connection friends messages send regulars smoothing snapshot tell',
   'player': 'avatars camera feel gunbody gunmodels gunskin interact inventory melee movement perkitems players powers reload shield shieldmodel shooting throwables wonders update viewmodel ping feats bladework inspect fittings',
   'quests': 'zipline liftride hints clock steps mains pans bears biggun bleeding digging finds lockin marks mine pipes pit valves voice cues keeper clown fair thrills oldoak builds draft funland guide hideout mainquest pies rides ringer scares seats show station9 souls traps',
-  'render': 'trail woods bricks camo hearts gunstage perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality renderer shadows surface textures view',
+  'render': 'trail woods bricks camo hearts gunstage perkart contact rounded effects explosions gore lighting plants lightning materials meter models pool post power quality party renderer shadows surface textures view',
   'render/people': 'mallet reach grip dead horde animate body motion person soldiers',
   'ui': 'modifiers stopwatch armory backdrop compass friends perklist gunart hud leaderboard loading lobby looks symbols map mates menus modmenu overlay layout report scoreboard session settings song markers tune update',
   'world': 'areas arrive boards collision doors entries ground kit paint pathfinding props travel trips storeys hills radios',
   'world/maps': 'front front-dress front-halls front-kit front-more front-outer front-tent front-war funland funland-more funland-lot funland-rides haunted passages cut lived-in traces overgrown home woods land thicker upstairs front-posts woods-kit mine pit ruin woods-places trims',
-  'zombies': 'attack damage entry host plates spawner zombies elements'
+  'zombies': 'wild attack damage entry host plates spawner zombies elements'
 };
 const q = '?v=' + window.GAME_VERSION, urls = Object.entries(FILES).flatMap(([d, l]) => l.split(' ').map(f => './src/' + (d === '.' ? '' : d + '/') + f + '.js'));
 const w = t => document.write(t.replace(/~/g, '<'));
@@ -107,7 +107,7 @@ addEventListener('unhandledrejection', () => __load.fail());
 <div id="songbox" hidden><div id="songframe"></div><div class="songline"><span id="songname"></span><button id="songoff">Stop</button></div></div>
 <div id="news" role="status" hidden><b id="newsver"></b><span>Press Esc when it suits you, then refresh</span><button id="newsgo">Refresh now</button><button id="newslater">Later</button></div>
 <div id="mods" hidden><div class="modhead"><h2>Mod menu</h2><p id="modgun" title="Scroll here to switch"></p><button id="modclose">Back to game</button></div>
-<div class="modbar"><input id="modfind" placeholder="Find a gun or cheat" aria-label="Find a gun or cheat" autocomplete="off"><div id="modwho" role="group" aria-label="Who gets it" hidden></div></div>
+<div class="modbar"><input id="modfind" placeholder="Find a gun, effect or cheat" aria-label="Find a gun, effect or cheat" autocomplete="off"><div id="modwho" role="group" aria-label="Who gets it" hidden></div></div>
 <div class="modbody"><nav id="modtabs" aria-label="Pages"></nav><div id="modlist"></div></div>
 <p class="modfoot"><span id="modnote" aria-live="polite"></span><span>Achievements and gun camos do not count in a game where somebody used this.</span></p>
 <div id="modtune"><div class="fields"><label for="diff2">Difficulty</label><select id="diff2"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select><label for="perkrule2">Perks when down</label><select id="perkrule2"><option value="all">Lose them all</option><option value="last">Lose the newest one</option><option value="keep">Keep them all</option></select></div>

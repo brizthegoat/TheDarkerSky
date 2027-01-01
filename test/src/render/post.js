@@ -2,7 +2,7 @@
 import { share } from '../economy/rules.js';
 import { THREE } from '../core/lib.js';
 import { clamp } from '../core/math.js';
-import { P, hasMod, me, running } from '../core/state.js';
+import { P, hasMod, me, running, worldT } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { timed } from './meter.js';
 import { cam, newPicture, renderer, scene } from './renderer.js';
@@ -74,13 +74,25 @@ export function bootPost() {
         hurt: { value: 0 },
         vivid: { value: 1.1 },
         grain: { value: 0.022 },
+        /* the fun effects: disco, mushrooms, comic, old console. And: night vision, upside down, time, lines of the picture */
+        fa: { value: new THREE.Vector4() },
+        fb: { value: new THREE.Vector4() },
       },
-      `uniform sampler2D t,b,b2,ao;uniform float e,s,hurt,vivid,grain;
+      `uniform sampler2D t,b,b2,ao;uniform float e,s,hurt,vivid,grain;uniform vec4 fa,fb;
    vec3 fit(vec3 x){vec3 a=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return a/q;}
-   void main(){vec2 q=v-.5;float r=dot(q,q);vec3 c=texture2D(t,v).rgb*mix(vec3(texture2D(ao,v).r),vec3(1.),.08);c+=texture2D(b,v).rgb*.34+texture2D(b2,v).rgb*.42;c*=e/.6;
+   float lum(vec2 u){vec3 x=texture2D(t,u).rgb*e;return dot(x,vec3(.3,.6,.1))/(1.+dot(x,vec3(.3,.6,.1)));}
+   void main(){vec2 q=v-.5;float r=dot(q,q);vec2 w=v;vec2 big=vec2(fb.w*180.,180.);
+    if(fb.y>.5)w=1.-w;
+    if(fa.y>.5){vec2 o=w-.5;w+=vec2(sin(w.y*9.+fb.z*1.3)+sin(w.y*23.-fb.z*.9)*.4,cos(w.x*8.+fb.z*1.1))*.014;w+=o*sin(fb.z*.8)*.05;w=clamp(w,.002,.998);}
+    if(fa.w>.5)w=(floor(w*big)+.5)/big;
+    vec3 c=texture2D(t,w).rgb*mix(vec3(texture2D(ao,w).r),vec3(1.),.08);c+=texture2D(b,w).rgb*.34+texture2D(b2,w).rgb*.42;c*=e/.6;if(fb.x>.5)c=vec3(dot(c,vec3(.3,.6,.1)))*3.+.008;
     c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=fit(c);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);
     float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,c*vec3(.90,1.0,1.10),(1.-smoothstep(0.,.32,l))*.55);c=mix(c,c*vec3(1.05,1.0,.93),smoothstep(.35,.9,l)*.5);c=max(mix(vec3(l),c,.8*vivid-hurt*.55),vec3(0.));float gr=max(0.,c.g-max(c.r,c.b));c.g-=gr*.42;c.r+=gr*.2;c=c*.965+vec3(.010,.014,.016)*(1.-l);
     c*=1.-smoothstep(.16,.62,r)*.4;c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
+    if(fa.z>.5){vec2 d=vec2(1./(fb.w*720.),1./720.);float g=abs(lum(w+vec2(d.x,0.))-lum(w-vec2(d.x,0.)))+abs(lum(w+vec2(0.,d.y))-lum(w-vec2(0.,d.y)));float m=max(.001,max(c.r,max(c.g,c.b))),n=floor(pow(m,.75)*6.+.7)/6.;c=clamp(mix(vec3(dot(c,vec3(.33))),c,2.1)/m,0.,1.4)*n*(1.-smoothstep(.07,.17,g));}
+    if(fa.w>.5){vec2 z=mod(floor(v*big),2.);c=floor(c*1.25*6.+.25+.5*mod(z.x+z.y,2.))/6.;}
+    if(fa.x>.5){float a=fb.z*1.6+v.x*1.5;vec3 k=vec3(.57735);c=c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a));c=max(c,0.)*1.15+.035*(.5+.5*cos(a+vec3(0.,2.1,4.2)+v.y*3.));}
+    if(fb.x>.5)c=vec3(.12,1.,.28)*dot(c,vec3(.33))*(.9+.1*sin(v.y*900.))*(1.-smoothstep(.1,.42,r));
     c+=(fract(sin(dot(gl_FragCoord.xy+s*61.7,vec2(12.9898,78.233)))*43758.5453)-.5)*max(grain,.004)*(1.-l*.7);gl_FragColor=vec4(c,1.);}`,
     );
     const white1 = (() => {
@@ -172,6 +184,11 @@ export function bootPost() {
         u.b2.value = B[2].texture;
         u.e.value = renderer.toneMappingExposure * (hasMod('night') ? 0.42 : 1);
         u.s.value = Math.random();
+        {
+          const on = k => (running && hasMod(k) ? 1 : 0);
+          u.fa.value.set(on('disco'), on('trip'), on('toon'), on('pixel'));
+          u.fb.value.set(on('nvg'), on('upside'), worldT % 600, w / h);
+        }
         const p = P[me];
         u.hurt.value = running && p ? clamp(1 - p.hp / share(45), 0, 1) : 0;
         pass(last, null);

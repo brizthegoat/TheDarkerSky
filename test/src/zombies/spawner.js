@@ -37,7 +37,7 @@ import { pathAt } from '../world/pathfinding.js';
 import { addZombie } from './zombies.js';
 
 /* the hot hands modifier: everybody gets a new gun. With loaded guns the rare ones come up as often as the rest */
-function hotHands() {
+export function hotHands() {
   const pool = Object.keys(GUNS).filter(k => (hasMod('loaded') ? GUNS[k].w > 0 : GUNS[k].w >= 1));
   P.forEach((p, i) => {
     if (!p.on || p.down || p.dead) return;
@@ -50,7 +50,11 @@ export const special = n => n % 6 === 0 && n <= 30 && !(area === 2 && quest.boss
 export function startRound(n) {
   setRound(n);
   const players = P.filter(p => p.on).length;
-  setToSpawn(Math.round((5 + n * 2) * forCrew(0.5) * RULES.count * (hasMod('crowd') ? 1.8 : 1) * (hasMod('few') ? 0.5 : 1)));
+  setToSpawn(
+    Math.round(
+      (5 + n * 2) * forCrew(0.5) * RULES.count * (hasMod('crowd') ? 1.8 : 1) * (hasMod('few') ? 0.5 : 1) * (hasMod('horde') ? 3 : 1),
+    ),
+  );
   setBrutes(
     Math.max(n >= 5 + RULES.later && n % 3 === 2 ? (n >= 11 ? 2 : 1) : 0, hasMod('brutes') && n > 1 ? Math.min(4, 1 + (n >> 2)) : 0),
   );
@@ -115,7 +119,10 @@ function liveSpots(alive) {
   const near = s.filter(q => q.d < 68);
   return near.length >= 3 ? near : s.slice(0, 4);
 }
-export function spawnZombie() {
+/* want: the kind the mod menu asks for. Without it the round decides */
+const ONLY = { allscream: SCREAMER, allsmoke: SMOKER, allbrute: BRUTE, allcrawl: NORMAL };
+export function spawnZombie(want) {
+  for (const k in ONLY) if (want === undefined && hasMod(k)) want = ONLY[k];
   const alive = P.filter(p => p.on && !p.dead);
   if (!alive.length) return false;
   const spots = liveSpots(alive);
@@ -133,15 +140,17 @@ export function spawnZombie() {
   const D = RULES,
     late = Math.max(1, round - D.later);
   let kind = NORMAL;
-  if (brutes > 0 && round >= 5) {
+  if (want === undefined ? brutes > 0 && round >= 5 : want === BRUTE) {
     const h = spots.filter(q => q.how === 'ground' || q.how === 'tree');
     if (h.length) {
       kind = BRUTE;
-      setBrutes(brutes - 1);
+      setBrutes(Math.max(0, brutes - 1));
       how = h[(Math.random() * h.length) | 0].how;
     }
   }
-  if (kind !== BRUTE) {
+  if (want !== undefined) {
+    if (want !== BRUTE) kind = want;
+  } else if (kind !== BRUTE) {
     const r = Math.random();
     if (extra.sp || (round > 30 && Math.random() < 1 / 7) || (hasMod('mixed') && round > 2 && Math.random() < 0.12)) kind = SMOKER;
     else if ((late >= 10 || (hasMod('mixed') && round > 2)) && r > 1 - Math.min(0.03 + late * 0.012, 0.17)) kind = SCREAMER;

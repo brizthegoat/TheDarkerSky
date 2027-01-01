@@ -68,6 +68,7 @@ import { hitZ, kegTick } from './damage.js';
 import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
 import { oilTick } from './plates.js';
+import { wildTick } from './wild.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
 /* who can be chased right now, refilled every step */
@@ -134,6 +135,7 @@ export function hostStep(dt) {
     emit('game:lost');
     return;
   }
+  wildTick(dt);
   dropsTick(dt);
   gravesTick(dt);
   kegTick(dt);
@@ -149,9 +151,9 @@ export function hostStep(dt) {
     }
   } else {
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(24 + 4 * crew(), 8 + round * 2) && spawnT <= 0) {
+    if (toSpawn > 0 && !cheat.none && Z.size < (hasMod('horde') ? 50 : Math.min(24 + 4 * crew(), 8 + round * 2)) && spawnT <= 0) {
       if (spawnZombie()) setToSpawn(toSpawn - 1);
-      setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
+      setSpawnT(hasMod('horde') ? 0.15 : Math.max(0.5, 3.5 - round * 0.3));
     }
   }
   up.length = 0;
@@ -262,6 +264,10 @@ export function hostStep(dt) {
     }
     if (z.st) {
       atEntry(z, dt, up);
+      continue;
+    }
+    if (hasMod('dance') && z.kind < KEEPER) {
+      z.wind = 0;
       continue;
     }
     /* the do not blink modifier: nobody moves while somebody looks */

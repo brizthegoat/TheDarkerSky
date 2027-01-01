@@ -1096,6 +1096,31 @@ input[type='checkbox']:checked::after {
 #modlist .wide > div {
   grid-template-columns: 1fr 1fr;
 }
+/* a name with a smaller line under it, and a picture on the left where there is one */
+#modlist .cards > div {
+  grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+}
+#modlist .cards button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#modlist .cards img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+#modlist .cards b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#modlist .cards small {
+  display: block;
+  margin-top: 1px;
+  font: 500 13.5px/1.25 var(--ui);
+  color: var(--fog);
+}
 #modlist .guns .kind {
   display: grid;
   grid-template-columns: 128px 1fr;

@@ -1,6 +1,7 @@
 /* The score screen you hold open */
 import { clue } from '../core/config.js';
 import { MODIFIERS } from '../data/extras.js';
+import { ALLFUN } from '../data/funs.js';
 import { $, el } from '../core/dom.js';
 import { TAU } from '../core/math.js';
 import {
@@ -172,7 +173,8 @@ export function boardTick() {
     ' difficulty' +
     (extra.m.length
       ? '. ' +
-        MODIFIERS.filter(q => extra.m.includes(q[0]))
+        [...MODIFIERS, ...ALLFUN]
+          .filter(q => extra.m.includes(q[0]))
           .map(q => q[1])
           .join(', ')
       : '');

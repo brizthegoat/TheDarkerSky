@@ -8,6 +8,7 @@ import {
   P,
   Z,
   area,
+  clockRate,
   gunS,
   isHost,
   keys,
@@ -66,10 +67,11 @@ function frame(now) {
   requestAnimationFrame(frame);
   const began = performance.now();
   frameStarts(now);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const real = Math.min(0.05, (now - last) / 1000),
+    dt = running ? real * clockRate() : real;
   last = now;
   frames++;
-  fpsT += dt;
+  fpsT += real;
   if (fpsT >= 0.5) {
     $('fps').textContent = Math.round(frames / fpsT) + ' fps' + (running && !paused && heldBack() ? ' (screen limit)' : '');
     if (!$('settings').hidden) showCost(frames / fpsT);
@@ -83,7 +85,9 @@ function frame(now) {
     if (still + 2 * paused !== frame.still) {
       frame.still = still + 2 * paused;
       $('held').hidden = !still || paused;
-      $('held').textContent = still ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game' : '';
+      $('held').textContent = still
+        ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game'
+        : '';
       if (ac) still ? ac.suspend() : ac.resume();
     }
     const others = P.filter((p, i) => i !== me && p.on && p.hold)
@@ -163,7 +167,7 @@ export function bootLoop() {
   let simLast = performance.now();
   steady(() => {
     const now = performance.now();
-    let dt = Math.min(1, (now - simLast) / 1000);
+    let dt = Math.min(1, (now - simLast) / 1000) * clockRate();
     simLast = now;
     if (!running || !isHost) return;
     holdTick();

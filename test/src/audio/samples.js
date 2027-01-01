@@ -1,6 +1,6 @@
 /* Real recordings, made with ElevenLabs: boots on eight kinds of ground, eight steps in each file, and the flamethrower's jet.
    Until a file is there, the worked out sound plays instead */
-import { ac, dry } from './engine.js';
+import { ac, dry, pitch } from './engine.js';
 
 const GROUND = ['grass', 'leaf', 'dirt', 'mud', 'stone', 'wood', 'metal', 'soft'];
 /* seconds from one step to the next in a file */
@@ -35,7 +35,7 @@ function slice(buf, from, long, vol, rate, to) {
   const s = ac.createBufferSource(),
     v = ac.createGain();
   s.buffer = buf;
-  s.playbackRate.value = rate;
+  s.playbackRate.value = rate * pitch();
   v.gain.value = vol;
   s.connect(v);
   v.connect(to || dry);

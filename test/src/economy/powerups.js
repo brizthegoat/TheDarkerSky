@@ -2,7 +2,7 @@
 import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, Z, area, dropLeft, drops, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
+import { AREAS, P, Z, area, dropLeft, drops, hasMod, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
 import { emit, msg } from '../core/events.js';
 import { BOARDS } from '../data/perks.js';
 import { ODDS, FALLS, POWERS, TIMED } from '../data/powerups.js';
@@ -313,7 +313,8 @@ export function addDrop(x, z, t, y) {
   return true;
 }
 export function dropsTick(dt) {
-  for (const k in pw) pw[k] = Math.max(0, pw[k] - dt);
+  /* the never run out rule: the clock of each one stands still */
+  if (!hasMod('lasting')) for (const k in pw) pw[k] = Math.max(0, pw[k] - dt);
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
     if (d.who !== undefined) continue;

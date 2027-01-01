@@ -78,6 +78,33 @@ export function carryLamps(old, dx, dz) {
     p.l.intensity = old[i][1];
   });
 }
+/* the broad daylight effect: over everything the three above have worked out */
+const BLUE = new THREE.Color(0x8fb0c4),
+  WARM = new THREE.Color(0xfff0d8),
+  GRASS = new THREE.Color(0x8c8672);
+let sunny = false;
+function daylight(a) {
+  sunny = true;
+  scene.fog.color.copy(BLUE);
+  scene.background.copy(BLUE);
+  scene.fog.density *= 0.3;
+  hemi.color.copy(WARM);
+  hemi.groundColor.copy(GRASS);
+  hemi.intensity = Math.max(2.2, a.hemi[2] * 1.9);
+  moon.intensity = Math.max(moon.intensity, a.sun[1]) * 2;
+  sky.visible = false;
+}
+/* and back to the night of this map */
+function night(a) {
+  sunny = false;
+  scene.fog.color.set(a.fog);
+  scene.background.copy(scene.fog.color);
+  hemi.color.set(a.hemi[0]);
+  hemi.groundColor.set(a.hemi[1]);
+  hemi.intensity = a.hemi[2];
+  moon.intensity = a.sun[1];
+  sky.visible = true;
+}
 const UP = new THREE.Vector3(0, 1, 0);
 const boxAt = new THREE.Vector3();
 /* the middle of the box of shadows. It stays where it is until you are 5 m away from it */
@@ -103,9 +130,11 @@ export function ambience(dt, at) {
   moon.target.position.copy(boxAt);
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
+  if (sunny) night(a);
   underRoof(a, passDepth(at));
   yardDark(a, at);
   smokeRound(a, at, dt);
+  if (hasMod('day')) daylight(a);
   poolT -= dt;
   if (poolT <= 0) {
     poolT = 0.2;

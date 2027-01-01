@@ -108,7 +108,12 @@ export function update(dt) {
       : p.dead
         ? 9
         : (mv.stance === 2 ? 1.3 : mv.stance === 1 ? 2.6 : keys.aim || g_.aim ? 2.8 : 4.8 + 2.4 * mv.rush) *
-          (p.down || p.dead ? 1 : (mv.blade ? BLADES[mv.tool].run : W().move) * (has(VAPE) ? 1.09 : 1) * (hasMod('swift') ? 1.22 : 1)) *
+          (p.down || p.dead
+            ? 1
+            : (mv.blade ? BLADES[mv.tool].run : W().move) *
+              (has(VAPE) ? 1.09 : 1) *
+              (hasMod('swift') ? 1.22 : 1) *
+              (hasMod('turbo') ? 1.8 : 1)) *
           (up && !mv.air && mired(p) ? MIRE : 1),
     s = Math.sin(p.yaw),
     c = Math.cos(p.yaw);
@@ -164,12 +169,12 @@ export function update(dt) {
     if (mv.stance === 2) mv.stance = 0;
     else if (!mv.air) {
       mv.air = true;
-      setJumpV(5.6);
+      setJumpV(hasMod('hop') ? 12 : 5.6);
       mv.jumps = 1;
       mv.slide = 0;
       mv.stance = 0;
     } else if (mv.jumps < 2 && mv.stam >= 10) {
-      setJumpV(5.2);
+      setJumpV(hasMod('hop') ? 10 : 5.2);
       mv.jumps = 2;
       if (len > 0.2) {
         mv.vx = tx;
