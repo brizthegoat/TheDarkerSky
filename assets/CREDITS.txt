@@ -27,4 +27,5 @@ Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, 
 
 Fonts: see assets/fonts/LICENSES.txt
 
-Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects, elevenlabs.io
+Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects (model Text to Sound v3), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan. They replace the first ones, made on the free plan. Changed: the clearest steps picked and put in order.
