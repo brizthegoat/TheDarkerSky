@@ -119,13 +119,13 @@ export function panelDoor(w, m, g) {
 }
 /* under a porch roof: a beam over the posts, rafters, a ceiling, boards round the edge. x, w: its middle and width, z, d: the same
    from front to back, y: how high, t: how thick, pz: where the posts stand */
-function porch(g, { x, w, d, y, z, t, posts, pz }, trim) {
+function porch(g, { x, w, d, y, z, t, posts, pz, beam = true }, trim) {
   const tilt = -0.1,
     at = q => y + (q - z) * 0.1,
     wall = z + d / 2 + 0.05,
     top = at(pz) - t / 2 - 0.09,
     run = wall - pz;
-  box(w - 0.4, 0.18, 0.12, trim, x, top, pz, g);
+  if (beam) box(w - 0.4, 0.18, 0.12, trim, x, top, pz, g);
   for (const q of posts) {
     box(0.22, 0.2, 0.22, trim, q, 0.16, pz, g);
     box(0.19, 0.04, 0.19, trim, q, 0.28, pz, g);
@@ -207,7 +207,8 @@ export function ownTrims() {
     for (const [c, w] of doors) crown(g, c, 2.3, w, t);
     for (const [c, w, low] of wins) crown(g, c, 2.3, w, t, low);
   }
-  porch(root, { x: 3, w: 8.8, d: 3.2, y: 2.86, z: -1.75, t: 0.16, posts: [-0.9, 1.4, 4.6, 6.9], pz: -2.95 }, t);
+  /* no beam: it would hide the lamp under the roof from the yard */
+  porch(root, { x: 3, w: 8.8, d: 3.2, y: 2.86, z: -1.75, t: 0.16, posts: [-0.9, 1.4, 4.6, 6.9], pz: -2.95, beam: false }, t);
 }
 /* everything on the outside of one house. Plan: what house() in home.js worked out */
 export function trims(g, { W, D, H, top, bk, hw, m, o, trim, pw }) {
