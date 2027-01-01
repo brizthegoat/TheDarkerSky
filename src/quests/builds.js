@@ -1,7 +1,7 @@
 /* Shield and Nutcase parts and benches */
 import { BLEEDING } from './bleeding.js';
 import { VALVES } from './valves.js';
-import { clue, cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName, help } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, area, builds, deep, bag, freeMonkey, me, setBuilds, slots } from '../core/state.js';
@@ -109,7 +109,7 @@ export const BUILDS = [
         needs: VALVES,
         /* behind the vault door: Station Nine hands it out, see station9.js */
         vault: true,
-        s: [[71.4, 122.55, 0.62]],
+        s: [[66.28, 127.85, 0.95]],
       },
     ],
   },
@@ -247,7 +247,7 @@ export function buildPrompt(p) {
     s = builds[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
   if (k >= 0) return u + 'pick up the ' + b.parts[k].n;
-  if (!s.d && !cfg.clues) return missB(i).length ? b.tease : u + 'put the pieces together';
+  if (!s.d && !help.on) return missB(i).length ? b.tease : u + 'put the pieces together';
   if (!s.d)
     return missB(i).length
       ? (i === 1 ? 'A peanut with a bad temper. He wants his ' : b.name + '. Still missing: ') + missB(i).join(', ')
@@ -270,7 +270,7 @@ export function takePart(pi, i, k) {
   gain(p, 150);
   both('scrap', p.x, p.z);
   if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + clue(needs.hush, needs.told));
-  if (!cfg.clues) return tellAll('You found the ' + b.parts[k].n);
+  if (!help.on) return tellAll('You found the ' + b.parts[k].n);
   const l = missB(i).length;
   tellAll(
     'You found the ' +

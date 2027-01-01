@@ -187,6 +187,23 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
 - [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
 
+## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
+- [ ] W1 Everybody can go to each map alone, except the first time a map is entered for the story. Its own build: the game runs one map at a time for everybody, see `NEXT.md`
+- [x] W2 Grenades off a ride: no rattle, no shaking
+- [x] W3 Easter egg help on screen: the host's choice, for the whole room
+- [x] W4 Label under the minimap centered under it
+- [x] W5 Visible bullets come out of the barrel
+- [x] W6 Mess tent instead of the house
+- [x] W7 Organ pipes: fast guns hit one color with several bullets. One note per tap
+- [x] W8 Click when zombies spawn
+- [x] W9 More achievements, some tied to modifiers
+- [x] W10 Vault sticks out of the wall, floating wall guns and things in the bunkers
+- [x] W11 Jester: pies on their faces
+- [x] W12 Two wonder weapon shots at maximum health, and the sliders count in the middle of a game
+- [x] W13 Cold Snap and everything elemental: 5% for every ten bullets
+- [x] W14 Gas mask soldiers: quieter, vanish less often, their round darker and foggier
+- [x] W15 (01:40) Skipping many rounds killed the sound: 200 rounds stacked 5,858 sounds, now 5. Limit in `audio/engine.js` (`MOST`), watchdog in `audio/start.js`
+
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so
 First (0.50): fixes, options, fights
 - [x] V1 Mud steps: no squelch, like dirt. At most a squelch every 20 steps in mud

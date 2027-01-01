@@ -268,9 +268,9 @@ export function bootSounds() {
     }),
     wood: quiet((x, z) => {
       const to = from(x, z, 14);
-      N(0, 0.035, 1.8, 'bandpass', jit(1500, 0.2), 800, 1.5, to);
+      N(0, 0.06, 0.9, 'bandpass', jit(900, 0.2), 500, 1, to, 0.012);
       N(0.03, 0.16, 1.6, 'bandpass', jit(620, 0.2), 260, 3, to);
-      for (let i = 0; i < 5; i++) N(0.03 + Math.random() * 0.2, 0.018, 0.3, 'bandpass', 900 + Math.random() * 2200, 900, 5, to);
+      /* it used to tick as well, and that was all you heard from far away */
       thump(0, 0.1, 0.6, 170, 70, to);
     }),
     /* springs under a mat: v is how fast it throws you */
@@ -342,19 +342,16 @@ export function bootSounds() {
       play(bank('alien', 4, ALIEN), 0.16, 0.85, wet);
     }),
     wisp: quiet((x, z) => {
-      const to = from(x, z, 14);
-      thump(0, 0.5, 0.8, 120, 34, to);
-      N(0, 0.6, 0.7, 'bandpass', 1400, 260, 1, to);
-      for (let i = 0; i < 7; i++) N(0.05 + Math.random() * 0.5, 0.12, 0.3, 'bandpass', jit(1100, 0.5), 600, 8, to);
+      const to = from(x, z, 6);
+      thump(0, 0.5, 0.25, 120, 34, to);
+      N(0, 0.7, 0.28, 'bandpass', 900, 220, 1, to, 0.1);
     }),
-    /* one breath through a rubber mask, right at your ear, and a low note under it */
+    /* one breath through a rubber mask, close behind you. Quiet: enough to turn around for, no more */
     gasp: quiet((x, z) => {
-      const to = from(x, z, 9);
-      N(0, 0.42, 1.5, 'bandpass', 900, 2300, 3, to, 0.12);
-      N(0.5, 0.75, 1.2, 'bandpass', 1300, 380, 3.5, to, 0.05);
-      for (let i = 0; i < 5; i++) thump(0.5 + i * 0.05, 0.03, 0.25, 190, 120, to);
-      thump(0, 1.3, 0.9, 58, 41, to);
-      throat({ dur: 0.6, f: [310, 270, 160], vol: 0.5, breath: 1.2, rough: 22, growl: 0.4, size: 0.9, att: 0.05 }, to);
+      const to = from(x, z, 6);
+      N(0, 0.42, 0.6, 'bandpass', 900, 2000, 3, to, 0.14);
+      N(0.5, 0.75, 0.5, 'bandpass', 1200, 380, 3.5, to, 0.08);
+      thump(0, 1.3, 0.3, 58, 41, to);
     }),
     /* a lantern breaking: glass, then fire catching */
     shatter: quiet((x, z) => {

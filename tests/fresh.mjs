@@ -376,11 +376,11 @@ const quiet = await R(() => {
   const o = BUILDS.map(b => {
     setArea(b.area);
     const p = Object.assign(my(), { x: b.bench[0], z: b.bench[1], y: 0 });
-    cfg.clues = false;
+    help.on = false;
     const a = buildPrompt(p);
-    cfg.clues = true;
+    help.on = true;
     const c = buildPrompt(p);
-    cfg.clues = false;
+    help.on = false;
     return !b.parts.some(q => a.includes(q.n)) && !a.includes(b.name) && b.parts.every(q => c.includes(q.n));
   });
   const g = guideSteps()

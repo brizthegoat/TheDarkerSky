@@ -1,6 +1,6 @@
 /* Controls and game settings screens */
 import { showTimer } from './stopwatch.js';
-import { bootTune, newDifficulty } from './tune.js';
+import { bootTune, newDifficulty, turn } from './tune.js';
 import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS, ac } from '../audio/engine.js';
@@ -77,7 +77,6 @@ function drawSettings() {
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
-  $('clueson').checked = cfg.clues;
   $('tabpause').checked = cfg.tabPause;
   $('guidestop').checked = cfg.guidePause;
   $('hitstill').checked = cfg.hitStill;
@@ -242,7 +241,7 @@ export function bootSettings() {
   live('compasson', v => (cfg.compass = v));
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
-  live('clueson', v => (cfg.clues = v));
+  live('clueson', v => turn('clues', +v));
   live('guidestop', v => (cfg.guidePause = v));
   live('hitstill', v => (cfg.hitStill = v));
   for (const [v, t] of HITSOUNDS) $('hitsound').append(new Option(t, v));

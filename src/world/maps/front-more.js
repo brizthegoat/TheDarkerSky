@@ -164,7 +164,7 @@ function gallery([x0, x1, z0, z1, along]) {
 }
 /* ---------- rooms ---------- */
 /* throws out whatever stands in a rectangle, by where its middle is */
-function wipe(X0, X1, Z0, Z1, over = -9) {
+export function wipe(X0, X1, Z0, Z1, over = -9) {
   const b = new THREE.Box3(),
     v = new THREE.Vector3();
   building.group.updateMatrixWorld(true);
@@ -179,7 +179,7 @@ function wipe(X0, X1, Z0, Z1, over = -9) {
   }
 }
 /* a wall with a gap: along x at z, or along z at x. gaps: [from, to] */
-function wall(axis, at, from, to, h, gaps = []) {
+export function wall(axis, at, from, to, h, gaps = []) {
   let a = from;
   const piece = (p, q, y0, y1) => {
     if (q - p < 0.02) return;
@@ -204,12 +204,12 @@ function wall(axis, at, from, to, h, gaps = []) {
   }
   piece(a, to, 0, h);
 }
-function shell(X0, X1, Z0, Z1, h, m = M.slab) {
+export function shell(X0, X1, Z0, Z1, h, m = M.slab) {
   floor(X1 - X0, Z1 - Z0, tint(m, 0x9a968c), (X0 + X1) / 2, (Z0 + Z1) / 2, 0.014, 3);
   floor(X1 - X0 + 0.4, Z1 - Z0 + 0.4, ceilM, (X0 + X1) / 2, (Z0 + Z1) / 2, h, 4).rotation.x = Math.PI / 2;
 }
 /* a lamp on two rods */
-function tube(x, z, h, deep, power = 0.9) {
+export function tube(x, z, h, deep, power = 0.9) {
   for (const s of [-1, 1]) rod(x + s * 0.5, h - 0.24, z, x + s * 0.5, h, z, 0.01, M.black);
   box(1.4, 0.08, 0.24, M.black, x, h - 0.28, z);
   box(1.3, 0.05, 0.16, deep ? M.tube : M.lamp, x, h - 0.33, z).castShadow = false;
@@ -389,12 +389,12 @@ function hospital() {
   tube(61.6, 15, h, false, 0.6);
 }
 /* ---------- under the front: four rooms off the two corridors ---------- */
-const table = (x, z, w, d) => {
+export const table = (x, z, w, d) => {
   soft(w, 0.07, d, M.wood, x, 0.77, z, null, 0.015);
   for (const s of [-1, 1]) for (const t of [-1, 1]) box(0.08, 0.74, 0.08, M.dark, x + s * (w / 2 - 0.12), 0.37, z + t * (d / 2 - 0.1));
   collider(w, 0, 0.8, d, x, z);
 };
-const benchSeat = (x, z, l) => {
+export const benchSeat = (x, z, l) => {
   box(l, 0.05, 0.3, M.wood, x, 0.45, z);
   for (const s of [-1, 1]) box(0.06, 0.44, 0.26, M.dark, x + s * (l / 2 - 0.2), 0.22, z);
   collider(l, 0, 0.47, 0.3, x, z);

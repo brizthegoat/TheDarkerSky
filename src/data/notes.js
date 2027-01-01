@@ -3,6 +3,28 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.52',
+    'One small step',
+    'January 1, 2027',
+    [
+      '27 new achievements. Most belong to a modifier: kill in the air with Moon boots, by hand with Knuckle up, last until round 10 with Glass bones, and more',
+      'The sliders under Difficulty count at once, also for zombies that are already walking',
+      'With zombie health turned all the way up, a wonder weapon needs two shots for an ordinary zombie',
+      'The Jester puts pies in faces: whoever is hit stands there blind for a moment with the pie on, then falls over',
+      'Gas mask rounds are darker and foggier. The soldiers are much quieter and vanish far less often',
+      'Freezing, burning, shocking, blight and exploding bullets are rare now: 5% for every ten bullets that hit',
+      'The front: a real mess tent, with tables, a field kitchen and the gun on a rack',
+      'Station Nine: the vault is a room of its own behind a round steel door that swings open. Wall guns hang on walls again, and nothing sticks out of them',
+      'Bullets come out of the barrel',
+      'Grenades thrown from a ride no longer rattle and shake',
+      'The organ pipes count one note for each tap, however fast the gun shoots',
+      'Skip as many rounds as you like: the sounds no longer pile up until nothing is heard, and if the sound ever gets stuck it starts again by itself',
+      'No more clicking when zombies climb in',
+      'Easter egg help on screen is the host\'s choice for everybody in the room',
+      'The name of the place stands centered under the map',
+    ],
+  ],
+  [
     '0.51',
     'People lived here',
     'January 1, 2027',

@@ -122,7 +122,7 @@ const guns = await R(async () => {
       render(0.001);
       const before = gunS.mag;
       shoot();
-      if (W().launcher) await new Promise(r => setTimeout(r, 700));
+      if (W().launcher) await new Promise(r => setTimeout(r, id === 'jester' ? 2300 : 700));
       const hurt = [...Z.values()].reduce((n, z) => n + hp - z.hp, 0) + (3 - Z.size) * hp;
       out.push([id + (up ? ' upgraded' : ''), before - gunS.mag, hurt > 0]);
     }
@@ -2053,6 +2053,43 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.52: skipping a lot of rounds, a sound card that died, sliders in the middle of a game, tough zombies */
+const fixed = await R(async () => {
+  const o = {},
+    wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(600);
+  const n = busy.n;
+  for (let i = 0; i < 200; i++) {
+    S.roundEnd();
+    S.round();
+  }
+  o.nopile = busy.n - n < 20;
+  await wait(400);
+  o.one = busy.n - n > 20 && busy.n - n < 300;
+  const old = ac;
+  await old.close();
+  await wait(2500);
+  o.back = ac !== old && ac.state !== 'closed';
+  for (const k of [...Z.keys()]) dropZombie(k);
+  const keep = round;
+  setRound(10);
+  turn('hp', 0.75);
+  const z = addZombie(7001);
+  z.hp = z.full = zombieHp(10);
+  const was = z.hp;
+  turn('hp', 5);
+  o.slider = Math.abs(z.hp / was - 5 / 0.75) < 0.01;
+  pw.insta = 0;
+  P[0].down = P[0].dead = false;
+  damage(0, 7001, 1e6, false, 'ray');
+  o.survives = Z.has(7001);
+  damage(0, 7001, 1e6, false, 'ray');
+  o.two = !Z.has(7001);
+  newDifficulty(diff);
+  setRound(keep);
+  return o;
+});
+t.ok('skipped rounds do not pile up sounds, sliders count at once, two shots at most health', Object.values(fixed).every(Boolean), fixed);
 /* 0.44: attachments, charging, inspecting, what you leave behind, the stopwatch */
 const next = await R(() => {
   const o = {},

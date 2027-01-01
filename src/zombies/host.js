@@ -417,6 +417,7 @@ function pace(dt) {
 }
 /* a smoke soldier does not stay anywhere for long. He goes in a cloud, there is nothing for a moment, and then he
    breathes right behind you. z.gone: seconds left in between, when nobody can see or hit him */
+let calm = 0;
 function vanish(z, t, far, dt) {
   if (z.gone > 0) {
     z.gone -= dt;
@@ -440,11 +441,13 @@ function vanish(z, t, far, dt) {
     both('gasp', z.x, z.z);
     z.stag = 0.85;
     z.atk = 0.3;
-    z.puff = rnd(3, 5.5);
+    z.puff = rnd(10, 17);
     return false;
   }
-  z.puff = (z.puff === undefined ? 2 : z.puff) - dt;
-  if (z.puff > 0 || far > 40 || t.lure || t.yaw === undefined) return false;
+  z.puff = (z.puff === undefined ? 5 : z.puff) - dt;
+  /* and never two of them shortly after each other */
+  if (z.puff > 0 || far > 40 || t.lure || t.yaw === undefined || performance.now() < calm) return false;
+  calm = performance.now() + 2500;
   cloud(z, 2.2);
   both('wisp', z.x, z.z);
   z.gone = rnd(0.8, 1.7);

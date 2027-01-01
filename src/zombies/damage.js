@@ -1,5 +1,5 @@
 /* Everything that hurts a zombie ends up here */
-import { share, maxHp } from '../economy/rules.js';
+import { share, maxHp, wonderShare } from '../economy/rules.js';
 import { soulFrom } from '../quests/souls.js';
 import { S } from '../audio/sounds.js';
 import { emit } from '../core/events.js';
@@ -8,6 +8,7 @@ import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
 import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
+import { ELCHANCE } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
 import { BRANDY, GIN, SCHNAPPS, SNUFF, CHEW } from '../data/perks.js';
 import { BRUTE, KEEPER, NORMAL, RINGER, SMOKER } from '../data/zombies.js';
@@ -50,7 +51,7 @@ export function damage(pi, id, dmg, head, gun) {
     z.burn = Math.max(z.burn || 0, 4);
     z.by = pi;
   }
-  if (p.perks & SCHNAPPS && dmg > 0 && z.kind < KEEPER && Math.random() < 1 / 12) {
+  if (p.perks & SCHNAPPS && dmg > 0 && z.kind < KEEPER && Math.random() < ELCHANCE) {
     if (!(z.cold > 0)) S.freeze(z.x, z.z);
     z.cold = z.kind === BRUTE ? 1.5 : 4;
   }
@@ -58,7 +59,7 @@ export function damage(pi, id, dmg, head, gun) {
     dmg > 0 &&
     !G_.flame &&
     !G_.frost &&
-    ((p.perks & SNUFF && Math.random() < 0.1) || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
+    ((p.perks & SNUFF && Math.random() < ELCHANCE) || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
   )
     powder(z, p);
   /* heavy bullets hold somebody up, but not one after the other */
@@ -71,6 +72,7 @@ export function damage(pi, id, dmg, head, gun) {
     z.cold = z.kind === BRUTE ? 1.5 : 4;
   }
   using = gun;
+  if (G_.wonder && !G_.frost && z.kind < BRUTE && !(pw.insta > 0)) dmg = Math.min(dmg, wonderShare(round) * (z.full || 100));
   hitZ(
     z,
     (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
@@ -84,6 +86,18 @@ export function damage(pi, id, dmg, head, gun) {
     G_.flame || pw.hot > 0 ? 'fire' : G_.bolt || z.cold > 0 ? 'bolt' : G_.splash ? 'blast' : '',
   );
   using = '';
+}
+/* one shot of a wonder weapon, in however many bites: shot is anything that stands for it. Takes only what is still allowed */
+export function bite(shot, z, dmg, p, reward, head, how) {
+  const most = z.kind < BRUTE && !(pw.insta > 0) ? wonderShare(round) * (z.full || 100) : Infinity;
+  if (most < Infinity) {
+    shot.took = shot.took || new Map();
+    const had = shot.took.get(z.id) || 0;
+    dmg = Math.min(dmg, most - had);
+    if (dmg <= 0) return;
+    shot.took.set(z.id, had + dmg);
+  }
+  hitZ(z, dmg, p, reward, head, how);
 }
 /* all damage ends up here. Brutes always leave a power up */
 export function hitZ(z, dmg, p, reward, head, how) {

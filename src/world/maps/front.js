@@ -35,6 +35,7 @@ import { MAP, MX, MZ, buildFrontKit, cot, crater, cross, cx, cz, deepWall, tent 
 import { tank } from './front-war.js';
 import { buildPit } from './pit.js';
 import { GALLERIES, WARD, frontMore } from './front-more.js';
+import { frontTent } from './front-tent.js';
 import { frontPosts } from './front-posts.js';
 import { settle } from './land.js';
 import { outside } from './thicker.js';
@@ -102,7 +103,7 @@ const ROOFS = [
   [-73.2, -64.8, -12.9, -7.6],
   [-124.2, -117.8, -11.7, -6.8],
   [7.8, 17.2, -8.7, -4],
-  [-18.7, -12.3, -21, -16],
+  [-20.9, -9.7, -22.8, -15.5],
   [88.3, 96.7, -31.4, -27.2],
   [-12.8, -9.6, 30.6, 39.5],
 ];
@@ -1188,7 +1189,6 @@ export function buildFront() {
   /* last: what is put into rooms and between trees looks for free space, and a new wall would move all of it */
   aside(3303, buildPit);
   aside(3304, () => {
-    wallGun('stub', -12.17, -17.2, -Math.PI / 2, 1300);
     wallGun('harrow', -68, -5.92, Math.PI, 1800);
     /* Reed kept a crate of it, and there is one in the great hall */
     perkMachine(17, -53.4, 92.95, 0);
@@ -1198,5 +1198,6 @@ export function buildFront() {
   /* nothing in here has a collider */
   aside(3305, dressTrenches);
   aside(3306, frontMore);
+  aside(3307, frontTent);
   endArea();
 }

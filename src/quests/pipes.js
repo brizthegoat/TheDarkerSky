@@ -166,7 +166,15 @@ export function pipeShot(o, d) {
       t = ((x - o.x) * d.x + (z - o.z) * d.z) / (k || 1),
       y = o.y + d.y * t;
     if (t > 0 && t < 40 && Math.hypot(o.x + d.x * t - x, o.z + d.z * t - z) < 0.26 && y > y0 - 0.1 && y < y1 + 0.25)
+{
+      /* one pull of the trigger is one note, however many bullets that was. The same pipe again needs a short rest */
+      const t_ = performance.now(),
+        rest = t_ - last.t;
+      last.t = t_;
+      if (rest < (last.i === i ? 300 : 140)) return;
+      last.i = i;
       return isHost ? pipeHit(i, me) : send({ t: 'find', a: i });
+    }
   }
 }
 /* host */
@@ -191,6 +199,7 @@ export function pipeHit(i, pi) {
   f.t = 2;
   tellAll(f.r === 1 ? 'It likes that. One more note' : 'And once more, the whole phrase');
 }
+const last = { t: 0, i: -1 };
 let heard = 0;
 const glow = [0, 0, 0, 0];
 /* filled in by boot */

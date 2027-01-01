@@ -1,6 +1,6 @@
 /* The two signs between rounds: the last one has fallen, and the next ones are coming */
 import { jit } from '../core/math.js';
-import { N, ac, dry, env, thump, wet } from './engine.js';
+import { N, ac, apart, dry, env, thump, wet } from './engine.js';
 import { throat } from './voices.js';
 
 /* in as slowly as a bow, out into the echo */
@@ -102,7 +102,7 @@ function piano(at, f, vol, long = 3.4) {
   N(at, 0.05, vol * 0.5, 'lowpass', 1100, 200, 1);
 }
 /* over: a blow on the piano, and choir and strings swell up, sink half a step and let go. Two more notes, lower each time */
-export function roundEnds() {
+function over_() {
   thump(0, 1.1, 0.4, 66, 30);
   piano(0, 36.7, 0.2, 4);
   piano(0, 73.4, 0.12, 4);
@@ -123,7 +123,7 @@ export function roundEnds() {
   }
 }
 /* here they come: strings and voices climb out of the cellar, break off on two blows, and something answers from the dark */
-export function roundStarts() {
+function begins() {
   for (const [f, k] of [
     [55, 2],
     [82.4, 2.12],
@@ -150,3 +150,19 @@ export function roundStarts() {
       wet,
     );
 }
+/* skipping rounds asks for these many times in a moment. Only the last one plays, a quarter of a second later, and the same
+   sign never rings twice at once */
+const still = {};
+let soon = 0;
+function once(name, f) {
+  const ends = [dry, wet],
+    on = ac;
+  clearTimeout(soon);
+  soon = setTimeout(() => {
+    if (ac !== on) return;
+    if (still[name]) still[name]();
+    still[name] = apart(ends, f);
+  }, 250);
+}
+export const roundEnds = () => once('end', over_);
+export const roundStarts = () => once('start', begins);

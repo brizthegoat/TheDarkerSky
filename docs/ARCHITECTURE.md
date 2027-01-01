@@ -499,6 +499,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 **`src/world/maps/`**
 
 - `front-more.js` Map 1: trims on its houses, covered pieces of trench, the second ward, four rooms under the front
+- `front-tent.js` Map 1: the mess tent, the room behind the vault door of Station Nine
 - `front-halls.js` Map 1: walls, floors and ceilings of the bunkers and Station Nine
 - `front-dress.js` Map 1: board walkways, patched trench walls, lanterns, stakes and fences on the banks. Only for the eye
 - `front-war.js` Map 1: tanks, guns, and what stands in the bunkers

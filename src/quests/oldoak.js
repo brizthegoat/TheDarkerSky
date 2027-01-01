@@ -1,6 +1,6 @@
 /* Two steps only a wonder weapon can do: the oak in the war woods that opens for thorns,
    and the ash in the gate at the dig that only a gale blows out */
-import { clue, cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName, help } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, P, area, builds, isHost, me, quest, slots, worldT } from '../core/state.js';
 import { both, tellAll } from '../net/tell.js';
@@ -16,7 +16,7 @@ const DIG = [0, -49];
 const near = p => area === 2 && Math.hypot(p.x - OAK[0], p.z - OAK[1]) < 3.4;
 export const oakNear = near;
 export function oakPrompt() {
-  if (!quest.oak && !cfg.clues) return 'Something hums inside this dead oak';
+  if (!quest.oak && !help.on) return 'Something hums inside this dead oak';
   if (!quest.oak) {
     if (slots.some(s => s.id === 'thorn')) return 'Something hums inside this oak. Step back and shoot it with the Thornwood Bow';
     const b = builds && builds[3],

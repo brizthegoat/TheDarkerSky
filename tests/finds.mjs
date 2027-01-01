@@ -311,7 +311,8 @@ t.ok(
 );
 t.ok(
   'organ pipes: a wrong note starts over, three rounds give the ticket',
-  await R(() => {
+  await R(async () => {
+    const rest = () => new Promise(r => setTimeout(r, 330));
     setArea(3);
     at(PIPES.at[0], PIPES.at[1] + 1.4);
     useOnce();
@@ -325,11 +326,16 @@ t.ok(
       pipeShot(o, new THREE.Vector3(0, 0.02, -1).normalize());
     };
     const a = listen();
+    await rest();
     shoot_((f.q[0] + 1) % 4);
     const wrong = f.on === 1 && f.r === 0;
     for (let r = 0; r < 3; r++) {
       listen();
-      [...f.q].forEach(shoot_);
+      for (const i of [...f.q]) {
+        await rest();
+        /* a fast gun: three bullets, one note */
+        for (let k = 0; k < 3; k++) shoot_(i);
+      }
     }
     return a && wrong && fun.t[0] === 1;
   }),

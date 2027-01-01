@@ -2,6 +2,13 @@
 
 The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
+## Added in 0.52
+- Elemental effects, perk or special ammo: one hit in 200 (`ELCHANCE`). Special ammo adds 10% damage besides
+- A shot of a wonder weapon takes at most `wonderShare` of an ordinary zombie's health: all of it, unless the sliders make him more than three times as tough as on Normal
+- Sliders change the zombies that are already there
+- The vault of Station Nine is a room. Its door is a collider until the engine runs
+- Easter egg help on screen is a rule of the host (`clues` in `TUNE`), not a setting of each player
+
 ## Added in 0.51
 - Lifts under the front are a ride of 5.4 seconds, nothing bites on the way
 - Seven gates in Funland (750 to 1,500). The two to the big top open when the show starts

@@ -88,8 +88,8 @@ export const ELEMENTS = [
   { name: 'Dead wire', color: '#c9b6ff', does: 'shocks the one you hit' },
   { name: 'Blight', color: '#a8d84a', does: 'slows the one you hit and eats him from the inside' },
 ];
-/* every hit leaves a little of it behind. About one in four sets it off for everybody around, and then it needs a moment */
-export const ELCHANCE = 0.26;
+/* anything elemental, perk or special ammo: 5% for every ten bullets that hit, so one in two hundred. The owner's number */
+export const ELCHANCE = 0.05 / 10;
 export const ELWAIT = 1.8;
 
 /* the pedestal that drinks souls. It leaks when nobody is near. need is for one player, more need more */
