@@ -503,7 +503,6 @@ export function render(dt) {
   }
   for (const z of Z.values()) {
     const high = z.y > 2;
-    if (high && !z.wasHigh) S.leaves(z.x, z.z);
     if (!high && z.wasHigh) {
       S.thud(z.x, z.z);
       spray(new THREE.Vector3(z.x, 0.1, z.z), dirt, 10, 1.4);

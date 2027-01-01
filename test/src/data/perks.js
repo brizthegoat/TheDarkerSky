@@ -150,7 +150,7 @@ export const PERKS = [
   {
     id: 'snuff',
     name: 'Black Powder Snuff',
-    what: 'one bullet in ten blows up',
+    what: 'now and then a bullet blows up',
     cost: 3500,
     color: 0x7a3a1a,
     lines: ['BLACK POWDER', 'SNUFF'],
@@ -160,7 +160,7 @@ export const PERKS = [
   {
     id: 'schnapps',
     name: 'Cold Snap Schnapps',
-    what: 'one bullet in twelve freezes the zombie it hits',
+    what: 'now and then a bullet freezes the zombie it hits',
     cost: 3000,
     color: 0x4ab0d0,
     lines: ['COLD SNAP', 'SCHNAPPS'],

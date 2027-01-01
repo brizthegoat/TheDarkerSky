@@ -16,20 +16,8 @@ export function shotHit(pi, id, dmg, head, gun, el) {
     p.elT = now + ELWAIT * 1000;
     setOff(z, el, p, pi);
   }
-  if (z && el && z.kind < KEEPER) {
-    if (el === 1) {
-      z.burn = 3;
-      z.by = pi;
-    } else if (el === 2) z.cold = Math.max(z.cold || 0, z.kind === BRUTE ? 0.3 : 0.9);
-    else if (el === 3) z.stag = Math.max(z.stag || 0, 0.7);
-    else if (el === 4) z.web = Math.max(z.web || 0, 1.2);
-    if (now > (p.elS || 0)) {
-      p.elS = now + 220;
-      elBurst(z.x, 1.1, z.z, 0.7, el);
-      send({ t: 'spark', x: z.x, y: 1.1, z: z.z, r: 1, c: el });
-    }
-    dmg *= 1.1;
-  }
+  /* the rest of the time it is simply better ammo */
+  if (z && el && z.kind < KEEPER) dmg *= 1.1;
   damage(pi, id, dmg, head, gun);
 }
 /* it goes off in the one that was hit, and nobody else gets any of it */

@@ -176,4 +176,6 @@ export function bootConfig() {
 export const pressTo = () => 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
 /* what somebody reads at a step of the easter egg: an atmosphere, or straight out what to do. What everybody hears goes by
    the host's setting. The guide in the menu always says everything */
-export const clue = (quiet, plain) => (cfg.clues ? plain : quiet);
+/* easter egg help on screen: the host's choice, for everybody in the room. Filled in by ui/tune.js */
+export const help = { on: false };
+export const clue = (quiet, plain) => (help.on ? plain : quiet);

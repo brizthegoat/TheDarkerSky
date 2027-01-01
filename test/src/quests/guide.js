@@ -1,5 +1,5 @@
 /* What to do now, and the guide in the menu */
-import { cfg, keyName } from '../core/config.js';
+import { cfg, keyName, help } from '../core/config.js';
 import { jarDone, jarGoal } from './souls.js';
 import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, running, tunnelOpen } from '../core/state.js';
 import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME, LEVERS } from '../data/finds.js';
@@ -49,7 +49,7 @@ function mood() {
 }
 export function goalText(p) {
   if (!draft) return '';
-  if (!cfg.clues) return mood();
+  if (!help.on) return mood();
   if (quest.boss !== 1 && fun.s !== 1) {
     const t = jarGoal() || findGoal();
     if (t) return t;

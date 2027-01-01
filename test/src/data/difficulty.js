@@ -24,6 +24,7 @@ export const TUNE = [
   /* keep: no difficulty changes it either */
   { k: 'glowFar', name: 'How close you have to be for the glow', is: 20, min: 5, max: 75, step: 5, unit: ' m', keep: true },
   { k: 'ping', name: 'Parts show on the mini map and the map', is: 0, min: 0, max: 1, step: 1, flip: true },
+  { k: 'clues', name: 'Easter egg help on screen', is: 0, min: 0, max: 1, step: 1, flip: true },
   { k: 'boxes', name: 'The mystery box is at every one of its places', is: 0, min: 0, max: 1, step: 1, flip: true },
   { k: 'end', name: 'Everybody down ends the game', is: 0, min: 0, max: 1, step: 1, flip: true },
 ];

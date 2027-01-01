@@ -7,6 +7,7 @@ import {
   ac,
   bank,
   blast_,
+  countOn,
   crush,
   dry,
   hiss,
@@ -31,8 +32,36 @@ export function mix() {
   master.gain.value = cfg.loud;
   for (const k of KINDS) for (const g of lanes[k]) g.gain.value = cfg.vol[k];
 }
+/* the sound card is looked after: put to sleep by the browser, it is woken. Stuck or full of broken numbers, it starts over */
+let forget = () => {};
+let ear = null;
+let guard = 0;
+let beat = { t: -1, at: 0, bad: 0 };
+const heard = new Float32Array(256);
+function listen() {
+  const now = performance.now(),
+    went = ac.currentTime - beat.t,
+    took = (now - beat.at) / 1000,
+    known = beat.t >= 0 && took < 4;
+  beat.t = ac.currentTime;
+  beat.at = now;
+  if (document.hidden) return (beat.bad = 0);
+  if (ac.state !== 'running') {
+    beat.bad = 0;
+    if (ac.state !== 'closed') return ac.resume().catch(() => {});
+  }
+  ear.getFloatTimeDomainData(heard);
+  beat.bad = Number.isNaN(heard[0]) ? 9 : known && went < took * 0.3 ? beat.bad + 1 : 0;
+  if (beat.bad < 3 && ac.state !== 'closed') return;
+  if (ac.state !== 'closed') ac.close().catch(() => {});
+  audioStart();
+}
 export function audioStart(ctx) {
   setAc(ctx || new AudioContext());
+  if (!ctx) {
+    forget();
+    forget = countOn(ac);
+  }
   const n = ac.sampleRate,
     comp = ac.createDynamicsCompressor();
   comp.threshold.value = -12;
@@ -42,6 +71,13 @@ export function audioStart(ctx) {
   setDry(ac.createGain());
   setMaster(ac.createGain());
   master.connect(ac.destination);
+  if (!ctx) {
+    ear = ac.createAnalyser();
+    ear.fftSize = 256;
+    master.connect(ear);
+    beat = { t: -1, at: 0, bad: 0 };
+    guard = guard || setInterval(listen, 1500);
+  }
   dry.connect(comp);
   comp.connect(master);
   setHiss(ac.createBuffer(1, n * 2, n));

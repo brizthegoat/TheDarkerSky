@@ -15,7 +15,7 @@ import { W } from './inventory.js';
 import { reload } from './reload.js';
 import { launch } from './throwables.js';
 import { FLIGHT } from './wonders.js';
-import { shellOut } from './viewmodel.js';
+import { barrelEnd, shellOut } from './viewmodel.js';
 import { duckShot } from '../quests/funland.js';
 import { popShot } from '../quests/clown.js';
 import { arcTo, blood, dust, flyBlade, spray, tracer } from '../render/effects.js';
@@ -91,7 +91,7 @@ export function shoot() {
   duckShot(ray.origin, tmpDir);
   const total = new Map();
   let impact = null;
-  const muzzle = new THREE.Vector3(0.16, -0.13, -0.8).applyQuaternion(cam.quaternion).add(cam.position);
+  const muzzle = barrelEnd() || new THREE.Vector3(0.16, -0.13, -0.8).applyQuaternion(cam.quaternion).add(cam.position);
   for (let n = 0; n < (g_.pellets || 1); n++) {
     ray.direction.copy(tmpDir);
     ray.direction.x += rnd(-spread, spread);

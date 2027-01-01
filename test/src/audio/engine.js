@@ -131,8 +131,50 @@ export function sample(len, fn) {
 export const quiet =
   f =>
   (...a) => {
-    if (ac) f(...a);
+    /* more than this at once is a wall of noise, and the sound card falls behind and goes silent */
+    if (ac && busy.n < MOST) f(...a);
   };
+/* how many sources are playing or waiting to. A busy fight is about 200, both signs of a round another 250 */
+export const MOST = 700;
+export const busy = { n: 0 };
+export function countOn(ctx) {
+  const mine = { on: true };
+  for (const k of ['createOscillator', 'createBufferSource']) {
+    const make = ctx[k].bind(ctx);
+    ctx[k] = () => {
+      const s = make();
+      busy.n++;
+      s.addEventListener('ended', () => mine.on && busy.n--, { once: true });
+      return s;
+    };
+  }
+  /* a new sound card starts counting from nothing */
+  return () => {
+    mine.on = false;
+    busy.n = 0;
+  };
+}
+/* plays f through a pair of ends of its own. Returns what silences all of it at once */
+export function apart(ends, f) {
+  const was = [dry, wet],
+    own = ends.map(e => {
+      const g = ac.createGain();
+      g.connect(e);
+      return g;
+    }),
+    on = ac;
+  [dry, wet] = own;
+  try {
+    f();
+  } finally {
+    [dry, wet] = was;
+  }
+  return () => {
+    if (on !== ac) return;
+    for (const g of own) g.gain.setTargetAtTime(0, ac.currentTime, 0.06);
+    setTimeout(() => own.forEach(g => g.disconnect()), 500);
+  };
+}
 
 export const setAc = v => (ac = v);
 export const setDry = v => (dry = v);

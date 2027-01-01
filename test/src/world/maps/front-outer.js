@@ -172,8 +172,8 @@ function duckHall() {
   for (const s of [-0.45, 0.45]) rod(-30, 0.05, 114 + s, 30, 0.05, 114 + s, 0.03, M.rust);
   for (let i = 0; i < 34; i++) box(0.16, 0.04, 1.4, M.dark, -29.5 + i * 1.8, 0.02, 114);
 }
-/* the vault: a round steel door in the armory that the engine opens */
-export const VAULT = [71.4, 121.4];
+/* the vault: a round steel door in the armory that the engine opens. This is where you stand inside, in front of the pedestal */
+export const VAULT = [66, 126.5];
 /* engine room */
 export const engine = (x, z) => {
   const g = group(x, z, 0);
@@ -585,7 +585,7 @@ export function buildFrontOuter() {
     soft(0.12, 0.2, 0.06, M.red, 83 + i * 4, 1.75, 14.6, null, 0.03);
   }
   sign(['+'], 1, 1, '#cfc8b4', '#8a1712', 86, 2.1, 12.17, 0);
-  wallGun('triad', ...against(88, 27.76, Math.PI, 0), Math.PI, 2000);
+  wallGun('triad', ...against(90, 27.76, Math.PI, 0), Math.PI, 2000);
   for (const pr of LIFTS)
     for (const [x, z, ry] of pr) {
       const g = group(x, z, ry);
@@ -662,7 +662,7 @@ export function buildFrontOuter() {
   crate(67, 122, 1, M.army);
   strip(58, 114, 3.4);
   strip(66, 114, 3.4);
-  wallGun('rivet', ...against(57, 122.96 - 0.7, Math.PI, 0), Math.PI, 2200);
+  wallGun('rivet', ...against(53.4, 122.26, Math.PI, 0), Math.PI, 2200);
   engine(-64, 136);
   engine(-56, 146.6);
   strip(-66, 142, 3.4);
@@ -722,7 +722,7 @@ export function buildFrontOuter() {
     soft(1.7, 0.24, 0.55, M.linen, x, 1.06, z, null, 0.1);
     for (let i = 0; i < 4; i++) rod(x - 1 + i * 0.12, 0.97, z + 0.38, x - 0.9 + i * 0.12, 0.97, z + 0.3, 0.008, M.chrome);
   }
-  sign(['SUBJECTS WALK', 'AFTER DEATH'], 1.6, 0.7, '#cfc8b4', '#3a1010', 70, 2.2, 130.4, 0);
+  sign(['SUBJECTS WALK', 'AFTER DEATH'], 1.6, 0.7, '#cfc8b4', '#3a1010', 66, 2.2, 132.2, 0);
   for (const [x, z, n] of [
     [-60, 160, 7],
     [-44, 171, 6],

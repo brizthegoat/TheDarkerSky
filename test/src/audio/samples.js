@@ -66,7 +66,7 @@ export function flameOn(to) {
     v.gain.linearRampToValueAtTime(0.0001, t + 0.38);
     return true;
   }
-  if (!jet || t > jet.ends) {
+  if (!jet || t > jet.ends || jet.v.context !== ac) {
     const s = ac.createBufferSource(),
       v = ac.createGain(),
       f = ac.createBiquadFilter();

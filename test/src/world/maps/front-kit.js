@@ -1,5 +1,6 @@
 /* Map 1: its floor plan and the props only the front uses */
 import { rock } from '../../render/models.js';
+import { olivePaint } from '../paint.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { aside, sr } from '../../core/rng.js';
@@ -125,7 +126,15 @@ export function deepWall(k, g) {
       const c = cyl(q, q, 4, m, 0, y, 0.2, g, 10);
       c.rotation.z = Math.PI / 2;
     }
-    if (sr() < 0.3) box(0.5, 0.7, 0.14, M.army, (sr() - 0.5) * 2, 1.5, 0.14, g);
+    if (sr() < 0.3) {
+      /* a junction box: a lid with a latch, and its cable going up to the pipes */
+      const x = (sr() - 0.5) * 2;
+      box(0.5, 0.7, 0.14, olivePaint(), x, 1.5, 0.14, g);
+      box(0.42, 0.6, 0.02, M.metal, x, 1.5, 0.215, g);
+      box(0.04, 0.12, 0.03, M.black, x + 0.16, 1.5, 0.235, g);
+      rod(x, 1.85, 0.16, x, 2.72, 0.16, 0.022, M.black, g);
+      rod(x - 0.14, 1.15, 0.16, x - 0.14, 0.5, 0.16, 0.018, M.black, g);
+    }
     if (sr() < 0.25) {
       /* a wheel on a stem that comes out of the lower pipe */
       const x = (sr() - 0.5) * 2.4,

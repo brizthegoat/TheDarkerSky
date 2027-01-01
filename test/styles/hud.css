@@ -929,13 +929,14 @@ body::after {
 }
 #place {
   width: 190px;
+  margin: 0 -20px;
   text-align: center;
   font-size: 17px;
   font-weight: 600;
 }
 #why {
   width: 190px;
-  margin-top: 3px;
+  margin: 3px -20px 0;
   text-align: center;
   font-size: 14px;
   line-height: 1.2;
@@ -943,6 +944,7 @@ body::after {
 }
 #leftover {
   width: 190px;
+  margin: 0 -20px;
   text-align: center;
   font-size: 15px;
   color: #e0b04a;

@@ -3,7 +3,7 @@ import { JARS } from '../data/extras.js';
 import { jarDone } from './souls.js';
 import { organ } from '../audio/organ.js';
 import { S } from '../audio/sounds.js';
-import { clue, cfg, keyName, padName } from '../core/config.js';
+import { clue, cfg, keyName, padName, help } from '../core/config.js';
 import { THREE } from '../core/lib.js';
 import { TAU, ease } from '../core/math.js';
 import {
@@ -80,7 +80,7 @@ export function funPrompt(p) {
   const r = rideNear(p);
   if (r === 6) return u + 'drive a bumper car' + clue('', '. Run over eight of them for a ticket');
   if (r >= 0) return u + 'ride the ' + RIDES[r].n;
-  if (!cfg.clues)
+  if (!help.on)
     return missing().length
       ? 'Seven hooks for tickets. ' + missing().length + (missing().length === 1 ? ' is empty' : ' are empty')
       : 'All seven tickets are punched';

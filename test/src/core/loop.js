@@ -54,6 +54,7 @@ import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
 import { away, mine, stopped } from './hold.js';
+import { SMOKER } from '../data/zombies.js';
 import { hostStep } from '../zombies/host.js';
 
 let netT = 0;
@@ -101,7 +102,9 @@ function frame(now) {
       groanT = rnd(0.5, 2.2) / Math.min(2, 0.6 + Z.size / 12);
       const l = [...Z.values()].sort((a, b) => Math.hypot(a.x - my().x, a.z - my().z) - Math.hypot(b.x - my().x, b.z - my().z)),
         z = l[(Math.random() * Math.min(6, l.length)) | 0];
-      z.act === 1 && Math.random() < 0.7 ? S.snarl(z.x, z.z) : S.groan(z.x, z.z, z.speed > 3);
+      /* the gas mask soldiers hardly make a sound */
+      if (z.kind === SMOKER && Math.random() < 0.75) groanT += 0.6;
+      else z.act === 1 && Math.random() < 0.7 ? S.snarl(z.x, z.z) : S.groan(z.x, z.z, z.speed > 3);
     }
     if (round !== frame.round) {
       frame.round = round;

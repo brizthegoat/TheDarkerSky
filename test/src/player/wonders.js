@@ -15,7 +15,9 @@ import { scene } from '../render/renderer.js';
 import { collide, groundAt } from '../world/collision.js';
 import { cyl, orb, put } from '../world/kit.js';
 import { haloMat, mistTex } from '../world/props.js';
-import { hitZ } from '../zombies/damage.js';
+import { pieTick } from '../quests/pies.js';
+import { bite, hitZ } from '../zombies/damage.js';
+import { wonderShare } from '../economy/rules.js';
 import { bareBurn, lampFloor, lampHit } from '../zombies/plates.js';
 
 /* how fast each flies, how hard it falls, how long it lasts */
@@ -199,7 +201,7 @@ function blow(t, dt) {
     }
     if (t.seen.has(z.id)) continue;
     t.seen.add(z.id);
-    hitZ(z, (1500 + round * 190) * t.up, P[t.by], 60, false, 'blast');
+    bite(t, z, (1500 + round * 190) * t.up, P[t.by], 60, false, 'blast');
   }
 }
 function pull(t, dt) {
@@ -246,7 +248,7 @@ function pull(t, dt) {
       d = Math.hypot(dx, dz);
     if (d > r + 1) continue;
     if (d < 1.25) {
-      hitZ(z, z.kind >= KEEPER ? 900 * dt : z.kind === BRUTE ? 3500 * t.up * dt : 1e6, P[t.by], 60, false, 'blast');
+      bite(t, z, z.kind >= KEEPER ? 900 * dt : z.kind === BRUTE ? 3500 * t.up * dt : 1e6, P[t.by], 60, false, 'blast');
       continue;
     }
     const v = Math.min(d, ((r + 1.5 - d) * (z.kind >= KEEPER ? 0.1 : z.kind === BRUTE ? 0.5 : 1.5) + 1) * dt);
@@ -261,13 +263,13 @@ export function wonderEnd(t) {
   if (t.k === 'goo') {
     for (let i = 0; i < 12; i++) puff(t.p, i % 2 ? 0x8fd43f : 0x4f7d22, rnd(0.8, 1.7), rnd(0.6, 1.2), rnd(0.2, 1.2));
     S.splat(t.p.x, t.p.z);
-    if (isHost) for (const z of Z.values()) if (Math.hypot(z.x - t.p.x, z.z - t.p.z) < 3) infect(z, t.by, t.up, 0);
+    if (isHost) for (const z of Z.values()) if (Math.hypot(z.x - t.p.x, z.z - t.p.z) < 3) infect(z, t.by, t.up, 0, t);
   } else if (t.k === 'arrow') {
     const g = take('thorns', () => wonderModel('thorns'));
     g.position.set(t.p.x, Math.max(0.55, t.p.y), t.p.z);
     g.scale.setScalar(0.05);
     if (!g.parent) scene.add(g);
-    patches.push({ k: 'thorns', g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, by: t.by, up: t.up, area, beat: 0 });
+    patches.push({ k: 'thorns', g, x: t.p.x, z: t.p.z, t: 0, life: t.up > 1 ? 7 : 5, shot: t, by: t.by, up: t.up, area, beat: 0 });
     S.roots(t.p.x, t.p.z);
     questThorn(t.p);
   } else if (t.k === 'lantern') {
@@ -287,7 +289,7 @@ export function wonderEnd(t) {
         continue;
       }
       kindle(z, t);
-      hitZ(z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
+      bite(t, z, (z.kind >= KEEPER ? 1000 : 700 + round * 130) * t.up * (1 - (q / 3.8) * 0.45), P[t.by], 60, false, 'fire');
     }
   }
 }
@@ -295,15 +297,16 @@ const patches = [];
 /* lamp oil sticks: it burns longer and hotter than anything else in the game */
 function kindle(z, q) {
   z.burn = Math.max(z.burn || 0, 6);
-  z.hot = q.up > 1 ? 4 : 2.5;
+  z.hot = wonderShare(round) < 1 ? 1 : q.up > 1 ? 4 : 2.5;
   z.by = q.by;
 }
 /* sick for a moment, then they burst and pass it on. gen: how many bodies it has come through */
-export function infect(z, by, up, gen) {
-  if (z.sick) return;
-  z.sick = { t: rnd(1.1, 1.9), by, up, gen };
+export function infect(z, by, up, gen, shot = {}) {
+  if (z.sick || (shot.took && shot.took.has(z.id))) return;
+  z.sick = { t: rnd(1.1, 1.9), by, up, gen, shot };
 }
 export function wonderTick(dt) {
+  if (isHost) pieTick(dt);
   for (let i = patches.length - 1; i >= 0; i--) {
     const q = patches[i];
     q.t += dt;
@@ -347,7 +350,7 @@ export function wonderTick(dt) {
     for (const z of [...Z.values()])
       if (Math.hypot(z.x - q.x, z.z - q.z) < 2.8) {
         z.stag = Math.max(z.stag || 0, 0.7);
-        hitZ(z, (190 + round * 42) * q.up, P[q.by], 60, false, 'body');
+        bite(q.shot, z, (190 + round * 42) * q.up, P[q.by], 60, false, 'body');
       }
   }
   for (const z of [...Z.values()]) {
@@ -360,9 +363,9 @@ export function wonderTick(dt) {
     if (s.gen < 4) {
       let n = 0;
       for (const o of Z.values())
-        if (o !== z && n < 3 && Math.hypot(o.x - z.x, o.z - z.z) < 3.4 && !o.sick) (infect(o, s.by, s.up, s.gen + 1), n++);
+        if (o !== z && n < 3 && Math.hypot(o.x - z.x, o.z - z.z) < 3.4 && !o.sick) (infect(o, s.by, s.up, s.gen + 1, s.shot), n++);
     }
-    hitZ(z, z.kind >= KEEPER ? 700 : z.kind === BRUTE ? 1900 * s.up : 1e6, P[s.by === undefined ? me : s.by], 60, false, 'blast');
+    bite(s.shot, z, z.kind >= KEEPER ? 700 : z.kind === BRUTE ? 1900 * s.up : 1e6, P[s.by === undefined ? me : s.by], 60, false, 'blast');
   }
 }
 const v_ = new THREE.Vector3();

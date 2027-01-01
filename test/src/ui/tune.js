@@ -1,9 +1,11 @@
 /* Fine tuning: every number of the difficulty on a slider, before the game and in the host's mod menu */
-import { rulesIn, rulesOut, setRules, RULES, maxHp } from '../economy/rules.js';
+import { rulesIn, rulesOut, setRules, RULES, maxHp, zombieHp } from '../economy/rules.js';
 import { $ } from '../core/dom.js';
 import { page } from './lobby.js';
-import { P, diff, isHost } from '../core/state.js';
+import { P, Z, diff, isHost, round } from '../core/state.js';
 import { DIFF, TUNE } from '../data/difficulty.js';
+import { KEEPER } from '../data/zombies.js';
+import { cfg, help } from '../core/config.js';
 
 let own = {};
 /* not part of any difficulty */
@@ -20,6 +22,11 @@ function show() {
     out.textContent = q.flip ? (RULES[q.k] ? 'On' : 'Off') : say(q);
     out.className = own[q.k] === undefined ? '' : 'own';
   }
+  /* what the host set is what everybody has */
+  help.on = !!RULES.clues;
+  const tick = $('clueson');
+  tick.checked = help.on;
+  tick.disabled = !isHost && page !== 'front';
   for (const [d, e] of others) e.className = d === diff ? 'on' : '';
   const hits = Math.ceil(RULES.body / RULES.hit),
     n = tuned();
@@ -29,8 +36,20 @@ function show() {
 }
 /* health keeps its share when the most you can have changes */
 function apply() {
-  const was = P.map(p => p.hp / maxHp(p));
+  const was = P.map(p => p.hp / maxHp(p)),
+    hp = zombieHp(Math.max(1, round)),
+    fast = RULES.speed;
   setRules(diff, own);
+  /* and it counts for the ones that are walking already */
+  const tough = zombieHp(Math.max(1, round)) / hp,
+    pace = RULES.speed / fast;
+  if (isHost && (tough !== 1 || pace !== 1))
+    for (const z of Z.values())
+      if (z.kind < KEEPER) {
+        z.hp *= tough;
+        z.full *= tough;
+        z.speed *= pace;
+      }
   P.forEach((p, i) => (p.hp = Math.max(p.down || p.dead ? 0 : 1, was[i] * maxHp(p))));
   show();
 }
@@ -57,6 +76,8 @@ export function bootTune() {
   try {
     const o = JSON.parse(localStorage.getItem('dn-rules') || '{}');
     for (const q of TUNE) if (Number.isFinite(o[q.k])) own[q.k] = o[q.k];
+    /* it used to be a setting of your own */
+    if (own.clues === undefined && cfg.clues) own.clues = 1;
   } catch (e) {}
   for (const id of ['tune', 'tune2']) {
     const box = $(id);
