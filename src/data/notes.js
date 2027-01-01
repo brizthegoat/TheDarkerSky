@@ -3,6 +3,12 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.53',
+    'Solid walls',
+    'January 1, 2027',
+    ['Zombies no longer hit you through walls, upstairs or downstairs, on any map. They have to come round'],
+  ],
+  [
     '0.52',
     'One small step',
     'January 1, 2027',

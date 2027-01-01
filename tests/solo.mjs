@@ -2053,6 +2053,34 @@ t.ok(
     return a && c && d && e && f;
   }),
 );
+/* 0.53: arms do not go through walls */
+const reachIn = await R(() => {
+  const o = {};
+  setArea(0);
+  for (const q of [...Z.keys()]) dropZombie(q);
+  const E = AREAS[0].entries,
+    k = E.findIndex(e => e.look !== 'rubble' && !(e.y > 1)),
+    e = E[k],
+    p = P[0],
+    keep = p.god,
+    hit = (u, v) => {
+      for (const q of [...Z.keys()]) dropZombie(q);
+      Object.assign(p, { x: e.x + e.nx * u + e.nz * v, z: e.z + e.nz * u - e.nx * v, y: 0, hp: 1e6, hitT: 0, safe: 0, god: false, down: false, dead: false });
+      pw.skin = 0;
+      const z = addZombie(7100);
+      Object.assign(z, { x: e.x - e.nx * 0.62, z: e.z - e.nz * 0.62, y: 0, st: 1, ei: k, atk: 0, hp: 1e9, full: 1e9, speed: 1 });
+      e.boards = 5;
+      for (let i = 0; i < 15; i++) hostStep(0.03);
+      return p.hp < 1e6 - 1;
+    };
+  o.front = hit(0.6, 0);
+  o.beside = !hit(0.45, e.w / 2 + 0.2);
+  for (const q of [...Z.keys()]) dropZombie(q);
+  p.god = keep;
+  p.hp = 100;
+  return o;
+});
+t.ok('a zombie at a window reaches who stands in front of it, not who stands beside it', Object.values(reachIn).every(Boolean), reachIn);
 /* 0.52: skipping a lot of rounds, a sound card that died, sliders in the middle of a game, tough zombies */
 const fixed = await R(async () => {
   const o = {},

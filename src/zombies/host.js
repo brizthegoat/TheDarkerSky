@@ -56,7 +56,7 @@ import { rollBuilds } from '../quests/builds.js';
 import { GATE, questReset, questTick } from '../quests/mainquest.js';
 import { showTick } from '../quests/show.js';
 import { deepTick } from '../quests/station9.js';
-import { STEP, collide, groundAt, topAt, wallsNear } from '../world/collision.js';
+import { STEP, collide, groundAt, topAt, wallsNear, wallBetween } from '../world/collision.js';
 import { boardUp } from '../world/entries.js';
 import { clearLine, flow, heading, pathAt } from '../world/pathfinding.js';
 import { around, hasStoreys, stairsFor, storeyOf } from '../world/storeys.js';
@@ -306,7 +306,9 @@ export function hostStep(dt) {
     const stop = t.stairs ? 0.12 : t.lure ? 0.9 + (z.id % 5) * 0.16 : z.kind >= KEEPER ? 1.35 : z.kind === BRUTE ? 0.95 : 0.62,
       /* far away, where it is going is worked out every fourth step. It still walks every step */
       think = best < 18 || z.aim === undefined || (z.id + steps) % 4 === 0,
-      sees = level || (think ? (z.sees = clearLine(z, t)) : z.sees),
+      /* within arm's reach the walls themselves are asked, on every floor. The grid is too coarse for that */
+      shut = best < 2.6 && !t.lure && !t.gate && wallBetween(z, t),
+      sees = level || (!shut && (think ? (z.sees = clearLine(z, t)) : z.sees)),
       /* an arm goes back before it comes down. Running past, you are out of reach before it does */
       slow_ = t.fast > 5.6 ? 1.5 : 1,
       windup = (z.kind >= KEEPER ? 0.7 : z.kind === BRUTE ? 0.62 : z.kind === SMOKER ? 0.6 : z.kind === CRAWLER ? 0.7 : 0.5) * slow_,
@@ -330,8 +332,8 @@ export function hostStep(dt) {
       crowd(z, t, dt);
       collide(z, 0.3);
     }
-    z.wind = best < reach && sees ? (z.wind || 0) + dt * (wade < 1 ? 0.5 : 1) : 0;
-    if (best < reach && sees) {
+    z.wind = best < reach && sees && !shut ? (z.wind || 0) + dt * (wade < 1 ? 0.5 : 1) : 0;
+    if (best < reach && sees && !shut) {
       z.act = 1;
       if (z.atk <= 0 && z.wind >= windup && Math.abs(above) < 1.5) {
         z.atk = z.kind >= BRUTE ? 1.9 : 1.3;
