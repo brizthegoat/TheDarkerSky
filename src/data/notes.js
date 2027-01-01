@@ -3,6 +3,17 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.62',
+    'Fresh recruits',
+    'January 1, 2027',
+    [
+      'The four soldiers are new people: the Rifleman is a drafted dad in a coat too big for him, the Scout threw knives at the fair, the Gunner dug graves, the Engineer is an old miner. They play the same as before (made from models by vinish.dev, CC BY 4.0)',
+      'Friends hold their guns in the shoulder, with both hands where they belong',
+      'New pictures of the four in the lobby and in the pause menu',
+      'Boots and the flamethrower have new recordings',
+    ],
+  ],
+  [
     '0.61',
     'Bedside manner',
     'January 1, 2027',
