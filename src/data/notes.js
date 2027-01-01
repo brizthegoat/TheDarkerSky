@@ -3,6 +3,68 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.67',
+    'Parked for good',
+    'January 1, 2027',
+    [
+      'Real models for the cars: sedans, coupes, station wagons and pickups from the seventies',
+      'A real log truck in the woods, and a real ride-on mower with the battery on its hood',
+    ],
+  ],
+  [
+    '0.66',
+    'Fresh paint',
+    'January 1, 2027',
+    [
+      'Every house has real boards, window frames, porches, gutters and paneled doors. Nothing moved: walls, parts and windows are where they were',
+      'New cars from the forties, a new army truck, a new log truck in the woods and a new ride-on mower',
+      'Sharper wallpaper, tiles, painted walls, carpets and cloth inside',
+      'The cabins, the farm, the chapel and the House of Sorrows got their trims too',
+    ],
+  ],
+  [
+    '0.65',
+    'New labels',
+    'January 1, 2027',
+    [
+      'All 20 perks have a new little icon: on your screen, on the map and on the perk page',
+      'Spoken words no longer cover your perks when you have many',
+    ],
+  ],
+  [
+    '0.64',
+    'Marked',
+    'January 1, 2027',
+    [
+      'Twenty player symbols: click the dog tag at the top right of the menu and pick yours',
+      'It is on your tag, next to your name in the lobby, and over your head for your friends',
+    ],
+  ],
+  [
+    '0.63',
+    'Voices in the dark',
+    'January 1, 2027',
+    [
+      'The story is told out loud: a scientist on the radio and Corporal Reed talk to you at every step of the easter egg, once in a game, with the words on the screen',
+      'Mister Grin calls out every power up, and he has a few words for you in his tent',
+      'The four soldiers have voices: going down, helping somebody up, running low, a good fight, and now and then they talk to each other',
+      'Every perk machine has a jingle when you walk by, and a slogan when you buy',
+      'Nutcase makes his speech in the real voice of TheBurntPeanut, and goes off the second it is over',
+      'Settings, Sound: the slider Voices and dialogue, and a switch for jingles and small talk',
+    ],
+  ],
+  [
+    '0.62',
+    'Fresh recruits',
+    'January 1, 2027',
+    [
+      'The four soldiers are new people: the Rifleman is a drafted dad in a coat too big for him, the Scout threw knives at the fair, the Gunner dug graves, the Engineer is an old miner. They play the same as before (made from models by vinish.dev, CC BY 4.0)',
+      'Friends hold their guns in the shoulder, with both hands where they belong',
+      'New pictures of the four in the lobby and in the pause menu',
+      'Boots and the flamethrower have new recordings',
+    ],
+  ],
+  [
     '0.61',
     'Bedside manner',
     'January 1, 2027',
@@ -102,7 +164,7 @@ export const NOTES = [
       'The organ pipes count one note for each tap, however fast the gun shoots',
       'Skip as many rounds as you like: the sounds no longer pile up until nothing is heard, and if the sound ever gets stuck it starts again by itself',
       'No more clicking when zombies climb in',
-      'Easter egg help on screen is the host\'s choice for everybody in the room',
+      "Easter egg help on screen is the host's choice for everybody in the room",
       'The name of the place stands centered under the map',
     ],
   ],
@@ -111,7 +173,7 @@ export const NOTES = [
     'People lived here',
     'January 1, 2027',
     [
-      'Six new camos, the hardest to get: Wyrm\'s Maw, Frostshatter, Leviathan, Chrono-Solaris, Void Singularity and Abyssal Dark Matter. Scales and plates stand out from the gun, and something burns in its side',
+      "Six new camos, the hardest to get: Wyrm's Maw, Frostshatter, Leviathan, Chrono-Solaris, Void Singularity and Abyssal Dark Matter. Scales and plates stand out from the gun, and something burns in its side",
       'The front: the houses have beams, sills, shutters, door frames and a chimney. The ruins have window frames and corner stones',
       'The front: five covered tunnels in the trenches. The hospital bunker has a second ward and an operating theatre',
       'The front: the lifts really go down. You ride through the shaft and arrive',

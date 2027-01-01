@@ -13,13 +13,16 @@ Build thread
 - [x] X2 Better normal zombies: nurse, butcher, sack head (not the top hat), each crawls on as itself with destroyed legs, hitboxes checked (January 1, 13:06) (0.61)
 - [x] X3 With them: a full round still runs smoothly, behind Test (0.61)
 - [x] X4 A new clown zombie, a creepy gas mask zombie and a new crawler in their places (January 1, 12:50), credit to vinish.dev (0.60)
-- [ ] X17 Four new player characters with personality, gritty and dirty, clearly more detailed than the clown and the gas mask zombie. Only the four men of the picture, no six: there are only four to pick (January 1, 13:21, 13:27). They keep the names of today: Rifleman, Scout, Gunner, Engineer (13:23). The Rifleman first, shown in the game before the others
-- [ ] X16 After the zombies: pictures for all the perks (January 1, 12:34). Show a sheet first
+- [x] X17 Four new player characters with personality, gritty and dirty, clearly more detailed than the clown and the gas mask zombie. Only the four men of the picture, no six: there are only four to pick (January 1, 13:21, 13:27). They keep the names of today: Rifleman, Scout, Gunner, Engineer (13:23). The Rifleman first, shown in the game before the others (0.62, behind Test. He said yes on January 1, 15:02)
+- [x] X18 All voices, jingles and slogans in the game, each on the right trigger (January 1, 14:55) (0.63, behind Test)
+- [x] X19 Nutcase speaks with the real voice of TheBurntPeanut, and blows up the second it ends (January 1, 14:57 and 15:03). Replaces G11 (0.63, behind Test)
+- [x] X20 Every modifier checked on the new zombie models (January 1, 15:08): `tests/mods.mjs`, `tests/aim.mjs`
+- [x] X16 New little icons for the 20 perks, his pick on the card January 1, 15:44 (0.65, behind Test). No big perk pictures anywhere, he turned those down. The 10 for Hollow Creek wait for that map
 Side thread
 - [x] X5 The story from home to Hollow Creek: approved January 1, 12:12, `docs/STORY.md`
-- [ ] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
-- [ ] X7 A few test sounds, then the rest. The scientist is Petra
-- [ ] X8 Later: the sheet with the 20 player symbols
+- [x] X6 All lines as text: the scientist, power-ups, perk jingles, the characters. Several versions, how often, what it costs. Wait for his OK
+- [x] X7 A few test sounds, then the rest. The scientist is Petra
+- [x] X8 The 20 player symbols: dog tag, lobby, over a friend's head. His yes January 1, 15:22 (0.64, behind Test)
 Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] X9 Map 1 (one map, four sections) ends with riding the minecart down
 - [ ] X10 Hollow Creek is the first DLC map: picked in the menu, started from there, several sections, way bigger than map 1. Sections, strongman, Quicksilver, bear trap and bosses: `docs/STORY.md`
@@ -208,7 +211,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [x] R3 Small cheap checks, fix what turns up
 - [x] R4 Keep the water, put mud around it that slows you down by about 15% (16:25)
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
-- [ ] R6 Carry the nicer textures on to other things on the maps (16:25)
+- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), behind Test
 
 ## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
 - [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day
@@ -238,7 +241,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [ ] W25 (04:47) Symbols for players, W26 other zombie models, W27 a mad German scientist over the radio, W28 a way to be friends: see `NEXT.md`
 - [x] W29 (04:48) The round 44 run goes to his friend KingCremen when he joins (0.58)
 - [x] W30 (05:12) Friends list: who is on, Live or Test, quick join (0.59)
-- [ ] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
+- [x] W31 (05:16) The voice at the teleporter: the German woman, more evil, as if she is not really on your side. Two takes sent
 - [ ] W32 (05:12) The new zombie models as they would look in the game. Picture sent
 
 ## V. Asked on December 31, 22:32 ("seems good to go on to the next part, add these"). Live stays 0.48 until he says so

@@ -3,7 +3,7 @@ import { S } from '../audio/sounds.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
 import { AREAS, P, Z, area, dropLeft, drops, newId, pw, setDropLeft, setFlashT, worldT } from '../core/state.js';
-import { msg } from '../core/events.js';
+import { emit, msg } from '../core/events.js';
 import { BOARDS } from '../data/perks.js';
 import { ODDS, FALLS, POWERS, TIMED } from '../data/powerups.js';
 import { KEEPER } from '../data/zombies.js';
@@ -343,6 +343,7 @@ function takePower(t) {
   if (t === 'perk') up.forEach(p => luckyPerk(p));
   send({ t: 'power', k: t });
   gotPower(t);
+  emit('power:taken', t);
 }
 export function gotPower(t) {
   msg(POWERS[t], 3000);

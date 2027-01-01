@@ -301,6 +301,22 @@ button.big:hover {
   padding: 3px 0 3px 10px;
   border-left: 3px solid #7fae6a;
 }
+#crew li.sym {
+  position: relative;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 7px;
+  min-height: 42px;
+  padding-left: 48px;
+}
+#crew img {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+}
 #crew small {
   display: block;
   color: var(--fog);

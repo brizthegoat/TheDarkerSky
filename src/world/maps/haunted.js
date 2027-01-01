@@ -458,6 +458,16 @@ export function buildHaunted() {
     box(0.24, 6.8, 5.2, skin, x, 3.4, 9.5);
     box(0.24, 6.8, 5.2, skin, x, 3.4, 16.5);
     box(0.24, 4.1, 1.8, skin, x, 4.75, 13);
+    /* boards over the seams, a foot and a cornice, so it reads as a stage front and not as one flat sheet */
+    const lath = tint(M.trim, 0x4e5340),
+      f = x - 0.15;
+    for (const z of [6.98, 8.25, 9.55, 10.85, 15.15, 16.45, 17.75, 19.02]) box(0.06, 6.2, 0.16, lath, f, 3.5, z);
+    for (const s of [-1, 1]) {
+      box(0.1, 0.42, 4.2, lath, f, 0.21, 13 + s * 4);
+      box(0.08, 0.14, 4.2, lath, f, 3.3, 13 + s * 4);
+    }
+    box(0.14, 0.2, 12.3, lath, f - 0.03, 6.86, 13);
+    box(0.24, 0.08, 12.4, lath, f - 0.06, 7, 13);
     for (const s of [-1, 1]) {
       const z = 13 + s * 1.75;
       cyl(0.95, 0.95, 0.1, M.void, x - 0.16, 4.7, z, null, 28).rotation.z = Math.PI / 2;

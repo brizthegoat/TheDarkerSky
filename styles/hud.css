@@ -169,7 +169,8 @@ body::after {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-width: 420px;
+  /* stays clear of the spoken words in the middle */
+  max-width: clamp(200px, calc(50vw - 345px), 420px);
   margin-left: 6px;
 }
 #perks img {
@@ -205,6 +206,17 @@ body::after {
   left: 0;
   transform: translateX(-50%);
   white-space: pre;
+}
+/* their symbol, above the name. At the rim of the screen there is no room for it */
+.mark img {
+  position: absolute;
+  left: -22px;
+  bottom: 31px;
+  width: 44px;
+  height: 44px;
+}
+.mark:has(i:not([hidden])) img {
+  display: none;
 }
 .mark::after {
   content: '';

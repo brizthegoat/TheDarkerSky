@@ -27,6 +27,7 @@ def tube(path,rad,n=18):
 
 NEW=('sister','butcher','undertaker','sack')
 FACE={}
+players=None
 
 def dress(name,ps,J,W):
     out=[]
@@ -51,12 +52,12 @@ def dress(name,ps,J,W):
         q=skin['f'];skin['f']=q[~(V[:,1]>neck+.05)[q].all(1)]   # no nose or ears through it
         v=v+normals(v,f)*fold(v)[:,None]
         out.append(dict(name='Hood',v=v,n=normals(v,f),j=skin['j'][src],w=skin['w'][src],f=f,uv=None,c=None,base=np.array(color),rough=.8,tex=None,nt=None));return v
-    def drape(mat,top,low,arc,color,off=.012,flare=.05,folds=(9,.01),rag=.06,hold=None):
+    def drape(mat,top,low,arc,color,off=.012,flare=.05,folds=(9,.01),rag=.06,over=('Apron','Gown')):
         """cloth that hangs around the body, arc: from and to, in radians, 0 is the front"""
         import open3d as o3d
         from scipy.ndimage import gaussian_filter,minimum_filter,maximum_filter
         from scipy.spatial import cKDTree
-        sc=o3d.t.geometry.RaycastingScene();body=ps+[o for o in out if o['name'].startswith(('Apron','Gown'))]
+        sc=o3d.t.geometry.RaycastingScene();body=ps+[o for o in out if o['name'].startswith(over)]
         for p in body:sc.add_triangles(o3d.core.Tensor(p['v'].astype(np.float32)),o3d.core.Tensor(p['f'].astype(np.uint32)))
         n,m=70,170;a=np.linspace(*arc,m);rag_=rag*(.6*np.abs(np.sin(a*5.3+1))*np.abs(np.sin(a*2.1))+.4*rng.random(m));t=np.linspace(0,1,n)[:,None];Y=top-(top-low-rag_)*t
         dx,dz=np.sin(a)*np.ones_like(Y),np.cos(a)*np.ones_like(Y);o=np.stack([dx*.45,Y,dz*.45-.01],-1);ray=np.concatenate([o,np.stack([-dx,0*Y,-dz],-1)],-1)
@@ -74,6 +75,7 @@ def dress(name,ps,J,W):
     def up(prof,at,tilt=0,n=44,squash=1.):
         """turned around an upright line: hats"""
         q,f=lathe(prof,n);v=np.stack([q[:,0]*squash,q[:,2],q[:,1]],1);c,s_=np.cos(tilt),np.sin(tilt);v=v@np.array([[1,0,0],[0,c,-s_],[0,s_,c]]).T;return v+at,f
+    if players and name in players.NAMES:return players.dress(name,ps,out,J,W,dict(globals(),**locals()))
     if name in NEW:
         ev=np.vstack([p['v'] for p in ps if p['name'].startswith('Eye')]);tv=np.vstack([p['v'] for p in ps if p['name'].startswith('Teeth')]);R_=ev[ev[:,0]>0].mean(0);FACE.update(x=R_[0],y=R_[1],z=R_[2],m=tv[:,1].mean(),skull=V[:,1].max())
         hd=V[(V[:,1]>R_[1]+.03)];hc=(hd.max(0)+hd.min(0))/2;hr=(hd.max(0)-hd.min(0))/2;print('face',FACE,'head',hc,hr)
@@ -161,6 +163,7 @@ def dress(name,ps,J,W):
 
 def paint(name,p,k,c,W):
     """p: where on the body, k: what it belongs to, c: linear color"""
+    if players and name in players.NAMES:return players.paint(name,p,k,c,W)
     c=c.copy();neck=W['Neck'][1];x,y,z=p.T;lum=(c@[.3,.59,.11])[:,None];noise=lambda f,o=0:.5+.25*np.sin(x*f+o+2*np.sin(y*f*.7))+.25*np.sin(y*f*1.3+o*2+2*np.sin(z*f*.9))
     def mix(m,col,a=1.):
         m=(m*a)[:,None];c[:]=c*(1-m)+np.array(col)*m

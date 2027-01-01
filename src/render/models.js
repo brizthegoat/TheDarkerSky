@@ -1,5 +1,6 @@
 /* Real models for the things you see all the time. They are loaded before the maps are built, so they become part of them.
    All from Poly Haven, public domain (CC0). If one does not arrive, the code-built version stands in */
+import { M } from './materials.js';
 import { THREE } from '../core/lib.js';
 import { put } from '../world/kit.js';
 import { std } from './textures.js';
@@ -98,6 +99,90 @@ function silvered(map) {
   return t;
 }
 const ready = new Map();
+/* the army truck: one list of pieces for each of its paints */
+let parts = null;
+async function loadTruck(from) {
+  const g = await from.loadAsync('assets/models/army_truck.glb'),
+    bins = new Map(),
+    all = new THREE.Box3();
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const geo = o.geometry.clone().applyMatrix4(o.matrixWorld),
+      n = o.material.name;
+    if (!bins.has(n)) bins.set(n, [o.material, []]);
+    bins.get(n)[1].push(geo);
+    geo.computeBoundingBox();
+    all.union(geo.boundingBox);
+  });
+  for (const [n, q] of bins)
+    q[0] = /Lamp$/.test(n)
+      ? std({ color: 0xffe2b0, emissive: 0xffdca0, emissiveIntensity: 1.6 })
+      : std({
+          map: q[0].map,
+          normalMap: q[0].normalMap,
+          color: q[0].color,
+          roughness: n === 'Window' ? 0.12 : 0.85,
+          metalness: n === 'Steel_Dark' ? 0.3 : 0,
+        });
+  parts = { all, bins };
+}
+/* stands it in g, nose towards x, that long. Gives nothing if it never loaded */
+export function truck(g, long) {
+  if (!parts) return false;
+  const { all, bins } = parts,
+    size = all.getSize(new THREE.Vector3()),
+    k = long / size.z,
+    q = new THREE.Group();
+  for (const [m, list] of bins.values()) for (const geo of list) put(geo, m, 0, 0, 0, q);
+  q.scale.setScalar(k);
+  q.position.set((-k * (all.min.x + all.max.x)) / 2, -k * all.min.y, (-k * (all.min.z + all.max.z)) / 2);
+  /* its nose is towards z */
+  const turn = new THREE.Group();
+  turn.rotation.y = Math.PI / 2;
+  turn.add(q);
+  g.add(turn);
+  return true;
+}
+/* cars, the log truck and the mower, cut down by tools/vehicles.mjs. Their meshes are called paint, bright, glass, or after their color */
+const RIDES = ['sedan', 'coupe', 'wagon', 'pickup', 'log_truck', 'mower'],
+  rides = new Map(),
+  dull = new Map();
+async function loadRide(from, name) {
+  const g = await from.loadAsync('assets/models/vehicles/' + name + '.glb'),
+    list = [],
+    all = new THREE.Box3();
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    all.union(o.geometry.boundingBox);
+    const n = o.material.name;
+    if (n[0] === 'c' && !dull.has(n)) {
+      const [r, gr, b] = n
+        .slice(1)
+        .split('_')
+        .map(v => (v / 252) ** 2);
+      dull.set(n, std({ color: new THREE.Color(r, gr, b), roughness: 0.7 }));
+    }
+    list.push([n, o.geometry]);
+  });
+  rides.set(name, { list, all });
+}
+/* stands one in g, nose towards x, that long, the paint in this material. Gives nothing if it never loaded */
+export function vehicle(g, name, long, paint) {
+  const r = rides.get(name);
+  if (!r) return null;
+  const { list, all } = r,
+    k = long / (all.max.z - all.min.z),
+    q = new THREE.Group();
+  for (const [n, geo] of list)
+    put(geo, n === 'paint' ? paint : n === 'bright' ? M.chrome : n === 'glass' ? M.pane : dull.get(n), 0, 0, 0, q);
+  q.scale.setScalar(k);
+  q.rotation.y = Math.PI / 2;
+  q.position.set((-k * (all.min.z + all.max.z)) / 2, -k * all.min.y, 0);
+  g.add(q);
+  return q;
+}
 const PATIENCE = 12000;
 export async function loadModels() {
   const from = new THREE.GLTFLoader(),
@@ -124,7 +209,7 @@ export async function loadModels() {
         }),
       });
     };
-  await Promise.race([Promise.allSettled(Object.keys(NAMES).map(one)), late]);
+  await Promise.race([Promise.allSettled([...Object.keys(NAMES).map(one), loadTruck(from), ...RIDES.map(n => loadRide(from, n))]), late]);
 }
 /* stretch a model to a size (0 keeps its own shape on that side) and stand it somewhere. Gives nothing if it never loaded */
 export function model(name, w, h, d, x, y, z, ry, parent, m) {

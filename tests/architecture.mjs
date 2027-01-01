@@ -130,20 +130,28 @@ t.ok(
 );
 const wire = plain(code['net/messages.js']),
   handled = new Set([...wire.matchAll(/d\.t [!=]== '(\w+)'/g)].map(m => m[1])),
-  sent = new Set([...files.filter(f => f !== 'net/friends.js').map(f => plain(code[f])).join('\n').matchAll(/send\(\s*(?:Object\.assign\()?\{\s*t: '(\w+)'/g)].map(m => m[1]));
+  sent = new Set(
+    [
+      ...files
+        .filter(f => f !== 'net/friends.js')
+        .map(f => plain(code[f]))
+        .join('\n')
+        .matchAll(/send\(\s*(?:Object\.assign\()?\{\s*t: '(\w+)'/g),
+    ].map(m => m[1]),
+  );
 t.ok(
   'every message that is sent is understood',
   [...sent].every(m => handled.has(m)),
   [...sent].filter(m => !handled.has(m)),
 );
-t.ok('72 messages and the snapshot, all in the docs', handled.size === 73 && [...handled].every(m => arch.includes('`' + m + '`')), [
+t.ok('73 messages and the snapshot, all in the docs', handled.size === 74 && [...handled].every(m => arch.includes('`' + m + '`')), [
   handled.size,
   ...[...handled].filter(m => !arch.includes('`' + m + '`')),
 ]);
 t.ok(
   'saved settings keep their names',
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
-    'dn-back,dn-bank,dn-controls,dn-diff,dn-feats,dn-friends,dn-gfx,dn-last,dn-look,dn-me,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen,dn-tab',
+    'dn-back,dn-bank,dn-controls,dn-diff,dn-feats,dn-friends,dn-gfx,dn-last,dn-look,dn-me,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen,dn-symbol,dn-tab',
 );
 /* a gun handed out by a chest, a wall or a quest has to be a real one */
 const { GUNS } = await import('../src/data/guns.js'),
@@ -154,4 +162,7 @@ t.ok(
   given.every(g => GUNS[g] || g === 'monkey'),
   given.filter(g => !GUNS[g] && g !== 'monkey'),
 );
+const { PERKS } = await import('../src/data/perks.js'),
+  bare = PERKS.map(p => 'assets/perks/' + p.id + '.webp').filter(f => !fs.existsSync(path.join(ROOT, f)));
+t.ok('every perk has its icon', !bare.length, bare);
 t.end();

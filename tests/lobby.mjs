@@ -205,6 +205,19 @@ t.ok(
     (await until(async () => (await text(g, '#crew')).includes('Gunner') && (await text(g, '#crew')).includes('Engineer'))) &&
     (await g.getAttribute('#looks button >> nth=2', 'aria-pressed')) === 'true',
 );
+/* symbols, at the dog tag */
+await g.click('#tag');
+await g.click('#symbols button >> nth=4');
+await h.click('#tag');
+await h.click('#symbols button >> nth=1');
+const worn = p => p.evaluate(() => [...document.querySelectorAll('#crew img')].map(m => m.src.split('/').pop()).join());
+t.ok(
+  'a symbol from the dog tag shows beside the name, on both screens',
+  (await until(async () => (await worn(h)) === 'skull.webp,clown.webp' && (await worn(g)) === 'skull.webp,clown.webp')) &&
+    !(await sees(g, '#symbols')) &&
+    (await sees(g, '#tagsym')),
+  [await worn(h), await worn(g)],
+);
 await shot(h, 'lobby-host');
 await shot(g, 'lobby-friend');
 await h.click('#launch');
@@ -221,6 +234,8 @@ t.ok(
 const now = await g.evaluate(() => 0).then(() => until(() => h.evaluate(() => window.__t.P[1].on && window.__t.P[1].name === 'Buddy')));
 t.ok('the host has them in the game, by name', now);
 t.ok('and as the soldier they picked', await until(() => h.evaluate(() => window.__t.P[0].look === 3 && window.__t.P[1].look === 2)));
+const syms = p => p.evaluate(() => window.__t.P[0].sym === 0 && window.__t.P[1].sym === 3);
+t.ok('with the symbols they picked, for both', (await until(() => syms(h))) && (await until(() => syms(g))));
 t.ok('the film stops while you play', !(await sees(h, '#backdrop')));
 
 /* a friend drops out and comes back into the running game */
@@ -251,6 +266,7 @@ const back = async how => {
 t.ok('the friend carries three guns, an upgraded one too', JSON.parse(had)[0].length === 3 && had.includes('"ray",2,1,7'), had);
 const left = await back(() => g.evaluate(() => (document.getElementById('leave').click(), document.getElementById('leave').click())));
 t.ok('leave and join again: same guns, ammo, points and perks', left === had, [had, left]);
+t.ok('and the same symbol', await until(() => syms(h)));
 /* the line breaks without a word, and the host still thinks they are there. This time without a name */
 const cut = await back(async () => {
   dead = true;

@@ -88,14 +88,19 @@ import xatlas
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 src_,out=sys.argv[1:3];name=os.path.basename(src_)[:-4].replace('zombie-','');T0=time.time();log=lambda *a:print(f'{time.time()-T0:5.1f}',*a,flush=True)
-S=int(sys.argv[3]) if len(sys.argv)>3 else 1024
+PLAYERS=('rifleman','scout','gunner','engineer')   # the living: tools/players.py dresses and paints them, more triangles, a bigger sheet, no legs to lose
+living=os.path.basename(out)[:-4] in PLAYERS
+S=int(sys.argv[3]) if len(sys.argv)>3 else 2048 if living else 1024
 rng=np.random.default_rng(1)
 g,ps=prims(src_)
 sk=g.g['skins'][0];J=[g.g['nodes'][i]['name'].split(':')[-1] for i in sk['joints']];W={n:g.world(i)[:3,3] for n,i in zip(J,sk['joints'])}
 who=os.path.basename(out)[:-4];costume=None
-if who in('clown','gasmask','sister','butcher','undertaker','sack'):
+if living or who in('clown','gasmask','sister','butcher','undertaker','sack'):
     import importlib.util as iu
-    sp=iu.spec_from_file_location('costumes',os.path.join(os.path.dirname(os.path.abspath(__file__)),'costumes.py'));costume=iu.module_from_spec(sp);sp.loader.exec_module(costume)
+    def other(n):
+        sp=iu.spec_from_file_location(n,os.path.join(os.path.dirname(os.path.abspath(__file__)),n+'.py'));m=iu.module_from_spec(sp);sp.loader.exec_module(m);return m
+    costume=other('costumes')
+    if living:costume.players=other('players')
     ps=costume.dress(who,ps,J,W)
 H=High(ps);full=H.sc
 # what goes with what: class -> (materials of the high model, triangles)
@@ -117,9 +122,10 @@ if who=='sack':own('skin',n=1300);own('mask',n=1300);own('kit',n=420)
 if name=='rotten':own('skin',n=4600);own('hair',n=500)
 if name=='woman':own('hair',n=1400)
 DROP=r'^(Lace|Button|Buckle|Strap)'
+if living:CLS=costume.players.CLS[who];DROP=r'^$'
 neck=W['Neck'][1]+.04;hx=W['LeftHand'][0]
 def warp(v):
-    v=v.astype(float).copy();d=np.maximum(0,v[:,1]-neck);s=1+1.3*np.clip(d/.08,0,1);o=v.copy()
+    v=v.astype(float).copy();d=np.maximum(0,v[:,1]-neck);s=1+(2.0 if living else 1.3)*np.clip(d/.08,0,1);o=v.copy()
     ctr=np.array([0,neck,0]);m=d>0;v[m]=ctr+(o[m]-ctr)*np.stack([1+(s[m]-1)]*3,1)
     for q in(-1,1):
         e=np.maximum(0,q*o[:,0]-hx);s=1+.7*np.clip(e/.05,0,1);m=e>0;c=W['LeftHand'] if q>0 else W['RightHand'];v[m]=c+(o[m]-c)*s[m,None]
@@ -137,7 +143,7 @@ for cl,(rx,budget) in CLS.items():
     hs=High(src);geo=[p for p in src if not re.match(DROP,p['name'])];vs=[];fs=[];o=0
     for p in geo:
         f=p['f']
-        if cl in('skin','top') :
+        if cl in('skin','top') or living and cl in('eye','legs'):
             # what nobody can see under the clothes goes
             c=p['v'][f].mean(1);n=np.cross(p['v'][f[:,1]]-p['v'][f[:,0]],p['v'][f[:,2]]-p['v'][f[:,0]]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12
             d=hemi(n,24);hit=rays(np.repeat(c+n*4e-4,24,0),d.reshape(-1,3),.6).reshape(-1,24);see=(~hit).mean(1)>.05
@@ -145,12 +151,12 @@ for cl,(rx,budget) in CLS.items():
             vv,ff,k=weld(p['v'],f);s2=np.zeros(len(vv),bool);kk=see[k];s2[ff[kk].ravel()]=True;keep=np.zeros(len(f),bool);keep[np.where(k)[0]]=s2[ff].any(1);log(p['name'],'seen',keep.sum(),'of',len(f));f=f[keep]
         vs.append(p['v']);fs.append(f+o);o+=len(p['v'])
     v=np.vstack(vs);f=np.vstack(fs);v,f,_=weld(v,f);wv=warp(v)
-    if cl=='hair':
+    if cl=='hair' and not living:
         # thin strands: drop most, thicken none
         nc,lab=connected_components(coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(len(v),len(v))),False)
         cnt=np.bincount(lab[f[:,0]],minlength=nc);log('hair pieces',nc,np.sort(cnt)[::-1][:12],np.median(cnt))
     m=o3d.geometry.TriangleMesh(o3d.utility.Vector3dVector(wv),o3d.utility.Vector3iVector(f))
-    q=m.simplify_quadric_decimation(budget,boundary_weight=4.0 if cl in('top','legs','skin') else 1.0)
+    q=m.simplify_quadric_decimation(budget,boundary_weight=4.0 if living or cl in('top','legs','skin') else 1.0)
     q.remove_degenerate_triangles();q.remove_unreferenced_vertices()
     lw=np.asarray(q.vertices);lf=np.asarray(q.triangles)
     # back to the real size, and the weights of the spot they came from
@@ -172,7 +178,7 @@ V=np.vstack([l['v'] for l in low]);WV=np.vstack([l['wv'] for l in low]);WE=np.vs
 for k,l in enumerate(low):F.append(l['f']+o);FC+= [k]*len(l['f']);o+=len(l['v'])
 F=np.vstack(F);FC=np.array(FC)
 # strands of hair are many and dark: they get little of the sheet
-WV=WV*np.concatenate([[(.3 if l['cl']=='hair' else 1)]*len(l['v']) for l in low])[:,None]
+WV=WV*np.concatenate([[((.16 if living else .3) if l['cl'] in('hair','locks') else 1)]*len(l['v']) for l in low])[:,None]
 fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);VN=np.zeros_like(V)
 for c in range(3):np.add.at(VN,F[:,c],fn)
 bad=np.linalg.norm(VN,axis=1)<1e-14;VN[bad]=[0,1,0];VN/=np.linalg.norm(VN,axis=1,keepdims=True)
@@ -180,9 +186,10 @@ at=xatlas.Atlas();at.add_mesh(WV.astype(np.float32),F.astype(np.uint32),VN.astyp
 co=xatlas.ChartOptions();co.max_iterations=4;co.normal_deviation_weight=2.0;co.max_cost=2.0
 po=xatlas.PackOptions();po.resolution=S;po.padding=3;po.bruteForce=False;po.create_image=False
 best=None
-for tpu in np.linspace(1.3,.45,18)*S/1.9:
+for tpu in(np.linspace(.62,.24,20) if living else np.linspace(1.3,.45,18))*S/1.9:
     a2=xatlas.Atlas();a2.add_mesh(WV.astype(np.float32),F.astype(np.uint32),VN.astype(np.float32));po.texels_per_unit=float(tpu);a2.generate(co,po)
     if a2.atlas_count==1:break
+assert a2.atlas_count==1,'does not fit on the sheet'
 vm,f2,uv=a2[0];f2=f2.astype(np.int64);log('sheet',a2.width,a2.height,'charts',a2.chart_count,'points',len(vm),'tpu',tpu,'use',a2.utilization)
 P=V[vm];N=VN[vm];WE=WE[vm]
 # xatlas keeps the order of the triangles
@@ -206,7 +213,7 @@ for k,l in enumerate(low):
     s=np.where(FC[ti]==k)[0]
     if not len(s):continue
     a=l['hs'].sc.compute_closest_points(o3d.core.Tensor(pp[s].astype(np.float32)));G_=a['geometry_ids'].numpy();I=a['primitive_ids'].numpy();U=a['primitive_uvs'].numpy()
-    if l['cl'] in('top','legs','shoe','vest','belt','skin'):
+    if l['cl'] in('top','legs','shoe','vest','belt','skin','coat','scarf'):
         off=.009 if l['cl']!='skin' else .003
         r=l['hs'].sc.cast_rays(o3d.core.Tensor(np.hstack([pp[s]+nn[s]*off,-nn[s]]).astype(np.float32)));h=r['t_hit'].numpy()<off*1.6
         G_=np.where(h,r['geometry_ids'].numpy(),G_);I=np.where(h,r['primitive_ids'].numpy(),I);U=np.where(h[:,None],r['primitive_uvs'].numpy(),U)
@@ -224,11 +231,13 @@ from scipy.ndimage import map_coordinates
 def cloud(p,size,seed):
     g_=np.random.default_rng(seed).random((48,48,48));return map_coordinates(g_,((p/size)%48).T,order=1,mode='grid-wrap')
 def rough(p,size,seed):return (cloud(p,size,seed)*4+cloud(p,size/2.1,seed+1)*2+cloud(p,size/4.3,seed+2)+cloud(p,size/9,seed+3)*.7)/7.7
+if living:nor=costume.players.relief(who,pp,np.array([low[c_]['cl'] for c_ in FC])[ti],nor,W)
 step=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1))
 k=np.array([low[c]['cl'] for c in FC])[ti];skin=(k=='skin');cloth=~skin&(k!='eye')&(k!='mouth')&(k!='bone')&(k!='mask')&(k!='kit')
 c=img[ty,tx]
 if costume:c=costume.paint(who,pp,k,c,W)
 grey=(c@[.3,.59,.11])[:,None];red=np.clip((c[:,:1]-c[:,1:2]*1.6)/(c[:,:1]+1e-4),0,1)
+raw=c.copy()
 t_=np.where(skin,.35,np.where(cloth,.42,0))[:,None]*(1-red);c=c*(1-t_)+grey*t_
 c=c*np.where(skin[:,None],[[.56,.58,.5]],np.where(cloth[:,None],[[.66,.62,.55]],[[.7,.62,.5]]))
 q=rough(pp,.11,3)[:,None];g1=step(.47,.62,q)*np.where(cloth,.78,.5)[:,None]
@@ -239,7 +248,8 @@ c=c*(1-mud)+np.array([[.021,.015,.0095]])*(.6+q)*mud
 chin=neck+.06;front=step(.0,.05,pp[:,2:3]);run=np.exp(-(pp[:,:1]/(.05+.09*np.clip((chin-pp[:,1:2])/.3,0,1)))**2)*(1-step(chin-.01,chin+.03,pp[:,1:2]))*step(chin-.42,chin-.05,pp[:,1:2])*front
 bl=run*step(.4,.56,rough(pp*[1,.35,1],.05,9)[:,None])*.85;bl=np.where(((k=='hair')|(k=='kit')|(k=='nose'))[:,None],0,bl)
 c=c*(1-bl)+np.array([[.028,.0035,.0025]])*bl
-img[ty,tx]=np.where((k=='eye')[:,None],img[ty,tx],c)
+if living:c=raw
+img[ty,tx]=np.where((k=='eye')[:,None]&(not living),img[ty,tx],c)
 # turn the directions into the sheet's own
 q=f2;e1=P[q[:,1]]-P[q[:,0]];e2=P[q[:,2]]-P[q[:,0]];d1=uv[q[:,1]]-uv[q[:,0]];d2=uv[q[:,2]]-uv[q[:,0]];r=d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1];r=np.where(abs(r)<1e-12,1e-12,r)[:,None]
 Tu=(e1*d2[:,1:]-e2*d1[:,1:])/r;Tv=(e2*d1[:,:1]-e1*d2[:,:1])/r
@@ -268,20 +278,22 @@ for s in('Left','Right'):D[s+'Foot']=D[s+'Foot'].copy();D[s+'Foot'][1]=floor+.00
 NEXT={'Hips':'Spine','Spine':'Spine1','Spine1':'Spine2','Spine2':'Neck','LeftArm':'LeftForeArm','LeftForeArm':'LeftHand','LeftUpLeg':'LeftLeg','LeftLeg':'LeftFoot'}
 NEXT.update({k.replace('Left','Right'):v.replace('Left','Right') for k,v in list(NEXT.items()) if 'Left' in k})
 PAR={J[sk['joints'].index(c)]:J[sk['joints'].index(p)] for c,p in g.par.items() if c in sk['joints'] and p in sk['joints']}
-X=np.zeros_like(P);XN=np.zeros_like(N);SW=np.zeros((len(P),len(SJ)))
+FINGERS={};HANDS=.87;X=np.zeros_like(P);XN=np.zeros_like(N);SW=np.zeros((len(P),len(SJ)))
 for k,n in enumerate(J):
     w=WE[:,k:k+1]
     if not w.any():continue
     t=n
     while t not in D or n in('Jaw','HeadTop_End') and t!='Head':t=PAR[t]
     base=t
-    if 'Hand' in base:base=base[:base.index('Hand')+4]      # the whole hand moves as one
+    if 'Hand' in base:
+        if living and base in D and len(base)>base.index('Hand')+4:FINGERS[base]=(W[base]-W[base[:base.index('Hand')+4]])*HANDS
+        base=base[:base.index('Hand')+4]      # the whole hand moves as one
     if 'Toe' in base:base=base[:base.index('Toe')]+'Foot'
     if 'Shoulder' in base:base='Spine2'
-    A=np.eye(3)
+    A=np.eye(3)*(HANDS if living and 'Hand' in base else 1)
     if base in NEXT:
         a=W[NEXT[base]]-W[base];b_=D[NEXT[base]]-D[base];R=rot(a,b_);u=a/np.linalg.norm(a);A=R@(np.eye(3)+(np.linalg.norm(b_)/np.linalg.norm(a)-1)*np.outer(u,u))
-    X+=w*((P-W[base])@A.T+D[base]);XN+=w*(N@np.linalg.inv(A));SW[:,SJ.index(t)]+=w[:,0]
+    X+=w*((P-W[base])@A.T+D[base]+((D[t]-D[base])-(W[t]-W[base])*HANDS if living and t!=base and 'Hand' in t else 0));XN+=w*(N@np.linalg.inv(A));SW[:,SJ.index(t)]+=w[:,0]
 XN/=np.linalg.norm(XN,axis=1,keepdims=True)
 bp=np.stack([-X[:,0],X[:,2],X[:,1]],1)*100;bn=np.stack([-XN[:,0],XN[:,2],XN[:,1]],1)
 top=np.argsort(-SW,1)[:,:4];tw=np.take_along_axis(SW,top,1);tw/=tw.sum(1,keepdims=True);w8=np.round(tw*255).astype(int);w8[:,0]+=255-w8.sum(1);top=np.where(w8>0,top,0)
@@ -295,7 +307,7 @@ def cutpoint(a,b):
     t=gv[a]/(gv[a]-gv[b]);n_=bn[a]*(1-t)+bn[b]*t
     for k_,x_ in zip('pnujw',(bp[a]*(1-t)+bp[b]*t,n_/(np.linalg.norm(n_)+1e-9),uv[a]*(1-t)+uv[b]*t,top[a],w8[a])):add_[k_].append(x_)
     made_[(a,b)]=base_+len(add_['p'])-1;return made_[(a,b)]
-for tri in f2[:split]:
+for tri in(() if living else f2[:split]):
     up_=gv[tri]>0
     if up_.all():keep_.append(tri);continue
     if not up_.any():continue
@@ -311,7 +323,7 @@ def part(v,f,bone,s_):
         for k_,x_ in zip('pnujw',(p_,m_,np.array(s_[:2])+(r2.random(2)*2-1)*s_[2],[SJ.index(bone),0,0,0],[255,0,0,0])):add_[k_].append(x_)
     keep_.extend((f+o_).tolist())
 r1=np.random.default_rng(11)
-for bone,nxt,h_ in(('LeftUpLeg','LeftLeg',70),('RightLeg','RightFoot',36)):
+for bone,nxt,h_ in(() if living else (('LeftUpLeg','LeftLeg',70),('RightLeg','RightFoot',36))):
     A_,B_=SB[SJ.index(bone)],SB[SJ.index(nxt)];t=(A_[2]-h_)/(A_[2]-B_[2]);c_=A_+(B_-A_)*t
     near=bp[solid&(abs(bp[:,2]-h_)<5)&(np.hypot(bp[:,0]-c_[0],bp[:,1]-c_[1])<15)];near=near if len(near)>5 else bp[(abs(bp[:,2]-h_)<9)&(np.hypot(bp[:,0]-c_[0],bp[:,1]-c_[1])<15)]
     c_[:2]=(near[:,:2].max(0)+near[:,:2].min(0))/2;R_=np.median(np.hypot(*(near[:,:2]-c_[:2]).T))*.97;log('stump',bone,'radius %.1f'%R_)
@@ -337,8 +349,8 @@ for bone,nxt,h_ in(('LeftUpLeg','LeftLeg',70),('RightLeg','RightFoot',36)):
         for k_ in(0,1):p_,q_=k_*m_,(k_+1)*m_;f+=[[p_+i,q_+i,p_+j],[p_+j,q_+i,q_+j]]
         f.append([2*m_+i,3*m_,2*m_+j])
     part(v,f,bone,spot[1])
-crawl=np.array(keep_);log('crawling',len(crawl)+ne,'triangles')
-bp=np.vstack([bp,add_['p']]);bn=np.vstack([bn,add_['n']]);uv=np.vstack([uv,add_['u']]);top=np.vstack([top,add_['j']]);w8=np.vstack([w8,add_['w']])
+crawl=np.array(keep_,int)
+if not living:bp=np.vstack([bp,add_['p']]);bn=np.vstack([bn,add_['n']]);uv=np.vstack([uv,add_['u']]);top=np.vstack([top,add_['j']]);w8=np.vstack([w8,add_['w']])
 log('feet at',bp[:,2].min(),'top',bp[:,2].max())
 # ---- the file
 blobs=[];bv=[];ac=[]
@@ -346,13 +358,24 @@ def add(b,target=None):
     o=sum(len(x) for x in blobs);bv.append(dict(buffer=0,byteOffset=o,byteLength=len(b),**({'target':target} if target else {})));blobs.append(b+b'\0'*(-len(b)%4));return len(bv)-1
 def acc(a,ct,ty,t,**k):ac.append(dict(bufferView=add(a.tobytes(),t),componentType=ct,count=len(a) if a.ndim>1 else a.size,type=ty,**k));return len(ac)-1
 bf=bp.astype(np.float32);at_=dict(POSITION=acc(bf,5126,'VEC3',34962,min=bf.min(0).tolist(),max=bf.max(0).tolist()),NORMAL=acc(bn.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=acc(uv.astype(np.float32),5126,'VEC2',34962),JOINTS_0=acc(top.astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=acc(w8.astype(np.uint8),5121,'VEC4',34962,normalized=True))
-i1=acc(f2[:split].astype(np.uint16).ravel(),5123,'SCALAR',34963);i2=acc(f2[split:].astype(np.uint16).ravel(),5123,'SCALAR',34963);i3=acc(crawl.astype(np.uint16).ravel(),5123,'SCALAR',34963)
+i1=acc(f2[:split].astype(np.uint16).ravel(),5123,'SCALAR',34963);i2=acc(f2[split:].astype(np.uint16).ravel(),5123,'SCALAR',34963);i3=None if living else acc(crawl.astype(np.uint16).ravel(),5123,'SCALAR',34963)
 def jpg(i,q):b=io.BytesIO();i.save(b,'JPEG',quality=q,subsampling=0 if q>86 else 2);return b.getvalue()
-im=[dict(mimeType='image/jpeg',bufferView=add(jpg(C8,86)),name='cloth'),dict(mimeType='image/jpeg',bufferView=add(jpg(N8,84)),name='relief')]
-cr=g.g['asset'];doc=dict(asset=dict(version='2.0',generator='The Darker Sky, tools/zombies.py',copyright=cr['copyright']+'. Cut down to fewer triangles, baked on one picture and laid on another skeleton',extras=dict(bones=SJ)),
- scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=name)],meshes=[dict(primitives=[dict(attributes=at_,indices=i1,material=0),dict(attributes=at_,indices=i2,material=1),dict(attributes=at_,indices=i3,material=0)])],
- materials=[dict(name='body',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.8),normalTexture=dict(index=1)),dict(name='eyes')],
- textures=[dict(source=0),dict(source=1)],images=im,accessors=ac,bufferViews=bv)
+extra=dict(bones=SJ);hairprim=[]
+if living:
+    # where his own finger joints are, in the space of the bone before: the game moves the soldier's there
+    BW=np.linalg.inv(so.acc(ss['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1));sp_=lambda v:np.array([-v[0],v[2],v[1]])*100;extra['fingers']={}
+    for n,off in FINGERS.items():
+        side=n[:n.index('Hand')+4];num=int(n[-1]);par=side if num==1 else n[:-1]+str(num-1);d=off-(FINGERS[par] if num>1 else 0);M_=BW[SJ.index(par)][:3,:3];extra['fingers'][n]=np.linalg.solve(M_,sp_(d)).round(4).tolist()
+    V_,N_,U_,F_=costume.players.CARDS
+    if V_:
+        hv=np.vstack(V_)-W['Head']+D['Head'];hn=np.vstack(N_);hb=(np.stack([-hv[:,0],hv[:,2],hv[:,1]],1)*100).astype(np.float32);j_=np.zeros((len(hv),4),np.uint8);j_[:,0]=SJ.index('Head');w_=np.zeros((len(hv),4),np.uint8);w_[:,0]=255
+        hairprim=[dict(attributes=dict(POSITION=acc(hb,5126,'VEC3',34962,min=hb.min(0).tolist(),max=hb.max(0).tolist()),NORMAL=acc(np.stack([-hn[:,0],hn[:,2],hn[:,1]],1).astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=acc(np.vstack(U_).astype(np.float32),5126,'VEC2',34962),JOINTS_0=acc(j_,5121,'VEC4',34962),WEIGHTS_0=acc(w_,5121,'VEC4',34962,normalized=True)),indices=acc(np.vstack(F_).astype(np.uint16).ravel(),5123,'SCALAR',34963),material=2)];log('hair',len(np.vstack(F_)),'triangles')
+def png(c):c=c.copy();c[:,:,:3]=srgb(c[:,:,:3]);b=io.BytesIO();Image.fromarray((np.clip(c,0,1)*255+.5).astype(np.uint8),'RGBA').save(b,'PNG',optimize=True);return b.getvalue()
+im=[dict(mimeType='image/jpeg',bufferView=add(jpg(C8,86)),name='cloth'),dict(mimeType='image/jpeg',bufferView=add(jpg(N8,84)),name='relief')]+([dict(mimeType='image/png',bufferView=add(png(costume.players.strands(who))),name='strands')] if hairprim else [])
+cr=g.g['asset'];doc=dict(asset=dict(version='2.0',generator='The Darker Sky, tools/zombies.py',copyright=cr['copyright']+'. Cut down to fewer triangles, baked on one picture and laid on another skeleton',extras=extra),
+ scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=name)],meshes=[dict(primitives=[dict(attributes=at_,indices=i1,material=0),dict(attributes=at_,indices=i2,material=1)]+(hairprim if living else [dict(attributes=at_,indices=i3,material=0)]))],
+ materials=[dict(name='body',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.8),normalTexture=dict(index=1)),dict(name='eyes')]+([dict(name='hair',doubleSided=True,alphaMode='MASK',pbrMetallicRoughness=dict(baseColorTexture=dict(index=2),metallicFactor=0,roughnessFactor=.6))] if hairprim else []),
+ textures=[dict(source=i) for i in range(len(im))],images=im,accessors=ac,bufferViews=bv)
 B=b''.join(blobs);doc['buffers']=[dict(byteLength=len(B))];js=json.dumps(doc,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
 open(out,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(B))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(B),b'BIN\0')+B)
 log('wrote',out,28+len(js)+len(B),'bytes',len(F),'triangles')

@@ -565,6 +565,7 @@ function wear(geo, w, h, d) {
 }
 /* pieces of walls and floors meet edge to edge: those stay square */
 const square = m =>
+  m.userData.square ||
   [
     M.wall,
     M.paintA,

@@ -14,13 +14,57 @@ vintage_crutches_01, picke_dirty_01, sledgehammer_01, wooden_axe, dartboard, Uku
 Surfaces: brick_wall_001, stone_brick_wall_001, weathered_brown_planks, dark_wooden_planks, old_planks_02, wood_floor_worn,
 dirty_concrete, asphalt_02, brown_mud_03, forest_leaves_02, leafy_grass, plastered_wall, grey_roof_01, bark_brown_02,
 rusty_metal_02, green_metal_rust
+Painted siding and trim (siding, trim in assets/surfaces): made for this game in code, tools/surfaces.py, January 1, 2027. No outside source.
 
 Zombies (assets/zombies): "Zombie Prisoner" (now the clown and the one with the sack), "Zombie Soldier"
 (now the gas mask soldier), "Zombie Nurse" (the nurse) and "Zombie Brute" (the butcher) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: other clothes,
 masks and paint, fewer triangles, darker and dirtier, baked on one picture, other skeleton (tools/zombies.py, tools/costumes.py)
 
+Players (assets/players): "Average Man" (the Rifleman, the Engineer), "Slim Man" (the Scout) and "Heavy Man" (the Gunner) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changed: another face, hair, beard and clothes, fewer triangles, baked on one picture,
+other skeleton (tools/zombies.py, tools/players.py)
+
 Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, CC0, makehumancommunity.org
 
 Fonts: see assets/fonts/LICENSES.txt
 
-Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects, elevenlabs.io
+Voices (assets/voices/lines): made with ElevenLabs text to speech (model Eleven v4), https://elevenlabs.io, January 1, 2027,
+on the paid Starter plan, so they may be used in a game that earns money. Words written for this game. Changed: cut, and made to sound like
+an old radio, a far away speaker or outdoors. The voices are from the ElevenLabs voice library:
+  Scientist (Doctor Kranz): Petra, B1XJcNFgnONPp6VvKGJ6
+  Corporal Reed: Gary, n534w4THNGoXM5mLDi4g
+  Mister Grin: Grimey, PtJWpiWfVrCfOmNdkFpr
+  Rifleman: Hank Harvey, KvaCHcJoMXfOzwtsULOZ
+  Scout: Michael, iPYqcpY8j8Ap4jUf28I3
+  Gunner: Jerry B., TxWZERZ5Hc6h9dGxVmXa
+  Engineer: Niko, v9e5F9pKWRDItizJqtVi
+
+Perk jingles and slogans (assets/voices/jingles): made with ElevenLabs Music (model Eleven Music v2.5), https://elevenlabs.io, January 1, 2027,
+on the paid Starter plan. Words written for this game. Changed: cut, and made to sound like an old jukebox.
+
+Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects (model Text to Sound v3), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan. They replace the first ones, which were made on the free plan. Changed: the clearest steps picked and put in order.
+
+Nutcase's speech (assets/sounds/nutcase-speech): the real voice of TheBurntPeanut, https://www.tiktok.com/@theburntpeanut,
+from his video https://www.tiktok.com/@theburntpeanut/video/7664291584099306782 (0:31 to 0:39). Used with his permission, as told by Brizz on
+January 1, 2027. Changed: cut and made equally loud.
+
+Player symbols (assets/symbols): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of one sheet, resized, a pale edge put round them, made smaller.
+
+Little perk icons (assets/perks): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of their sheets, a colored tile put behind them,
+made smaller.
+
+Army truck (assets/models/army_truck.glb): "Covered Cargo Truck 4x4" by vinish.dev, https://vinish.dev/free-3d-models (military trucks and 4x4s),
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictures, turned and resized.
+
+Painted walls, wallpaper, tiles, cloth and car paint (assets/surfaces: wallpaint, wallpaper, tile_kitchen, tile_bath,
+weave_n, enamel): made for this game by our own code, tools/surfaces.py. No outside source.
+
+Cars, pickup, log truck and ride-on mower (assets/models/vehicles): "Seventies Luxury Sedan", "Personal Luxury Coupe", "Classic Station Wagon",
+"Seventies Pickup Truck", "Logging Truck" and "Ride-On Mower" by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/. Changed: cut down to a few thousand triangles, insides taken out, wheels made new, other colors
+(tools/vehicles.mjs).
+
+House trims: made for this game in code (src/world/maps/trims.js).

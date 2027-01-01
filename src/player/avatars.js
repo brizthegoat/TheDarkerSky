@@ -6,6 +6,9 @@ import { MODELS, cloneGun } from './gunmodels.js';
 import { dressFit } from './fittings.js';
 import { dressGun } from './gunskin.js';
 import { person } from '../render/people/person.js';
+import { aimLimb } from '../render/people/animate.js';
+import { gripGun, shoulderGun } from '../render/people/grip.js';
+import { joints } from '../render/people/horde.js';
 
 /* what a player really carries, in their hands, pointing where their hands point */
 const holdA = new THREE.Vector3();
@@ -20,10 +23,14 @@ export function holdGun(a, q) {
   if (a.gunK !== k) {
     if (a.gun) a.root.remove(a.gun);
     const g = cloneGun(inFist[id] || MODELS[id]);
+    /* where your own hands are on it is where his go too */
+    a.spots = inFist[id] ? null : g.children.filter(o => o.name === 'arm').map(o => o.position.clone());
     for (let i = g.children.length; i--;) if (g.children[i].name === 'arm' || g.children[i].isSprite) g.remove(g.children[i]);
     g.traverse(o => {
       if (o.isMesh) o.castShadow = true;
     });
+    /* the back end of the stock, for the shoulder */
+    a.butt = new THREE.Box3().setFromObject(g).max.z;
     if (MODELS[id]) dressFit(g, id, q.fit | 0);
     if (MODELS[id]) dressGun(g, !!q.gunUp, q.camo, MODELS[id], q.fit | 0);
     /* the models are built big enough to fill a hand close to the eye. On somebody else they have to be life size */
@@ -54,6 +61,10 @@ export function holdGun(a, q) {
   /* a gun hangs from its grip, a blade is held by the handle */
   (inFist[id] ? holdB.set(0, 0, -0.06) : holdB.set(0, 0.085, -0.1)).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion);
   g.position.copy(holdA).add(holdB);
+  if (a.spots && a.spots.length && a.skin && joints(a.skin.geometry)) {
+    if (f < 0.05 && !a.sit) shoulderGun(a, g, short, a.butt);
+    gripGun(a, g, a.spots, short, aimLimb);
+  }
 }
 
 /* the color of everybody's clothes, by seat */

@@ -1,7 +1,7 @@
 /* Map 2: lumber yard, farm, chapel, ranger station and quarry */
 import { olivePaint } from '../paint.js';
 import { WALLBOARDS } from '../../render/woods.js';
-import { rock } from '../../render/models.js';
+import { rock, vehicle } from '../../render/models.js';
 import { THREE } from '../../core/lib.js';
 import { TAU } from '../../core/math.js';
 import { sr } from '../../core/rng.js';
@@ -14,7 +14,7 @@ import { TALL, box, building, collider, cyl, glowAt, group, lamp, orb, profile, 
 import { cot } from './front-kit.js';
 import { bed, bottle, flat, gable, picture, plant, plate, shelf, sofa } from './home.js';
 import { logs, shack, wx, wz } from './woods-kit.js';
-import { barrel, cards, crate, halo, lantern, mist, sign, std0, under, wallGun, wheel } from '../props.js';
+import { barrel, cards, crate, halo, lantern, mist, sign, under, wallGun, wheel } from '../props.js';
 
 /* ==================== places in the war woods ==================== */
 const chair_ = (x, z, ry, m) => {
@@ -131,29 +131,12 @@ export function buildWoodsPlaces() {
     const x = -33.5,
       z = -13,
       g = group(x, z, 0);
-    box(6.4, 0.24, 1.2, M.black, 0, 0.85, 0, g);
-    profile(
-      [
-        [2, 0.9],
-        [2, 2.5],
-        [2.6, 2.55],
-        [3, 1.8],
-        [4, 1.65],
-        [4.1, 0.9],
-      ],
-      2,
-      tint(M.army, 0x9a4a30),
-      g,
-      0.06,
-    );
-    box(0.03, 0.5, 1.7, M.pane, 2.86, 2.15, 0, g).rotation.z = 0.45;
-    box(4.6, 0.12, 2.3, M.wood, -0.8, 1.05, 0, g);
-    for (let i = 0; i < 7; i++) {
-      const c = cyl(0.27, 0.28, 4.5, M.bark, -0.8, 1.4 + (i > 3 ? 0.46 : 0), i > 3 ? (i - 5) * 0.55 : (i - 1.5) * 0.55, g, 9);
-      c.rotation.z = Math.PI / 2;
+    const q = vehicle(g, 'log_truck', 8.3, tint(M.enamel, 0x5a2a1c));
+    if (q) q.position.x += 0.3;
+    else {
+      box(6.4, 0.24, 2, M.wood, 0, 0.95, 0, g);
+      box(2, 1.7, 2, M.rust, 3.2, 1.7, 0, g);
     }
-    for (const s of [-1, 1]) for (const q of [-2.4, -0.6, 1]) box(0.09, 1.3, 0.09, M.rust, q, 1.6, s * 1.15, g);
-    for (const q of [3, -1.6, -2.6]) for (const s of [-1, 1]) wheel(q, 0.52, s * 1, 0.52, 0.3, g);
     collider(8.2, 0, 2.6, 2.4, x + 0.3, z, TALL);
     under(x - 1, z, 0, 1, 2);
   }
@@ -222,7 +205,7 @@ export function buildWoodsPlaces() {
       ['s', 2.6],
       ['w', 1.6],
     ],
-    m: tint(std0, 0xb8ad94),
+    m: tint(M.siding, 0xb8ad94),
     inn: M.wall,
     dm: tint(M.white, 0x7a2a20),
     rise: 2.8,
@@ -370,7 +353,7 @@ export function buildWoodsPlaces() {
       ['e', -2.4],
       ['w', 3],
     ],
-    m: tint(std0, 0xa9a79c),
+    m: tint(M.siding, 0xa9a79c),
     inn: M.plaster,
     dm: M.dark,
     rise: 3.6,
@@ -408,7 +391,7 @@ export function buildWoodsPlaces() {
     lantern(x + 2.6, 2.4, z + 3.6, 0.9, 9);
     /* steeple over the doors, with the bell hanging in it and the rope coming down inside */
     /* all the way down into the roof: on the low side it used to stand in the air */
-    box(2.8, 5, 2.8, tint(std0, 0xa9a79c), x + 2.2, 6, z + 4.4);
+    box(2.8, 5, 2.8, tint(M.siding, 0xa9a79c), x + 2.2, 6, z + 4.4);
     /* from inside it is the shaft of the bell rope */
     box(2.5, 0.02, 2.5, M.void, x + 2.2, 3.49, z + 4.4);
     for (const s of [-1, 1]) {

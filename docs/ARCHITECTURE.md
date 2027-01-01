@@ -58,7 +58,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 31. `bootDraft` (`quests/draft.js`)
 32. `bootMainquest` (`quests/mainquest.js`)
 33. `bootMenus` (`ui/menus.js`)
-34. `bootLooks` (`ui/looks.js`)
+34. `bootLooks` (`ui/looks.js`), `bootSymbols` (`ui/symbols.js`)
 35. `bootArmory` (`ui/armory.js`)
 36. `bootFeats` (`player/feats.js`)
 37. `bootGunskin` (`player/gunskin.js`)
@@ -246,6 +246,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
 | `voice` | Somebody talks: a line at the bottom of the screen | `quests/voice.js` |
+| `power:taken` | Host: somebody walked into a power up | `economy/powerups.js` |
 | `melee:swing` | You swing the knife or a gun | `player/melee.js` |
 | `menu:join` | Show the page for joining | `net/connection.js` |
 | `report` | Host: a friend wrote a bug report | `net/messages.js` |
@@ -259,6 +260,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `feat:earned` | An achievement, or a camo for one gun | `player/feats.js` |
 | `camo:changed` | You put another camo on | `player/feats.js` |
 | `look:picked` | You picked another soldier | `ui/looks.js` |
+| `symbol:picked` | You picked a symbol, or none | `ui/symbols.js` |
 | `mods:wanted` | A friend: you voted for a modifier in the lobby | `ui/modifiers.js` |
 | `host:gone` | Friend: the host ended the game or starts it over | `net/connection.js` |
 | `mod:asked` | Host: the friend pressed a button in the mod menu | `ui/modmenu.js` |
@@ -276,7 +278,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
-- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
+- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `talk` (somebody says a line: which, who, where) · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
 
@@ -297,6 +299,8 @@ node tests/four.mjs               four players in one room
 node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
 node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
 node tests/lobby.mjs              the start screen with its real buttons: host, join, pick, start, leave
+node tests/voices.mjs             who says what and when, a whole game in a minute
+node tests/mods.mjs               every modifier that changes zombies, on every kind of body
 node tests/bench.mjs              what a frame costs with 24 zombies. Add a folder to compare
 ```
 
@@ -316,9 +320,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `hits.js` Hit markers: ten sets to choose from
 - `organ.js` The steam organ in Funland
 - `rounds.js` What you hear when a round ends and when the next one starts
-- `samples.js` Real recordings: boots on seven kinds of ground, and the flamethrower
+- `samples.js` Real recordings: boots on eight kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
+- `talk.js` Recorded voices: fetched when they are wanted, and following whoever speaks
 - `voices.js` Zombie throats
 
 **`src/core/`**
@@ -342,8 +347,10 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `guns.js` Every gun's numbers
 - `fittings.js` Attachments: what they do and how many kills they take
 - `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
+- `lines.js` Everything that is said: the words and how long they take, and the slogans of the perk machines
 - `notes.js` Patch notes, newest first
-- `perks.js` The perks, their prices and their bit in player.perks
+- `symbols.js` The symbols a player can wear
+- `perks.js` The perks, their prices and their bit in player.perks. A new one needs a picture `assets/perks/<id>.webp`
 - `places.js` Names of the maps and what you read while travelling
 - `powerups.js` Power ups and how long the timed ones last
 - `quality.js` What each graphics level means
@@ -422,6 +429,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `rides.js` Being carried by a ride
 - `ringer.js` Mister Grin: what is left of the clown who owned the place
 - `show.js` The show in the big top and Mister Grin
+- `cues.js` The story, line by line: when each is said
+- `voice.js` Who speaks and when: the queue on the host, what everybody hears, the jingles
 - `souls.js` Pedestals that drink souls: some parts have to be filled there
 - `traps.js` Levers on every map that turn a way through into a killing ground
 - `station9.js` Lifts, fuses, vault and trap under the front
@@ -457,7 +466,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `animate.js` How bodies move
 - `body.js` The real bodies: head scan, clothes, wounds
-- `horde.js` The ordinary dead, the clowns and the gas mask soldiers, and each of them with torn legs: models by vinish.dev, cut down by `tools/zombies.py`, dressed by `tools/costumes.py`
+- `horde.js` The ordinary dead, the clowns and the gas mask soldiers, and each of them with torn legs: models by vinish.dev, cut down by `tools/zombies.py`, dressed by `tools/costumes.py`. Also the living players that have a model of their own (`assets/players/`, made by `tools/players.py`)
+- `grip.js` Puts both hands of a player on the gun: wrists, palms and fingers, at the places where your own hands are on it
 - `mallet.js` Mister Grin and his mallet: where it is during a swing, and both arms reaching for it
 - `motion.js` Plays the walk cycles
 - `person.js` Puts a player or zombie together and dresses it
@@ -472,6 +482,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `stopwatch.js` The timer on the screen
 - `armory.js` The page with your guns, camos and achievements, and the note when you earn one
 - `looks.js` Which of the four soldiers you are. The pictures come from `tools/looks.mjs`
+- `symbols.js` Your symbol: picked at the dog tag, shown in the lobby and over heads
 - `map.js` Mini map and the big map
 - `menus.js` Main menu, pausing, patch notes and guide screens
 - `markers.js` Friend and ping markers over the game

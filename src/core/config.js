@@ -41,6 +41,8 @@ export const defaults = () => ({
   /* how loud: everything, then each kind */
   loud: 1,
   vol: { steps: 1, guns: 1, hits: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
+  /* the perk machines sing, and people talk when nothing is going on */
+  banter: true,
   /* the link the three bears play */
   song: '',
   /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
@@ -79,6 +81,7 @@ export const defaults = () => ({
 /* kept apart from the older settings, so an older build does not throw them away */
 const LATER = [
   'vol',
+  'banter',
   'hud',
   'more',
   'cross',

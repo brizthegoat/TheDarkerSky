@@ -163,7 +163,7 @@ Reed opened the gate because she told him to. Then he locked her up to make it r
 
 ## Script
 
-The lines and when they are heard are in `src/data/story.js` and `src/quests/voice.js`. They are **switched off** (`SPOKEN = false`): the owner wants the script ready and no voice lines yet. Set it to `true` and they show as text with a radio crackle. Recorded voices can hang on the same list later.
+The lines are in `src/data/lines.js`, the recordings in `assets/voices/`, when each is heard in `src/quests/cues.js` (the story) and `src/quests/voice.js` (everything else). In the game since 0.63. The table below is the old script of Reed alone; `data/lines.js` counts.
 
 | When | Reed says |
 |---|---|
