@@ -246,6 +246,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `area:change` | The live map was switched | `economy/box.js`, `render/gore.js`, `render/plants.js`, `quests/station9.js` |
 | `hit:landed` | Your shot or knife hit | `ui/overlay.js` |
 | `voice` | Somebody talks: a line at the bottom of the screen | `quests/voice.js` |
+| `power:taken` | Host: somebody walked into a power up | `economy/powerups.js` |
 | `melee:swing` | You swing the knife or a gun | `player/melee.js` |
 | `menu:join` | Show the page for joining | `net/connection.js` |
 | `report` | Host: a friend wrote a bug report | `net/messages.js` |
@@ -276,7 +277,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 - **Host to all:** `song` (the link the bears play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
-- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
+- **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `talk` (somebody says a line: which, who, where) · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
 
 ## Pausing, leaving, starting over
 
@@ -319,6 +320,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `samples.js` Real recordings: boots on seven kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
 - `start.js` Turns the sound on after the first click
+- `talk.js` Recorded voices: fetched when they are wanted, and following whoever speaks
 - `voices.js` Zombie throats
 
 **`src/core/`**

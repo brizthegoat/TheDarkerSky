@@ -110,15 +110,15 @@ function mark(look, ms) {
   hitT = setTimeout(() => (e.className = 'a'), ms);
 }
 export function bootOverlay() {
-  /* a line somebody says: who, then the words, at the bottom until there was time to read it */
+  /* a line somebody says: who, then the words, at the bottom for as long as it is said */
   let quietAt = 0;
-  on('voice', (who, words) => {
+  on('voice', (who, words, ms) => {
     $('talk').hidden = false;
     $('talk').innerHTML = '<b></b><span></span>';
     $('talk').firstChild.textContent = who;
     $('talk').lastChild.textContent = words;
     clearTimeout(quietAt);
-    quietAt = setTimeout(() => ($('talk').hidden = true), 2200 + words.length * 62);
+    quietAt = setTimeout(() => ($('talk').hidden = true), ms || 2200 + words.length * 62);
   });
   on('message', (text, ms) => {
     const e = $('msg');

@@ -2,9 +2,9 @@
 import { hillAt } from '../world/hills.js';
 import { give, take } from '../render/pool.js';
 import { S } from '../audio/sounds.js';
+import { recording, speak } from '../audio/talk.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
-import { cfg } from '../core/config.js';
 import { P, Z, area, bag, fx, isHost, me, mv, my, over, paused, pw, round, thrown, use_, walls } from '../core/state.js';
 import { msg } from '../core/events.js';
 import { BRUTE, KEEPER, zScale, zWide } from '../data/zombies.js';
@@ -182,25 +182,9 @@ export function nutcase(g, what) {
     if (all) orb(0.012, M.ember, 0.02, 0.205, -0.105, g).name = 'spark';
   }
 }
-/* he makes speeches. The words are said by the voice that is built into the browser, so nothing has to be loaded */
-const LINES = [
-  'Listen up, maggots! This nut is about to crack!',
-  'Gather round, ugly! I have a surprise in my shell!',
-  'You wanted a snack? Bite down on this!',
-  'Roasted, salted, and mad as hell! Say goodnight!',
-];
-function speech(t) {
-  try {
-    if (!cfg.loud || !cfg.vol.voices) return;
-    const d = Math.hypot(my().x - t.p.x, my().z - t.p.z),
-      u = new SpeechSynthesisUtterance(LINES[Math.floor(Math.abs(t.p.x * 7 + t.p.z * 13)) % LINES.length]);
-    u.lang = 'en-US';
-    u.pitch = 0.45;
-    u.rate = 1.12;
-    u.volume = clamp((cfg.loud * cfg.vol.voices) / (1 + d / 9), 0, 1);
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
+/* his speech: TheBurntPeanut himself. The bang comes the second it is over */
+const SPEECH = 'sounds/nutcase-speech',
+  LONG = 8.18;
 export function throwIt(k) {
   const p = my();
   if (paused || over || p.down || p.dead || use_ || mv.throwT > 0) return;
@@ -234,6 +218,7 @@ export function launch(m) {
     thrown.length > 60
   )
     return;
+  if (m.k === 'monkey') recording(SPEECH);
   const g = take('throw ' + m.k, () => nadeModel(m.k));
   g.rotation.set(0, 0, 0);
   g.scale.setScalar(1);
@@ -359,9 +344,9 @@ export function thrownTick(dt) {
       /* he struts up and down, and turns to whoever is closest when he has something to say */
       t.g.rotation.x = 0;
       t.g.rotation.y += dt * (t.said ? 0.3 : 1.6 * Math.sin(t.t * 1.7));
-      if (!t.said && t.fuse < 4.6) {
+      if (!t.said && t.fuse < LONG) {
         t.said = true;
-        speech(t);
+        t.talk = speak(SPEECH, { vol: 0.75, at: t.p, ref: 9, skip: () => LONG - t.fuse });
       }
       const b = Math.sin(t.t * (t.fuse < 1.5 ? 34 : 15)),
         m = t.g.getObjectByName('mouth');
@@ -382,6 +367,7 @@ export function thrownTick(dt) {
     t.g.position.copy(t.p);
     if (t.set && t.k === 'monkey') t.g.position.y += Math.abs(Math.sin(t.t * 7.5)) * (t.said ? 0.05 : 0.22);
     if (t.fuse <= 0 || t.area !== area) {
+      if (t.talk) t.talk.stop();
       give('throw ' + t.k, t.g);
       thrown.splice(i, 1);
       if (CLOWN[t.k]) t.area === area && clownEnd(t);
