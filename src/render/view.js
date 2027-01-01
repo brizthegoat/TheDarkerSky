@@ -87,6 +87,7 @@ import { camoOf, fitOf, panShine } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
+import { partyBegins, partyCorpse, partyEnds, partyUp } from './party.js';
 
 function effects(dt) {
   goreTick(dt);
@@ -419,6 +420,7 @@ export function render(dt) {
   });
   const k = Math.min(1, dt * 12);
   zf++;
+  partyBegins();
   for (const z of Z.values()) {
     if (!isHost && z.buf) {
       const q = glide(z.buf);
@@ -500,7 +502,9 @@ export function render(dt) {
       z.c.root.position.z += Math.cos(z.face) * 0.75 * q;
       z.c.root.position.y += 0.2 * q;
     }
+    partyUp(z);
   }
+  partyEnds();
   for (const z of Z.values()) {
     const high = z.y > 2;
     if (!high && z.wasHigh) {
@@ -512,6 +516,14 @@ export function render(dt) {
   for (let i = corpses.length - 1; i >= 0; i--) {
     const d = corpses[i];
     d.t += dt;
+    const gone = partyCorpse(d, dt);
+    if (gone) {
+      if (gone > 1) {
+        dropCorpse(d.root);
+        corpses.splice(i, 1);
+      }
+      continue;
+    }
     const f = Math.min(1, d.t / 0.55);
     if (d.t < 0.75) crumple(d.c, Math.min(1, d.t / 0.45), d.dir, d.side);
     d.root.rotation.x = d.dir * 1.52 * f * f;

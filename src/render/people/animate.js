@@ -1,9 +1,10 @@
 /* How bodies move */
 import { holdUp } from './reach.js';
 import { swingMallet } from './mallet.js';
+import { danceStep } from '../party.js';
 import { placeOne, placeTrunk, play } from './motion.js';
 import { TAU, clamp, ease, q1, q2, rnd, va, vb, vc, wob } from '../../core/math.js';
-import { BRUTE, CRAWLER } from '../../data/zombies.js';
+import { BRUTE, CRAWLER, KEEPER } from '../../data/zombies.js';
 import { hasMod, worldT } from '../../core/state.js';
 
 /* which way a matrix is turned, with stretching taken out */
@@ -181,6 +182,13 @@ export function animate(c, speed, dt, zombie, act, fingers) {
     aimLimb(c, b.ra, b.rf, 0.16 - kr * 0.25, -0.3 + wob(t * 1.1, s + 3) * 0.13 + kr * 1.35 - w * 0.25 - h * 0.3, -1 + kr * 0.25, wr);
     aimLimb(c, b.rf, b.rh, -0.1 - w * 0.3, -0.16 + wob(t * 1.4, s + 5) * 0.16 + kr * 1.5 - w * 0.45 - h * 0.6, -1, wr);
     if (c.mallet) swingMallet(c, act, aimLimb);
+    else if (!act && c.kind < KEEPER && hasMod('dance')) {
+      const [lx, ly, rx, ry] = danceStep(c);
+      aimLimb(c, b.la, b.lf, lx - 0.35, ly, -0.25);
+      aimLimb(c, b.lf, b.lh, lx, ly + 0.25, -0.3);
+      aimLimb(c, b.ra, b.rf, rx + 0.35, ry, -0.25);
+      aimLimb(c, b.rf, b.rh, rx, ry + 0.25, -0.3);
+    }
     if (b.head.scale.x === 1 && hasMod('big')) b.head.scale.setScalar(1.9);
     if (c.lost) for (const n of c.lost) c.b[n].scale.setScalar(0.01);
   } else {

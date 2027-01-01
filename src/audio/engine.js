@@ -1,6 +1,6 @@
 /* The sound card, and the simple noises everything is made of */
 import { clamp } from '../core/math.js';
-import { my } from '../core/state.js';
+import { hasMod, my } from '../core/state.js';
 
 /* ---------- sound: everything is built from noise, thumps and voices, no beeps ---------- */
 export let ac = null;
@@ -93,6 +93,8 @@ export function thump(at, dur, vol, f0, f1, to) {
   o.start(t);
   o.stop(t + dur + 0.03);
 }
+/* the helium and out of batteries effects */
+export const pitch = () => (hasMod('helium') ? 1.65 : hasMod('deep') ? 0.6 : 1);
 /* small piece of steel */
 export function clack(at, vol, pitch, to) {
   const k = pitch || 1;
@@ -111,7 +113,7 @@ export function play(buf, vol, rate, to) {
   const s = ac.createBufferSource(),
     v = ac.createGain();
   s.buffer = buf;
-  s.playbackRate.value = rate || 1;
+  s.playbackRate.value = (rate || 1) * pitch();
   v.gain.value = vol;
   s.connect(v);
   v.connect(to || dry);

@@ -98,6 +98,7 @@ export function goDown(p) {
     lost(p);
     return;
   }
+  if (hasMod('pockets')) return;
   if (p.perks & MEAD) return dropPerk(p, 14);
   if (perkRule === 'all') {
     p.perks = 0;
@@ -107,7 +108,7 @@ export function goDown(p) {
 /* bled out: what you carried stays there. Your perks go too, unless the host lets everybody keep them */
 export function lost(p) {
   leaveGrave(P.indexOf(p));
-  if (perkRule === 'keep') return;
+  if (perkRule === 'keep' || hasMod('pockets')) return;
   p.perks = 0;
   p.order = [];
 }

@@ -242,7 +242,7 @@ function land(p) {
     mv.slam = false;
     mv.dip = 0.45;
     S.slam();
-  } else if (v > 9.5 && !has(BLAST) && !mv.sprung) {
+  } else if (v > 9.5 && !has(BLAST) && !mv.sprung && !hasMod('nofall') && !hasMod('hop')) {
     const d = Math.round(share((v - 9.5) * 9));
     mv.dip = 0.4;
     S.land(1.6);

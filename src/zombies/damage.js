@@ -6,7 +6,7 @@ import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
-import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod } from '../core/state.js';
+import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod, drops } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
 import { ELCHANCE } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
@@ -24,7 +24,7 @@ import { cripple, removeZombie } from './zombies.js';
 let lastPowder = 0;
 function powder(z, p) {
   const now = performance.now();
-  if (now - lastPowder < 250) return;
+  if (now - lastPowder < (hasMod('boom') ? 110 : 250)) return;
   lastPowder = now;
   const { x, z: d } = z,
     y = (z.y || 0) + 1;
@@ -60,7 +60,7 @@ export function damage(pi, id, dmg, head, gun) {
     dmg > 0 &&
     !G_.flame &&
     !G_.frost &&
-    ((p.perks & SNUFF && Math.random() < ELCHANCE) || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
+    ((p.perks & SNUFF && Math.random() < ELCHANCE) || hasMod('boom') || (hasMod('popper') && Math.random() < (hasMod('keg') ? 0.2 : 0.1)))
   )
     powder(z, p);
   /* heavy bullets hold somebody up, but not one after the other */
@@ -76,7 +76,7 @@ export function damage(pi, id, dmg, head, gun) {
   if (G_.wonder && !G_.frost && z.kind < BRUTE && !(pw.insta > 0)) dmg = Math.min(dmg, wonderShare(round) * (z.full || 100));
   hitZ(
     z,
-    (pw.insta > 0 && z.kind < KEEPER ? 1e6 : dmg) *
+    ((pw.insta > 0 || hasMod('oneshot')) && z.kind < KEEPER ? 1e6 : dmg) *
       (z.kind === RINGER ? (gun === 'jester' ? 1 : 0.3) : z.kind === KEEPER ? 0.1725 : z.kind === BRUTE && !head && dmg < 900 ? 0.6 : 1) *
       (hasMod('fists') && z.kind < KEEPER && !G_.up ? 0.5 : 1) *
       (hasMod('sharp') && z.kind < BRUTE ? (head ? 1e4 : 0.5) : 1) *
@@ -195,7 +195,9 @@ export function bump(pi, id, kind) {
   by = kind;
   hitZ(
     z,
-    pw.insta > 0 || fists ? 1e6 : (tool ? tool.dmg + tool.grow * round : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
+    pw.insta > 0 || fists || (hasMod('oneshot') && z.kind < KEEPER)
+      ? 1e6
+      : (tool ? tool.dmg + tool.grow * round : 150) * (p.perks & GIN && kind !== 'dive' ? 3 : 1),
     p,
     kind === 'dive' ? 80 : 120,
     false,
@@ -248,6 +250,7 @@ function slain(z) {
     if (!addDrop(z.x, z.z, 'ammo', z.y)) addDrop(p.x, p.z, 'ammo');
   }
   const luck = (P.some(p => p.on && p.perks & CHEW) ? 0.045 : 0.023) * (hasMod('gifts') ? 3 : 1) * (both_('tiny', 'crowd') ? 2 : 1);
-  if (dropLeft > 0 && !hasMod('dry') && !z.st && Math.random() < luck) addDrop(z.x, z.z, '', z.y);
+  if (hasMod('pinata') ? !z.st && drops.length < 14 : dropLeft > 0 && !hasMod('dry') && !z.st && Math.random() < luck)
+    addDrop(z.x, z.z, '', z.y);
   removeZombie(z.id);
 }

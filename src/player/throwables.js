@@ -297,16 +297,8 @@ export function nutcase(g, what) {
     lip(true, mouth);
     lip(false, mouth);
     g.add(mouth);
-    for (const s of [-1, 1]) {
-      const a = new THREE.Group();
-      a.name = 'arm' + s;
-      a.position.set(s * 0.085, 0.2, 0);
-      rod(0, 0, 0, s * 0.045, -0.035, -0.045, 0.011, shellM, a);
-      rod(s * 0.045, -0.035, -0.045, s * 0.03, 0.015, -0.09, 0.01, shellM, a);
-      orb(0.02, M.black, s * 0.03, 0.02, -0.095, a);
-      g.add(a);
-      rod(s * 0.035, 0.065, 0, s * 0.045, 0.025, 0, 0.012, shellM, g);
-    }
+    /* no arms, he is a peanut (the owner's words) */
+    for (const s of [-1, 1]) rod(s * 0.035, 0.065, 0, s * 0.045, 0.025, 0, 0.012, shellM, g);
     const k2 = new THREE.Group();
     k2.name = 'key';
     k2.position.set(0, 0.17, 0.085);
@@ -531,13 +523,8 @@ export function thrownTick(dt) {
         t.said = true;
         t.talk = speak(SPEECH, { vol: 1, at: t.p, ref: 9, skip: () => LONG - t.fuse });
       }
-      const b = Math.sin(t.t * (t.fuse < 1.5 ? 34 : 15)),
-        m = t.g.getObjectByName('mouth');
+      const m = t.g.getObjectByName('mouth');
       if (m) m.scale.y = t.said ? 0.5 + Math.abs(Math.sin(t.t * 17)) * 0.8 : 0.4;
-      for (const s of [-1, 1]) {
-        const a = t.g.getObjectByName('arm' + s);
-        if (a) a.rotation.x = (s > 0 ? b : -b) * 0.55;
-      }
       const k = t.g.getObjectByName('key');
       if (k) k.rotation.z += dt * 7;
       t.g.position.y = 0;

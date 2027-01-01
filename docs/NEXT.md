@@ -1,9 +1,14 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.68** is behind Test. Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.69** is behind Test. Never live without his word.
 
-## Now: 0.68, his list from January 1, 19:35 to 19:53 (section Y of `docs/OWNER-LIST.md`)
-- Behind Test, waiting for what he says
+## Now: 0.69, the fun mod menu (section Z, January 1, 20:54)
+- Effects and rules are in `data/funs.js`, by name in the same list as the lobby modifiers (`extra.m`), so `hasMod()` knows them and friends get them by themselves. Looks: `render/party.js` and the last pass of `render/post.js`. Over time: `zombies/wild.js`. Check: `tests/wild.mjs` (30 seconds)
+- A new effect: a line in `funs.js` and a `hasMod()` where it works. The button and the test come by themselves
+- Waiting for what he says
+
+## 0.68, his list from January 1, 19:35 to 19:53 (section Y of `docs/OWNER-LIST.md`)
+- In 0.69 too. He said "everything else looks good", but not yet that it may go live
 - Read from dictation: "draft struct" is the army truck, "subtract button" is the Friends button, the car with the terrible windshield is the green jeep at the Ranger Station
 - **After it, suggested and not yet asked for: an optimization build** for slower computers. His own PC: 75 to 140 frames per second in Funland with 45 to 50 zombies, the same on 0.61 and 0.67
 

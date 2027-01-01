@@ -123,8 +123,8 @@ In `src/core/state.js`:
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
-| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js`, `zombies/wild.js` |
+| `brutes` | `setBrutes` | `zombies/host.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
 | `slowBurn` | `setSlowBurn` | `zombies/attack.js`, `zombies/host.js` |
@@ -343,6 +343,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `difficulty.js` Easy, normal, hard
 - `extras.js` Lobby modifiers, special ammo, soul jars and traps: names and numbers
+- `funs.js` The mod menu's fun effects, hordes and house rules, and which ones rule each other out
 - `gunfire.js` What each gun sounds like
 - `guns.js` Every gun's numbers
 - `fittings.js` Attachments: what they do and how many kills they take
@@ -447,6 +448,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
 - `explosions.js` Fireballs, energy bursts and the smoke after them
+- `party.js` Fun effects on zombies: shapes, hats, x-ray, dancing, and dead ones that float, fly or burst
 - `gore.js` Blood, pieces and pools
 - `lighting.js` Lamps near you, sky, falling ash, fog and moonlight
 - `lightning.js` The Storm coil's bolt and the flamethrower's fire
@@ -543,4 +545,5 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `host.js` The host's step: rounds, chasing, hitting, reviving
 - `plates.js` The Gatekeeper's armor: lamp oil, glowing plates, and how they come off
 - `spawner.js` Rounds: how many, what kind, where from
+- `wild.js` Host: what the fun rules of the mod menu do over time (gun roulette, raining Nutcases, endless rounds)
 - `zombies.js` Adding and removing zombies

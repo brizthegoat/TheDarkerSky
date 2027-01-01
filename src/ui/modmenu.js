@@ -3,20 +3,24 @@ import { say } from '../net/tell.js';
 import { RULES, maxHp } from '../economy/rules.js';
 import { upgradeHeld } from '../economy/workshop.js';
 import { TUNE } from '../data/difficulty.js';
-import { ELEMENTS } from '../data/extras.js';
+import { ELEMENTS, MODGROUPS, MODIFIERS } from '../data/extras.js';
+import { EITHER, FUNS, HORDES, HOUSE } from '../data/funs.js';
+import { BRUTE, KEEPER, NORMAL, SCREAMER, SMOKER } from '../data/zombies.js';
+import { perkIcon } from '../render/perkart.js';
+import { hitZ } from '../zombies/damage.js';
 import { turn } from './tune.js';
 import { $, el } from '../core/dom.js';
 import {
   P,
   Z,
   area,
-  brutes,
   builds,
   cheat,
   deep,
   fun,
   setRigDone,
   draft,
+  hasMod,
   haze,
   isHost,
   keys,
@@ -26,7 +30,6 @@ import {
   quest,
   round,
   setBetween,
-  setBrutes,
   setDraft,
   setDropLeft,
   setModOpen,
@@ -57,7 +60,7 @@ import { callOut, endKeeper } from '../quests/mainquest.js';
 import { rollBuilds } from '../quests/builds.js';
 import { STEPS } from '../quests/steps.js';
 import { choose } from '../quests/draft.js';
-import { removeZombie } from '../zombies/zombies.js';
+import { cripple, removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
   if (!isHost && !extra.mo) return msg('The host has not switched on the mod menu for you');
@@ -110,7 +113,8 @@ export function mod(label, fn, shared, own) {
   b.onclick = () => {
     if (shared || own) {
       act(me);
-      return note(': done');
+      const lamp = lamps.find(q => q[0] === b);
+      return note(lamp ? (lamp[1]() ? ': on' : ': off') : ': done');
     }
     if (t) {
       clearTimeout(t);
@@ -294,6 +298,34 @@ const flip = (label, on, fn, shared, own) => {
   lamps.push([b, on]);
   return b;
 };
+/* a name and under it, smaller, what it does. icon: a picture on the left */
+function card(b, name, what, icon) {
+  b.textContent = '';
+  if (icon) Object.assign(el('img', null, b), { src: icon, alt: '', loading: 'lazy' });
+  const t = el('span', null, b);
+  el('b', name, t);
+  el('small', what, t);
+  return b;
+}
+/* effects and rules by name: they stand in the list of modifiers, which everybody in the game gets */
+function setWild(k, on) {
+  const off = EITHER.filter(l => l.includes(k)).flat();
+  extra.m = extra.m.filter(q => q !== k && !(on && off.includes(q)));
+  if (on) extra.m.push(k);
+  for (const p of P) p.hp = Math.min(p.hp, maxHp(p));
+}
+const wild = ([k, name, what]) =>
+  card(
+    flip(
+      name,
+      () => hasMod(k),
+      () => setWild(k, !hasMod(k)),
+      true,
+    ),
+    name,
+    what,
+  );
+const allOff = l => () => l.forEach(q => hasMod(q[0]) && setWild(q[0], false));
 const rule = k =>
   flip(
     TUNE.find(q => q.k === k).name,
@@ -373,14 +405,19 @@ export function bootModmenu() {
     false,
     true,
   );
-  tab('Perks', 'wide');
+  tab('Perks', 'wide cards');
   mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
   mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
   PERKS.forEach((q, k) =>
-    flip(
-      q.name + ': ' + q.what,
-      () => self().perks & (1 << k),
-      i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
+    card(
+      flip(
+        q.name,
+        () => self().perks & (1 << k),
+        i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
+      ),
+      q.name,
+      q.what,
+      perkIcon(k),
     ),
   );
   tab('Zombies and rounds');
@@ -403,26 +440,60 @@ export function bootModmenu() {
     true,
   );
   all('Kill all zombies', wipe);
-  all('Spawn five zombies', () => {
-    flow([P[0]]);
-    for (let i = 0; i < 5; i++) spawnZombie();
-  });
-  all('Spawn a brute', () => {
-    setBrutes(1);
-    const k = round;
-    setRound(Math.max(5, round));
-    flow([P[0]]);
-    for (let i = 0; i < 12 && brutes; i++) spawnZombie();
-    setRound(k);
-  });
-  for (const n of [1, 5, 10])
-    all(n === 1 ? 'Next round' : 'Skip ' + n + ' rounds', () => {
-      setSkipped(skipped + n);
-      setRound(round + n - 1);
-      wipe();
-      setToSpawn(0);
-      setBetween(0.1);
+  /* kind: nothing for whatever the round would send */
+  const call = (label, n, kind) =>
+    all(label, () => {
+      flow([P[0]]);
+      for (let i = 0; i < n && Z.size < 80; i++) spawnZombie(kind);
     });
+  part('Call some');
+  call('Spawn five zombies', 5);
+  call('Spawn 20 zombies', 20);
+  call('Spawn five screamers', 5, SCREAMER);
+  call('Spawn three gas mask soldiers', 3, SMOKER);
+  call('Spawn a brute', 1, BRUTE);
+  call('Spawn five brutes', 5, BRUTE);
+  part('Do something to all of them');
+  const each = (label, fn) => all(label, () => [...Z.values()].forEach(z => z.kind < KEEPER && !z.st && fn(z)));
+  each('Knock them down', z => (z.knock = 2.5));
+  each('Set them on fire', z => ((z.burn = 8), (z.by = actor)));
+  each('Freeze them solid', z => (z.cold = 10));
+  each('Take their legs', z => z.kind === NORMAL && cripple(z));
+  each('Blow them up', z => hitZ(z, 1e6, P[actor], 0, false, 'blast'));
+  part('Rounds');
+  const jump = n => {
+    setSkipped(skipped + Math.max(1, Math.abs(n - round)));
+    setRound(Math.max(0, n - 1));
+    wipe();
+    extra.sp = 0;
+    setToSpawn(0);
+    setBetween(0.1);
+  };
+  all('Next round', () => jump(round + 1));
+  all('This round again', () => jump(round));
+  all('One round back', () => jump(Math.max(1, round - 1)));
+  for (const n of [5, 10]) all('Skip ' + n + ' rounds', () => jump(round + n));
+  for (const n of [1, 10, 20, 30, 50]) all('Go to round ' + n, () => jump(n));
+  part('Keep it like this', 'cards');
+  HORDES.forEach(wild);
+  tab('Fun effects', 'cards');
+  all('Surprise me: three at once', () => {
+    const l = FUNS.flatMap(q => q[1]);
+    allOff(l)();
+    for (let i = 0; i < 3; i++) setWild(l.splice((Math.random() * l.length) | 0, 1)[0][0], true);
+  });
+  all('Everything here off', allOff(FUNS.flatMap(q => q[1])));
+  for (const [name, l] of FUNS) {
+    part(name, 'cards');
+    l.forEach(wild);
+  }
+  tab('Modifiers', 'cards');
+  all('All modifiers off', allOff(MODIFIERS));
+  for (const [name, l] of MODGROUPS) {
+    part(name, 'cards');
+    /* that one only counts at the start of a game */
+    l.filter(q => q[0] !== 'rich').forEach(wild);
+  }
   tab('Drops');
   for (const k of FALLS)
     all(POWERS[k].split(':')[0], () => {
@@ -448,6 +519,8 @@ export function bootModmenu() {
   for (const k of ['glow', 'ping']) rule(k);
   tab('Game rules');
   for (const k of ['boxes', 'end']) rule(k);
+  part('House rules', 'cards');
+  HOUSE.forEach(wild);
   /* the lists and sliders of the difficulty belong on this page */
   pages[pages.length - 1][0].append($('modtune'));
   on('mod:asked', (i, who, from) => {

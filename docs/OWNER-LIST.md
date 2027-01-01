@@ -6,6 +6,11 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## Z. Asked on January 1, 20:54 (0.69, behind Test). "Everything else looks good" about 0.68
+- [x] Z1 Mod menu: many more options for zombies, rounds and rules, and cool fun effects to switch on and off
+- [x] Z2 Nutcase without arms: "He's a peanut"
+- [x] Z3 Perks in the mod menu: smaller description, the symbol on the left of it
+
 ## Y. Asked on January 1, 19:35 to 19:53 (0.68, behind Test). 0.67 went live on his word at 20:07
 - [x] Y1 Guns of other players sit too deep in the armpit
 - [x] Y2 TVs are blocks: real TV models

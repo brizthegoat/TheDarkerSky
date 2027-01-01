@@ -3,6 +3,19 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.69',
+    'Party mode',
+    'January 1, 2027',
+    [
+      'Mod menu, Fun effects: 25 things to switch on and off. Comic book, old console, night vision, daylight, dancing zombies, party hats, paper zombies, balloons, exploding bullets, raining Nutcases, slow motion and more',
+      'Mod menu, Modifiers: every lobby modifier can be switched in the middle of a game',
+      'Mod menu, Zombies and rounds: call what you like, endless rounds, hordes, only brutes, go to any round, set them all on fire',
+      'Mod menu, Game rules: endless money, instant kills, power ups that never run out, a power up from every zombie, only wonder weapons',
+      'Perks in the mod menu show their symbol, with the description smaller',
+      'Nutcase has no arms any more. He is a peanut',
+    ],
+  ],
+  [
     '0.68',
     'Nailed down',
     'January 1, 2027',

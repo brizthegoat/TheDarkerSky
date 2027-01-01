@@ -2,6 +2,10 @@
 
 The audit of version 0.16, with what Phase 3 (0.18) added. Nothing on this page may get lost or change by accident. A phase may add to it on purpose; then this page changes in the same commit.
 
+## Added in 0.69
+- Mod menu: fun effects, every lobby modifier in the middle of a game, hordes, house rules. Everything can be switched off again and leaves nothing behind (`tests/wild.mjs`)
+- Nutcase has no arms
+
 ## Added in 0.68
 - Bullets never push or jolt a zombie. Knife, butt and shield do
 - The mystery box takes no money until its lid is closed

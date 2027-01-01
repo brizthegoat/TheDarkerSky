@@ -134,6 +134,8 @@ export let extra = newExtra();
 export const hasMod = k => extra.m.includes(k);
 /* two modifiers that do more together. The list is in data/extras.js */
 export const both_ = (a, b) => hasMod(a) && hasMod(b);
+/* the whole game slower or faster, for everybody the same */
+export const clockRate = () => (hasMod('slowmo') ? 0.5 : hasMod('fast') ? 1.5 : 1);
 export let ride = null;
 export let mapOpen = false;
 /* the most there can be in one game */
