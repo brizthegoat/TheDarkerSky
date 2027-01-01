@@ -9,6 +9,8 @@ Two threads. Only the build thread changes, pushes and publishes the game. The s
 - Four from https://vinish.dev/free-3d-models/zombies: Zombie Walker, Zombie Woman, Zombie Soldier, Rotten Zombie. CC BY 4.0, credit in `assets/CREDITS.txt` and in the game. Claude downloads the GLB files itself, and asks him for them only if that fails. The files are on `vinish-models.pages.dev`, not on `vinish.dev`
 - They replace the **normal zombies only**. The clown zombies, the gas mask soldiers and the bosses stay as they are. Clown models: still to be found, later
 - One model first: cut down from 60,000 to 80,000 triangles to about 6,000, then a real picture of it in the game, close up and far away. **Then wait for his OK**
+- **Done on January 1, waiting for his OK:** Zombie Walker is on the branch, not behind Test. 82,000 triangles became 6,600 (the old body had 7,300), one picture of cloth and skin. `assets/zombies/walker.glb`, made by `tools/zombies.py`, read by `render/people/horde.js`, picked in `outfit` of `render/people/body.js`. The glowing eyes stayed. `tests/bench.mjs` with 24 zombies: the same as before within the noise. The long checks have not run yet
+- For the other three: run `tools/zombies.py` on each (it knows their names), add them to `NAMES` in `horde.js`. Idea: the soldier mostly at the front
 - After his OK: the other three, a full round still runs smoothly (`tests/bench.mjs`), the credit, and behind Test
 
 **Side thread: story first, then the voices**

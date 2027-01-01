@@ -1,5 +1,6 @@
 /* Puts a player or zombie together and dresses it */
 import { folk } from './dead.js';
+import { hordeIn } from './horde.js';
 import { rigUp } from './motion.js';
 import { THREE } from '../../core/lib.js';
 import { TAU, rnd } from '../../core/math.js';
@@ -28,7 +29,7 @@ import { scene } from '../renderer.js';
 import { std } from '../textures.js';
 
 const ready_ = () => {
-  if (soldier || !folk || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width))
+  if (soldier || !hordeIn() || !folk || !ready_.s || !headGeo || !lightIdx || (lightIdx.head && !headLow) || !(faceTex.image && faceTex.image.width))
     return;
   setSoldier(ready_.s);
   soldier.scene.traverse(o => {

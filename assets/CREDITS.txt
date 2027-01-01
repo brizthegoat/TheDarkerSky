@@ -15,6 +15,9 @@ Surfaces: brick_wall_001, stone_brick_wall_001, weathered_brown_planks, dark_woo
 dirty_concrete, asphalt_02, brown_mud_03, forest_leaves_02, leafy_grass, plastered_wall, grey_roof_01, bark_brown_02,
 rusty_metal_02, green_metal_rust
 
+Zombies (assets/zombies): "Zombie Walker" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changed: fewer triangles, baked on one picture, other skeleton (tools/zombies.py)
+
 Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, CC0, makehumancommunity.org
 
 Fonts: see assets/fonts/LICENSES.txt

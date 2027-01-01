@@ -7,6 +7,7 @@ import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
 import { renderer } from '../renderer.js';
 import { SUITS, folkShape, loadFolk, rags } from './dead.js';
+import { anyDead, hordeMaps, loadHorde } from './horde.js';
 import { SOLDIERS } from '../../data/soldiers.js';
 import { dressUp, headgear, paint, skinOf } from './soldiers.js';
 import { canvasTex, grime, loader, normalFrom, std, weather } from '../textures.js';
@@ -701,7 +702,9 @@ export function outfit(c, id) {
       h = area === 1 && Math.random() < 0.4,
       set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
       q = set[(Math.random() * set.length) | 0],
-      f = (Math.random() * ROT.length) | 0;
+      f = (Math.random() * ROT.length) | 0,
+      dead = !cl && anyDead(glowEye);
+    if (dead) return dead;
     geo = buildBody(cl ? 'clown' : h ? 'zedh' : 'zed', q[1]);
     mats = [rags(q), cl ? face('c' + f, '#dcd8d0') : face('z' + f, ROT[f]), glowEye, extraM];
   } else {
@@ -753,6 +756,7 @@ export function warmUp() {
     ...[0, 1, 2].flatMap(n => ['zed', 'zedh', 'clown'].map(k => () => buildBody(k, n))),
     () => buildBody('brute', 1),
     () => buildBody('mask', 0),
+    ...hordeMaps().map(t => () => renderer.initTexture(t)),
     fatM2,
     apronM,
     ...Object.values(SUITS).flatMap(l => l.map(q => () => rags(q))),
@@ -813,6 +817,7 @@ export function bootBody() {
     .then(q => (lightIdx = q))
     .catch(() => (lightIdx = {}));
   loadFolk();
+  loadHorde();
   faceTex = loader.load('assets/face.jpg');
   faceTex.encoding = THREE.sRGBEncoding;
   extraM = std({ vertexColors: true, roughness: 0.6 });
