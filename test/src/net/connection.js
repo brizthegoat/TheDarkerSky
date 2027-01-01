@@ -16,6 +16,7 @@ import { kit } from '../player/inventory.js';
 import { newPlayer } from '../player/players.js';
 import { enlist } from '../quests/draft.js';
 import { cleanLook, myLook, showLooks } from '../ui/looks.js';
+import { cleanSymbol, mySymbol } from '../ui/symbols.js';
 import { begin, comeBack, myName, plan, status } from '../ui/session.js';
 
 let seated = () => {},
@@ -61,7 +62,7 @@ function who() {
   } catch (e) {}
   return id + '.' + tab;
 }
-const hello = () => send({ t: 'name', n: myName(), l: myLook(), id: who() });
+const hello = () => send({ t: 'name', n: myName(), l: myLook(), s: mySymbol(), id: who() });
 /* a friend: tell the host what you carry, whenever that changes */
 let carried = '';
 function tellKit() {
@@ -99,12 +100,13 @@ function meet(i, d) {
   });
 }
 /* host: a friend gets a place in the running game */
-function seat(i, name = '', look = -1) {
+function seat(i, name = '', look = -1, sym = -1) {
   track[i].length = 0;
   heardAt[i] = performance.now();
   Object.assign(P[i], newPlayer(i), { on: true, safe: 3 });
   if (name) P[i].name = name;
   P[i].look = look;
+  P[i].sym = sym;
   P[i].hp = maxHp(P[i]);
   sendTo(i, { t: 'you', i });
 }
@@ -114,7 +116,7 @@ export function launch() {
   extra.m = chosen();
   P[0].points = purse();
   begin(0);
-  P.forEach((p, i) => i && p.on && seat(i, p.name, p.look));
+  P.forEach((p, i) => i && p.on && seat(i, p.name, p.look, p.sym));
   status('Friends can still join, at any time.');
 }
 /* host: who is in the lobby and what is picked. When something changes, and now and then so they know you are there */
@@ -127,6 +129,7 @@ function tellLobby(now) {
       v: VERSION,
       p: P.map((p, i) => (p.on ? p.name || (i ? 'Friend' : 'Host') : '')),
       l: P.map(p => p.look),
+      s: P.map(p => p.sym),
       df: diff,
       pr: perkRule,
       n: tuned(),
@@ -153,6 +156,7 @@ export function host(old, tries = 0) {
     if (running || page === 'lobby') return;
     P[0].name = myName();
     P[0].look = myLook();
+    P[0].sym = mySymbol();
     showRoom(room);
     showPage('lobby');
     status(
@@ -274,6 +278,7 @@ export function join(back) {
         p.on = !!d.p[k];
         p.name = cleanName(d.p[k]);
         p.look = Array.isArray(d.l) ? cleanLook(d.l[k]) : -1;
+        p.sym = Array.isArray(d.s) ? cleanSymbol(d.s[k]) : -1;
         p.wants = Array.isArray(d.w) ? cleanMods(d.w[k]) : [];
       });
       if (myLook() < 0) showLooks(d.i | 0);
@@ -337,7 +342,12 @@ export function bootConnection() {
   on('look:picked', i => {
     if (page === 'front') return;
     if (isHost) P[0].look = i;
-    else send({ t: 'look', l: i });
+    else send({ t: 'look', l: i, s: mySymbol() });
+  });
+  on('symbol:picked', i => {
+    if (page === 'front') return;
+    if (isHost) P[0].sym = i;
+    else send({ t: 'look', l: myLook(), s: i });
   });
   on('host:seat', i => seated(i));
   on('host:lobby', d => waiting(d));

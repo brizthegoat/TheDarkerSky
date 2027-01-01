@@ -7,6 +7,7 @@ import { respawn } from '../player/players.js';
 import { keepRun } from './leaderboard.js';
 import { showPage } from './lobby.js';
 import { myLook } from './looks.js';
+import { mySymbol } from './symbols.js';
 
 export function status(t) {
   $('status').textContent = t;
@@ -42,6 +43,7 @@ export function begin(i) {
   setMe(i);
   P[i].name = myName();
   P[i].look = myLook();
+  P[i].sym = mySymbol();
   try {
     localStorage.setItem('dn-name', P[i].name);
   } catch (e) {}

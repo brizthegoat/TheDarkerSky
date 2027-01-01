@@ -106,6 +106,7 @@ export function snapshot() {
       revs: p.revs | 0,
       name: p.name,
       look: p.look,
+      sym: p.sym,
       shield: Math.ceil(p.shield || 0),
       sh: p.sh ? 1 : 0,
       gun: p === P[me] ? inHand() : p.gun,
