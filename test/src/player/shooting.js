@@ -9,7 +9,7 @@ import { clamp, r2, rnd, v1, v2 } from '../core/math.js';
 import { AREAS, Z, area, fx, gunS, has, hasMod, isHost, me, mv, my, pw, walls } from '../core/state.js';
 import { reach } from '../data/guns.js';
 import { CIGAR, SHINE } from '../data/perks.js';
-import { BRUTE, CRAWLER, zScale, zWide } from '../data/zombies.js';
+import { BRUTE, CRAWLER, SMOKER, zScale, zWide } from '../data/zombies.js';
 import { send } from '../net/send.js';
 import { W } from './inventory.js';
 import { reload } from './reload.js';
@@ -27,6 +27,26 @@ import { hillStop } from '../world/hills.js';
 import { shotHit } from '../zombies/elements.js';
 
 /* ---------- shooting ---------- */
+/* the gas mask soldiers stand crooked and taller than the rest: their head, chest and legs are looked up where they really
+   are. Everybody else stands straight enough */
+const crooked = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function leaning(z) {
+  const b = z.c && z.c.b;
+  if (!b || !b.head || !b.hips) return null;
+  const [head, chest, legs] = crooked,
+    root = z.c.root.position;
+  b.head.getWorldPosition(head);
+  b.hips.getWorldPosition(legs);
+  /* the body is drawn a frame behind where he is */
+  for (const q of [head, legs]) {
+    q.x += z.x - root.x;
+    q.z += z.z - root.z;
+  }
+  chest.lerpVectors(legs, head, 0.55);
+  head.y += 0.1;
+  legs.y = z.y + (legs.y - z.y) * 0.5;
+  return crooked;
+}
 const ray = new THREE.Ray();
 const sph = new THREE.Sphere();
 const bx = new THREE.Box3();
@@ -126,7 +146,8 @@ export function shoot() {
       if (z.gone > 0) continue;
       let best = wall,
         head = false;
-      const S_ = zScale(z),
+      const lean = z.kind === SMOKER && leaning(z),
+        S_ = zScale(z),
         flat = z.kind === CRAWLER || z.act === 3,
         fx_ = -Math.sin(z.yaw),
         fz_ = -Math.cos(z.yaw);
@@ -142,6 +163,7 @@ export function shoot() {
           z.y + (z.lift || 0) + (flat ? (h ? 0.5 : 0.32) : y * (z.down ? 0.2 : 1)),
           z.z + (flat ? fz_ * (y0 - 0.75) : 0),
         );
+        if (lean) sph.center.copy(lean[h ? 0 : y0 > 1 ? 1 : 2]);
         sph.radius = r;
         if (ray.intersectSphere(sph, v2)) {
           const d = v2.distanceTo(ray.origin);

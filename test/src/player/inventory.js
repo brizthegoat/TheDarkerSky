@@ -11,6 +11,7 @@ import {
   mv,
   my,
   paused,
+  round,
   setGunS,
   setHadPerks,
   setSlot,
@@ -57,6 +58,24 @@ export function equip(i) {
   setSkin(gunS);
   emit('gun:held');
   S.equip();
+}
+/* down, but not done: a plain pistol in your hand, an upgraded one past round 10. What you carried waits for you */
+let stand = null;
+export function lastStand() {
+  const p = my();
+  if (p.down && !p.dead) {
+    if (stand && gunS === stand) return;
+    stand = stand || ammo('pistol', round > 10 ? 1 : 0);
+    mv.blade = false;
+    setGunS(stand);
+    fx.reload = fx.recoil = fx.burst = fx.charge = 0;
+    mv.swapT = 0.35;
+    setSkin(gunS);
+    emit('gun:held');
+  } else if (stand) {
+    stand = null;
+    if (!slots.includes(gunS)) equip(Math.min(slot, slots.length - 1));
+  }
 }
 /* menu: also while a menu is open */
 export function swapGun(menu) {

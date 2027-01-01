@@ -21,9 +21,19 @@ import { boxModel, boxStand, haloMat } from '../world/props.js';
 
 export const boxName = k => (k === 'monkey' ? 'Nutcase bombs' : k === 'doll' ? 'doll' : GUNS[k].name);
 export const boxCost = (p = my()) => (pw.sale > 0 ? 0 : p.perks & BITTERS ? 475 : 950);
-/* the host's rule: a box at every place, and it never leaves. There is still only one that works at a time: the one you
+/* the host's rule, or a fire sale: a box at every place, and it never leaves. There is still only one that works at a time: the one you
    stand at, as long as nobody is using another */
-const all = () => !!RULES.boxes;
+const all = () => !!RULES.boxes || pw.sale > 0;
+/* a fire sale puts one at every place. Where the real one stood before, so that it goes back there */
+let home = null;
+function saleTick() {
+  if (!isHost) return;
+  if (pw.sale > 0 && !RULES.boxes) home = home || roll.at.slice();
+  else if (home && !roll.gun && !(roll.fly > 0)) {
+    if (!RULES.boxes) boxAt(home);
+    home = null;
+  }
+}
 const placeOf = p => BOXES[area].findIndex(([x, z]) => Math.hypot(p.x - x, p.z - z) < 3);
 function toPlace(p) {
   const i = placeOf(p);
@@ -89,6 +99,7 @@ export function startRoll(id, by) {
   S.crate(BOX.x, BOX.z);
 }
 export function rollTick(dt) {
+  saleTick();
   if (all() !== rollTick.all) {
     rollTick.all = all();
     lay();

@@ -10,7 +10,7 @@ import { P, fx, gunS, has, isHost, keys, mv, my, over, paused, ride, setJumpV, u
 import { SHINE, VAPE } from '../data/perks.js';
 import { rollTick } from '../economy/box.js';
 import { sendTo } from '../net/send.js';
-import { W } from './inventory.js';
+import { W, lastStand } from './inventory.js';
 import { climb, contact, diveTick, spend } from './movement.js';
 import { respawn } from './players.js';
 import { reloadCues, reloadStops } from './reload.js';
@@ -52,6 +52,7 @@ function windUp(dt, on) {
 }
 export function update(dt) {
   const p = my();
+  lastStand();
   if (ride && rideTick(p, dt)) return;
   if (p.respawn) {
     p.respawn = false;
@@ -185,7 +186,7 @@ export function update(dt) {
   if (mv.zip) zipTick(p, dt);
   if (mv.lift) liftTick(p, dt);
   p.pose = mv.dive > 0 ? 2 : mv.slide > 0 ? 1 : mv.stance === 2 ? 4 : mv.stance === 1 ? 3 : 0;
-  aimTick(dt, !paused && up && (keys.aim || g_.aim) && !fx.reload && !mv.swapT && !mv.blade && !(mv.melee > 0.15) && mv.run < 0.5);
+  aimTick(dt, !paused && !p.dead && (keys.aim || g_.aim) && !fx.reload && !mv.swapT && !mv.blade && !(mv.melee > 0.15) && mv.run < 0.5);
   p.using = !paused && (!!keys.use || g_.use);
   diveTick(dt);
   rollTick(dt);
@@ -219,7 +220,7 @@ export function update(dt) {
   knifeTick(dt, up);
   if (
     !paused &&
-    up &&
+    !p.dead &&
     !over &&
     trigger &&
     fx.cool <= 0 &&

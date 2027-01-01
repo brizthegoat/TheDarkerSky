@@ -1,7 +1,7 @@
 /* The real bodies: head scan, clothes, wounds */
 import { emit } from '../../core/events.js';
 import { THREE } from '../../core/lib.js';
-import { TAU } from '../../core/math.js';
+import { TAU, clamp } from '../../core/math.js';
 import { area, running } from '../../core/state.js';
 import { BRUTE, KEEPER, RINGER, SMOKER } from '../../data/zombies.js';
 import { M } from '../materials.js';
@@ -134,7 +134,7 @@ function buildBody(kind, shape = -1) {
   const hb = sk.bones[hi].getWorldPosition(new THREE.Vector3()),
     cb = sk.bones[pi].getWorldPosition(new THREE.Vector3()),
     mid = hb.clone().add(new THREE.Vector3(0, 0.088, -0.018)),
-    at = (o, x, y, z, sx, sy, sz, rx, ry, rz) =>
+    at = (o, x, y, z, sx = 1, sy, sz, rx, ry, rz) =>
       new THREE.Matrix4().compose(
         new THREE.Vector3(o.x + x, o.y + y, o.z + z),
         new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)),
@@ -197,6 +197,166 @@ function buildBody(kind, shape = -1) {
     [skin.length + lists[0].length, headEnd - bodyN, lists[1].length, lists[2].length].forEach((n, i) => (g.addGroup(s, n, i), (s += n)));
     return g;
   }
+  /* what a gas mask soldier wears. Every piece has a color of its own: tones remembers which */
+  const tones = [];
+  function gasGear() {
+    const Y = (r0, r1, h, n = 18) => new THREE.CylinderGeometry(r0, r1, h, n),
+      B = (w, h, d, r = 0.008) => new THREE.RoundedBoxGeometry(w, h, d, 2, r),
+      R = (t, n = 24) => new THREE.TorusGeometry(1, t, 8, n),
+      HALF = Math.PI / 2,
+      bone = n => {
+        const i = sk.bones.findIndex(b => b.name.endsWith(n));
+        return [i, sk.bones[i].getWorldPosition(new THREE.Vector3())];
+      },
+      on = (color, geo, m, bi) => {
+        const s = idx.length;
+        add(geo, m, bi);
+        tones.push([s, idx.length, color]);
+      },
+      rubber = 0x26271f,
+      steel = 0x3a4033,
+      brass = 0x8a6a34,
+      cloth = 0x5d5439,
+      leather = 0x3a2717,
+      tin = 0x454b3d;
+    /* a rubber hood over the whole head, with folds at the neck */
+    on(rubber, new THREE.SphereGeometry(1, 26, 18), at(mid, 0, -0.008, 0.012, 0.112, 0.14, 0.154), hi);
+    on(0x2e2f26, new THREE.SphereGeometry(1, 20, 14), at(mid, 0, -0.05, -0.07, 0.074, 0.07, 0.066), hi);
+    for (let i = 0; i < 3; i++) on(rubber, R(0.22), at(hb, 0, -0.03 - i * 0.022, -0.008, 0.082 + i * 0.012, 0.088 + i * 0.012, 0.07, HALF + 0.1), pi);
+    /* the steel helmet: a deep bell with a turned rim, a band, rivets and a dent */
+    const bell = new THREE.LatheGeometry(
+      [
+        [1.17, -0.3],
+        [1.19, -0.27],
+        [1.1, -0.17],
+        [1.0, -0.02],
+        [0.985, 0.2],
+        [0.9, 0.5],
+        [0.72, 0.76],
+        [0.46, 0.93],
+        [0.2, 0.99],
+        [0, 1],
+      ].map(q => new THREE.Vector2(...q)),
+      32,
+    );
+    on(steel, bell, at(mid, 0, 0.046, 0.012, 0.126, 0.122, 0.15, -0.07), hi);
+    on(0x23261e, R(0.05, 32), at(mid, 0, 0.054, 0.012, 0.1265, 0.1505, 0.16, HALF - 0.07), hi);
+    for (const s of [-1, 1]) on(brass, new THREE.SphereGeometry(1, 8, 6), at(mid, s * 0.123, 0.085, 0.0, 0.008), hi);
+    /* straps across the hood */
+    for (const s of [-1, 1]) on(leather, B(0.006, 0.02, 0.13, 0.002), at(mid, s * 0.099, -0.018, -0.03, 1, 1, 1, 0.12, s * 0.2), hi);
+    /* big round windows in brass, on short tubes */
+    for (const s of [-1, 1]) {
+      on(rubber, Y(0.035, 0.039, 0.03, 22), at(mid, s * 0.041, 0.003, -0.118, 1, 1, 1, HALF, 0, s * 0.28), hi);
+      on(brass, R(0.2, 24), at(mid, s * 0.043, 0.004, -0.134, 0.03, 0.03, 0.035, 0, s * -0.28), hi);
+    }
+    /* the snout, a filter can on one cheek, and the valve the hose screws into */
+    on(0x1c1d18, Y(0.033, 0.045, 0.06, 20), at(mid, 0, -0.068, -0.142, 1, 1, 1, 1.95), hi);
+    for (let i = 0; i < 2; i++) on(tin, R(0.14, 22), at(mid, 0, -0.071 - i * 0.012, -0.15 - i * 0.02, 0.037, 0.037, 0.04, 0.38), hi);
+    on(tin, Y(0.043, 0.043, 0.055, 22), at(mid, 0.083, -0.078, -0.098, 1, 1, 1, HALF + 0.25, 0, -0.85), hi);
+    for (const k of [0, 1]) on(0x30352a, R(0.1, 22), at(mid, 0.092 + k * 0.022, -0.082 - k * 0.006, -0.109 - k * 0.018, 0.043, 0.043, 0.04, 0, -0.85), hi);
+    /* a ribbed hose down to the box on his chest. It bends with both */
+    {
+      const a = new THREE.Vector3(mid.x, mid.y - 0.085, mid.z - 0.185),
+        b = new THREE.Vector3(cb.x - 0.03, cb.y - 0.06, cb.z - 0.235),
+        c = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(-0.015, -0.07, -0.05)), b.clone().add(new THREE.Vector3(0, 0.07, -0.03)), b]),
+        g = new THREE.TubeGeometry(c, 44, 0.021, 9),
+        p = g.attributes.position,
+        v0 = pos.length / 3;
+      for (let i = 0; i <= 44; i++) {
+        const q = c.getPointAt(i / 44),
+          k = i % 2 ? 1.18 : 0.86;
+        for (let j = 0; j <= 9; j++) {
+          const n = i * 10 + j;
+          p.setXYZ(n, q.x + (p.getX(n) - q.x) * k, q.y + (p.getY(n) - q.y) * k, q.z + (p.getZ(n) - q.z) * k);
+        }
+      }
+      on(0x1e1f1a, g, new THREE.Matrix4(), hi);
+      for (let i = 0; i < p.count; i++) {
+        const t = ((i / 10) | 0) / 44,
+          k = (v0 + i) * 4;
+        si[k + 1] = pi;
+        sw[k] = 1 - t;
+        sw[k + 1] = t;
+      }
+    }
+    /* the breathing box in its canvas bag, and a harness that holds it */
+    on(cloth, B(0.21, 0.19, 0.085, 0.018), at(cb, -0.01, -0.12, -0.185), pi);
+    on(0x4b432d, B(0.222, 0.075, 0.095, 0.014), at(cb, -0.01, -0.058, -0.187), pi);
+    for (const s of [-1, 1]) {
+      on(leather, B(0.018, 0.1, 0.006, 0.002), at(cb, -0.01 + s * 0.06, -0.085, -0.236), pi);
+      on(brass, B(0.026, 0.022, 0.006, 0.002), at(cb, -0.01 + s * 0.06, -0.112, -0.238), pi);
+      on(leather, B(0.032, 0.26, 0.012, 0.004), at(cb, s * 0.088, 0.055, -0.135, 1, 1, 1, 0.38, 0, s * 0.12), pi);
+      on(leather, B(0.032, 0.02, 0.24, 0.004), at(cb, s * 0.096, 0.168, 0.0, 1, 1, 1, -0.1), pi);
+    }
+    on(tin, Y(0.028, 0.028, 0.03, 16), at(cb, -0.03, -0.045, -0.232, 1, 1, 1, HALF), pi);
+    /* two gas bottles on his back, with valves, a pipe and steel hoops */
+    for (const s of [-1, 1]) {
+      on(0x343f30, Y(0.062, 0.062, 0.34, 20), at(cb, s * 0.072, -0.04, 0.205), pi);
+      on(0x343f30, new THREE.SphereGeometry(1, 18, 10), at(cb, s * 0.072, 0.13, 0.205, 0.062, 0.04, 0.062), pi);
+      on(0x343f30, new THREE.SphereGeometry(1, 18, 10), at(cb, s * 0.072, -0.21, 0.205, 0.062, 0.035, 0.062), pi);
+      on(brass, Y(0.014, 0.018, 0.05, 10), at(cb, s * 0.072, 0.185, 0.205), pi);
+      on(0x7a2018, R(0.25, 14), at(cb, s * 0.072, 0.21, 0.205, 0.022, 0.022, 0.022, HALF), pi);
+      on(0x9a8a3c, Y(0.0632, 0.0632, 0.03, 20), at(cb, s * 0.072, 0.07, 0.205), pi);
+    }
+    on(brass, Y(0.008, 0.008, 0.144, 8), at(cb, 0, 0.175, 0.205, 1, 1, 1, 0, 0, HALF), pi);
+    for (const y of [-0.13, 0.02]) on(0x24251f, B(0.29, 0.024, 0.15, 0.006), at(cb, 0, y, 0.19), pi);
+    /* iron on his shoulders and forearms */
+    for (const n of ['Left', 'Right']) {
+      const s = n === 'Left' ? 1 : -1,
+        [i, o] = bone(n + 'Arm'),
+        [j, q] = bone(n + 'ForeArm'),
+        h = bone(n + 'Hand')[1],
+        m = q.clone().lerp(h, 0.5),
+        len = q.distanceTo(h);
+      for (let k = 0; k < 3; k++) {
+        const g = new THREE.SphereGeometry(1, 18, 8, 0, TAU, 0, 1.35);
+        on(k ? 0x343a2e : steel, g, at(o, s * (0.012 + k * 0.04), 0.012 - k * 0.006, 0, 0.088 - k * 0.006, 0.085 - k * 0.006, 0.1 - k * 0.006, 0, 0, s * (-0.15 - k * 0.22)), i);
+      }
+      const cuff = Y(0.05, 0.062, len * 0.62, 16),
+        turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), h.clone().sub(q).normalize());
+      on(leather, cuff, new THREE.Matrix4().compose(m, turn, new THREE.Vector3(1, 1, 1)), j);
+    }
+    /* belt, buckle, pouches, and a spare filter that swings at his side */
+    {
+      const [i, o] = bone('Hips');
+      on(leather, Y(1, 1, 0.045, 28), at(o, 0, 0.045, -0.005, 0.182, 1, 0.145), i);
+      on(brass, B(0.05, 0.042, 0.012, 0.004), at(o, 0, 0.045, -0.152), i);
+      for (const x of [-0.115, -0.065, 0.065, 0.115]) on(cloth, B(0.045, 0.07, 0.04, 0.008), at(o, x, 0.022, -0.148 + Math.abs(x) * 0.28, 1, 1, 1, 0, x * -2), i);
+      on(tin, Y(0.052, 0.052, 0.13, 20), at(o, 0.205, -0.03, 0.02), i);
+      on(0x30352a, Y(0.055, 0.055, 0.02, 20), at(o, 0.205, 0.035, 0.02), i);
+    }
+  }
+  /* the skirts of a long coat: fixed at the belt, and below that each side goes with its leg */
+  function coatTails() {
+    const n = name => sk.bones.findIndex(b => b.name.endsWith(name)),
+      i = n('Hips'),
+      o = sk.bones[i].getWorldPosition(new THREE.Vector3()),
+      g = new THREE.CylinderGeometry(0.172, 0.285, 0.56, 34, 7, true, Math.PI + 0.13, TAU - 0.26),
+      p = g.attributes.position,
+      v0 = pos.length / 3;
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k),
+        y = p.getY(k),
+        z = p.getZ(k),
+        t = 0.28 - y,
+        a = Math.atan2(x, z),
+        f = 1 + Math.sin(a * 9) * 0.045 * t * 2;
+      /* frayed along the bottom */
+      p.setXYZ(k, x * f, y < -0.27 ? y - 0.05 * Math.abs(Math.sin(a * 17) * Math.cos(a * 5)) : y, z * f * 0.84);
+    }
+    g.computeVertexNormals();
+    add(g, at(o, 0, -0.21, 0, 1), i);
+    for (let k = 0; k < p.count; k++) {
+      const t = clamp((0.28 - p.getY(k)) / 0.56, 0, 1) * 0.72,
+        l = clamp(0.5 + p.getX(k) * 5, 0, 1),
+        at4 = (v0 + k) * 4;
+      si[at4 + 1] = n('LeftUpLeg');
+      si[at4 + 2] = n('RightUpLeg');
+      sw[at4] = 1 - t;
+      sw[at4 + 1] = t * l;
+      sw[at4 + 2] = t * (1 - l);
+    }
+  }
   if (kind === 'plain') {
     /* a knitted hat, eyes, a scarf */
     mark(() => {
@@ -208,7 +368,7 @@ function buildBody(kind, shape = -1) {
     mark(() => {
       for (const s of [-1, 1])
         kind === 'mask'
-          ? add(U, at(mid, s * 0.036, 0, -0.114, 0.022, 0.022, 0.008), hi)
+          ? add(U, at(mid, s * 0.043, 0.004, -0.135, 0.027, 0.027, 0.01, 0, s * -0.28), hi)
           : add(U, at(mid, s * 0.0445, -0.006, -0.1005, 0.0135, 0.0095, 0.008), hi);
     });
     mark(() => {
@@ -226,15 +386,8 @@ function buildBody(kind, shape = -1) {
       for (let i = 0; i < 6; i++) add(X, at(mid, -0.02 + i * 0.008, -0.078, -0.115, 0.0055, 0.011, 0.006), hi);
     });
     mark(() => {
-      if (kind === 'mask') {
-        /* helmet, rubber face, a can to breathe through, straps */
-        add(D, at(mid, 0, 0.03, 0.006, 0.12, 0.12, 0.144), hi);
-        add(T, at(mid, 0, 0.022, 0.004, 0.128, 0.155, 0.09, Math.PI / 2), hi);
-        add(U, at(mid, 0, -0.025, -0.05, 0.084, 0.092, 0.07), hi);
-        add(new THREE.CylinderGeometry(0.036, 0.042, 0.07, 12), at(mid, 0, -0.075, -0.135, 1, 1, 1, 1.9), hi);
-        for (const s of [-1, 1]) add(T, at(mid, s * 0.036, 0.0, -0.115, 0.025, 0.025, 0.03), hi);
-        for (const s of [-1, 1]) add(X, at(cb, s * 0.1, 0.02, -0.12, 0.03, 0.34, 0.02, 0.08, 0, s * 0.1), pi);
-      } else if (kind === 'zedh') {
+      if (kind === 'mask') gasGear();
+      else if (kind === 'zedh') {
         add(D, at(mid, 0, 0.03, 0.006, 0.118, 0.118, 0.142), hi);
         add(T, at(mid, 0, 0.022, 0.004, 0.124, 0.15, 0.09, Math.PI / 2), hi);
       } else if (kind === 'clown') {
@@ -247,6 +400,7 @@ function buildBody(kind, shape = -1) {
         }
       } else if (kind !== 'brute') add(X, at(cb, 0, -9, 0, 0.001), pi);
     });
+    if (kind === 'mask') own(coatTails);
     if (kind === 'brute') {
       const F = new THREE.SphereGeometry(1, 26, 20),
         sp = sk.bones.findIndex(b => /Spine$/.test(b.name)),
@@ -358,6 +512,11 @@ function buildBody(kind, shape = -1) {
         col[v + 1] = c[1];
         col[v + 2] = c[2];
       }
+    }
+    const tone = new THREE.Color();
+    for (const [s, e, c] of tones) {
+      tone.set(c).convertSRGBToLinear();
+      for (let i = s; i < e; i++) tone.toArray(col, idx[i] * 3);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     for (let k = 0; k < 3; k++) g.addGroup(...groups[k], k);
@@ -537,7 +696,7 @@ export function outfit(c, id) {
     geo = buildBody('zed', 0);
     mats = [rags(SUITS.war[1]), face('z1', ROT[1]), glowEye, extraM];
   } else if (c.zombie) {
-    if (c.kind === SMOKER) return [buildBody('mask', 0), [rags(SUITS.smoke[0], '#4a4d40'), face('z2', ROT[2]), glowEye, extraM]];
+    if (c.kind === SMOKER) return [buildBody('mask', 0), [rags(SUITS.smoke[0], '#4a4d40'), face('z2', ROT[2]), glowEye, extraM, coatM]];
     const cl = c.kind === RINGER || (area === 3 && Math.random() < 0.6),
       h = area === 1 && Math.random() < 0.4,
       set = c.kind === RINGER ? SUITS.ring : cl ? SUITS.circus : area && area !== 3 ? SUITS.war : SUITS.town,
@@ -624,6 +783,7 @@ let extraM;
 let helmM;
 let kitM;
 let glowEye;
+let coatM;
 
 export function bootBody() {
   new THREE.GLTFLoader().load(
@@ -658,6 +818,7 @@ export function bootBody() {
   extraM = std({ vertexColors: true, roughness: 0.6 });
   helmM = std({ map: M.army.map, color: 0x9a9680, roughness: 0.8 });
   kitM = std({ color: 0x101214, roughness: 0.35, metalness: 0.3 });
+  coatM = std({ map: M.canvas.map, color: 0x3f4036, roughness: 1, side: THREE.DoubleSide });
   const toothM = std({ color: 0x6f6446, roughness: 0.6 });
   const openM = std({ color: 0x120202, roughness: 0.55 });
   glowEye = new THREE.MeshBasicMaterial({ color: 0xffb12e, toneMapped: false });
