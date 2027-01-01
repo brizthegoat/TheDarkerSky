@@ -336,7 +336,11 @@ function marks(g, fn, k, rot) {
       d();
       g.restore();
     };
-  for (const q of a.perks) put_(q.x, q.z, () => g.drawImage(iconOf(q.i), -12 * k, -12 * k, 24 * k, 24 * k));
+  /* a picture that did not arrive may not stop the map */
+  for (const q of a.perks) {
+    const m = iconOf(q.i);
+    if (m.naturalWidth) put_(q.x, q.z, () => g.drawImage(m, -12 * k, -12 * k, 24 * k, 24 * k));
+  }
   const tag = (t, c) => {
     g.fillStyle = '#15120e';
     g.strokeStyle = c;

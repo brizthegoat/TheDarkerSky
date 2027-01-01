@@ -3,6 +3,15 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.65',
+    'New labels',
+    'January 1, 2027',
+    [
+      'All 20 perks have a new little icon: on your screen, on the map and on the perk page',
+      'Spoken words no longer cover your perks when you have many',
+    ],
+  ],
+  [
     '0.64',
     'Marked',
     'January 1, 2027',
@@ -135,7 +144,7 @@ export const NOTES = [
       'The organ pipes count one note for each tap, however fast the gun shoots',
       'Skip as many rounds as you like: the sounds no longer pile up until nothing is heard, and if the sound ever gets stuck it starts again by itself',
       'No more clicking when zombies climb in',
-      'Easter egg help on screen is the host\'s choice for everybody in the room',
+      "Easter egg help on screen is the host's choice for everybody in the room",
       'The name of the place stands centered under the map',
     ],
   ],
@@ -144,7 +153,7 @@ export const NOTES = [
     'People lived here',
     'January 1, 2027',
     [
-      'Six new camos, the hardest to get: Wyrm\'s Maw, Frostshatter, Leviathan, Chrono-Solaris, Void Singularity and Abyssal Dark Matter. Scales and plates stand out from the gun, and something burns in its side',
+      "Six new camos, the hardest to get: Wyrm's Maw, Frostshatter, Leviathan, Chrono-Solaris, Void Singularity and Abyssal Dark Matter. Scales and plates stand out from the gun, and something burns in its side",
       'The front: the houses have beams, sills, shutters, door frames and a chimney. The ruins have window frames and corner stones',
       'The front: five covered tunnels in the trenches. The hospital bunker has a second ward and an operating theatre',
       'The front: the lifts really go down. You ride through the shaft and arrive',
