@@ -94,18 +94,18 @@ def dress(name,ps,out,J,W,h):
             # the lids half down, heavy brow low over the eyes
             lid=np.exp(-((ax-e_[0])/.019)**4);o[:,1]-=.0036*lid*np.exp(-((u-.007)/.006)**2);o[:,1]+=.0017*lid*np.exp(-((u+.007)/.005)**2)
             if not lash:
-                o[:,1]-=.0045*np.exp(-((ax-.026)/.022)**4)*np.exp(-((u-.022)/.010)**2);o[:,2]+=.0048*np.exp(-((ax-.024)/.024)**4)*np.exp(-((u-.019)/.008)**2)
+                o[:,1]-=.0045*np.exp(-((ax-.026)/.022)**4)*np.exp(-((u-.022)/.010)**2);o[:,2]+=.0060*np.exp(-((ax-.024)/.024)**4)*np.exp(-((u-.019)/.008)**2)
                 # a strong nose with a bump, cheekbones, hollow cheeks, a square jaw and chin
                 o[:,2]+=.0045*np.exp(-(ax/.009)**2)*np.exp(-((u+.022)/.013)**2);o[:,0]-=sx*.0018*np.exp(-((ax-.014)/.006)**2)*np.exp(-((u+.040)/.010)**2)
-                for a_,cx,cy,rx,ry in((.0036,.055,e_[1]-.024,.015,.010),(-.0062,.050,mo+.020,.014,.019),(.0042,.056,mo-.018,.018,.018),(-.0030,.066,e_[1]+.030,.018,.02)):o[:,0]+=sx*a_*np.exp(-((ax-cx)/rx)**2-((y-cy)/ry)**2)
+                for a_,cx,cy,rx,ry in((.0046,.055,e_[1]-.024,.015,.010),(-.0078,.050,mo+.020,.014,.019),(.0042,.056,mo-.018,.018,.018),(-.0030,.066,e_[1]+.030,.018,.02)):o[:,0]+=sx*a_*np.exp(-((ax-cx)/rx)**2-((y-cy)/ry)**2)
                 o[:,2]+=.0040*np.exp(-(x/.020)**2-((y-mo+.036)/.012)**2)
                 # a long narrow face, the eyes deep in it
-                low=smooth(e_[1]-.02,mo-.02,y);o[:,1]-=.0065*low;o[:,0]-=x*.05*smooth(e_[1]+.05,e_[1]-.03,y)*(1-.5*low)
+                low=smooth(e_[1]-.02,mo-.02,y);o[:,1]-=.0085*low;o[:,0]-=x*.075*smooth(e_[1]+.05,e_[1]-.03,y)*(1-.5*low)
                 o[:,2]-=.0030*np.exp(-((ax-e_[0]-.002)/.020)**4)*np.exp(-((u+.006)/.016)**2)*(np.hypot(ax-e_[0],u*1.6)>.0135);o[:,2]+=.0030*np.exp(-(ax/.007)**2)*np.exp(-((u+.006)/.014)**2)
                 # thin lips, the corners down
                 m_=np.exp(-((ax)/.030)**4)*np.exp(-((y-mo)/.011)**2);o[:,1]-=(y-mo)*.34*m_+.0022*np.exp(-((ax-.024)/.008)**2)*np.exp(-((y-mo)/.009)**2);o[:,2]-=.0016*m_
             return v+o*fr[:,None]
-        V=harder(V.astype(float));mo-=.0065*.9;FACE['m']=mo;x,y,z=V.T;ax=abs(x);skin['v']=V
+        V=harder(V.astype(float));mo-=.0085*.9;FACE['m']=mo;x,y,z=V.T;ax=abs(x);skin['v']=V
         for p in ps:
             if p['name'].startswith('Lash'):p['v']=harder(p['v'].astype(float),True).astype(np.float32)
         d=-.0016*np.maximum(0,np.sin((y-e_[1])*520+ax*18))*smooth(e_[1]+.03,e_[1]+.04,y)*smooth(e_[1]+.075,e_[1]+.06,y)*smooth(.055,.02,ax)

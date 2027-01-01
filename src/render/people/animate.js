@@ -190,7 +190,7 @@ export function animate(c, speed, dt, zombie, act, fingers) {
       r = run * 0.8;
     b.spine.rotation.x += 0.05 + run * 0.14 + cr * 0.22;
     b.spine.rotation.y -= tw * 0.9;
-    b.head.rotation.x -= run * 0.1 + cr * 0.2;
+    b.head.rotation.x -= 0.2 + run * 0.1 + cr * 0.2;
     placeTrunk(c);
     aimLimb(c, b.ra, b.rf, 0.3 + r * 0.12, -0.8, -0.42 + r * 0.2);
     aimLimb(c, b.rf, b.rh, -0.36 - r * 0.3, 0.02 + r * 0.16, -1);

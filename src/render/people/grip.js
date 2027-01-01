@@ -58,6 +58,27 @@ const turn = Q(),
   foreQ = Q(),
   at = V(0, 0, 0),
   m4 = new THREE.Matrix4();
+const ahead = V(0, 0, 0),
+  lift = V(0, 0, 0),
+  ORIGIN = V(0, 0, 0);
+/* where the gun goes: the stock in the right shoulder, looking ahead, across the chest at a run. A pistol in front of the
+   chest with both arms out. butt: how far its back end is from its middle */
+export function shoulderGun(c, g, short, butt) {
+  readyToReach(c);
+  placeOne(c.b.ra, c.b.ra.parent.matrixWorld.elements);
+  const run = c.act.Run.weight,
+    s = armT.setFromMatrixPosition(c.b.ra.matrixWorld).applyMatrix4(m4.copy(c.root.matrixWorld).invert());
+  if (short) {
+    ahead.set(-0.04 - run * 0.25, -0.06 - run * 0.5, -1);
+    g.position.set(s.x - 0.17, s.y - 0.1 - run * 0.08, s.z - 0.5 + run * 0.16);
+  } else {
+    ahead.set(-0.13 - run * 0.95, -0.1 + run * 0.2, -1 + run * 0.35);
+    g.position.set(s.x - 0.055 + run * 0.03, s.y - 0.03 - run * 0.18, s.z - 0.075 - run * 0.05);
+  }
+  ahead.normalize();
+  g.quaternion.setFromRotationMatrix(m4.lookAt(ORIGIN, ahead, lift.set(-run * 0.25, 1, 0)));
+  if (!short) g.position.addScaledVector(ahead, butt * g.scale.x);
+}
 /* g: the gun, already in its place. spots: where its two hands go, in its own measure. aim: turns a limb (animate.js) */
 export function gripGun(c, g, spots, short, aim) {
   const pose = short ? PISTOL : LONG;

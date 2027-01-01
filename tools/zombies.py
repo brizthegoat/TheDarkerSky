@@ -278,7 +278,7 @@ for s in('Left','Right'):D[s+'Foot']=D[s+'Foot'].copy();D[s+'Foot'][1]=floor+.00
 NEXT={'Hips':'Spine','Spine':'Spine1','Spine1':'Spine2','Spine2':'Neck','LeftArm':'LeftForeArm','LeftForeArm':'LeftHand','LeftUpLeg':'LeftLeg','LeftLeg':'LeftFoot'}
 NEXT.update({k.replace('Left','Right'):v.replace('Left','Right') for k,v in list(NEXT.items()) if 'Left' in k})
 PAR={J[sk['joints'].index(c)]:J[sk['joints'].index(p)] for c,p in g.par.items() if c in sk['joints'] and p in sk['joints']}
-FINGERS={};X=np.zeros_like(P);XN=np.zeros_like(N);SW=np.zeros((len(P),len(SJ)))
+FINGERS={};HANDS=.87;X=np.zeros_like(P);XN=np.zeros_like(N);SW=np.zeros((len(P),len(SJ)))
 for k,n in enumerate(J):
     w=WE[:,k:k+1]
     if not w.any():continue
@@ -286,14 +286,14 @@ for k,n in enumerate(J):
     while t not in D or n in('Jaw','HeadTop_End') and t!='Head':t=PAR[t]
     base=t
     if 'Hand' in base:
-        if living and base in D and len(base)>base.index('Hand')+4:FINGERS[base]=W[base]-W[base[:base.index('Hand')+4]]
+        if living and base in D and len(base)>base.index('Hand')+4:FINGERS[base]=(W[base]-W[base[:base.index('Hand')+4]])*HANDS
         base=base[:base.index('Hand')+4]      # the whole hand moves as one
     if 'Toe' in base:base=base[:base.index('Toe')]+'Foot'
     if 'Shoulder' in base:base='Spine2'
-    A=np.eye(3)
+    A=np.eye(3)*(HANDS if living and 'Hand' in base else 1)
     if base in NEXT:
         a=W[NEXT[base]]-W[base];b_=D[NEXT[base]]-D[base];R=rot(a,b_);u=a/np.linalg.norm(a);A=R@(np.eye(3)+(np.linalg.norm(b_)/np.linalg.norm(a)-1)*np.outer(u,u))
-    X+=w*((P-W[base])@A.T+D[base]+((D[t]-D[base])-(W[t]-W[base]) if living and t!=base and 'Hand' in t else 0));XN+=w*(N@np.linalg.inv(A));SW[:,SJ.index(t)]+=w[:,0]
+    X+=w*((P-W[base])@A.T+D[base]+((D[t]-D[base])-(W[t]-W[base])*HANDS if living and t!=base and 'Hand' in t else 0));XN+=w*(N@np.linalg.inv(A));SW[:,SJ.index(t)]+=w[:,0]
 XN/=np.linalg.norm(XN,axis=1,keepdims=True)
 bp=np.stack([-X[:,0],X[:,2],X[:,1]],1)*100;bn=np.stack([-XN[:,0],XN[:,2],XN[:,1]],1)
 top=np.argsort(-SW,1)[:,:4];tw=np.take_along_axis(SW,top,1);tw/=tw.sum(1,keepdims=True);w8=np.round(tw*255).astype(int);w8[:,0]+=255-w8.sum(1);top=np.where(w8>0,top,0)
