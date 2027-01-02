@@ -6,10 +6,10 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
-## AF. Asked on January 2, 02:19 UTC (0.76, behind Test)
+## AF. Asked on January 2, 02:19 UTC (0.76, live since January 2)
 - [x] AF1 Every easter egg switch at the top of the Easter egg guide: help on screen, glow, parts on the map, the timer, the guide key. Gone from Settings, Screen and from the lobby's fine tuning. The host's mod menu still has its own copies
 
-## AE. Asked on January 2, 00:28 to 00:53 UTC (0.74 and 0.75, behind Test)
+## AE. Asked on January 2, 00:28 to 00:53 UTC (0.74 and 0.75, live since January 2)
 - [x] AE1 Your own song from a file instead of YouTube: a folder button for an MP3 or MP4, and a box. A web page may not open a typed path, so the box takes web links to a sound file
 - [x] AE2 The game remembers the file (not asked, done anyway)
 - [x] AE3 Friends hear the host's file too (not asked, done anyway)
