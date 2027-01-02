@@ -1,0 +1,3 @@
+# The website is only the game. The jukebox is downloaded from GitHub itself, so the address of the game never serves a program
+exclude:
+  - jukebox
