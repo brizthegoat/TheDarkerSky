@@ -3,6 +3,14 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.76',
+    'All in the guide',
+    'January 2, 2027',
+    [
+      'Every easter egg setting is at the top of the Easter egg guide now: help on screen, parts that glow or show on the map, the timer, and whether the guide key pauses. They are gone from Settings, Screen and from the fine tuning in the lobby',
+    ],
+  ],
+  [
     '0.75',
     'The music folder',
     'January 2, 2027',
