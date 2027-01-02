@@ -15,7 +15,7 @@ const web = await serve(path.resolve(process.argv[2] || ROOT)),
   all = checks('Fun effects and hacks'),
   /* a check that is not plainly true says what it saw */
   t = { ...all, ok: (what, pass, got) => all.ok(what, pass === true, got === undefined ? pass : got) };
-const R = f => run(p, f);
+const R = (f, a) => run(p, f, a);
 await R(() => {
   begin(0);
   paused = false;
@@ -200,15 +200,133 @@ t.ok(
   }),
 );
 t.ok(
-  'the round never ends, and it does once that is off',
+  'never ending: the next round is there before this one is gone, and nobody knows which',
   await R(() => {
     __off();
     extra.m = ['endless'];
+    round = 7;
     toSpawn = 1;
     __one();
-    __go(0.2);
-    const more = toSpawn >= 5;
-    return more && round === 5;
+    /* nobody dies: the rest of this round and then the next ones, never more than fit */
+    __go(25);
+    const waits = round === 7 && toSpawn === 0 && Z.size > 6 && Z.size <= 22;
+    const all = [...Z.keys()];
+    hud();
+    const hidden = theRound() === '?';
+    /* the two of round 7 fall: round 8, at once, with everybody of it still there and no more than it should have */
+    removeZombie(all[0]);
+    removeZombie(all[1]);
+    __go(0.05);
+    const next = round === 8 && Z.size >= all.length - 2 && toSpawn > 0 && toSpawn < 21 && between > 1e6;
+    /* and on and on */
+    let empty = 0,
+      most = 0;
+    for (let i = 0; i < 400; i++) {
+      __go(0.5);
+      if (i % 2) for (const id of [...Z.keys()].slice(0, 2)) removeZombie(id);
+      if (i > 20 && !Z.size) empty++;
+      most = Math.max(most, Z.size);
+    }
+    const on = round > 10 && most <= 35;
+    setOver(true);
+    const told = theRound() === round;
+    setOver(false);
+    extra.m = ['blind'];
+    const blind = theRound() === '?';
+    extra.m = [];
+    return (
+      (waits && hidden && next && on && told && blind && theRound() === round) || [waits, hidden, next, on, told, blind, round, most, empty]
+    );
+  }),
+);
+t.ok(
+  'blood moon: a siren, one round with a twist, few brutes, a power up, and normal again',
+  await R(() => {
+    const odd = [],
+      seen = {},
+      when = [];
+    const clear = () => {
+      for (const id of [...Z.keys()]) removeZombie(id);
+    };
+    __off();
+    extra.m = ['blood'];
+    round = 6;
+    let wasAt = 0;
+    for (let n = 0; n < 26; n++) {
+      /* between two rounds */
+      toSpawn = 0;
+      between = 8;
+      extra.sp = 0;
+      round = 6 + (n % 4) * 1;
+      extra.bm = '';
+      callMoon();
+      hostStep(0.02);
+      if (extra.bm !== 'warn' || between < 7) odd.push('no warning');
+      for (let i = 0; i < 90 && extra.bm === 'warn'; i++) hostStep(0.1);
+      const k = extra.bm;
+      if (extra.sp) continue;
+      seen[k] = (seen[k] || 0) + 1;
+      if (!k || k === 'warn') odd.push('no twist ' + k);
+      let brutes_ = 0,
+        kinds = new Set(),
+        both_ = 0;
+      const known = new Set();
+      for (let i = 0; i < 300 && toSpawn > 0; i++) {
+        spawnT = 0;
+        hostStep(0.05);
+        let now = 0;
+        for (const z of Z.values()) {
+          if (z.kind === 4) now++;
+          if (known.has(z.id)) continue;
+          known.add(z.id);
+          kinds.add(z.kind);
+          if (z.kind === 4) brutes_++;
+        }
+        both_ = Math.max(both_, now);
+        if (Z.size > 12) removeZombie([...Z.keys()][0]);
+      }
+      if (k === 'heavy' && (brutes_ > 3 || both_ > 2)) odd.push('brutes ' + brutes_);
+      if (k === 'smoke' && [...kinds].join() !== '3') odd.push('smoke ' + [...kinds]);
+      if (k === 'scream' && [...kinds].join() !== '2') odd.push('scream ' + [...kinds]);
+      if ((k === 'runners' || k === 'night') && !hasMod(k)) odd.push(k);
+      clear();
+      toSpawn = 0;
+      const had = drops.length;
+      hostStep(0.02);
+      if (extra.bm || drops.length !== had + 1 || hasMod(k)) odd.push('no reward ' + k);
+      drops.length = 0;
+    }
+    /* by itself: how many rounds from one to the next */
+    extra.m = ['blood'];
+    round = 0;
+    toSpawn = 0;
+    for (let n = 0, last = 0; n < 40; n++) {
+      between = 0.01;
+      for (let i = 0; i < 100 && round <= n; i++) hostStep(0.1);
+      if (extra.bm) {
+        when.push(round - last);
+        last = round;
+      }
+      clear();
+      toSpawn = 0;
+      hostStep(0.02);
+    }
+    /* and with rounds that never end */
+    __off();
+    extra.m = ['blood', 'endless'];
+    round = 5;
+    const states = [];
+    for (let i = 0; i < 4500; i++) {
+      hostStep(0.1);
+      if (i % 5 === 0) for (const id of [...Z.keys()].slice(0, 1)) removeZombie(id);
+      if (states[states.length - 1] !== extra.bm) states.push(extra.bm);
+    }
+    __off();
+    hostStep(0.02);
+    /* one more when it would fall on a gas mask round */
+    const gaps = when.length > 6 && when.slice(1).every(q => q >= 3 && q <= 6);
+    window.moons = { seen, when, states };
+    return (!odd.length && Object.keys(seen).length > 3 && gaps && states.length > 5 && !extra.bm) || { odd, seen, when, states };
   }),
 );
 t.ok(
@@ -386,6 +504,7 @@ t.ok(
     __play(0.6, ['autofire']);
     const quiet = gunS.mag === 8,
       z = __still(3, -27);
+    P[0].pitch = -0.08;
     __play(0.9, ['autofire']);
     return (quiet && gunS.mag < 8 && z.hp < 1e5) || [quiet, gunS.mag];
   }),
@@ -409,13 +528,16 @@ t.ok(
     const hits = on_ => {
       __clean();
       const z = __still(3, -30);
+      /* at the chest: not everybody is as tall */
+      P[0].pitch = -0.06;
       walls.push({ x0: 0, x1: 6, y0: 0, h: 4, z0: -26, z1: -25.5 });
       __play(0.1, on_);
       shoot();
       walls.pop();
       return z.hp < 1e5;
     };
-    return !hits([]) && hits(['wallbang']);
+    /* without the spread of the gun, or luck decides */
+    return !hits(['still']) && hits(['still', 'wallbang']);
   }),
 );
 t.ok(
@@ -521,6 +643,75 @@ t.ok(
     paused = false;
     return near && Math.hypot(P[0].x - BOX.x, P[0].z - BOX.z) < 4;
   }),
+);
+/* favorites, with a real mouse: star, order, use, unstar */
+await p.setViewportSize({ width: 1100, height: 700 });
+await R(() => {
+  __off();
+  P[0].god = false;
+  P[0].hk = [];
+  $('menu').hidden = true;
+});
+/* closing the menu asks the browser for the mouse, and that takes a moment */
+await p.waitForTimeout(500);
+await R(() => openMods());
+await p.waitForTimeout(300);
+const plain = await R(() => $('modtabs').querySelector('.on').textContent === 'Players');
+const where = async (page, name) => {
+    await R(page => [...$('modtabs').children].find(q => q.textContent === page).click(), page);
+    return R(name => {
+      const q = [...document.querySelectorAll('#modlist > section:not([hidden]) button')].find(
+        q => (q.querySelector('b') || q).textContent === name,
+      );
+      if (!q) return null;
+      q.scrollIntoView({ block: 'center' });
+      const r = q.getBoundingClientRect();
+      return { l: r.left, r: r.right, y: r.top + r.height / 2 };
+    }, name);
+  },
+  starIt = async (page, name) => {
+    const q = await where(page, name);
+    await p.mouse.click(q.r - 15, q.y);
+  },
+  order = () => R(() => cfg.modFavs.map(k => k.split('/')[1]).join());
+await starIt('Players', 'God mode');
+await starIt('Fun effects', 'Party hats');
+await starIt('Hacks', 'Radar');
+const untouched = await R(() => !P[0].god && !hasMod('hats') && !(P[0].hk || []).includes('radar'));
+const first = await order();
+const from = await where('Favorites', 'Radar'),
+  to = await where('Favorites', 'God mode');
+await p.mouse.move(from.l + 20, from.y);
+await p.mouse.down();
+await p.mouse.move(from.l + 5, from.y, { steps: 2 });
+await p.mouse.move(to.l + 20, to.y, { steps: 8 });
+await p.mouse.up();
+const second = await order();
+const dragOnly = await R(() => !(P[0].hk || []).includes('radar') && JSON.parse(localStorage.getItem('dn-more')).modFavs.length === 3);
+const hats = await where('Favorites', 'Party hats');
+await p.mouse.click(hats.l + 20, hats.y);
+await p.waitForTimeout(400);
+const used = await R(() => hasMod('hats') && [...document.querySelectorAll('.favs .on')].length === 1);
+await R(() => closeMods());
+await p.waitForTimeout(500);
+await R(() => openMods());
+await p.waitForTimeout(300);
+const opens = await R(() => {
+  return $('modtabs').querySelector('.on').textContent === 'Favorites';
+});
+await starIt('Favorites', 'God mode');
+const third = await order();
+t.ok(
+  'favorites: stars, your own order, the first page, and they work',
+  plain &&
+    untouched &&
+    first === 'God mode,Party hats,Radar' &&
+    second === 'Radar,God mode,Party hats' &&
+    dragOnly &&
+    used &&
+    opens &&
+    third === 'Radar,Party hats',
+  { plain, untouched, first, second, dragOnly, used, opens, third },
 );
 t.ok('nothing in the console', !errors.length, errors.slice(0, 3));
 t.end ? t.end() : 0;

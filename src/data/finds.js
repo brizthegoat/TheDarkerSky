@@ -1,4 +1,4 @@
-/* Where things are hidden: dig spots, shovels, bears. [x, z] for one map each.
+/* Where things are hidden: dig spots, shovels, frogs. [x, z] for one map each.
    The use key asks these before parts, benches and wall guns: keep them apart. tests/finds.mjs measures it */
 export const DIGS = [
   [
@@ -141,28 +141,12 @@ export const SHOVELS = [
     [32, 26],
   ],
 ];
-/* three bears on every map: [x, z, how high they sit]. Touch all three and there is music */
-export const BEARS = [
-  [
-    [7.9, 13, 0],
-    [-26.8, 48.6, 0],
-    [62.6, -39.6, 0],
-  ],
-  [
-    [-126.6, -37, 0],
-    [28.9, 9.2, 0],
-    [81, 27, 0],
-  ],
-  [
-    [-74.8, -35.4, 0],
-    [89, -23, 0],
-    [-50.6, 12.8, 0],
-  ],
-  [
-    [33.5, 10, 0],
-    [46.6, -35, 0],
-    [-64.8, -57.2, 0],
-  ],
+/* a plush frog on every map: [x, z, how high it sits], by map. Touch all four and there is music */
+export const FROGS = [
+  [7.9, 13, 0],
+  [81, 27, 0],
+  [89, -23, 0],
+  [46.6, -35, 0],
 ];
 /* the rotten boards at the front, the room under them and where you land: [x, z], and which way you look */
 export const PIT = { at: [-22, -3.4], r: 0.95, land: [-58, 96, -1.57], chest: [-62.6, 94.2], till: [-56, 92.9] };

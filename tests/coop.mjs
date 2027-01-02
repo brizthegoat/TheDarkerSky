@@ -85,8 +85,16 @@ t.ok(
 );
 await G(() => (paused = true));
 t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) && (await until(G, () => stopped())));
+/* longer than the watchman of the sound card takes to look */
+await new Promise(q => setTimeout(q, 2000));
+const asleep = [await H(() => ac.state), await G(() => ac.state)];
 await G(() => (paused = false));
 await H(() => (paused = false));
+t.ok(
+  'then the sound waits for both of them, and is back when one plays on',
+  asleep.every(q => q === 'suspended') && (await until(H, () => ac.state === 'running')) && (await until(G, () => ac.state === 'running')),
+  asleep,
+);
 t.ok(
   'a run that only one of them has comes over when they meet, somebody else\'s does not',
   await (async () => {

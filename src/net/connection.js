@@ -3,7 +3,7 @@ import { chosen, cleanMods, heardMods, wanted } from '../ui/modifiers.js';
 import { $ } from '../core/dom.js';
 import { Peer } from '../core/lib.js';
 import { purse } from '../economy/points.js';
-import { P, draft, diff, isHost, running, setIsHost, extra, track, perkRule } from '../core/state.js';
+import { P, draft, diff, isHost, running, setIsHost, extra, track, perkRule, unknown, round } from '../core/state.js';
 import { VERSION } from '../core/version.js';
 import { page, showCrew, showPage, showPicks } from '../ui/lobby.js';
 import { heardRules, tuned } from '../ui/tune.js';
@@ -330,7 +330,11 @@ export const restartGame = () => close(true, { host: room });
 export const leaveGame = () =>
   close(false, {
     say:
-      page === 'lobby' ? (isHost ? 'You closed the lobby.' : 'You left the lobby.') : isHost ? 'You ended the game.' : 'You left the game.',
+      page === 'lobby'
+        ? isHost
+          ? 'You closed the lobby.'
+          : 'You left the lobby.'
+        : (isHost ? 'You ended the game.' : 'You left the game.') + (unknown() && round ? ' You made it to round ' + round + '.' : ''),
     code: isHost ? '' : room,
   });
 

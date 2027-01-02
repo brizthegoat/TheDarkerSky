@@ -22,7 +22,17 @@ function build() {
     [0.3, 3.2, -1.68, 0],
     [0.3, 3.2, 1.68, 0],
   ])
-    for (let i = 0; i < H; i++) box(w, 1, d, i === 0 || i === H - 1 ? M.slab : rock, x + (i % 2) * 0.03 * Math.sign(x), i + 0.5, z + (i % 3) * 0.02 * Math.sign(z), g);
+    for (let i = 0; i < H; i++)
+      box(
+        w,
+        1,
+        d,
+        i === 0 || i === H - 1 ? M.slab : rock,
+        x + (i % 2) * 0.03 * Math.sign(x),
+        i + 0.5,
+        z + (i % 3) * 0.02 * Math.sign(z),
+        g,
+      );
   /* rails for the cage, beams, and a lamp every few meters */
   for (const s of [-1, 1]) for (const t of [-0.5, 0.5]) box(0.07, H, 0.09, M.metal, s * 1.48, H / 2, t, g);
   for (let y = 1.5; y < H; y += 2.5) {

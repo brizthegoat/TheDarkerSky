@@ -61,6 +61,7 @@ import {
   track,
   trip,
   setExtra,
+  unknown,
 } from '../core/state.js';
 import { emit, msg } from '../core/events.js';
 import { VERSION } from '../core/version.js';
@@ -277,6 +278,8 @@ export function guestMessage(d) {
         'bell',
         'pop',
         'giggle',
+        'ribbit',
+        'siren',
         'honk',
         'wisp',
         'gasp',
@@ -364,7 +367,7 @@ export function guestMessage(d) {
   setTrip(+d.trip || 0);
   if (d.round !== round) {
     setRound(d.round);
-    if (round) msg('Round ' + round);
+    if (round && !unknown()) msg('Round ' + round);
   }
   setToSpawn(d.ts | 0);
   if (Array.isArray(d.bx) && d.bx.length === 4) boxAt(d.bx.map(n => n | 0));

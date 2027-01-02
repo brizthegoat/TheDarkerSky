@@ -6,7 +6,7 @@ import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { r2, rnd } from '../core/math.js';
 import { elBurst, fireball } from '../render/explosions.js';
-import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, toSpawn, setDropLeft, hasMod, drops } from '../core/state.js';
+import { P, Z, dropLeft, gunS, isHost, me, pw, round, both_, extra, haze, setDropLeft, hasMod, drops } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
 import { ELCHANCE } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
@@ -18,6 +18,7 @@ import { send, sendTo } from '../net/send.js';
 import { scav } from '../player/inventory.js';
 import { told } from '../player/feats.js';
 import { otherFire } from './plates.js';
+import { lastOne } from './nonstop.js';
 import { cripple, removeZombie } from './zombies.js';
 
 /* a bullet with black powder in it. Not more than four a second */
@@ -243,7 +244,7 @@ function slain(z) {
     elBurst(z.x, z.y || 0, z.z, 1.4, 5);
     send({ t: 'spark', x: r2(z.x), y: 0, z: r2(z.z), r: 1.4, c: 5 });
   }
-  if (extra.sp && toSpawn <= 0 && Z.size <= 1) {
+  if (extra.sp && lastOne()) {
     extra.sp = 0;
     haze.on = 0;
     const p = P.find(q => q.on && !q.dead) || P[0];

@@ -649,7 +649,19 @@ input[type='color'] {
 #songframe iframe {
   display: block;
   border: 0;
-  pointer-events: none;
+  width: 220px;
+  height: 200px;
+}
+/* while YouTube shows an ad: big enough to find Skip */
+#songbox.wide,
+#songbox.wide iframe {
+  width: 400px;
+}
+#songbox.wide iframe {
+  height: 225px;
+}
+.songline button {
+  flex: none;
 }
 .songline {
   display: flex;

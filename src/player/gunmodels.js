@@ -263,6 +263,35 @@ function bentMag(parent, B, w, deep, y, z, len, bend) {
   const [f, u] = at(1);
   B(w + 0.005, 0.012, deep + 0.008, dark, 0, u, -f, parent).rotation.x = Math.atan2(2 * bend, len);
 }
+/* guns too odd for a post and a notch carry a sight of their own, high enough to see over all of it.
+   aim is [which one, how high the eye is]: 'window' is a steel frame you look through, 'ring' a brass ring with a cross in it */
+function ownSight({ B, g }, [what, y], top) {
+  const z = 0.01;
+  if (what === 'window') {
+    const w = 0.027,
+      h = 0.021;
+    for (const s of [-1, 1]) B(0.0045, h * 2 + 0.008, 0.022, dark, s * w, y, z);
+    B(w * 2, 0.0045, 0.022, dark, 0, y + h + 0.002, z);
+    B(w * 2 + 0.01, 0.009, 0.05, metal, 0, y - h - 0.004, z);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 2, h * 2), M.sight);
+    p.position.set(0, y, z);
+    g.add(p);
+    B(0.01, 0.01, 0.014, brass, w + 0.006, y - h, z);
+  } else {
+    const r = 0.023,
+      o = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0026, 10, 36), brass);
+    o.position.set(0, y, z);
+    g.add(o);
+    /* four short wires that stop before the middle */
+    for (const s of [-1, 1]) {
+      B(0.014, 0.0012, 0.0012, steel, s * (r - 0.007), y, z);
+      B(0.0012, 0.014, 0.0012, steel, 0, y + s * (r - 0.007), z);
+    }
+  }
+  const foot = y - 0.024;
+  if (foot > top) B(0.014, foot - top + 0.008, 0.02, metal, 0, (foot + top) / 2 - 0.002, z);
+  B(0.028, 0.009, 0.044, metal, 0, top + 0.002, z);
+}
 function buildSpec(s, g, u, K) {
   const { B, tube, bore, guard, irons, mag, slide, pump } = K,
     MT = { metal, dark: shell, steel, worn, olive, brass, grip },
@@ -384,9 +413,37 @@ function buildSpec(s, g, u, K) {
     g.add(z_);
   }
   if (s.air) {
-    tube(0.024, 0.2, red, top + 0.03, 0.02);
-    tube(0.027, 0.012, steel, top + 0.03, -0.06);
-    rod(0.03, top + 0.03, 0.1, 0.04, -h * 0.1, 0.05, 0.006, M.rubber, g);
+    /* the air bottle hangs on the left side, in two straps, with its gauge and hose */
+    const x = -w / 2 - 0.027,
+      y = -0.006;
+    tube(0.024, 0.15, red, y, -0.045, g, x);
+    for (const z of [-0.12, 0.03]) {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.024, 16, 10), red);
+      c.position.set(x, y, z);
+      c.scale.z = 0.7;
+      g.add(c);
+    }
+    for (const z of [-0.09, 0]) {
+      tube(0.0255, 0.012, steel, y, z, g, x);
+      B(0.02, 0.01, 0.012, steel, x + 0.02, y, z);
+    }
+    tube(0.008, 0.03, brass, y, -0.145, g, x);
+    rod(x, y, -0.155, x + 0.012, y + 0.004, -0.19, 0.006, M.rubber, g);
+    rod(x + 0.012, y + 0.004, -0.19, -0.016, by, -(end + 0.035), 0.006, M.rubber, g);
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.01, 18), brass),
+      dial = new THREE.Mesh(new THREE.CircleGeometry(0.0125, 18), M.linen);
+    face.rotation.x = Math.PI / 2;
+    face.position.set(x, y + 0.036, 0.0);
+    dial.position.set(x, y + 0.036, 0.0056);
+    g.add(face, dial);
+    B(0.0016, 0.01, 0.001, red, x + 0.002, y + 0.039, 0.0064).rotation.z = -0.5;
+    B(0.006, 0.014, 0.006, brass, x, y + 0.024, 0);
+    /* a heavy nose: a brass collar, three cooling rings and the foot that is pressed on the steel */
+    tube(0.03, 0.022, brass, by, -(end + 0.012));
+    for (let i = 0; i < 3; i++) tube(0.0275, 0.006, steel, by, -(end + 0.034 + i * 0.013));
+    tube(0.026, 0.016, dark, by, -tip + 0.004);
+    /* a flat rail on top, where the sight is bolted down */
+    B(0.026, 0.008, 0.19, dark, 0, top + 0.002, -0.05);
   }
   if (s.bow) {
     const z0 = -(end - 0.02);
@@ -416,9 +473,9 @@ function buildSpec(s, g, u, K) {
         [0.024, 0],
         [0.03, 0.05],
         [0.045, 0.1],
-        [0.075, 0.145],
-        [0.125, 0.175],
-        [0.13, 0.18],
+        [0.062, 0.145],
+        [0.09, 0.175],
+        [0.094, 0.18],
       ].map(q => new THREE.Vector2(...q)),
       o = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hornM);
     o.rotation.x = -Math.PI / 2;
@@ -430,8 +487,8 @@ function buildSpec(s, g, u, K) {
         Math.cos(a) * 0.03,
         by + Math.sin(a) * 0.03,
         -(end + 0.13),
-        Math.cos(a) * 0.126,
-        by + Math.sin(a) * 0.126,
+        Math.cos(a) * 0.091,
+        by + Math.sin(a) * 0.091,
         -(end + 0.27),
         0.003,
         dark,
@@ -439,48 +496,48 @@ function buildSpec(s, g, u, K) {
       );
     }
     for (let i = 0; i < 7; i++) B(0.082 - (i % 2) * 0.016, 0.1 - (i % 2) * 0.016, 0.014, i % 2 ? red : grip, 0, 0.005, -0.12 + i * 0.03);
-    tube(0.02, 0.05, steel, top + 0.02, 0.05);
   }
   if (s.eye) {
     /* a diver's porthole with something looking out of it */
     const c = -(end + 0.075),
+      ey = by - 0.03,
       ball = new THREE.Mesh(new THREE.SphereGeometry(0.078, 24, 18), M.black),
       iris = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 8, 28), M.rune),
       glass_ = new THREE.Mesh(new THREE.SphereGeometry(0.086, 24, 18), M.glass),
       ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.011, 10, 30), brass);
-    for (const q of [ball, glass_, ring]) q.position.set(0, by, c);
-    iris.position.set(0, by, c - 0.074);
+    for (const q of [ball, glass_, ring]) q.position.set(0, ey, c);
+    iris.position.set(0, ey, c - 0.074);
     g.add(ball, iris, glass_, ring);
     for (let i = 0; i < 6; i++) {
       const a = i * 1.047;
-      tube(0.008, 0.03, steel, by + Math.sin(a) * 0.09, c, g, Math.cos(a) * 0.09);
+      tube(0.008, 0.03, steel, ey + Math.sin(a) * 0.09, c, g, Math.cos(a) * 0.09);
     }
-    for (const x of [-1, 1]) rod(x * 0.05, by - 0.03, -f * 0.4, x * 0.085, by, c, 0.009, brass, g);
+    for (const x of [-1, 1]) rod(x * 0.05, by - 0.03, -f * 0.4, x * 0.085, ey, c, 0.009, brass, g);
     for (let i = 0; i < 3; i++) tube(0.04, 0.01, i % 2 ? M.rune : brass, by, -(f * 0.3 + i * 0.022));
   }
   if (s.kettle) {
     /* a pressure cooker that should not be opened */
     const pot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 22, 16), worn),
       pane = new THREE.Mesh(new THREE.CircleGeometry(0.034, 22), M.plague);
-    pot.position.set(-0.092, 0.012, -0.03);
+    pot.position.set(-0.092, -0.014, -0.03);
     pot.scale.y = 0.86;
-    pane.position.set(-0.1655, 0.012, -0.03);
+    pane.position.set(-0.1655, -0.014, -0.03);
     pane.rotation.y = -Math.PI / 2;
     g.add(pot, pane);
     const lid = new THREE.Mesh(new THREE.TorusGeometry(0.074, 0.008, 8, 28), brass);
     lid.position.copy(pot.position);
     lid.rotation.x = Math.PI / 2;
     g.add(lid);
-    rod(-0.092, 0.075, -0.03, -0.092, 0.105, -0.03, 0.012, brass, g);
+    rod(-0.092, 0.045, -0.03, -0.092, 0.066, -0.03, 0.012, brass, g);
     rod(-0.03, 0.01, -0.03, 0, 0.01, -0.03, 0.02, dark, g);
-    rod(-0.08, 0.05, -0.08, -0.03, by + 0.02, -(end + 0.08), 0.01, M.rubber, g);
+    rod(-0.08, 0.024, -0.08, -0.03, by + 0.02, -(end + 0.08), 0.01, M.rubber, g);
     for (const q of [0.05, 0.13, 0.21]) tube(0.034, 0.012, brass, by, -(end + q));
     tube(0.04, 0.03, red, by, -tip + 0.01);
   }
   if (s.limbs) {
     /* two living branches and a string of sinew */
     const bow = new THREE.Group();
-    bow.rotation.z = 0.95;
+    bow.rotation.z = 1.3;
     g.add(bow);
     for (const y of [-1, 1]) {
       const c = new THREE.CatmullRomCurve3([
@@ -712,6 +769,10 @@ function buildSpec(s, g, u, K) {
     l.position.set(0, sy, 0.119);
     g.add(l);
     u.sight = sy;
+  } else if (s.aim) {
+    ownSight(K, s.aim, top);
+    u.sight = s.aim[1];
+    u.dot = true;
   } else {
     const iy = top + (s.carry ? 0.058 : s.auto ? 0.0105 : 0.014);
     const front = -(s.twin || s.far ? tip - (s.auto ? 0 : 0.035) : end - 0.01);
@@ -798,7 +859,7 @@ function buildRevolver(g, u, K) {
     g,
     0.01,
   );
-  const h = B(0.01, 0.032, 0.016, dark, 0, 0.055, 0.055);
+  const h = B(0.01, 0.024, 0.016, dark, 0, 0.034, 0.066);
   h.rotation.x = -0.6;
   guard(0.012, -0.02);
   irons(-0.23, 0.035, 0.056);
@@ -899,12 +960,6 @@ function makeGun(id) {
     u.travel = 0.02;
   }
   /* fittings every gun gets: pins, ejection port, maker's plate, sling loop, seams */
-  /* guns with something bulky on top: hold them lower and aim with a dot */
-  const lift = { hammer: 0.05, rivet: 0.022, jester: 0.022, ironside: 0.012, gale: 0.022, hollow: 0.02, kettle: 0.012, thorn: 0.016 }[id];
-  if (lift) {
-    u.sight += lift;
-    u.dot = true;
-  }
   if (!['ray', 'coil', 'lamp', 'cinder', 'hammer', 'widow', 'thorn', 'hollow'].includes(id)) {
     const q = id === 'revolver' || (SPECS[id] && SPECS[id].auto),
       p = SPECS[id],

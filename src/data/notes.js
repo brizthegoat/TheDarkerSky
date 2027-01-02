@@ -3,6 +3,24 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.73',
+    'Ribbit',
+    'January 1, 2027',
+    [
+      'Mod menu: a star on everything. What you star is on the new page Favorites, which opens first. Drag things there into the order you like',
+      'The bears have left. Something else sits in their place, one on every map. Find all four in one game and there is music',
+      'Your YouTube song: when YouTube plays an ad first, the player is bigger and you can press Esc and click Skip. Before, the click went right through it',
+      'If YouTube does not answer, it is asked once more, and then the built-in tune plays instead of nothing. There is a Try again button too',
+      'Never ending, a new modifier: no gap between rounds. The next ones come while you still fight the last. Instead of the round you see a question mark, and at the end you hear how far you got',
+      'Blood moon, a new modifier: every 3 to 5 rounds, you never know when, a siren and a red sky. That round has a twist: all runners, screamers, gas masks, no light, or a few brutes. Get through it and a power up is yours',
+      'Lost count, a new modifier: the normal game, but you do not see what round it is until the end',
+      'Fifteen things from the mod menu can be picked in the lobby now: only crawlers, screamers, gas masks or brutes, Horde, Deep pockets, Piñata, Exploding bullets, Party hats, Balloons, Confetti, Paper zombies, Raining Nutcases, Gun roulette and Comic book',
+      'When the game stands still, sounds, voices, captions and the song wait, and go on where they were. That is when you pause alone, or when everybody in a co-op game has paused',
+      'The rivet gun has a real sight. Its air bottle hangs on the side now, with a gauge and a hose, and no longer in front of your eye',
+      'The hammer of the revolver no longer stands in front of its sight. Seven more odd guns got a sight of their own to look through: Hammerfall, Jester cannon, Old Ironside, Gale Horn, Hollow Eye, Plague Kettle and Thornwood Bow',
+    ],
+  ],
+  [
     '0.72',
     'Your way',
     'January 1, 2027',

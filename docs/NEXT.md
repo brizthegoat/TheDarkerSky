@@ -1,11 +1,20 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.72** is behind Test. Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.73** is behind Test. Never live without his word.
 
-## Now: 0.72, captions and small switches (section AC, January 1, 22:51)
+## Now: 0.73, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
+- Where they sit: `FROGS` in `data/finds.js`, what they do: `quests/frogs.js`, the model: `tools/frog.py` (our own shapes, cloth of a vinish plush). Check: `tests/finds.mjs`
+- Favorites in the mod menu: `ui/favmods.js`, kept in `cfg.modFavs` as page/label. Rename a page or a button and its star is lost. Check: `tests/wild.mjs`
+- The song: `ui/song.js`. Seen in a real browser on January 1: YouTube put two ads before the song, 55 seconds together, and our page let clicks fall through the player, so Skip did not work. Never hide the player or cover it: YouTube's rules, and ads need it. Real YouTube cannot be reached from the test machine, only from the browser on his computer
+- Sights of the odd guns: `aim` in `data/gunspecs.js` ('window' or 'ring', and how high the eye is), built by `ownSight` in `player/gunmodels.js`. Check: 'nothing of a gun hangs in front of its own sight' in `tests/solo.mjs`
+- Pause and sound: `hush` and `wake` in `audio/start.js`, the event `game:still`. Checks in `tests/solo.mjs` and `tests/coop.mjs`
+- Blood moon: `zombies/bloodmoon.js`, its own kinds `moonKind` in `zombies/spawner.js`, the red light `bloodMoon` in `render/lighting.js`. To see it at once: mod menu, Zombies and rounds, "Blood moon next round"
+- Modifiers of the lobby: `MODGROUPS` in `data/extras.js` plus `ALSO` in `data/funs.js` (those are in the mod menu as well). Never ending: `flowOn` in `zombies/wild.js`, `zombies/nonstop.js`. The hidden round: `unknown()` and `theRound()` in `core/state.js`, use those wherever a round is shown. Checks: `tests/wild.mjs`, `tests/fresh.mjs`
+- Waiting for what he says
+
+## 0.72, captions and small switches (section AC, January 1, 22:51)
 - One list, `GROUPS` in `ui/little.js`, kept in `cfg.ui`. A new switch: a line there, its default in `defaults()` in `core/config.js`, and what `no-NAME` hides in `styles/hud.css`. The page makes itself. Check: `tests/voices.mjs`
 - He wants a lot of these. If he names more, add them there. They only change what you see yourself, never the game
-- Waiting for what he says
 
 ## 0.71, the frying pan under Your guns (section AB, January 1, 22:14). "These seem to work" (22:51)
 - What the pan wears is one number, `panAt()` in `data/camos.js`: 0 iron, 1 gold, 2 platinum, from 10 on a camo. Picked and saved in `player/feats.js` (`panWear`, `wearPan`), painted in `player/bladework.js` (`dressPan`), menu in `ui/armory.js`

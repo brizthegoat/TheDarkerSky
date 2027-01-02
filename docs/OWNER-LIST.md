@@ -6,6 +6,18 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## AD. Asked on January 1, 23:14 (0.73, behind Test)
+- [x] AD1 One on each of the four maps instead of three per map. All four play the musical easter egg (changes J5)
+- [x] AD2 A plush frog instead of the teddy bear
+- [x] AD3 The YouTube link gets stuck on ads: the player can be clicked now, so the ad can be skipped. Pasting a link stays as easy
+- [x] AD4 Mod menu: a Favorites tab on top of the list on the left, with what you starred. It is the first page that opens, and there you drag things into your own order (23:24)
+- [x] AD5 Rivet gun: a solid red circle in front of your eye when aiming. It has a real sight now and looks a bit different. All 49 guns looked through: seven more had no real sight or something in the way, and the revolver's hammer hid its front sight, fixed too (23:27)
+- [x] AD6 Mod menu things as lobby modifiers too, they stay in the mod menu (23:44): only crawlers, screamers, gas masks, brutes, Horde, Deep pockets, Piñata, Exploding bullets, Party hats, Balloons, Confetti, Paper zombies, Raining Nutcases, Gun roulette, Comic book. Instant kills and Endless money stay in the mod menu only
+- [x] AD7 The round never ends, his way (23:45): rounds count up and get harder, but there is no gap. The next ones already come, never more than 35 at once. In the lobby and in the mod menu
+- [x] AD8 With that one a question mark instead of the round, and the number when you die or beat it. And a second modifier that only hides the round in the normal game (23:46)
+- [x] AD9 Blood moon (23:48): at random every 3 to 5 rounds, a siren and a red sky, one round with a twist, a power up after it, then back to normal. The brutes may not be harder than the rest: only a few
+- [x] AD10 Voices and sounds stop when you pause alone, and go on where they were (23:58). In co-op only when everybody is paused (23:58). Cause: the watchman of the sound card woke it again after a second and a half
+
 ## AC. Asked on January 1, 22:51 (0.72, behind Test). About 0.71: "These seem to work"
 - [x] AC1 Captions on and off
 - [x] AC2 The dark box behind the captions on and off

@@ -75,3 +75,9 @@ https://creativecommons.org/licenses/by/4.0/. Changed: cut down to a few thousan
 (tools/vehicles.mjs).
 
 House trims: made for this game in code (src/world/maps/trims.js).
+
+Plush frog (assets/models/things/frog_body, frog_head): shapes made for this game by our own code, tools/frog.py. The pictures of its cloth are from
+"Dinosaur Plush" by vinish.dev, https://vinish.dev/free-3d-models/teddy-bears-and-plush, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/. Changed: dyed in other colors.
+
+Croak of the frog: made for this game in code (src/audio/sounds.js).

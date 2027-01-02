@@ -1,6 +1,6 @@
 /* Achievements. of: how far you are, from the notes in player/feats.js (s). goal: when it counts. Secret ones show nothing
    but a hint until you have them. The ids are saved in people's browsers and never change */
-import { MODIFIERS } from './extras.js';
+import { PICKS } from './funs.js';
 const k = n => s => s[n] || 0;
 export const FEATS = [
   ['Rounds and kills'],
@@ -77,7 +77,7 @@ export const FEATS = [
     id: 'tour',
     name: 'Something for everyone',
     say: 'Reach round 5 with 20 different modifiers',
-    of: s => MODIFIERS.filter(q => s['r_' + q[0]] >= 5).length,
+    of: s => PICKS.filter(q => s['r_' + q[0]] >= 5).length,
     goal: 20,
   },
   ['Secret'],
@@ -92,7 +92,7 @@ export const FEATS = [
     secret: true,
   },
   { id: 'pie', name: 'Refreshments', say: 'Get a pie in the face', hint: 'Dessert is served', of: k('pie'), goal: 1, secret: true },
-  { id: 'bears', name: 'One more song', say: 'Find the three bears', hint: 'Somebody is humming', of: k('bears'), goal: 1, secret: true },
+  { id: 'bears', name: 'One more song', say: 'Find the four frogs', hint: 'Somebody is humming', of: k('bears'), goal: 1, secret: true },
   {
     id: 'plague',
     name: 'It spreads',

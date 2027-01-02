@@ -51,6 +51,32 @@ await p.keyboard.press('KeyN');
 await wait(200);
 await R(() => pause());
 t.ok('M, N and the pause menu', m1 && m2 && (await R(() => !$('menu').hidden && paused)));
+/* a voice in the middle of a line: it waits with the game, longer than the watchman of the sound card takes to look, and goes on */
+await R(() => resume());
+await until(() => ac.state === 'running', 5000);
+await R(() => talk({ id: Object.keys(LINES).reduce((a, b) => (LINES[b][0] > LINES[a][0] ? b : a)), by: -1 }));
+await wait(1200);
+await R(() => pause());
+await wait(500);
+const sleep0 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+await wait(3500);
+const sleep1 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+await R(() => resume());
+await wait(700);
+const sleep2 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+t.ok(
+  'pausing stops the sound and the captions, and they go on where they were',
+  sleep0[0] === 'suspended' &&
+    sleep1[0] === 'suspended' &&
+    sleep1[1] === sleep0[1] &&
+    !sleep0[2] &&
+    !sleep1[2] &&
+    sleep2[0] === 'running' &&
+    sleep2[1] > sleep1[1] &&
+    !sleep2[2],
+  [sleep0, sleep1, sleep2],
+);
+await R(() => pause());
 await R(() => {
   draft = 0;
 });
@@ -2363,7 +2389,9 @@ t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Objec
 const armory = await R(() => {
   const bare = [],
     stuck = [],
-    odd = [];
+    odd = [],
+    blocked = [],
+    eye = new THREE.Raycaster();
   let most = 0;
   for (const id in MODELS) {
     const m = MODELS[id],
@@ -2383,13 +2411,26 @@ const armory = await R(() => {
     }
     if (!(u.sight > 0.03 && u.sight < 0.25 && u.muzzle < -0.1) || !u.lh || !u.rh || !Number.isFinite(u.rest.z + u.magAt.y + u.charge.x))
       odd.push(id);
+    /* what you aim at is never behind a piece of the gun itself. Scopes have a picture of their own */
+    if (!GUNS[id].scope) {
+      c.position.set(0, 0, 0);
+      c.rotation.set(0, 0, 0);
+      c.scale.set(1, 1, 1);
+      c.visible = true;
+      c.updateMatrixWorld(true);
+      eye.set(new THREE.Vector3(0, u.sight + 0.003, 0.5), new THREE.Vector3(0, 0, -1));
+      const solid = [];
+      c.traverse(o => o.isMesh && o.visible && !(o.material.transparent && o.material.opacity < 0.5) && solid.push(o));
+      if (eye.intersectObjects(solid, false).length) blocked.push(id);
+    }
     let t = 0;
     m.traverse(o => o.isMesh && (t += (o.geometry.index || o.geometry.attributes.position).count / 3));
     most = Math.max(most, t);
   }
-  return { bare, stuck, odd, most: Math.round(most) };
+  return { bare, stuck, odd, blocked, most: Math.round(most) };
 });
 t.ok('camos go on and off every gun', !armory.bare.length && !armory.stuck.length && !armory.odd.length, armory);
+t.ok('nothing of a gun hangs in front of its own sight', !armory.blocked.length, armory.blocked);
 console.log('  biggest gun: ' + armory.most + ' triangles');
 
 /* whichever soldier you pick, the body stands where the player stands */

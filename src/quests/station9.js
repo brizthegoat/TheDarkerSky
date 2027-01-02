@@ -64,7 +64,8 @@ export const FUSES = [
 export const TRAP = [0, 107.2];
 const liftAt = p => {
   if (area !== 1 || (p === my() && mv.lift)) return null;
-  for (const k of [0, 1]) for (const w of [0, 1]) if (Math.hypot(p.x - LIFTS[k][w][0], p.z - LIFTS[k][w][1]) < 1.35) return { k, w, down: w === 0 };
+  for (const k of [0, 1])
+    for (const w of [0, 1]) if (Math.hypot(p.x - LIFTS[k][w][0], p.z - LIFTS[k][w][1]) < 1.35) return { k, w, down: w === 0 };
   return null;
 };
 /* until when each player is on a lift */

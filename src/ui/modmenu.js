@@ -4,11 +4,13 @@ import { RULES, maxHp } from '../economy/rules.js';
 import { upgradeHeld } from '../economy/workshop.js';
 import { TUNE } from '../data/difficulty.js';
 import { ELEMENTS, MODGROUPS, MODIFIERS } from '../data/extras.js';
-import { EITHER, FUNS, HORDES, HOUSE } from '../data/funs.js';
+import { FUNS, HORDES, HOUSE, against } from '../data/funs.js';
 import { ALLHACKS, HACKS } from '../data/hacks.js';
 import { BRUTE, KEEPER, NORMAL, SCREAMER, SMOKER } from '../data/zombies.js';
 import { perkIcon } from '../render/perkart.js';
+import { callMoon } from '../zombies/bloodmoon.js';
 import { hitZ } from '../zombies/damage.js';
+import { anyFavs, bootFavs, copyFavs, drawFavs, starable } from './favmods.js';
 import { turn } from './tune.js';
 import { $, el } from '../core/dom.js';
 import {
@@ -74,6 +76,10 @@ export function openMods() {
   setPaused(true);
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
+  drawFavs();
+  /* favorites first. Without any, the page you had open */
+  if (anyFavs()) at = pages[0][0];
+  else if (at === pages[0][0]) at = pages[1][0];
   whoFor();
   find();
   refresh();
@@ -135,6 +141,7 @@ export function mod(label, fn, shared, own) {
       }, 260);
   };
   into.appendChild(b);
+  starable(pages[pages.length - 1][1].textContent + '/' + label, b);
   return b;
 }
 /* who a click is for: -2 me, -1 all my friends, or one of them */
@@ -200,7 +207,8 @@ function find() {
   };
   let all = false;
   for (const [d, b] of pages) {
-    const any = within(d),
+    /* a search looks at the real buttons, not at the favorites as well */
+    const any = (!want || d !== pages[0][0]) && within(d),
       here = !want && d === at;
     d.hidden = want ? !any : !here;
     all = all || any;
@@ -285,6 +293,7 @@ function refresh() {
   /* only the host hands it out */
   share.hidden = !isHost;
   for (const [b, on] of lamps) b.className = on() ? 'on' : '';
+  copyFavs();
   gunLine();
 }
 /* the gun in your hands, in the head of the menu: what the two buttons below work on */
@@ -315,7 +324,7 @@ function card(b, name, what, icon) {
 }
 /* effects and rules by name: they stand in the list of modifiers, which everybody in the game gets */
 function setWild(k, on) {
-  const off = EITHER.filter(l => l.includes(k)).flat();
+  const off = against(k);
   extra.m = extra.m.filter(q => q !== k && !(on && off.includes(q)));
   if (on) extra.m.push(k);
   for (const p of P) p.hp = Math.min(p.hp, maxHp(p));
@@ -385,6 +394,8 @@ export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
     me_ = () => P[actor],
     self = () => P[me];
+  tab('Favorites', 'favs cards');
+  bootFavs(into, t => ($('modnote').textContent = t));
   tab('Players');
   share = flip(
     'The others may use this menu too',
@@ -502,6 +513,7 @@ export function bootModmenu() {
   all('One round back', () => jump(Math.max(1, round - 1)));
   for (const n of [5, 10]) all('Skip ' + n + ' rounds', () => jump(round + n));
   for (const n of [1, 10, 20, 30, 50]) all('Go to round ' + n, () => jump(n));
+  all('Blood moon next round', callMoon);
   part('Keep it like this', 'cards');
   HORDES.forEach(wild);
   tab('Hacks', 'cards');

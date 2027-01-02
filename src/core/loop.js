@@ -25,8 +25,9 @@ import {
   fun,
   toSpawn,
   trip,
+  hasMod,
 } from './state.js';
-import { msg } from './events.js';
+import { emit, msg } from './events.js';
 import { padMenu } from './input.js';
 import { VERSION } from './version.js';
 import { GUNS } from '../data/guns.js';
@@ -54,6 +55,7 @@ import { DOORS } from '../world/doors.js';
 import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
+import { hush } from '../audio/start.js';
 import { away, holdTick, mine, stopped } from './hold.js';
 import { SMOKER } from '../data/zombies.js';
 import { hostStep } from '../zombies/host.js';
@@ -88,7 +90,11 @@ function frame(now) {
       $('held').textContent = still
         ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game'
         : '';
-      if (ac) still ? ac.suspend() : ac.resume();
+      if (!!still !== !!frame.hush) {
+        frame.hush = still;
+        hush(still);
+        emit('game:still', still);
+      } else if (!still && ac) ac.resume();
     }
     const others = P.filter((p, i) => i !== me && p.on && p.hold)
       .map(p => p.name || 'Your friend')
@@ -113,7 +119,7 @@ function frame(now) {
     }
     if (round !== frame.round) {
       frame.round = round;
-      if (round) S.round();
+      if (round && !hasMod('endless')) S.round();
     }
     /* the last one of a round has fallen. Walking into another map empties it too, and that is no victory */
     const left = toSpawn + Z.size;
