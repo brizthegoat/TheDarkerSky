@@ -1,4 +1,5 @@
 /* The song of the four frogs: a file from your computer, a web link to a sound file, or the tune that is built in */
+import { canFolder, findFolder, folderName, folderSongs, lookInFolder, pickFolder } from '../audio/musicfolder.js';
 import { KEEPMAX, SENDMAX, findSong, keepSong, ownSong, readSong } from '../audio/ownsong.js';
 import { wake } from '../audio/start.js';
 import { stopTune, tune } from '../audio/tune.js';
@@ -88,10 +89,46 @@ const plays = blob =>
   });
 const size = b => Math.max(0.1, b.size / 1048576).toFixed(b.size > 1e7 ? 0 : 1) + ' MB';
 const note = t => ($('songnote').textContent = t);
+const bare = n => n.replace(/\.\w+$/, '');
+/* the list: the built-in tune, a link or single file when that is what you have, and everything in the music folder */
 function showOwn() {
-  const own = ownSong();
-  $('songown').hidden = !own;
-  $('songownname').textContent = own ? own.name + ', ' + size(own.blob) : '';
+  const own = ownSong(),
+    all = folderSongs(),
+    list = $('songlist'),
+    rows = [['', 'The built-in tune']];
+  if (cfg.song) rows.push(['link', 'Your web link']);
+  if (own && !all.some(f => f.name === own.name)) rows.push(['own', bare(own.name)]);
+  all.forEach(f => rows.push(['in ' + f.name, bare(f.name)]));
+  list.replaceChildren(...rows.map(([v, t]) => new Option(t, v)));
+  list.value = cfg.song ? 'link' : !own ? '' : all.some(f => f.name === own.name) ? 'in ' + own.name : 'own';
+  $('songfoldername').textContent = folderName() || 'Choose music folder';
+  $('songlook').hidden = !folderName();
+}
+/* may: you clicked, so the browser may ask */
+async function look(may) {
+  const ok = await lookInFolder(may);
+  showOwn();
+  if (!may) return;
+  const n = folderSongs().length;
+  note(!ok ? 'The browser did not let the game look in that folder. Choose it again.' : n ? n + (n === 1 ? ' song' : ' songs') + ' in your folder.' : 'No songs in that folder yet.');
+}
+async function choose(v) {
+  const f = folderSongs().find(q => 'in ' + q.name === v);
+  if (f) {
+    try {
+      await pickSong(await f.getFile());
+    } catch (e) {
+      note('That song is not there any more. Press the refresh button.');
+    }
+    return showOwn();
+  }
+  if (v) return;
+  stopSong();
+  cfg.song = $('songlink').value = '';
+  saveCfg();
+  await keepSong(null);
+  showOwn();
+  note('The built-in tune plays.');
 }
 export async function pickSong(file) {
   if (!file) return;
@@ -122,18 +159,16 @@ async function checkLink() {
   if (t && !link)
     return note(
       /^"?([a-z]:|\\\\|file:|\/|~)/i.test(t)
-        ? 'A web page may not open a path on your computer by itself. Click the folder and pick the file there.'
+        ? 'A web page may not open a path on your computer by itself. Choose your music folder, or click One file.'
         : /youtu\.?be/i.test(t)
-          ? 'YouTube links are gone, because of the ads. Pick a file with the folder.'
+          ? 'YouTube links are gone, because of the ads. Use a file from your computer.'
           : 'That is not a web link to a sound file. It has to start with https and end with .mp3, .mp4 or the like.',
     );
   if (cfg.song === t) return;
   cfg.song = t;
   saveCfg();
-  if (t) {
-    await keepSong(null);
-    showOwn();
-  }
+  if (t) await keepSong(null);
+  showOwn();
   note(t ? 'Saved. When you host, everybody hears this one.' : ownSong() ? '' : 'Empty: the built-in tune plays.');
 }
 export function bootSong() {
@@ -163,13 +198,13 @@ export function bootSong() {
     pickSong(file.files[0]);
     file.value = '';
   };
-  $('songdrop').onclick = async () => {
-    stopSong();
-    await keepSong(null);
-    showOwn();
-    note('Removed. The built-in tune plays.');
-  };
+  $('songlist').onchange = e => choose(e.target.value);
+  $('songlook').onclick = () => look(true);
+  $('songfolder').hidden = !canFolder();
+  $('songfolder').onclick = async () => (await pickFolder()) && look(true);
+  /* back from the downloader: new songs are in the list. Only looks where it may already, so nothing pops up */
+  addEventListener('focus', () => !$('settings').hidden && look());
   $('songtry').onclick = () => playSong(ownSong() ? 'file' : cfg.song, true);
   $('songstop').onclick = $('songoff').onclick = stopSong;
-  findSong().then(showOwn);
+  Promise.all([findSong(), findFolder()]).then(() => look());
 }
