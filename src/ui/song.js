@@ -113,7 +113,9 @@ function heard(d) {
     tell({ event: 'command', func: 'addEventListener', args: ['onAutoplayBlocked'] });
   }
   if (d.event === 'onAutoplayBlocked') video.blocked = true;
-  if (d.event === 'apiInfoDelivery' && i.ad) video.ad = true;
+  video.wait = 0;
+  /* seen in the real player: during an ad its clock runs, while the song itself has not started */
+  if (i.currentTime > 0.1 && i.playerState === undefined && !video.began) video.ad = true;
   if (i.playerState === 1 && !video.began) {
     video.began = true;
     $('songbox').className = '';

@@ -177,7 +177,10 @@ const tube = await R(() => {
   playSong(link);
   must('can be clicked', getComputedStyle(frame()).pointerEvents === 'auto' && box.className === 'wide' && !$('songagain').hidden);
   from({ event: 'onReady' });
-  from({ event: 'apiInfoDelivery', info: { ad: {} } });
+  from({ event: 'infoDelivery', info: { playerState: -1, currentTime: 0 } });
+  must('nothing yet', /Asking/.test($('songname').textContent));
+  /* an ad, as the real player tells it: the clock runs, the song has not started */
+  from({ event: 'infoDelivery', info: { currentTime: 1.2 } });
   const first = frame();
   sec(300);
   must('a long ad is left alone', frame() === first && /ad first/.test($('songname').textContent));
