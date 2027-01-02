@@ -1,13 +1,13 @@
 # What is next
 
-**0.73** is live since January 2, on his word (00:29 UTC). **0.76** is behind Test. Never live without his word.
+**0.76** is live since January 2, on his word (02:30 UTC). Nothing is behind Test. Never live without his word.
 
-## Now: 0.76, easter egg settings in the guide (section AF, January 2, 02:19 UTC)
+## 0.76, live, easter egg settings in the guide (section AF, January 2, 02:19 UTC)
 - `eggSwitches` in `ui/menus.js`. A rule about the easter egg gets `egg: true` in `data/difficulty.js`, then it stays out of the lobby's fine tuning
 
-## 0.75, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
+## 0.75, live, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
 - The folder: `audio/musicfolder.js`, its handle is kept in the store `dn-song`. Never asks by itself: `look()` without `may` only looks where it is already allowed. Chrome and Edge only
-- The app: not in the repository yet, on his word. Source, program and how to build it: project files, `jukebox/1.1/` (1.1 adds a README, also behind the "Read me" button; change the app, then check the README still tells the truth). One C# file for the .NET that every Windows has. It gets yt-dlp and Deno from their own GitHub pages and checks their fingerprints. No FFmpeg: YouTube's own M4A plays in the game. Never tried with the real YouTube or on a real Windows before he does
+- The app: folder `jukebox/`, `darkersky.zip` is what friends download. One C# file for the .NET that every Windows has. It gets yt-dlp and Deno from their own GitHub pages and checks their fingerprints. No FFmpeg: YouTube's own M4A plays in the game. He tried it: several songs downloaded and played in the game. Change the app: check that `README.txt` still tells the truth, build, and make the zip again (app, README and source in one folder)
 - Waiting for what he says about both
 
 ## 0.74, your own song from a file (January 2, 00:28 UTC)
