@@ -1,8 +1,8 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.73** is behind Test. Never live without his word.
+**0.73** is live since January 2, on his word (00:29 UTC). Never live without his word.
 
-## Now: 0.73, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
+## 0.73, live, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
 - Where they sit: `FROGS` in `data/finds.js`, what they do: `quests/frogs.js`, the model: `tools/frog.py` (our own shapes, cloth of a vinish plush). Check: `tests/finds.mjs`
 - Favorites in the mod menu: `ui/favmods.js`, kept in `cfg.modFavs` as page/label. Rename a page or a button and its star is lost. Check: `tests/wild.mjs`
 - The song: `ui/song.js`. Seen in a real browser on January 1: YouTube put two ads before the song, 55 seconds together, and our page let clicks fall through the player, so Skip did not work. During an ad the player tells us its clock (`currentTime`) but never state 1, and that is how the game knows. Never hide the player or cover it: YouTube's rules, and ads need it. Real YouTube cannot be reached from the test machine, only from the browser on his computer
@@ -10,7 +10,6 @@
 - Pause and sound: `hush` and `wake` in `audio/start.js`, the event `game:still`. Checks in `tests/solo.mjs` and `tests/coop.mjs`
 - Blood moon: `zombies/bloodmoon.js`, its own kinds `moonKind` in `zombies/spawner.js`, the red light `bloodMoon` in `render/lighting.js`. To see it at once: mod menu, Zombies and rounds, "Blood moon next round"
 - Modifiers of the lobby: `MODGROUPS` in `data/extras.js` plus `ALSO` in `data/funs.js` (those are in the mod menu as well). Never ending: `flowOn` in `zombies/wild.js`, `zombies/nonstop.js`. The hidden round: `unknown()` and `theRound()` in `core/state.js`, use those wherever a round is shown. Checks: `tests/wild.mjs`, `tests/fresh.mjs`
-- Waiting for what he says
 
 ## 0.72, captions and small switches (section AC, January 1, 22:51)
 - One list, `GROUPS` in `ui/little.js`, kept in `cfg.ui`. A new switch: a line there, its default in `defaults()` in `core/config.js`, and what `no-NAME` hides in `styles/hud.css`. The page makes itself. Check: `tests/voices.mjs`
