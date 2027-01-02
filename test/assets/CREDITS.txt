@@ -1,0 +1,85 @@
+Models (assets/models) and surfaces (assets/surfaces) are from Poly Haven, https://polyhaven.com, licensed CC0 (public domain).
+They were made smaller for the game: fewer triangles, smaller pictures.
+
+Models: covered_car, Barrel_01, barrel_03, wooden_crate_01, old_military_crate, Television_01, Sofa_01, ArmChair_01,
+concrete_road_barrier_02, wooden_lantern_01, vintage_day_bed, moon_rock_02, metal_jerrycan_green, old_tyre, dead_tree_trunk, ammo_box,
+horse_statue_01, painted_wooden_bench, wooden_picnic_table,
+GothicCommode_01, GothicCabinet_01, painted_wooden_cabinet, wooden_bookshelf_worn, vintage_grandfather_clock_01, Rockingchair_01,
+ClassicNightstand_01, side_table_01, electric_stove, painted_wooden_chair_01, metal_trash_can, steel_frame_shelves_01, metal_tool_chest,
+metal_office_desk, metal_stool_01, cardboard_box_01, trashbag, vintage_suitcase, brass_pot_01, wicker_basket_01, ornate_mirror_01,
+wall_clock, medical_box, wheelchair_01, old_gas_mask, garden_gnome, watering_can_metal_01, rubber_boots,
+baseball_bat, american_football, utility_box_01, fire_hydrant, barrel_stove, portable_generator, propane_tank, plastic_monobloc_chair_01,
+vintage_crutches_01, picke_dirty_01, sledgehammer_01, wooden_axe, dartboard, Ukulele_01, stone_fire_pit, tree_stump_01
+
+Surfaces: brick_wall_001, stone_brick_wall_001, weathered_brown_planks, dark_wooden_planks, old_planks_02, wood_floor_worn,
+dirty_concrete, asphalt_02, brown_mud_03, forest_leaves_02, leafy_grass, plastered_wall, grey_roof_01, bark_brown_02,
+rusty_metal_02, green_metal_rust
+Painted siding and trim (siding, trim in assets/surfaces): made for this game in code, tools/surfaces.py, January 1, 2027. No outside source.
+
+Zombies (assets/zombies): "Zombie Prisoner" (now the clown and the one with the sack), "Zombie Soldier"
+(now the gas mask soldier), "Zombie Nurse" (the nurse) and "Zombie Brute" (the butcher) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: other clothes,
+masks and paint, fewer triangles, darker and dirtier, baked on one picture, other skeleton (tools/zombies.py, tools/costumes.py)
+
+Players (assets/players): "Average Man" (the Rifleman, the Engineer), "Slim Man" (the Scout) and "Heavy Man" (the Gunner) by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changed: another face, hair, beard and clothes, fewer triangles, baked on one picture,
+other skeleton (tools/zombies.py, tools/players.py)
+
+Zombie bodies (dead.json): fitted from the MakeHuman base mesh and its weights, CC0, makehumancommunity.org
+
+Fonts: see assets/fonts/LICENSES.txt
+
+Voices (assets/voices/lines): made with ElevenLabs text to speech (model Eleven v4), https://elevenlabs.io, January 1, 2027,
+on the paid Starter plan, so they may be used in a game that earns money. Words written for this game. Changed: cut, and made to sound like
+an old radio, a far away speaker or outdoors. The voices are from the ElevenLabs voice library:
+  Scientist (Doctor Kranz): Petra, B1XJcNFgnONPp6VvKGJ6
+  Corporal Reed: Gary, n534w4THNGoXM5mLDi4g
+  Mister Grin: Grimey, PtJWpiWfVrCfOmNdkFpr
+  Rifleman: Hank Harvey, KvaCHcJoMXfOzwtsULOZ
+  Scout: Michael, iPYqcpY8j8Ap4jUf28I3
+  Gunner: Jerry B., TxWZERZ5Hc6h9dGxVmXa
+  Engineer: Niko, v9e5F9pKWRDItizJqtVi
+
+Perk jingles and slogans (assets/voices/jingles): made with ElevenLabs Music (model Eleven Music v2.5), https://elevenlabs.io, January 1, 2027,
+on the paid Starter plan. Words written for this game. Changed: cut, and made to sound like an old jukebox.
+
+Footsteps and the flamethrower (assets/sounds): made with ElevenLabs sound effects (model Text to Sound v3), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan. They replace the first ones, which were made on the free plan. Changed: the clearest steps picked and put in order.
+
+Nutcase's speech (assets/sounds/nutcase-speech): the real voice of TheBurntPeanut, https://www.tiktok.com/@theburntpeanut,
+from his video https://www.tiktok.com/@theburntpeanut/video/7664291584099306782 (0:31 to 0:39). Used with his permission, as told by Brizz on
+January 1, 2027. Changed: cut and made equally loud.
+
+Player symbols (assets/symbols): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of one sheet, resized, a pale edge put round them, made smaller.
+
+Little perk icons (assets/perks): made with ElevenLabs image generation (model gpt-image-2.5-sunburst), https://elevenlabs.io,
+January 1, 2027, on the paid Starter plan, from our own descriptions. Changed: cut out of their sheets, a colored tile put behind them,
+made smaller.
+
+Jeep and TVs (assets/models/things): "Light Utility 4x4", "TV On Splayed Legs" and "Portable CRT TV" by vinish.dev, https://vinish.dev/free-3d-models/,
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: smaller pictures, turned and resized (tools/shrink.py).
+
+Army truck: made for this game in code (cargoTruck).
+
+Nutcase's look: modeled after the character of TheBurntPeanut, who is fine with it (the owner's word, January 1, 2027).
+Built for this game in our own code (src/player/throwables.js).
+
+Hit marker sounds: made for this game in code (src/audio/hits.js). No recordings.
+
+Painted walls, wallpaper, tiles, cloth and car paint (assets/surfaces: wallpaint, wallpaper, tile_kitchen, tile_bath,
+weave_n, enamel): made for this game by our own code, tools/surfaces.py. No outside source.
+
+Cars, pickup, log truck and ride-on mower (assets/models/vehicles): "Seventies Luxury Sedan", "Personal Luxury Coupe", "Classic Station Wagon",
+"Seventies Pickup Truck", "Logging Truck" and "Ride-On Mower" by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/. Changed: cut down to a few thousand triangles, insides taken out, wheels made new, other colors
+(tools/vehicles.mjs).
+
+House trims: made for this game in code (src/world/maps/trims.js).
+
+Plush frog (assets/models/things/frog_body, frog_head): shapes made for this game by our own code, tools/frog.py. The pictures of its cloth are from
+"Dinosaur Plush" by vinish.dev, https://vinish.dev/free-3d-models/teddy-bears-and-plush, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/. Changed: dyed in other colors.
+
+Croak of the frog: made for this game in code (src/audio/sounds.js).
+
+The jukebox app (jukebox/): our own code. Its picture is the menu picture of the game, its title uses the fonts above. It fetches yt-dlp (github.com/yt-dlp/yt-dlp) and Deno (github.com/denoland/deno) itself, neither is included.
