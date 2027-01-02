@@ -1,6 +1,6 @@
 /* Controls and game settings screens */
 import { showTimer } from './stopwatch.js';
-import { bootTune, newDifficulty, turn } from './tune.js';
+import { bootTune, newDifficulty } from './tune.js';
 import { bootModifiers } from './modifiers.js';
 import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBinding, setCfg } from '../core/config.js';
 import { KINDS, ac } from '../audio/engine.js';
@@ -73,14 +73,12 @@ function drawSettings() {
   $('taprun').checked = cfg.tapRun;
   for (const [id, k] of RELOADS) $(id).checked = cfg[k];
   $('fpson').checked = cfg.fps;
-  $('timeron').checked = cfg.timer;
   showTimer(cfg.timer);
   $('shaking').value = cfg.shake;
   $('compasson').checked = cfg.compass;
   $('counton').checked = cfg.count;
   $('banteron').checked = cfg.banter;
   $('tabpause').checked = cfg.tabPause;
-  $('guidestop').checked = cfg.guidePause;
   $('hitstill').checked = cfg.hitStill;
   $('hitsound').value = cfg.hitSound;
   $('loud').value = cfg.loud;
@@ -231,7 +229,6 @@ export function bootSettings() {
   live('tapaim', v => ((cfg.tapAim = v), (keys.aim = false)));
   live('taprun', v => ((cfg.tapRun = v), (keys.sprint = false)));
   for (const [id, k] of RELOADS) live(id, v => (cfg[k] = v));
-  live('timeron', showTimer);
   live('fpson', v => {
     cfg.fps = v;
     $('fps').hidden = !v;
@@ -246,8 +243,6 @@ export function bootSettings() {
   live('tabpause', v => (cfg.tabPause = v));
   live('counton', v => (cfg.count = v));
   live('banteron', v => (cfg.banter = v));
-  live('clueson', v => turn('clues', +v));
-  live('guidestop', v => (cfg.guidePause = v));
   live('hitstill', v => (cfg.hitStill = v));
   for (const [v, t] of HITSOUNDS) $('hitsound').append(new Option(t, v));
   live('hitsound', v => {

@@ -16,7 +16,6 @@ export function showTimer(on) {
 }
 export function flipTimer() {
   showTimer(!cfg.timer);
-  $('timeron').checked = cfg.timer;
   saveCfg();
   msg(cfg.timer ? 'Timer on' : 'Timer off', 1200);
 }

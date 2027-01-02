@@ -2807,6 +2807,17 @@ const ten = await R(async () => {
   showPage(where);
   turn('glow', 1);
   showGuide(true);
+  /* the other easter egg switches are here too, and nowhere else */
+  const flip = k => ($('guide' + k).click(), $('guide' + k).checked),
+    timer = cfg.timer,
+    stop = cfg.guidePause,
+    clues = !!RULES.clues;
+  o.egg =
+    flip('timer') === !timer && cfg.timer === !timer && $('timer').hidden === timer &&
+    flip('stop') === !stop && cfg.guidePause === !stop &&
+    flip('clues') === !clues && help.on === !clues &&
+    !$('tune-clues') && !$('tune-glow') && !!$('tune2-glow') && !$('settings').textContent.includes('aster egg help');
+  flip('timer'), flip('stop'), flip('clues');
   o.mine = $('guideglow').checked && !$('guideglowFar').disabled && $('guideglowFar').value === '20';
   showGuide(false);
   /* the pan */

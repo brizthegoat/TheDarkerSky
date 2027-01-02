@@ -6,7 +6,17 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
-## AD. Asked on January 1, 23:14 (0.73, behind Test)
+## AF. Asked on January 2, 02:19 UTC (0.76, behind Test)
+- [x] AF1 Every easter egg switch at the top of the Easter egg guide: help on screen, glow, parts on the map, the timer, the guide key. Gone from Settings, Screen and from the lobby's fine tuning. The host's mod menu still has its own copies
+
+## AE. Asked on January 2, 00:28 to 00:53 UTC (0.74 and 0.75, behind Test)
+- [x] AE1 Your own song from a file instead of YouTube: a folder button for an MP3 or MP4, and a box. A web page may not open a typed path, so the box takes web links to a sound file
+- [x] AE2 The game remembers the file (not asked, done anyway)
+- [x] AE3 Friends hear the host's file too (not asked, done anyway)
+- [x] AE4 Choose a music folder in the settings, only asked for when you click (he also plays at work), a refresh button, and the songs in a drop down
+- [ ] AE5 A little downloader app for Windows, YouTube link to a song in that folder, slight look of the game. Made, he tries it first. On GitHub only when he says so
+
+## AD. Asked on January 1, 23:14 (0.73, live since January 2)
 - [x] AD1 One on each of the four maps instead of three per map. All four play the musical easter egg (changes J5)
 - [x] AD2 A plush frog instead of the teddy bear
 - [x] AD3 The YouTube link gets stuck on ads: the player can be clicked now, so the ad can be skipped. Pasting a link stays as easy
@@ -18,24 +28,24 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] AD9 Blood moon (23:48): at random every 3 to 5 rounds, a siren and a red sky, one round with a twist, a power up after it, then back to normal. The brutes may not be harder than the rest: only a few
 - [x] AD10 Voices and sounds stop when you pause alone, and go on where they were (23:58). In co-op only when everybody is paused (23:58). Cause: the watchman of the sound card woke it again after a second and a half
 
-## AC. Asked on January 1, 22:51 (0.72, behind Test). About 0.71: "These seem to work"
+## AC. Asked on January 1, 22:51 (0.72, live since January 2). About 0.71: "These seem to work"
 - [x] AC1 Captions on and off
 - [x] AC2 The dark box behind the captions on and off
 - [x] AC3 Many small switches, so everybody can set up the screen a little their own way, without changing the game: 14 more and a slider, in Settings, Screen
 
-## AB. Asked on January 1, 22:14 (0.71, behind Test)
+## AB. Asked on January 1, 22:14 (0.71, live since January 2)
 - [x] AB1 Frying pan under Your guns, only once its gold camo is earned. Then gold, platinum and the other camos can be picked at will. Still a SECRET: not in the guide, and the patch notes only hint at it
 
-## AA. Asked on January 1, 21:34 (0.70, behind Test). Nutcase is "good there", "the mod menu's looking great"
+## AA. Asked on January 1, 21:34 (0.70, live since January 2). Nutcase is "good there", "the mod menu's looking great"
 - [x] AA1 Mod menu: a section Hacks with aimbot, ESP and other hacking things for the zombies
 - [x] AA2 No clip, to fly around
 
-## Z. Asked on January 1, 20:54 (0.69, behind Test). "Everything else looks good" about 0.68
+## Z. Asked on January 1, 20:54 (0.69, live since January 2). "Everything else looks good" about 0.68
 - [x] Z1 Mod menu: many more options for zombies, rounds and rules, and cool fun effects to switch on and off
 - [x] Z2 Nutcase without arms: "He's a peanut"
 - [x] Z3 Perks in the mod menu: smaller description, the symbol on the left of it
 
-## Y. Asked on January 1, 19:35 to 19:53 (0.68, behind Test). 0.67 went live on his word at 20:07
+## Y. Asked on January 1, 19:35 to 19:53 (0.68, live since January 2). 0.67 went live on his word at 20:07
 - [x] Y1 Guns of other players sit too deep in the armpit
 - [x] Y2 TVs are blocks: real TV models
 - [x] Y3 The bottom trim runs across doorways

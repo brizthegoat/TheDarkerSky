@@ -1,16 +1,28 @@
 # What is next
 
-**0.67** is live since January 1, on his word (20:07). **0.73** is behind Test. Never live without his word.
+**0.73** is live since January 2, on his word (00:29 UTC). **0.76** is behind Test. Never live without his word.
 
-## Now: 0.73, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
+## Now: 0.76, easter egg settings in the guide (section AF, January 2, 02:19 UTC)
+- `eggSwitches` in `ui/menus.js`. A rule about the easter egg gets `egg: true` in `data/difficulty.js`, then it stays out of the lobby's fine tuning
+
+## 0.75, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
+- The folder: `audio/musicfolder.js`, its handle is kept in the store `dn-song`. Never asks by itself: `look()` without `may` only looks where it is already allowed. Chrome and Edge only
+- The app: not in the repository yet, on his word. Source, program and how to build it: project files, `jukebox/1.1/` (1.1 adds a README, also behind the "Read me" button; change the app, then check the README still tells the truth). One C# file for the .NET that every Windows has. It gets yt-dlp and Deno from their own GitHub pages and checks their fingerprints. No FFmpeg: YouTube's own M4A plays in the game. Never tried with the real YouTube or on a real Windows before he does
+- Waiting for what he says about both
+
+## 0.74, your own song from a file (January 2, 00:28 UTC)
+- The file: `audio/ownsong.js`, kept in the browser's store `dn-song`. Playing and the settings: `ui/song.js`. `songNow()` says what the frogs play: 'file', a link, or nothing
+- To friends: `net/songshare.js`, over a second PeerJS line with the label `song`, from the host to the friend, so the game's own line never waits. Fast in the lobby, about 160 KB a second while you play. Tried with two real players over the real PeerJS: 4.6 MB in a second in the lobby
+- Checks: `tests/finds.mjs`
+- Waiting for what he says
+
+## 0.73, live, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
 - Where they sit: `FROGS` in `data/finds.js`, what they do: `quests/frogs.js`, the model: `tools/frog.py` (our own shapes, cloth of a vinish plush). Check: `tests/finds.mjs`
 - Favorites in the mod menu: `ui/favmods.js`, kept in `cfg.modFavs` as page/label. Rename a page or a button and its star is lost. Check: `tests/wild.mjs`
-- The song: `ui/song.js`. Seen in a real browser on January 1: YouTube put two ads before the song, 55 seconds together, and our page let clicks fall through the player, so Skip did not work. During an ad the player tells us its clock (`currentTime`) but never state 1, and that is how the game knows. Never hide the player or cover it: YouTube's rules, and ads need it. Real YouTube cannot be reached from the test machine, only from the browser on his computer
 - Sights of the odd guns: `aim` in `data/gunspecs.js` ('window' or 'ring', and how high the eye is), built by `ownSight` in `player/gunmodels.js`. Check: 'nothing of a gun hangs in front of its own sight' in `tests/solo.mjs`
 - Pause and sound: `hush` and `wake` in `audio/start.js`, the event `game:still`. Checks in `tests/solo.mjs` and `tests/coop.mjs`
 - Blood moon: `zombies/bloodmoon.js`, its own kinds `moonKind` in `zombies/spawner.js`, the red light `bloodMoon` in `render/lighting.js`. To see it at once: mod menu, Zombies and rounds, "Blood moon next round"
 - Modifiers of the lobby: `MODGROUPS` in `data/extras.js` plus `ALSO` in `data/funs.js` (those are in the mod menu as well). Never ending: `flowOn` in `zombies/wild.js`, `zombies/nonstop.js`. The hidden round: `unknown()` and `theRound()` in `core/state.js`, use those wherever a round is shown. Checks: `tests/wild.mjs`, `tests/fresh.mjs`
-- Waiting for what he says
 
 ## 0.72, captions and small switches (section AC, January 1, 22:51)
 - One list, `GROUPS` in `ui/little.js`, kept in `cfg.ui`. A new switch: a line there, its default in `defaults()` in `core/config.js`, and what `no-NAME` hides in `styles/hud.css`. The page makes itself. Check: `tests/voices.mjs`

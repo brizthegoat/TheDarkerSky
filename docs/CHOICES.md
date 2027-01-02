@@ -32,9 +32,9 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Soul steps | Only the heart of the organ keeps souls | `JARS` in `data/extras.js`, `needs` in `quests/builds.js` |
 | Times and places of the new steps | Trees 26 s, cabin 60 s, organ 3, 4 and 5 notes | `data/finds.js` |
 | Shovel | Everybody takes their own, for the whole game. New patches every round, at most 7 at once | `DIGNOW`, `DIGODDS` in `data/finds.js` |
-| Frogs | One on each of the four maps, all four in one game play the song. No text on the screen: they hum, and croak once for every frog found. Red eyes until touched. The host's link counts | `FROGS` in `data/finds.js`, `quests/frogs.js` |
+| Frogs | One on each of the four maps, all four in one game play the song. No text on the screen: they hum, and croak once for every frog found. Red eyes until touched. The host's song counts | `FROGS` in `data/finds.js`, `quests/frogs.js` |
 | Favorite mods | The menu always opens there once something has a star, and on the last page while nothing has one. The order is changed by dragging, without a switch for it | `ui/favmods.js` |
-| Song and ads | The ad is never blocked, it can be skipped with a click. No answer from YouTube twice: the built-in tune | `ui/song.js` |
+| Your song | A song from your music folder or a single file, kept in the browser, or a web link to a sound file; the last one picked counts. YouTube is gone because of the ads (January 2). Friends are sent the file, up to 25 MB, kept up to 200 MB; bigger or not there yet: they hear the built-in tune | `SENDMAX`, `KEEPMAX` in `audio/ownsong.js`, `net/songshare.js` |
 | Trap door | One, in the south west of no man's land. A gun for everybody once, 1,500 points once, max ammo once | `PIT`, `PITGUNS`, `PITPAY` in `data/finds.js` |
 | The town's door | Four marks, one on each map, flashlight only. Behind it the cart stops: the town is the next map. Its name is a suggestion: Hollow Creek | `quests/mine.js` |
 | How often voices may be heard | His list of January 1: story once a game, down and up every time, small talk rarely | Numbers in `quests/voice.js`, story moments in `quests/cues.js` |

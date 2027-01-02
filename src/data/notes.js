@@ -3,6 +3,32 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.76',
+    'All in the guide',
+    'January 2, 2027',
+    [
+      'Every easter egg setting is at the top of the Easter egg guide now: help on screen, parts that glow or show on the map, the timer, and whether the guide key pauses. They are gone from Settings, Screen and from the fine tuning in the lobby',
+    ],
+  ],
+  [
+    '0.75',
+    'The music folder',
+    'January 2, 2027',
+    [
+      'Settings, Sound: choose a music folder on your computer and pick your song from a list. The button next to it looks for new songs. The browser only asks for the folder when you click (Chrome and Edge)',
+    ],
+  ],
+  [
+    '0.74',
+    'Your record',
+    'January 2, 2027',
+    [
+      'Settings, Sound: pick your own song as a file. Click the folder and choose an MP3 or MP4 from your computer. The game remembers it, and there are never ads',
+      'When you host, your friends hear your file too. It is sent to them in the background, up to 25 MB',
+      'You can still paste a web link to a sound file. YouTube links are gone, because of the ads',
+    ],
+  ],
+  [
     '0.73',
     'Ribbit',
     'January 1, 2027',

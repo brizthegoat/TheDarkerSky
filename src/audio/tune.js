@@ -1,4 +1,4 @@
-/* The song that plays until somebody pastes a link of their own: a slow march for a broken music box, bass and drums */
+/* The song that plays until somebody picks one of their own: a slow march for a broken music box, bass and drums */
 import { N, ac, dry, env, thump, through } from './engine.js';
 
 const BEAT = 0.42;

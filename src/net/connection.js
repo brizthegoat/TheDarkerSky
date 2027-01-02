@@ -11,6 +11,7 @@ import { remember } from './regulars.js';
 import { emit, msg, on } from '../core/events.js';
 import { cleanName, guestMessage, hostMessage } from './messages.js';
 import { lines, send, sendTo } from './send.js';
+import { shareSong, takeSong } from './songshare.js';
 import { maxHp, rulesOut } from '../economy/rules.js';
 import { kit } from '../player/inventory.js';
 import { newPlayer } from '../player/players.js';
@@ -202,6 +203,8 @@ export function host(old, tries = 0) {
     });
   });
   peer.on('error', e => {
+    /* a friend who left before the song got to them */
+    if (e.type === 'peer-unavailable') return;
     /* after a refresh the exchange still holds your own code for a moment */
     if (e.type === 'unavailable-id' && !running && tries < 30) {
       peer.destroy();
@@ -306,6 +309,7 @@ export function join(back) {
     };
     c.on('close', () => lost());
   };
+  peer.on('connection', c => takeSong(c, PREFIX + code));
   peer.on('open', call);
   peer.on('error', e => {
     if (running) return;
@@ -379,7 +383,7 @@ export function bootConnection() {
     }
     setTimeout(() => (b.textContent = 'Copy join link'), 2500);
   };
-  setInterval(() => (showCrew(), tellLobby(), tellKit()), 500);
+  setInterval(() => (showCrew(), tellLobby(), tellKit(), shareSong(peer)), 500);
   if (p.host) host(p.host);
   else if (p.join) join(true);
   addEventListener('pagehide', () => page !== 'front' && isHost && send({ t: 'end' }));
