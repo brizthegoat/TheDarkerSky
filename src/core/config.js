@@ -43,7 +43,7 @@ export const defaults = () => ({
   vol: { steps: 1, guns: 1, hits: 1, blasts: 1, zombies: 1, world: 1, voices: 1, music: 1 },
   /* the perk machines sing, and people talk when nothing is going on */
   banter: true,
-  /* the link the three bears play */
+  /* the link the four frogs play */
   song: '',
   /* pieces of the screen that were moved: x and y in hundredths of the window, size, shown */
   hud: {},
@@ -77,6 +77,30 @@ export const defaults = () => ({
   guidePause: true,
   /* the stopwatch of the run */
   timer: false,
+  /* the mod menu: what has a star, in the order of the Favorites page */
+  modFavs: [],
+  /* the little things on the screen, see ui/little.js */
+  ui: {
+    caps: true,
+    capbox: true,
+    capname: true,
+    capsize: 'normal',
+    hit: true,
+    pops: true,
+    hurt: true,
+    flash: true,
+    names: true,
+    far: true,
+    hpnum: true,
+    gunpic: true,
+    plates: true,
+    place: true,
+    why: true,
+    pad: true,
+    earned: true,
+    edges: true,
+    solid: 1,
+  },
 });
 /* kept apart from the older settings, so an older build does not throw them away */
 const LATER = [
@@ -102,6 +126,8 @@ const LATER = [
   'hitStill',
   'hitSound',
   'guidePause',
+  'modFavs',
+  'ui',
 ];
 export const bound = (kind, act) => [cfg[kind][act], ...(cfg.more[kind][act] || [])].filter(v => v !== '' && v !== -1 && v !== undefined);
 export let binding = null;

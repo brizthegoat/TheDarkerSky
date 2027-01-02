@@ -452,7 +452,7 @@ export function buildWoods() {
   /* where the truck drops you, and where the teleporter spits you out */
   armyTruck(-9, 39.6, -1);
   {
-    if (!model('stone_fire_pit', 1.7, 0, 1.7, 4, 0, 33, 0.4))
+    if (!model('stone_fire_pit', 1.7, 0, 1.7, 4, -0.19, 33, 0.4))
       for (let i = 0; i < 9; i++) orb(0.17, M.stone, 4 + Math.cos(i * 0.7) * 0.7, 0.1, 33 + Math.sin(i * 0.7) * 0.7);
     for (let i = 0; i < 4; i++) rod(4 + Math.cos(i * 1.6) * 0.4, 0.05, 33 + Math.sin(i * 1.6) * 0.4, 4, 0.45, 33, 0.06, M.bark);
     fire(4, 0.1, 33, 1.2, 1.8);
@@ -634,7 +634,6 @@ export function buildWoods() {
     const lg = cyl(0.28, 0.3, 2.6, M.bark, x - 3.4, 1.2, z, null, 10);
     lg.rotation.z = Math.PI / 2;
     collider(5, 0, 1.3, 1.3, x - 1.5, z);
-    for (const s of [-1, 1]) lantern(x + s * 4.5, 2.7, z, 1.1, 12);
     for (let i = 0; i < 30; i++)
       box(0.2 + sr() * 0.7, 0.03, 0.06, M.bread, x + (sr() - 0.5) * 13, 0.04, z + (sr() - 0.5) * 8).rotation.y = sr() * 3;
     mysteryBox(x + 4.6, z + 2.2);
@@ -792,7 +791,7 @@ export function buildWoods() {
     skin(M.forest, 6);
     /* after the trees: they look for free space, and a new thing in their way would move all of them */
     aside(4402, () => {
-      wallGun('whitlock', 84.48, -23.2, Math.PI / 2, 1400);
+      wallGun('whitlock', 84.48, -23.36, Math.PI / 2, 1400);
       wallGun('testament', -80.2, 11.88, 0, 2400);
       perkMachine(15, 18.9, -45.8, -Math.PI / 2);
     });

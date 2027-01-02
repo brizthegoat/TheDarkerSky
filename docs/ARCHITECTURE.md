@@ -89,7 +89,7 @@ Plain JavaScript as native ES modules. No bundler, no build step: edit a file, r
 62. `bootConnection` (`net/connection.js`): goes back into the room after a restart
 63. `bootFriendPage` (`ui/friends.js`): the friends list. Opens a line only for somebody who has a code
 
-`bootLayout` and `bootPlants` run right after `bootConfig`.
+`bootLayout`, `drawLittle` (`ui/little.js`) and `bootPlants` run right after `bootConfig`.
 
 ## Dice
 
@@ -123,14 +123,14 @@ In `src/core/state.js`:
 | `slot` | `setSlot` | `player/inventory.js`, `player/players.js` |
 | `gunS` | `setGunS` | `player/inventory.js`, `player/players.js` |
 | `round` | `setRound` | `net/messages.js`, `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
-| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js` |
-| `brutes` | `setBrutes` | `ui/modmenu.js`, `zombies/host.js`, `zombies/spawner.js` |
+| `toSpawn` | `setToSpawn` | `net/messages.js`, `quests/fair.js`, `quests/mainquest.js`, `quests/station9.js`, `ui/modmenu.js`, `world/travel.js`, `zombies/bloodmoon.js`, `zombies/host.js`, `zombies/spawner.js`, `quests/biggun.js`, `quests/bleeding.js`, `quests/lockin.js`, `quests/pipes.js`, `quests/valves.js`, `zombies/wild.js` |
+| `brutes` | `setBrutes` | `zombies/bloodmoon.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `spawnT` | `setSpawnT` | `world/travel.js`, `zombies/host.js`, `zombies/spawner.js` |
 | `dropLeft` | `setDropLeft` | `economy/powerups.js`, `quests/mainquest.js`, `quests/show.js`, `ui/modmenu.js`, `zombies/damage.js`, `zombies/spawner.js` |
 | `slowBurn` | `setSlowBurn` | `zombies/attack.js`, `zombies/host.js` |
 | `trip` | `setTrip` | `net/messages.js`, `world/travel.js`, `world/trips.js`, `zombies/host.js` |
 | `overT` | `setOverT` | `zombies/host.js` |
-| `between` | `setBetween` | `quests/draft.js`, `ui/modmenu.js`, `zombies/host.js` |
+| `between` | `setBetween` | `quests/draft.js`, `ui/modmenu.js`, `zombies/bloodmoon.js`, `zombies/host.js` |
 | `flowT` | `setFlowT` | `zombies/host.js` |
 | `over` | `setOver` | `net/messages.js`, `zombies/host.js` |
 | `drops` | `setDrops` | `net/messages.js`, `world/travel.js`, `zombies/host.js` |
@@ -141,7 +141,7 @@ In `src/core/state.js`:
 | `lastWar` | `setLastWar` | `net/messages.js`, `world/travel.js` |
 | `cameFrom` | `setCameFrom` | `player/players.js`, `world/arrive.js` |
 | `shadeT` | `setShadeT` | `quests/station9.js`, `render/view.js`, `world/arrive.js`, `quests/pit.js` |
-| `jumpV` | `setJumpV` | `player/movement.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
+| `jumpV` | `setJumpV` | `player/movement.js`, `player/hacks.js`, `player/players.js`, `player/update.js`, `quests/rides.js`, `world/arrive.js`, `quests/pit.js`, `quests/zipline.js` |
 | `parts` | `setPartList` | `quests/draft.js` |
 | `stashRoll` | `setStashRoll` | `net/messages.js`, `quests/draft.js` |
 | `rigDone` | `setRigDone` | `net/messages.js`, `quests/mains.js`, `ui/modmenu.js` |
@@ -192,6 +192,7 @@ Kept by their own module, changed from outside through a setter:
 | `bodyImg` | `setBodyImg` | `render/people/person.js` |
 | `bodyNor` | `setBodyNor` | `render/people/person.js` |
 | `shN` | `setShN` | `core/loop.js` |
+| `early` | `setEarly` | `zombies/host.js`, `zombies/wild.js` |
 | `root` | `setRoot` | `world/doors.js`, `world/maps/upstairs.js` |
 
 `nextId` changes only through `newId()`.
@@ -250,7 +251,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `melee:swing` | You swing the knife or a gun | `player/melee.js` |
 | `menu:join` | Show the page for joining | `net/connection.js` |
 | `report` | Host: a friend wrote a bug report | `net/messages.js` |
-| `song` | The three bears were found | `quests/bears.js` |
+| `song` | The four frogs were found | `quests/frogs.js` |
 | `host:seat` | Friend: the game is on, and which of the four you are | `net/connection.js` |
 | `host:lobby` | Friend: who is in the lobby and what the host picked | `net/connection.js` |
 | `hit:killed` | And that one is dead. Everybody hears it for their own kills | `player/feats.js` |
@@ -267,6 +268,7 @@ In `src/core/events.js`. An unknown name is an error.
 | `ticket` | Host: somebody earned one of the seven tickets | `quests/funland.js` |
 | `bodies:ready` | Every body, cloth and face has been painted | `zombies/zombies.js` |
 | `pie:face` | A pie landed on you | `ui/overlay.js` |
+| `game:still` | (still) Everybody who plays is paused, or no longer: sound, voices, captions and the song wait | `ui/overlay.js`, `ui/song.js` |
 | `game:lost` | Host: everybody is down and the rule says that ends it | `net/connection.js` |
 
 ## Network messages
@@ -275,7 +277,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 
 - **Both ways:** `runs` (best runs the two of you played together, when a friend says who he is) · `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
 - **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) · `lift` (you ride a lift under the front) 
-- **Host to all:** `song` (the link the bears play)
+- **Host to all:** `song` (the link the frogs play)
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `talk` (somebody says a line: which, who, where) · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
@@ -296,7 +298,7 @@ node tests/map-fingerprint.mjs    every wall, prop and color against 0.16
 node tests/solo.mjs               every mechanic once, one player
 node tests/coop.mjs               two players, the whole easter egg
 node tests/four.mjs               four players in one room
-node tests/finds.mjs              digging, the trap door, the bears and the newer easter egg steps
+node tests/finds.mjs              digging, the trap door, the frogs, the song and the newer easter egg steps
 node tests/fresh.mjs              every staircase, the modifiers, the difficulty sliders, the load bar
 node tests/lobby.mjs              the start screen with its real buttons: host, join, pick, start, leave
 node tests/voices.mjs             who says what and when, a whole game in a minute
@@ -343,10 +345,12 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 
 - `difficulty.js` Easy, normal, hard
 - `extras.js` Lobby modifiers, special ammo, soul jars and traps: names and numbers
+- `hacks.js` The mod menu's Hacks page. Each player has their own list, `P[i].hk`, read with `hack()`
+- `funs.js` The mod menu's fun effects, hordes and house rules, and which ones rule each other out
 - `gunfire.js` What each gun sounds like
 - `guns.js` Every gun's numbers
 - `fittings.js` Attachments: what they do and how many kills they take
-- `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines
+- `gunspecs.js` How each of the newer guns is put together: lengths, metals, magazines, own sights
 - `lines.js` Everything that is said: the words and how long they take, and the slogans of the perk machines
 - `notes.js` Patch notes, newest first
 - `symbols.js` The symbols a player can wear
@@ -401,6 +405,8 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `reload.js` Reloading and the sounds timed to the hands
 - `shield.js` The barricade shield
 - `shieldmodel.js` The barricade shield's model
+- `hacks.js` Hacks that play for you: aimbot, rage bot, trigger bot, magic bullets, no clip
+- `ballistics.js` Where a zombie can be hit, and what stops a shot
 - `shooting.js` What a shot hits
 - `throwables.js` Grenades, monkey bombs, shells, rockets and pies in flight
 - `update.js` One step of your own player: input to movement to trigger
@@ -447,6 +453,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `contact.js` A soft dark patch under everybody's feet, on every graphics level
 - `effects.js` Sparks, tracers, rings, smoke, webs and small flames
 - `explosions.js` Fireballs, energy bursts and the smoke after them
+- `party.js` Fun effects on zombies: shapes, hats, x-ray, dancing, and dead ones that float, fly or burst
 - `gore.js` Blood, pieces and pools
 - `lighting.js` Lamps near you, sky, falling ash, fog and moonlight
 - `lightning.js` The Storm coil's bolt and the flamethrower's fire
@@ -487,9 +494,12 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `menus.js` Main menu, pausing, patch notes and guide screens
 - `markers.js` Friend and ping markers over the game
 - `modmenu.js` The host's mod menu
+- `favmods.js` The Favorites page of the mod menu: stars, and dragging them into order
 - `overlay.js` What lies over the picture: messages, fades, scope, crosshair, hit marker, boss bar and the draft letter
+- `esp.js` ESP hacks: boxes, bones, lines and names over the picture
 - `scoreboard.js` The score screen you hold open
 - `layout.js` Where the pieces of the HUD sit and how big they are, and the page to move them
+- `little.js` The small switches in Settings, Screen: captions, names, pop ups, edges. One list, `GROUPS`
 - `session.js` Your name, the status line, and stepping into a game
 - `settings.js` Controls and game settings screens
 
@@ -543,4 +553,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `host.js` The host's step: rounds, chasing, hitting, reviving
 - `plates.js` The Gatekeeper's armor: lamp oil, glowing plates, and how they come off
 - `spawner.js` Rounds: how many, what kind, where from
+- `bloodmoon.js` Host: the Blood moon modifier, when it comes, its twists and the reward
+- `nonstop.js` Never ending: how many of the next round are out already
+- `wild.js` Host: what the fun rules of the mod menu do over time (gun roulette, raining Nutcases, rounds without a gap)
 - `zombies.js` Adding and removing zombies

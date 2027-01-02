@@ -216,6 +216,7 @@ export function bootMaterials() {
     ash: std({ color: 0x15130f, roughness: 1 }),
     tube: new THREE.MeshBasicMaterial({ color: 0xffdc9c, toneMapped: false }),
     night: new THREE.MeshBasicMaterial({ color: 0x2a4468 }),
+    sight: new THREE.MeshBasicMaterial({ color: 0x9fc8d8, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }),
     pane: std({ color: 0x0d141c, roughness: 0.12, metalness: 0.4 }),
     lit: new THREE.MeshBasicMaterial({ color: 0xd08a3a, toneMapped: false }),
     ember: new THREE.MeshBasicMaterial({ color: 0xff6a1c, toneMapped: false }),

@@ -72,6 +72,7 @@ import { bootLoop } from './core/loop.js';
 import { bootConnection } from './net/connection.js';
 import { bootFriendPage } from './ui/friends.js';
 import { bootLayout } from './ui/layout.js';
+import { drawLittle } from './ui/little.js';
 import { bootPlants } from './render/plants.js';
 
 bootLoading();
@@ -145,6 +146,7 @@ bootSong();
 bootReport();
 drawCross();
 bootLayout();
+drawLittle();
 bootPlants();
 bootInput();
 bootPerkitems();

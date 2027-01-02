@@ -8,6 +8,7 @@ import {
   P,
   Z,
   area,
+  clockRate,
   gunS,
   isHost,
   keys,
@@ -24,15 +25,16 @@ import {
   fun,
   toSpawn,
   trip,
+  hasMod,
 } from './state.js';
-import { msg } from './events.js';
+import { emit, msg } from './events.js';
 import { padMenu } from './input.js';
 import { VERSION } from './version.js';
 import { GUNS } from '../data/guns.js';
 import { send } from '../net/send.js';
 import { snapshot } from '../net/snapshot.js';
 import { avatars } from '../player/avatars.js';
-import { camoOf, fitOf, panShine } from '../player/feats.js';
+import { camoOf, fitOf, panWear } from '../player/feats.js';
 import { MODELS } from '../player/gunmodels.js';
 import { inHand, takeGun } from '../player/inventory.js';
 import { melee } from '../player/melee.js';
@@ -53,6 +55,7 @@ import { DOORS } from '../world/doors.js';
 import { clearLine } from '../world/pathfinding.js';
 import { startTrip } from '../world/trips.js';
 import { damage } from '../zombies/damage.js';
+import { hush } from '../audio/start.js';
 import { away, holdTick, mine, stopped } from './hold.js';
 import { SMOKER } from '../data/zombies.js';
 import { hostStep } from '../zombies/host.js';
@@ -66,10 +69,11 @@ function frame(now) {
   requestAnimationFrame(frame);
   const began = performance.now();
   frameStarts(now);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const real = Math.min(0.05, (now - last) / 1000),
+    dt = running ? real * clockRate() : real;
   last = now;
   frames++;
-  fpsT += dt;
+  fpsT += real;
   if (fpsT >= 0.5) {
     $('fps').textContent = Math.round(frames / fpsT) + ' fps' + (running && !paused && heldBack() ? ' (screen limit)' : '');
     if (!$('settings').hidden) showCost(frames / fpsT);
@@ -83,8 +87,14 @@ function frame(now) {
     if (still + 2 * paused !== frame.still) {
       frame.still = still + 2 * paused;
       $('held').hidden = !still || paused;
-      $('held').textContent = still ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game' : '';
-      if (ac) still ? ac.suspend() : ac.resume();
+      $('held').textContent = still
+        ? (P.filter((p, i) => i !== me && p.on && p.hold).map(p => p.name || 'Your friend')[0] || 'Somebody') + ' paused the game'
+        : '';
+      if (!!still !== !!frame.hush) {
+        frame.hush = still;
+        hush(still);
+        emit('game:still', still);
+      } else if (!still && ac) ac.resume();
     }
     const others = P.filter((p, i) => i !== me && p.on && p.hold)
       .map(p => p.name || 'Your friend')
@@ -109,7 +119,7 @@ function frame(now) {
     }
     if (round !== frame.round) {
       frame.round = round;
-      if (round) S.round();
+      if (round && !hasMod('endless')) S.round();
     }
     /* the last one of a round has fallen. Walking into another map empties it too, and that is no victory */
     const left = toSpawn + Z.size;
@@ -163,7 +173,7 @@ export function bootLoop() {
   let simLast = performance.now();
   steady(() => {
     const now = performance.now();
-    let dt = Math.min(1, (now - simLast) / 1000);
+    let dt = Math.min(1, (now - simLast) / 1000) * clockRate();
     simLast = now;
     if (!running || !isHost) return;
     holdTick();
@@ -202,7 +212,7 @@ export function bootLoop() {
         u: gunS.up ? 1 : 0,
         c: camoOf(gunS.id),
         f: fitOf(gunS.id),
-        pl: panShine(),
+        pl: panWear(),
         area,
       });
   }, 33);

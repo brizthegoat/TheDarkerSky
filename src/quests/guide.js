@@ -2,7 +2,7 @@
 import { cfg, keyName, help } from '../core/config.js';
 import { jarDone, jarGoal } from './souls.js';
 import { AREAS, area, builds, deep, draft, extra, fun, lastWar, parts, quest, rigDone, running, tunnelOpen } from '../core/state.js';
-import { BEARS, CABIN, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME, LEVERS } from '../data/finds.js';
+import { CABIN, FROGS, LOCKTIME, MARKS, PIT, SHOVELS, TREES, TREETIME, LEVERS } from '../data/finds.js';
 import { TITLES } from '../data/places.js';
 import { BUILDS } from './builds.js';
 import { OAK } from './oldoak.js';
@@ -398,9 +398,9 @@ export function guideSteps() {
       false,
     ],
     [
-      'Three bears',
-      'Three small bears with red eyes sit on every map, and they hum when you are close. Press use on all three and there is music. ' +
-        BEARS.map((l, a) => TITLES[a] + ': ' + l.map((q, i) => here(a, l, i, f.bear && f.bear[a] & (1 << i))).join('; ') + '.').join(' ') +
+      'Four frogs',
+      'A plush frog with red eyes sits on every map, and it hums when you are close. Press use on all four in one game and there is music. ' +
+        FROGS.map((q, a) => TITLES[a] + ': ' + (running && f.frog && f.frog[a] ? 'you have it' : spot(a, q)) + '.').join(' ') +
         ' You can set your own song in Settings, Sound.',
       false,
     ],

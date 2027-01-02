@@ -6,6 +6,55 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## AD. Asked on January 1, 23:14 (0.73, behind Test)
+- [x] AD1 One on each of the four maps instead of three per map. All four play the musical easter egg (changes J5)
+- [x] AD2 A plush frog instead of the teddy bear
+- [x] AD3 The YouTube link gets stuck on ads: the player can be clicked now, so the ad can be skipped. Pasting a link stays as easy
+- [x] AD4 Mod menu: a Favorites tab on top of the list on the left, with what you starred. It is the first page that opens, and there you drag things into your own order (23:24)
+- [x] AD5 Rivet gun: a solid red circle in front of your eye when aiming. It has a real sight now and looks a bit different. All 49 guns looked through: seven more had no real sight or something in the way, and the revolver's hammer hid its front sight, fixed too (23:27)
+- [x] AD6 Mod menu things as lobby modifiers too, they stay in the mod menu (23:44): only crawlers, screamers, gas masks, brutes, Horde, Deep pockets, Piñata, Exploding bullets, Party hats, Balloons, Confetti, Paper zombies, Raining Nutcases, Gun roulette, Comic book. Instant kills and Endless money stay in the mod menu only
+- [x] AD7 The round never ends, his way (23:45): rounds count up and get harder, but there is no gap. The next ones already come, never more than 35 at once. In the lobby and in the mod menu
+- [x] AD8 With that one a question mark instead of the round, and the number when you die or beat it. And a second modifier that only hides the round in the normal game (23:46)
+- [x] AD9 Blood moon (23:48): at random every 3 to 5 rounds, a siren and a red sky, one round with a twist, a power up after it, then back to normal. The brutes may not be harder than the rest: only a few
+- [x] AD10 Voices and sounds stop when you pause alone, and go on where they were (23:58). In co-op only when everybody is paused (23:58). Cause: the watchman of the sound card woke it again after a second and a half
+
+## AC. Asked on January 1, 22:51 (0.72, behind Test). About 0.71: "These seem to work"
+- [x] AC1 Captions on and off
+- [x] AC2 The dark box behind the captions on and off
+- [x] AC3 Many small switches, so everybody can set up the screen a little their own way, without changing the game: 14 more and a slider, in Settings, Screen
+
+## AB. Asked on January 1, 22:14 (0.71, behind Test)
+- [x] AB1 Frying pan under Your guns, only once its gold camo is earned. Then gold, platinum and the other camos can be picked at will. Still a SECRET: not in the guide, and the patch notes only hint at it
+
+## AA. Asked on January 1, 21:34 (0.70, behind Test). Nutcase is "good there", "the mod menu's looking great"
+- [x] AA1 Mod menu: a section Hacks with aimbot, ESP and other hacking things for the zombies
+- [x] AA2 No clip, to fly around
+
+## Z. Asked on January 1, 20:54 (0.69, behind Test). "Everything else looks good" about 0.68
+- [x] Z1 Mod menu: many more options for zombies, rounds and rules, and cool fun effects to switch on and off
+- [x] Z2 Nutcase without arms: "He's a peanut"
+- [x] Z3 Perks in the mod menu: smaller description, the symbol on the left of it
+
+## Y. Asked on January 1, 19:35 to 19:53 (0.68, behind Test). 0.67 went live on his word at 20:07
+- [x] Y1 Guns of other players sit too deep in the armpit
+- [x] Y2 TVs are blocks: real TV models
+- [x] Y3 The bottom trim runs across doorways
+- [x] Y4 Nutcase closer to his picture
+- [x] Y5 The army truck back to the old one
+- [x] Y6 The bell symbol hangs over a window: symbols only on walls
+- [x] Y7 The car with the terrible windshield (the jeep at the Ranger Station): a real model
+- [x] Y8 Hit markers: keep the dry tick, the rest more like Call of Duty
+- [x] Y9 Gas mask rounds 15 percent darker
+- [x] Y10 Zombies do not jerk back at every bullet
+- [x] Y11 The Screamer: walk along the whole track, and it goes on the second the ticket is grabbed
+- [x] Y12 The mystery box cannot be bought before the lid is closed
+- [x] Y13 The Friends button was covered by the best runs
+- [x] Y14 Mod menu easier to find your way in, no endless scrolling, no drop downs
+- [x] Y15 Nothing in front of guns on walls (shelves, windows, a sign)
+- [x] Y16 The ranger tower: nobody climbs the back of the ladder
+- [x] Y17 The campfire at the start of the woods floats
+- [x] Y18 The lumber yard: floating lanterns gone, darker, floodlights light only their own spot
+
 ## X. Asked on January 1, 11:52: zombies, story, voices
 Plan and details: `docs/NEXT.md`
 Build thread
@@ -211,7 +260,7 @@ Later, from the story thread (January 1, 12:33), details in `docs/NEXT.md`
 - [x] R3 Small cheap checks, fix what turns up
 - [x] R4 Keep the water, put mud around it that slows you down by about 15% (16:25)
 - [x] R5 The front closer to his pictures: cold storm, trenches, board paths, stakes (16:30, 16:34). No snow lying on things (16:33). The dark version is the one he wants: "THIS. this is the vibe" (16:39), so do not brighten it
-- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), behind Test
+- [x] R6 Carry the nicer textures on to other things on the maps (16:25). Houses, buildings, cars, trucks and the mower in 0.66, real vehicle models in 0.67 (his words January 1, 16:19 and 17:01), live since 0.67
 
 ## W. Asked on January 1, 2027, after playing 0.51 (0.52, test build only). Camos, gates, prices and lifts are good
 - [x] W1 DROPPED by him on January 1, 02:02 ("skip the solo map thing"): everybody going to each map alone. Do not build it and do not bring it up again. If a new game is ever started, let each player have a map of his own from the first day

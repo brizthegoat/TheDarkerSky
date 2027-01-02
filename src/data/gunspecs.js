@@ -372,6 +372,7 @@ export const SPECS = {
     stock: 'wire',
     nose: 0.02,
     air: true,
+    aim: ['window', 0.088],
   },
   widow: {
     look: 'milled',
@@ -410,6 +411,7 @@ export const SPECS = {
     kind: 'shell',
     still: true,
     rocket: true,
+    aim: ['window', 0.108],
   },
   cinder: {
     look: 'pressed',
@@ -448,6 +450,7 @@ export const SPECS = {
     kind: 'shell',
     still: true,
     bells: true,
+    aim: ['ring', 0.116],
   },
   lamp: {
     look: 'pressed',
@@ -593,6 +596,7 @@ export const SPECS = {
     bl: 0.46,
     br: 0.013,
     water: true,
+    aim: ['ring', 0.142],
     mag: 'pan',
     mz: 0.02,
     grip: -0.12,
@@ -679,6 +683,7 @@ export const SPECS = {
     kind: 'shell',
     still: true,
     horn: true,
+    aim: ['ring', 0.116],
   },
   hollow: {
     look: 'pressed',
@@ -698,6 +703,7 @@ export const SPECS = {
     kind: 'shell',
     still: true,
     eye: true,
+    aim: ['ring', 0.106],
   },
   kettle: {
     look: 'pressed',
@@ -717,6 +723,7 @@ export const SPECS = {
     kind: 'shell',
     still: true,
     kettle: true,
+    aim: ['ring', 0.084],
   },
   thorn: {
     look: 'milled',
@@ -734,6 +741,7 @@ export const SPECS = {
     kind: 'bolt',
     still: true,
     limbs: true,
+    aim: ['ring', 0.064],
   },
 };
 
@@ -800,7 +808,7 @@ from_('tallow', 'triad', {
 from_('whitlock', 'longfellow', { far: true, end: 'plain', hm: 'grip', m: 'worn', hg: 0.34, bl: 0.24, scope: undefined, nose: 0.05 });
 from_('testament', 'hunter', { far: true, m: 'worn', hg: 0.3, bl: 0.2, br: 0.0135, scope: undefined, nose: 0.06 });
 from_('stub', 'double', { hg: 0.12, bl: 0.06, stock: 'sawn', b: 0.1 });
-from_('thresher', 'ironside', { m: 'dark', water: false, bl: 0.34, br: 0.0145, mag: 'drum', stock: 'solid', fins: 8 });
+from_('thresher', 'ironside', { m: 'dark', water: false, aim: null, bl: 0.34, br: 0.0145, mag: 'drum', stock: 'solid', fins: 8 });
 from_('paymaster', 'hornet', {
   f: 0.14,
   b: 0.1,

@@ -61,6 +61,7 @@ import {
   track,
   trip,
   setExtra,
+  unknown,
 } from '../core/state.js';
 import { emit, msg } from '../core/events.js';
 import { VERSION } from '../core/version.js';
@@ -68,7 +69,7 @@ import { DIFF } from '../data/difficulty.js';
 import { GUNS } from '../data/guns.js';
 import { VIA } from '../data/places.js';
 import { POWERS } from '../data/powerups.js';
-import { boxAt, buyBox, shown, startRoll } from '../economy/box.js';
+import { boxAt, buyBox, lidUp, shown, startRoll } from '../economy/box.js';
 import { buyPerk } from '../economy/perks.js';
 import { gotPower } from '../economy/powerups.js';
 import { buyWall } from '../economy/wallguns.js';
@@ -86,7 +87,7 @@ import { BUILDS, useBuild } from '../quests/builds.js';
 import { manNear, useMan } from '../quests/hideout.js';
 import { PARTS, setParts, takePart, useRig, vote } from '../quests/draft.js';
 import { hitDuck, startRide, takeTicket, useFun } from '../quests/funland.js';
-import { camoAt } from '../data/camos.js';
+import { camoAt, panAt } from '../data/camos.js';
 import { counted } from '../player/feats.js';
 import { runsWith, takeRuns } from '../ui/leaderboard.js';
 import { cleanLook } from '../ui/looks.js';
@@ -134,7 +135,7 @@ export function hostMessage(d, pi = 1) {
       p.gun = String(d.g || 'pistol').slice(0, 12);
       p.gunUp = !!d.u;
       p.camo = camoAt(d.c);
-      p.pl = clamp(d.pl | 0, 0, 2);
+      p.pl = panAt(d.pl | 0);
       p.fit = d.f & 63;
       p.pose = d.pose | 0;
       p.rd = d.rd || 0;
@@ -201,12 +202,12 @@ export function hostMessage(d, pi = 1) {
   else if (d.t === 'look') {
     p.look = cleanLook(d.l);
     p.sym = cleanSymbol(d.s);
-  }
-  else if (d.t === 'want') {
+  } else if (d.t === 'want') {
     p.wants = cleanMods(d.m);
     heardMods();
   } else if (d.t === 'box') {
-    const id = buyBox(pi, Array.isArray(d.held) ? d.held : []);
+    /* his own lid is down, mine may be a moment behind */
+    const id = !lidUp(0.3) && buyBox(pi, Array.isArray(d.held) ? d.held : []);
     if (id) {
       startRoll(id, pi);
       send({ t: 'roll', gun: id, by: pi });
@@ -277,6 +278,8 @@ export function guestMessage(d) {
         'bell',
         'pop',
         'giggle',
+        'ribbit',
+        'siren',
         'honk',
         'wisp',
         'gasp',
@@ -364,7 +367,7 @@ export function guestMessage(d) {
   setTrip(+d.trip || 0);
   if (d.round !== round) {
     setRound(d.round);
-    if (round) msg('Round ' + round);
+    if (round && !unknown()) msg('Round ' + round);
   }
   setToSpawn(d.ts | 0);
   if (Array.isArray(d.bx) && d.bx.length === 4) boxAt(d.bx.map(n => n | 0));

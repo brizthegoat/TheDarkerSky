@@ -47,6 +47,9 @@ export const CAMOS = [
   { id: 'abyss', name: 'Abyssal Dark Matter', feat: 'gold20', glow: 0.9, moves: 13, all: true, heart: 6 },
 ];
 export const camoAt = n => (Number.isInteger(n) && CAMOS[n] ? n : 0);
+/* what the frying pan looks like, as one number: 0 iron, 1 gold, 2 platinum with the egg, and from 10 on a camo */
+export const ONPAN = 10;
+export const panAt = v => (v === 1 || v === 2 || (v > ONPAN && camoAt(v - ONPAN)) ? v : 0);
 /* guns that cannot hit a head get by on kills alone */
 export const needs = (q, headless) =>
   headless && q.heads

@@ -4,7 +4,7 @@ import { S } from '../audio/sounds.js';
 import { BITTERS } from '../data/perks.js';
 import { THREE } from '../core/lib.js';
 import { TAU, clamp } from '../core/math.js';
-import { AREAS, P, area, isHost, me, mv, my, pw, roll, setFlashT } from '../core/state.js';
+import { AREAS, P, area, hasMod, isHost, me, mv, my, pw, roll, setFlashT } from '../core/state.js';
 import { BOXES } from '../data/extras.js';
 import { GUNS } from '../data/guns.js';
 import { RULES } from './rules.js';
@@ -57,7 +57,9 @@ export function buyBox(pi, held) {
     ...Object.keys(GUNS)
       .filter(k => GUNS[k].w)
       .map(k => [k, GUNS[k].w]),
-  ].filter(([k]) => !held.includes(k));
+  ].filter(([k]) => !held.includes(k) && (!hasMod('wonders') || GUNS[k].wonder));
+  /* you hold all of them already */
+  if (!pool.length) pool.push([held.find(k => GUNS[k] && GUNS[k].wonder) || 'pistol', 1]);
   let r = Math.random() * pool.reduce((n, q) => n + q[1], 0);
   for (const [k, w] of pool) {
     r -= w;
@@ -66,6 +68,8 @@ export function buyBox(pi, held) {
   return pool[0][0];
 }
 /* how long it rolls, and how long a gun waits to be taken */
+/* somebody took the gun, but the lid is still coming down: not for sale until it is shut */
+export const lidUp = (ajar = 0.03) => !roll.gun && (rollTick.up || 0) > ajar;
 export const SPIN = 3;
 export const STAY = 20;
 /* the one who paid does not want it: down it goes, and the box can be opened again */

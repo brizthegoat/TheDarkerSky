@@ -209,7 +209,7 @@ export function frontPosts() {
     inn: lime,
     roof: slate,
   });
-  wallGun('longfellow', 12.6, -8.78, 0, 2750);
+  wallGun('longfellow', 12.06, -8.78, 0, 2750);
   table(15.4, -4.6, 1.8, 0.9);
   plate(15.1, 0.85, -4.6, 1);
   bottle(15.8, 0.85, -4.5, M.green, 0.26);

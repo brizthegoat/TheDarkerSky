@@ -599,7 +599,9 @@ function skirting([x0, x1, z0, z1], m) {
     for (let t = a; t <= b + 0.001; t += 0.1) {
       const x = ax ? t : fix - s * 0.12,
         z = ax ? fix - s * 0.12 : t,
-        full = t < b - 0.05 && building.walls.some(w => w.y0 < 0.2 && w.h > 2 && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1);
+        full =
+          t < b - 0.05 &&
+          building.walls.some(w => w.y0 < 0.2 && w.h > 2 && !DOORS.some(d => d.col === w) && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1);
       if (full && from === null) from = t;
       if (!full && from !== null) {
         const l = t - from;

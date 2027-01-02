@@ -286,6 +286,50 @@ t.ok(
     return !a && !!$('talk').textContent;
   }),
 );
+/* Settings, Screen: captions and the other little switches */
+const little = await R(() => {
+  const see = s => getComputedStyle(document.querySelector(s)),
+    gone = s => see(s).display === 'none',
+    set = (k, v) => {
+      const e = $('ui-' + k);
+      if (typeof v === 'boolean') e.checked = v;
+      else e.value = v;
+      e.dispatchEvent(new Event('input'));
+    },
+    was = JSON.stringify(cfg.ui),
+    bad = [],
+    must = (what, ok) => ok || bad.push(what),
+    box = see('#talk').backgroundColor;
+  $('hud').hidden = false;
+  guestMessage({ t: 'talk', id: 'K8-1', by: -1 });
+  must('captions are on at first', !gone('#talk'));
+  set('capbox', false);
+  must(
+    'words without the box',
+    !gone('#talk') && see('#talk').backgroundColor === 'rgba(0, 0, 0, 0)' && see('#talk').backgroundColor !== box,
+  );
+  set('capname', false);
+  must('words without the name', gone('#talk b') && !gone('#talk span'));
+  set('capsize', 'large');
+  must('larger words', see('#talk').fontSize === '27px');
+  set('caps', false);
+  must('no captions', gone('#talk'));
+  for (const [k, s] of Object.entries({ hit: '#hit', pops: '#pops', hurt: '#hurt', flash: '#flash', hpnum: '#hpnum', place: '#place' })) {
+    must(k + ' is there', !gone(s));
+    set(k, false);
+    must(k + ' is gone', gone(s));
+  }
+  must('kept in the browser', JSON.parse(localStorage.getItem('dn-more')).ui.caps === false);
+  cfg.hud.talk = [0, 0, 1, 0];
+  drawLayout();
+  set('caps', true);
+  must('on again, also when the layout had hidden them', !gone('#talk'));
+  delete cfg.hud.talk;
+  $('littlereset').click();
+  must('back to normal', JSON.stringify(cfg.ui) === was && !gone('#talk') && !gone('#hit'));
+  return bad;
+});
+t.ok('captions and the little things can be switched off and on', !little.length, little);
 t.ok(
   'a recording really plays, and stops when told',
   await R(async () => {

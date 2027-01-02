@@ -17,6 +17,7 @@ import {
   between,
   brutes,
   cheat,
+  extra,
   builds,
   draft,
   flowT,
@@ -68,6 +69,9 @@ import { hitZ, kegTick } from './damage.js';
 import { arriving, atEntry } from './entry.js';
 import { spawnZombie, startRound } from './spawner.js';
 import { oilTick } from './plates.js';
+import { early, flowing, setEarly } from './nonstop.js';
+import { flowOn, wildTick } from './wild.js';
+import { moonRound, moonTick } from './bloodmoon.js';
 import { dropCorpse, removeZombie } from './zombies.js';
 
 /* who can be chased right now, refilled every step */
@@ -134,6 +138,8 @@ export function hostStep(dt) {
     emit('game:lost');
     return;
   }
+  wildTick(dt);
+  moonTick(dt);
   dropsTick(dt);
   gravesTick(dt);
   kegTick(dt);
@@ -141,17 +147,22 @@ export function hostStep(dt) {
   for (const e of AREAS[area].entries) e.climb -= dt;
   /* the round stands still while the show in the big top runs */
   if (fun.s === 1 && area === 3) setToSpawn(0);
-  else if (toSpawn === 0 && Z.size === 0) {
+  else if (!flowing() && toSpawn === 0 && Z.size === 0) {
     setBetween(between - dt);
     if (between <= 0) {
       startRound(round + 1);
+      moonRound();
       setBetween(hasMod('rush') ? 0.5 : 8);
     }
   } else {
+    if (flowing()) flowOn();
     setSpawnT(spawnT - dt);
-    if (toSpawn > 0 && !cheat.none && Z.size < Math.min(24 + 4 * crew(), 8 + round * 2) && spawnT <= 0) {
-      if (spawnZombie()) setToSpawn(toSpawn - 1);
-      setSpawnT(Math.max(0.5, 3.5 - round * 0.3));
+    const most = hasMod('horde') ? 50 : Math.min(24 + 4 * crew(), 8 + round * 2, flowing() ? 35 : 99);
+    if ((toSpawn > 0 || flowing()) && !cheat.none && Z.size < most && spawnT <= 0) {
+      if (spawnZombie()) toSpawn > 0 ? setToSpawn(toSpawn - 1) : setEarly(early + 1);
+      /* a surge in the middle of rounds that never end comes quicker */
+      const surge = flowing() && extra.bm && extra.bm !== 'warn';
+      setSpawnT(hasMod('horde') ? 0.15 : Math.max(0.5, (3.5 - round * 0.3) * (surge ? 0.5 : 1)));
     }
   }
   up.length = 0;
@@ -264,6 +275,10 @@ export function hostStep(dt) {
       atEntry(z, dt, up);
       continue;
     }
+    if (hasMod('dance') && z.kind < KEEPER) {
+      z.wind = 0;
+      continue;
+    }
     /* the do not blink modifier: nobody moves while somebody looks */
     if (hasMod('statues') && z.kind < KEEPER && !t.lure && watched(z)) {
       z.wind = 0;
@@ -291,8 +306,8 @@ export function hostStep(dt) {
     const above = t.y - z.y;
     const ax = z.x + Math.cos(Math.atan2(dz, dx)) * 0.65,
       az = z.z + Math.sin(Math.atan2(dz, dx)) * 0.65,
-      led = above > 0.3 ? topAt(ax, az, z.y + 1.6) : null;
-    if (led && !led.noClimb && led.h > z.y + STEP && led.h - z.y <= 6.5) {
+      led = above > 0.3 ? topAt(ax, az, z.y + 1.6, t.y + 1) : null;
+    if (led && !led.noClimb && led.h > z.y + STEP && led.h - z.y <= (led.track ? 14 : 6.5)) {
       z.y = Math.min(led.h, z.y + 1.8 * dt);
       if (z.y >= led.h - STEP) {
         z.x = ax;
@@ -426,10 +441,11 @@ function vanish(z, t, far, dt) {
     if (z.gone > 0) return true;
     const mark = t.yaw === undefined ? null : t;
     let q = null;
-    for (let i = 0; mark && i < 10 && !q; i++) {
-      /* behind you first. If there is no room, to one side */
-      const a = mark.yaw + Math.PI + rnd(-0.5, 0.5) * (1 + i * 0.7),
-        r = rnd(2.1, 2.9) + i * 0.1,
+    for (let i = 0; mark && i < 40 && !q; i++) {
+      /* behind you first. If there is no room, to one side. Ten tries were too few in a narrow spot: he came back where he left */
+      const w = Math.min(i, 9),
+        a = mark.yaw + Math.PI + rnd(-0.5, 0.5) * (1 + w * 0.7),
+        r = rnd(2.1, 2.9) + w * 0.1,
         c = { x: mark.x - Math.sin(a) * r, z: mark.z - Math.cos(a) * r, y: mark.y };
       if (pathAt(c.x, c.z) >= 0 && clearLine(c, mark)) q = c;
     }

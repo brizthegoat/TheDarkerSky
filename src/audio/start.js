@@ -34,6 +34,20 @@ export function mix() {
 }
 /* the sound card is looked after: put to sleep by the browser, it is woken. Stuck or full of broken numbers, it starts over */
 let forget = () => {};
+/* a game that stands still keeps the sound card asleep, so every sound and voice goes on where it was. Trying a sound in the
+   settings wakes it for that long */
+let held = false,
+  until = 0;
+const asleep = () => held && performance.now() > until;
+export function hush(on) {
+  held = on;
+  until = 0;
+  if (ac && ac.state !== 'closed') (on ? ac.suspend() : ac.resume()).catch(() => {});
+}
+export function wake(seconds) {
+  until = performance.now() + seconds * 1000;
+  if (ac && !asleep()) ac.resume().catch(() => {});
+}
 let ear = null;
 let guard = 0;
 let beat = { t: -1, at: 0, bad: 0 };
@@ -46,6 +60,12 @@ function listen() {
   beat.t = ac.currentTime;
   beat.at = now;
   if (document.hidden) return (beat.bad = 0);
+  if (asleep()) {
+    beat.t = -1;
+    beat.bad = 0;
+    if (ac.state === 'running') ac.suspend().catch(() => {});
+    return;
+  }
   if (ac.state !== 'running') {
     beat.bad = 0;
     if (ac.state !== 'closed') return ac.resume().catch(() => {});

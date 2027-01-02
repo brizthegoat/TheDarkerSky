@@ -99,10 +99,11 @@ function silvered(map) {
   return t;
 }
 const ready = new Map();
-/* the army truck: one list of pieces for each of its paints */
-let parts = null;
-async function loadTruck(from) {
-  const g = await from.loadAsync('assets/models/army_truck.glb'),
+/* things that come in several materials and keep them: for each one a list of pieces by material */
+const THINGS = ['jeep', 'tv_legs', 'tv_small', 'frog_body', 'frog_head'],
+  things = new Map();
+async function loadThing(from, name) {
+  const g = await from.loadAsync('assets/models/things/' + name + '.glb'),
     bins = new Map(),
     all = new THREE.Box3();
   g.scene.updateMatrixWorld(true);
@@ -116,33 +117,31 @@ async function loadTruck(from) {
     all.union(geo.boundingBox);
   });
   for (const [n, q] of bins)
-    q[0] = /Lamp$/.test(n)
-      ? std({ color: 0xffe2b0, emissive: 0xffdca0, emissiveIntensity: 1.6 })
-      : std({
-          map: q[0].map,
-          normalMap: q[0].normalMap,
-          color: q[0].color,
-          roughness: n === 'Window' ? 0.12 : 0.85,
-          metalness: n === 'Steel_Dark' ? 0.3 : 0,
-        });
-  parts = { all, bins };
+    q[0] = std({
+      map: q[0].map,
+      normalMap: q[0].normalMap,
+      /* the olive comes out nearly black at night */
+      color: n === 'Paint_Olive' || n === 'Canvas' ? new THREE.Color(1.9, 1.9, 1.7) : q[0].color,
+      roughness: /Window|Screen|Button/.test(n) ? 0.12 : /Chrome|Brass/.test(n) ? 0.35 : 0.8,
+      metalness: /Chrome|Brass/.test(n) ? 0.6 : 0,
+    });
+  things.set(name, { all, bins });
 }
-/* stands it in g, nose towards x, that long. Gives nothing if it never loaded */
-export function truck(g, long) {
-  if (!parts) return false;
-  const { all, bins } = parts,
+/* stands it in g, looking towards z, its biggest side on the floor that long. Without long it stays as big and where it was made. lit: what its screen is made of when it is on.
+   Gives nothing if it never loaded */
+export function thing(g, name, long, lit) {
+  const t = things.get(name);
+  if (!t) return null;
+  const { all, bins } = t,
     size = all.getSize(new THREE.Vector3()),
-    k = long / size.z,
+    k = (long || 1) / Math.max(size.x, size.z),
     q = new THREE.Group();
-  for (const [m, list] of bins.values()) for (const geo of list) put(geo, m, 0, 0, 0, q);
+  for (const [n, [m, list]] of bins) for (const geo of list) put(geo, lit && n === 'Screen' ? lit : m, 0, 0, 0, q);
+  g.add(q);
+  if (!long) return q;
   q.scale.setScalar(k);
   q.position.set((-k * (all.min.x + all.max.x)) / 2, -k * all.min.y, (-k * (all.min.z + all.max.z)) / 2);
-  /* its nose is towards z */
-  const turn = new THREE.Group();
-  turn.rotation.y = Math.PI / 2;
-  turn.add(q);
-  g.add(turn);
-  return true;
+  return q;
 }
 /* cars, the log truck and the mower, cut down by tools/vehicles.mjs. Their meshes are called paint, bright, glass, or after their color */
 const RIDES = ['sedan', 'coupe', 'wagon', 'pickup', 'log_truck', 'mower'],
@@ -209,7 +208,10 @@ export async function loadModels() {
         }),
       });
     };
-  await Promise.race([Promise.allSettled([...Object.keys(NAMES).map(one), loadTruck(from), ...RIDES.map(n => loadRide(from, n))]), late]);
+  await Promise.race([
+    Promise.allSettled([...Object.keys(NAMES).map(one), ...THINGS.map(n => loadThing(from, n)), ...RIDES.map(n => loadRide(from, n))]),
+    late,
+  ]);
 }
 /* stretch a model to a size (0 keeps its own shape on that side) and stand it somewhere. Gives nothing if it never loaded */
 export function model(name, w, h, d, x, y, z, ry, parent, m) {

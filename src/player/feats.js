@@ -23,8 +23,9 @@ import {
   round,
   running,
   skipped,
+  unknown,
 } from '../core/state.js';
-import { CAMOS, camoAt, needs } from '../data/camos.js';
+import { CAMOS, ONPAN, camoAt, needs, panAt } from '../data/camos.js';
 import { FITTINGS, bit, swapIn } from '../data/fittings.js';
 import { REAL } from '../data/feats.js';
 import { GUNS } from '../data/guns.js';
@@ -46,8 +47,9 @@ function save() {
   } catch (e) {}
 }
 /* ---------- camos ---------- */
-export const headless = id => !!(GUNS[id].launcher || GUNS[id].flame || GUNS[id].frost || GUNS[id].splash);
-export const with_ = id => book.g[id] || [0, 0];
+/* the frying pan counts here too, as 'pan': it never hits a head */
+export const headless = id => id === 'pan' || !!(GUNS[id].launcher || GUNS[id].flame || GUNS[id].frost || GUNS[id].splash);
+export const with_ = id => (id === 'pan' ? [book.s.pan || 0, 0] : book.g[id] || [0, 0]);
 /* how far a camo is on a gun, 0 to 1 */
 export function camoShare(id, n) {
   const q = CAMOS[n];
@@ -68,7 +70,7 @@ export const fitOf = id => {
   return b && FITTINGS.reduce((s, q, n) => (b & bit(n) && fitShare(id, n) >= 1 ? s | bit(n) : s), 0);
 };
 export function boltOn(id, n, on) {
-  if (fitShare(id, n) < 1) return;
+  if (!GUNS[id] || fitShare(id, n) < 1) return;
   book.f[id] = swapIn(fitOf(id), n, on);
   changed = true;
   save();
@@ -88,6 +90,8 @@ const best = (k, v) => v > (book.s[k] || 0) && ((book.s[k] = v), (changed = true
 function check() {
   for (const q of REAL) {
     if (book.got[q.id] || q.of(book.s) < q.goal) continue;
+    /* that would give away what round it is. It comes at the end */
+    if (unknown() && /\bround/i.test(q.say)) continue;
     book.got[q.id] = Date.now();
     changed = true;
     best('done', REAL.filter(o => o.id !== 'everything' && book.got[o.id]).length);
@@ -103,6 +107,24 @@ export function told(pi, info) {
 /* a secret nobody is told about: 100 with the pan in one game make it gold, 1000 altogether platinum. 0, 1 or 2 */
 let fried = 0;
 export const panShine = () => (book.s.pan >= 1000 ? 2 : book.s.pangold ? 1 : 0);
+/* gold opens the pan's own place among the guns in the menu. From then on it can wear camos as well */
+export const panOpen = () => tryOut.on || panShine() > 0;
+export const panShare = v => {
+  if (!v || tryOut.on) return 1;
+  if (v >= ONPAN) return camoShare('pan', v - ONPAN);
+  return v === 1 ? +(panShine() > 0) : Math.min(1, (book.s.pan || 0) / 1000);
+};
+/* what it wears now: what you picked, and the best it has before you ever picked */
+export const panWear = () => {
+  const v = book.w.pan;
+  return !panOpen() ? 0 : v !== undefined && panShare(v) >= 1 ? v : panShine();
+};
+export function wearPan(v) {
+  if (!panOpen() || panShare(v) < 1) return;
+  book.w.pan = panAt(v);
+  changed = true;
+  save();
+}
 /* this game: the guns you killed with, nothing but the first pistol so far, and no perk so far */
 const used = new Set();
 let plain = true,
@@ -122,12 +144,24 @@ export function counted(d) {
   const hand_ = ['stab', 'melee', 'spade', 'pan'].includes(d.w);
   if (hand_) bump('knife');
   if (d.w === 'pan') {
-    const was = panShine();
+    const was = panShine(),
+      had = CAMOS.map((c, n) => c.feat || camoShare('pan', n) >= 1);
     bump('pan');
     if (++fried >= 100) best('pangold', 1);
     const q = panShine();
-    if (q > was)
-      emit('feat:earned', { name: q > 1 ? 'Sunny side up' : 'Golden pan', say: 'Your frying pan has changed', camo: 0, gun: '' });
+    if (q > was) {
+      book.w.pan = q;
+      emit('feat:earned', {
+        name: q > 1 ? 'Sunny side up' : 'Golden pan',
+        say: q > 1 ? 'Your frying pan has changed' : 'Your frying pan has changed. It is under Your guns now, and wears camos',
+        camo: 0,
+        gun: '',
+      });
+    } else if (was && !tryOut.on)
+      CAMOS.forEach((c, n) => {
+        if (!had[n] && c.id !== 'gold' && camoShare('pan', n) >= 1)
+          emit('feat:earned', { name: c.name, say: 'Frying pan', camo: n, gun: 'pan' });
+      });
   }
   if (d.w === 'dive') bump('dive');
   if (mv.air) bump('air');
@@ -263,6 +297,7 @@ export function bootFeats() {
     for (const q of REAL) if (d.got && Number.isFinite(d.got[q.id])) book.got[q.id] = d.got[q.id];
     for (const id in d.f) if (GUNS[id]) book.f[id] = d.f[id] & (bit(FITTINGS.length) - 1);
     for (const id in d.w) if (GUNS[id]) book.w[id] = camoAt(d.w[id]);
+    if (d.w && d.w.pan !== undefined) book.w.pan = panAt(d.w.pan);
   } catch (e) {}
   on('gun:fired', () => shots++);
   on('pie:face', () => fair() && best('pie', 1));

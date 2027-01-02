@@ -51,6 +51,32 @@ await p.keyboard.press('KeyN');
 await wait(200);
 await R(() => pause());
 t.ok('M, N and the pause menu', m1 && m2 && (await R(() => !$('menu').hidden && paused)));
+/* a voice in the middle of a line: it waits with the game, longer than the watchman of the sound card takes to look, and goes on */
+await R(() => resume());
+await until(() => ac.state === 'running', 5000);
+await R(() => talk({ id: Object.keys(LINES).reduce((a, b) => (LINES[b][0] > LINES[a][0] ? b : a)), by: -1 }));
+await wait(1200);
+await R(() => pause());
+await wait(500);
+const sleep0 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+await wait(3500);
+const sleep1 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+await R(() => resume());
+await wait(700);
+const sleep2 = await R(() => [ac.state, ac.currentTime, $('talk').hidden]);
+t.ok(
+  'pausing stops the sound and the captions, and they go on where they were',
+  sleep0[0] === 'suspended' &&
+    sleep1[0] === 'suspended' &&
+    sleep1[1] === sleep0[1] &&
+    !sleep0[2] &&
+    !sleep1[2] &&
+    sleep2[0] === 'running' &&
+    sleep2[1] > sleep1[1] &&
+    !sleep2[2],
+  [sleep0, sleep1, sleep2],
+);
+await R(() => pause());
 await R(() => {
   draft = 0;
 });
@@ -1041,7 +1067,7 @@ const wonder = await R(() => {
   mix();
   $('modfind').value = 'gale';
   $('modfind').oninput();
-  o.find = [...$('modlist').querySelectorAll('details:not([hidden]) button')].filter(e => !e.hidden).length === 3;
+  o.find = [...$('modlist').querySelectorAll('section:not([hidden]) > div > button')].filter(e => !e.hidden).length === 3;
   $('modfind').value = '';
   $('modfind').oninput();
   return o;
@@ -1771,10 +1797,10 @@ t.ok(
 /* the mod menu and the screens */
 const mods = await R(() => {
   openMods();
-  const l = [...$('modlist').querySelectorAll('details:not(.steps) button')];
+  const l = [...$('modlist').querySelectorAll('section:not(.steps) > div > button')];
   const n = l.length;
   /* every easter egg step can be picked. tests/fresh.mjs clicks them all */
-  if ([...$('modlist').querySelectorAll('.steps button')].filter(b => !b.disabled).length < 10) return 0;
+  if ([...$('modlist').querySelectorAll('.steps .steps button')].filter(b => !b.disabled).length < 10) return 0;
   for (const b of l) if (/^(\+|Max|Open|Fog|Kill|Find|All perks|No perks)/.test(b.textContent)) b.click();
   closeMods();
   paused = false;
@@ -2363,7 +2389,9 @@ t.ok('attachments, charge, inspect, what you leave behind, the stopwatch', Objec
 const armory = await R(() => {
   const bare = [],
     stuck = [],
-    odd = [];
+    odd = [],
+    blocked = [],
+    eye = new THREE.Raycaster();
   let most = 0;
   for (const id in MODELS) {
     const m = MODELS[id],
@@ -2383,13 +2411,26 @@ const armory = await R(() => {
     }
     if (!(u.sight > 0.03 && u.sight < 0.25 && u.muzzle < -0.1) || !u.lh || !u.rh || !Number.isFinite(u.rest.z + u.magAt.y + u.charge.x))
       odd.push(id);
+    /* what you aim at is never behind a piece of the gun itself. Scopes have a picture of their own */
+    if (!GUNS[id].scope) {
+      c.position.set(0, 0, 0);
+      c.rotation.set(0, 0, 0);
+      c.scale.set(1, 1, 1);
+      c.visible = true;
+      c.updateMatrixWorld(true);
+      eye.set(new THREE.Vector3(0, u.sight + 0.003, 0.5), new THREE.Vector3(0, 0, -1));
+      const solid = [];
+      c.traverse(o => o.isMesh && o.visible && !(o.material.transparent && o.material.opacity < 0.5) && solid.push(o));
+      if (eye.intersectObjects(solid, false).length) blocked.push(id);
+    }
     let t = 0;
     m.traverse(o => o.isMesh && (t += (o.geometry.index || o.geometry.attributes.position).count / 3));
     most = Math.max(most, t);
   }
-  return { bare, stuck, odd, most: Math.round(most) };
+  return { bare, stuck, odd, blocked, most: Math.round(most) };
 });
 t.ok('camos go on and off every gun', !armory.bare.length && !armory.stuck.length && !armory.odd.length, armory);
+t.ok('nothing of a gun hangs in front of its own sight', !armory.blocked.length, armory.blocked);
 console.log('  biggest gun: ' + armory.most + ' triangles');
 
 /* whichever soldier you pick, the body stands where the player stands */
@@ -2694,7 +2735,7 @@ const ten = await R(async () => {
   mv.swapT = 0.35;
   const held = gunS.id;
   $('modgun').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
-  o.kinds = document.querySelectorAll('#modlist details.kind').length >= 8 || document.querySelectorAll('#modlist details.kind').length;
+  o.kinds = document.querySelectorAll('#modlist section.kind').length >= 8 || document.querySelectorAll('#modlist section.kind').length;
   o.allGuns = Object.keys(GUNS).every(
     k =>
       gunKinds()
@@ -2777,6 +2818,52 @@ const ten = await R(async () => {
   const b = panShine();
   s.pan = 1000;
   o.pan = (a === 0 && b === 1 && panShine() === 2) || [a, b, panShine()];
+  /* its own place in the menu: not before gold, then with platinum and camos to pick from */
+  {
+    const w = feats().w,
+      pans = () => [...$('armguns').children].filter(b => b.dataset.gun === 'pan').length,
+      tile = name => [...$('armcamos').querySelectorAll('button')].find(b => b.title === name),
+      odd = [],
+      want = (what, ok) => ok || odd.push(what),
+      tried = tryOut.on;
+    tryOut.on = false;
+    delete w.pan;
+    Object.assign(s, { pan: 90, pangold: 0 });
+    showArmory(true);
+    want('hidden at first', !pans() && panWear() === 0);
+    wearPan(1);
+    want('nothing to wear at first', w.pan === undefined);
+    Object.assign(s, { pan: 120, pangold: 1 });
+    showArmory(true);
+    want('there with gold', pans() === 1 && panWear() === 1);
+    $('armguns').querySelector('[data-gun=pan]').click();
+    want('platinum is locked', tile('Sunny side up').className === 'locked' && !tile('Golden Boy'));
+    tile('Sunny side up').click();
+    want('locked is not worn', panWear() === 1);
+    tile('Woodland').click();
+    want('wears a camo', panWear() === ONPAN + 1);
+    dressPan(inFist.pan, 0);
+    const coats = [];
+    inFist.pan.traverse(o => o.userData.coat !== undefined && coats.push([o, o.material]));
+    dressPan(inFist.pan, panWear());
+    const painted = coats.filter(([q, m]) => q.material !== m && q.parent.visible).length;
+    want('painted', painted >= 3);
+    tile('Cast iron').click();
+    want('back to iron', panWear() === 0);
+    s.pan = 1000;
+    showArmory(true);
+    $('armguns').querySelector('[data-gun=pan]').click();
+    tile('Sunny side up').click();
+    want('platinum', panWear() === 2);
+    want('odd numbers', [3, 10, 999, -1, NaN].every(v => panAt(v) === 0) && panAt(ONPAN + 1) === ONPAN + 1);
+    delete w.pan;
+    Object.assign(s, { pan: 0, pangold: 0 });
+    showArmory(true);
+    want('gone again', !pans() && $('armname').textContent !== BLADES.pan.name);
+    showArmory(false);
+    tryOut.on = tried;
+    o.panMenu = !odd.length || odd;
+  }
   [s.pan, s.pangold] = kept.map(v => v || 0);
   for (const k in was) turn(k, was[k]);
   p.god = false;

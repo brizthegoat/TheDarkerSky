@@ -3,6 +3,7 @@ import { THREE } from '../core/lib.js';
 import { AREAS, Z, area, baseFog, extra, haze, setWorldT, toSpawn, worldT, hasMod } from '../core/state.js';
 import { GFX } from '../data/quality.js';
 import { canvasTex } from './textures.js';
+import { clamp } from '../core/math.js';
 import { hemi, moon, scene } from './renderer.js';
 import { DEEP } from '../world/maps/front.js';
 import { passDepth } from '../world/maps/passages.js';
@@ -33,6 +34,18 @@ function underRoof(a, d) {
   moon.intensity = a.sun[1] * (1 - d);
   ash.visible = !!a.ash && d < 0.4;
 }
+/* the lumber yard has lights of its own on poles. In between them it is darker than the woods around it, so that you see them */
+const YARD = [-33, -24, 15, 24];
+let gloom = 0;
+function yardDark(a, at) {
+  const was = gloom;
+  gloom = area === 2 ? clamp((YARD[3] - Math.hypot(at.x - YARD[0], at.z - YARD[1])) / (YARD[3] - YARD[2]), 0, 1) : 0;
+  if (!gloom && !was) return;
+  scene.fog.color.set(a.fog).multiplyScalar(1 - gloom * 0.35);
+  scene.background.copy(scene.fog.color);
+  hemi.intensity = a.hemi[2] * (1 - gloom * 0.4);
+  moon.intensity = a.sun[1] * (1 - gloom * 0.4);
+}
 /* the gas mask soldiers bring their own weather: for their round alone the fog is thicker and darker */
 let smoke = 0;
 const SOOT = new THREE.Color(0x0a0b0a);
@@ -45,8 +58,29 @@ function smokeRound(a, at, dt) {
   scene.fog.density *= 1 + smoke * 1.15;
   scene.fog.color.set(a.fog).lerp(SOOT, smoke * 0.78);
   scene.background.copy(scene.fog.color);
-  hemi.intensity = a.hemi[2] * (1 - smoke * 0.42);
-  moon.intensity = a.sun[1] * (1 - smoke * 0.6);
+  /* 15 percent darker than it was: without the flashlight you hardly see them come */
+  hemi.intensity = a.hemi[2] * (1 - smoke * 0.51) * (1 - gloom * 0.25);
+  moon.intensity = a.sun[1] * (1 - smoke * 0.66);
+}
+/* the blood moon: red light, red fog and a red sky, over whatever the three above have worked out */
+let blood = 0;
+const GORE = new THREE.Color(0x4c0f09),
+  REDMOON = new THREE.Color(0xff2a14),
+  REDSKY = new THREE.Color(0xff4a30),
+  ROSE = new THREE.Color(0xff5a42),
+  WHITE = new THREE.Color(0xffffff);
+function bloodMoon(a, at, dt) {
+  const under = (area === 1 && at.z > DEEP) || (area === 3 && at.z > 92);
+  if (!extra.bm && !blood) return;
+  blood = extra.bm ? Math.min(1, blood + dt / 4) : Math.max(0, blood - dt / 5);
+  const k = under ? 0 : blood;
+  moon.color.set(a.sun[0]).lerp(REDMOON, k * 0.9);
+  sky.material.color.copy(WHITE).lerp(REDSKY, k);
+  hemi.color.set(a.hemi[0]).lerp(ROSE, k * 0.75);
+  if (under) return;
+  if (!smoke && !gloom) scene.fog.color.set(a.fog);
+  scene.fog.color.lerp(GORE, k * 0.92);
+  scene.background.copy(scene.fog.color);
 }
 /* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
 export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);
@@ -63,6 +97,33 @@ export function carryLamps(old, dx, dz) {
     p.l.position.set(t.x, t.y, t.z);
     p.l.intensity = old[i][1];
   });
+}
+/* the broad daylight effect: over everything the three above have worked out */
+const BLUE = new THREE.Color(0x8fb0c4),
+  WARM = new THREE.Color(0xfff0d8),
+  GRASS = new THREE.Color(0x8c8672);
+let sunny = false;
+function daylight(a) {
+  sunny = true;
+  scene.fog.color.copy(BLUE);
+  scene.background.copy(BLUE);
+  scene.fog.density *= 0.3;
+  hemi.color.copy(WARM);
+  hemi.groundColor.copy(GRASS);
+  hemi.intensity = Math.max(2.2, a.hemi[2] * 1.9);
+  moon.intensity = Math.max(moon.intensity, a.sun[1]) * 2;
+  sky.visible = false;
+}
+/* and back to the night of this map */
+function night(a) {
+  sunny = false;
+  scene.fog.color.set(a.fog);
+  scene.background.copy(scene.fog.color);
+  hemi.color.set(a.hemi[0]);
+  hemi.groundColor.set(a.hemi[1]);
+  hemi.intensity = a.hemi[2];
+  moon.intensity = a.sun[1];
+  sky.visible = true;
 }
 const UP = new THREE.Vector3(0, 1, 0);
 const boxAt = new THREE.Vector3();
@@ -89,8 +150,12 @@ export function ambience(dt, at) {
   moon.target.position.copy(boxAt);
   haze.k += ((haze.on > 0 && area === 2 ? 3.6 : 1) - haze.k) * Math.min(1, dt * 0.35);
   scene.fog.density = baseFog * haze.k * (hasMod('fog') ? 2 : 1);
+  if (sunny) night(a);
   underRoof(a, passDepth(at));
+  yardDark(a, at);
   smokeRound(a, at, dt);
+  bloodMoon(a, at, dt);
+  if (hasMod('day')) daylight(a);
   poolT -= dt;
   if (poolT <= 0) {
     poolT = 0.2;

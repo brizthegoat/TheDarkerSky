@@ -1,4 +1,4 @@
-/* The small things: digging, bears, the trap door, and the easter egg steps of 0.35. node tests/finds.mjs [folder] */
+/* The small things: digging, frogs, the trap door, and the easter egg steps of 0.35. node tests/finds.mjs [folder] */
 import path from 'node:path';
 import { ROOT, serve, browser, open, run, checks } from './lib/harness.mjs';
 const web = await serve(path.resolve(process.argv[2] || ROOT)),
@@ -53,7 +53,7 @@ const lost = await R(() => {
     flow([{ x: s[0], z: s[1] }]);
     DIGS[a].forEach(q => reach(q[0], q[1], 1.2) || out.push(['dig', a, ...q]));
     SHOVELS[a].forEach(q => reach(q[0], q[1], 1.4) || out.push(['shovel', a, ...q]));
-    BEARS[a].forEach(q => reach(q[0], q[1], 1.4) || out.push(['bear', a, ...q]));
+    reach(FROGS[a][0], FROGS[a][1], 1.4) || out.push(['frog', a, ...FROGS[a]]);
     reach(PANS[a][0], PANS[a][1], 1.45) || out.push(['pan', a, ...PANS[a]]);
   }
   setArea(1);
@@ -61,7 +61,7 @@ const lost = await R(() => {
   if (!reach(PIT.land[0], PIT.land[1], 0.5)) out.push('no way from the dugout to Station Nine');
   return out;
 });
-t.ok('every dig spot, shovel, bear and pan can be reached', !lost.length, lost);
+t.ok('every dig spot, shovel, frog and pan can be reached', !lost.length, lost);
 /* the use key asks the small finds first, so none of them may lie on top of something else you use.
    For every place a part can be in: how much of the ground you can use it from is taken by a find */
 const onTop = await R(() => {
@@ -81,7 +81,7 @@ const onTop = await R(() => {
       for (const [find, l, r2] of [
         ['dig', DIGS[a], 1.5],
         ['shovel', SHOVELS[a], 1.7],
-        ['bear', BEARS[a], 1.7],
+        ['frog', [FROGS[a]], 1.7],
         ['mark', MARKS[a], 1.7],
         ['pan', [PANS[a]], 1.6],
       ])
@@ -141,17 +141,70 @@ t.ok(
   }),
 );
 t.ok(
-  'three bears start the song',
+  'four frogs, one on each map, start the song, and only once',
   await R(() => {
-    for (const q of BEARS[0]) {
-      at(q[0], q[1]);
+    const was = [];
+    for (const a of [3, 1, 2, 0]) {
+      setArea(a);
+      at(...FROGS[a]);
+      was.push(!$('songbox').hidden);
       useOnce();
     }
     const on_ = !$('songbox').hidden;
     stopSong();
-    return on_ && extra.f.bear[0] === 15;
+    useOnce();
+    return on_ && was.every(q => !q) && extra.f.frog.every(q => q === 1) && $('songbox').hidden;
   }),
 );
+/* YouTube itself is not there in a test: we speak for its player */
+const tube = await R(() => {
+  const bad = [],
+    must = (what, ok) => ok || bad.push(what),
+    box = $('songbox'),
+    frame = () => $('songframe').firstChild,
+    from = d =>
+      dispatchEvent(
+        new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: frame().contentWindow, data: JSON.stringify(d) }),
+      ),
+    sec = n => {
+      for (let i = 0; i < n; i++) ticks.forEach(f => f());
+    },
+    ticks = new Set(),
+    old = [window.setInterval, window.clearInterval];
+  window.setInterval = f => (ticks.add(f), f);
+  window.clearInterval = f => ticks.delete(f);
+  const link = 'https://youtu.be/dQw4w9WgXcQ';
+  playSong(link);
+  must('can be clicked', getComputedStyle(frame()).pointerEvents === 'auto' && box.className === 'wide' && !$('songagain').hidden);
+  from({ event: 'onReady' });
+  from({ event: 'infoDelivery', info: { playerState: -1, currentTime: 0 } });
+  must('nothing yet', /Asking/.test($('songname').textContent));
+  /* an ad, as the real player tells it: the clock runs, the song has not started */
+  from({ event: 'infoDelivery', info: { currentTime: 1.2 } });
+  const first = frame();
+  sec(300);
+  must('a long ad is left alone', frame() === first && /ad first/.test($('songname').textContent));
+  from({ event: 'infoDelivery', info: { playerState: 0 } });
+  must('the end of an ad is not the end of the song', !box.hidden);
+  from({ event: 'infoDelivery', info: { playerState: 1 } });
+  must('then the song', $('songname').textContent === 'Now playing' && box.className === '');
+  from({ event: 'infoDelivery', info: { playerState: 0 } });
+  must('over', box.hidden && !ticks.size);
+  playSong(link);
+  const one = frame();
+  sec(12);
+  must('silence: once more', frame() && frame() !== one);
+  sec(12);
+  must('still silence: our own tune', !frame() && /built-in/.test($('songname').textContent) && !box.hidden);
+  playSong(link);
+  from({ event: 'onError', info: 150 });
+  must('not allowed outside YouTube: our own tune', !frame() && /built-in/.test($('songname').textContent));
+  stopSong();
+  must('stopped', box.hidden);
+  [window.setInterval, window.clearInterval] = old;
+  return bad;
+});
+t.ok('the song gets past an ad, and never just stops', !tube.length, tube);
 t.ok(
   'links: YouTube in every shape, sound files, and nothing else',
   await R(

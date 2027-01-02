@@ -1,4 +1,4 @@
-/* Where things are hidden: dig spots, shovels, bears. [x, z] for one map each.
+/* Where things are hidden: dig spots, shovels, frogs. [x, z] for one map each.
    The use key asks these before parts, benches and wall guns: keep them apart. tests/finds.mjs measures it */
 export const DIGS = [
   [
@@ -141,28 +141,12 @@ export const SHOVELS = [
     [32, 26],
   ],
 ];
-/* three bears on every map: [x, z, how high they sit]. Touch all three and there is music */
-export const BEARS = [
-  [
-    [7.9, 13, 0],
-    [-26.8, 48.6, 0],
-    [62.6, -39.6, 0],
-  ],
-  [
-    [-126.6, -37, 0],
-    [28.9, 9.2, 0],
-    [81, 27, 0],
-  ],
-  [
-    [-74.8, -35.4, 0],
-    [89, -23, 0],
-    [-50.6, 12.8, 0],
-  ],
-  [
-    [33.9, 10, 0],
-    [46.6, -35, 0],
-    [-64.8, -57.2, 0],
-  ],
+/* a plush frog on every map: [x, z, how high it sits], by map. Touch all four and there is music */
+export const FROGS = [
+  [7.9, 13, 0],
+  [81, 27, 0],
+  [89, -23, 0],
+  [46.6, -35, 0],
 ];
 /* the rotten boards at the front, the room under them and where you land: [x, z], and which way you look */
 export const PIT = { at: [-22, -3.4], r: 0.95, land: [-58, 96, -1.57], chest: [-62.6, 94.2], till: [-56, 92.9] };
@@ -216,24 +200,24 @@ export const PIPECOLORS = [0xff4030, 0xffc030, 0x50d860, 0x50a0ff];
 /* a mark on every map, on one of three walls. Only a flashlight shows it */
 export const MARKS = [
   [
-    [-16.4, -12],
-    [9.6, 6],
-    [13.6, 40.6],
+    [-9.2, 11.6, -1.571],
+    [9.2, 5.5, 1.571],
+    [14.8, 37.74, 3.142],
   ],
   [
-    [-47.4, 9.4],
-    [96, -41.4],
-    [-107, 12.4],
+    [-47.82, 7.9, 1.571],
+    [96, -41.77, 0],
+    [-107, 12.18, 0],
   ],
   [
-    [-41.6, 1.2],
-    [-80.7, -23.3],
-    [74.9, 15.6],
+    [-42.08, 1.2, 1.571],
+    [-80.7, -23.58, 0],
+    [75.28, 16.8, -1.571],
   ],
   [
-    [32.4, 24],
-    [-26.4, -30],
-    [12, -55.6],
+    [32.78, 24, -1.571],
+    [-22.09, -20.3, -1.571],
+    [12, -55.94, 0],
   ],
 ];
 export const GLYPHS = ['an eye', 'a key', 'a hook', 'a sun', 'a tooth', 'a bell'];

@@ -3,20 +3,28 @@ import { say } from '../net/tell.js';
 import { RULES, maxHp } from '../economy/rules.js';
 import { upgradeHeld } from '../economy/workshop.js';
 import { TUNE } from '../data/difficulty.js';
-import { ELEMENTS } from '../data/extras.js';
+import { ELEMENTS, MODGROUPS, MODIFIERS } from '../data/extras.js';
+import { FUNS, HORDES, HOUSE, against } from '../data/funs.js';
+import { ALLHACKS, HACKS } from '../data/hacks.js';
+import { BRUTE, KEEPER, NORMAL, SCREAMER, SMOKER } from '../data/zombies.js';
+import { perkIcon } from '../render/perkart.js';
+import { callMoon } from '../zombies/bloodmoon.js';
+import { hitZ } from '../zombies/damage.js';
+import { anyFavs, bootFavs, copyFavs, drawFavs, starable } from './favmods.js';
 import { turn } from './tune.js';
 import { $, el } from '../core/dom.js';
 import {
   P,
   Z,
   area,
-  brutes,
   builds,
   cheat,
   deep,
   fun,
   setRigDone,
   draft,
+  hack,
+  hasMod,
   haze,
   isHost,
   keys,
@@ -26,7 +34,6 @@ import {
   quest,
   round,
   setBetween,
-  setBrutes,
   setDraft,
   setDropLeft,
   setModOpen,
@@ -48,6 +55,10 @@ import { addDrop } from '../economy/powerups.js';
 import { send, sendTo } from '../net/send.js';
 import { tryOut } from '../player/feats.js';
 import { W, gotAmmo, takeGun } from '../player/inventory.js';
+import { freeNear } from '../player/hacks.js';
+import { warp } from '../quests/station9.js';
+import { BOX } from '../world/areas.js';
+import { collide } from '../world/collision.js';
 import { resume } from './menus.js';
 import { DOORS, openDoor } from '../world/doors.js';
 import { flow } from '../world/pathfinding.js';
@@ -57,7 +68,7 @@ import { callOut, endKeeper } from '../quests/mainquest.js';
 import { rollBuilds } from '../quests/builds.js';
 import { STEPS } from '../quests/steps.js';
 import { choose } from '../quests/draft.js';
-import { removeZombie } from '../zombies/zombies.js';
+import { cripple, removeZombie } from '../zombies/zombies.js';
 
 export function openMods() {
   if (!isHost && !extra.mo) return msg('The host has not switched on the mod menu for you');
@@ -65,7 +76,12 @@ export function openMods() {
   setPaused(true);
   for (const k in keys) keys[k] = false;
   $('mods').hidden = false;
+  drawFavs();
+  /* favorites first. Without any, the page you had open */
+  if (anyFavs()) at = pages[0][0];
+  else if (at === pages[0][0]) at = pages[1][0];
   whoFor();
+  find();
   refresh();
   document.exitPointerLock();
 }
@@ -74,7 +90,7 @@ export function closeMods() {
   $('mods').hidden = true;
   resume();
 }
-/* one click acts on you, a double click only on the others. The friend's menu, once the host allows it, asks the host
+/* one click acts on whoever is picked in the row at the top, a double click only on the others. The friend's menu, once the host allows it, asks the host
    to press the button for him. does: every button by number, so both sides mean the same one. actor: whose menu it is */
 const does = [];
 let actor = 0;
@@ -99,20 +115,25 @@ export function mod(label, fn, shared, own) {
   b.type = 'button';
   b.does = fn;
   b.textContent = label;
+  const give = () => {
+    const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
+    if (!to.length) return note(': nobody else is here');
+    to.forEach(act);
+    note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
+  };
   let t = null;
   b.onclick = () => {
     if (shared || own) {
       act(me);
-      return note(': done');
+      const lamp = lamps.find(q => q[0] === b);
+      return note(lamp ? (lamp[1]() ? ': on' : ': off') : ': done');
     }
     if (t) {
       clearTimeout(t);
       t = null;
-      const to = P.map((_, i) => i).filter(i => i !== me && P[i].on && (target < 0 || target === i));
-      if (!to.length) return note(': nobody else is here');
-      to.forEach(act);
-      note(': given to ' + to.map(i => P[i].name || 'your friend').join(', '));
-    } else
+      give();
+    } else if (target > -2) give();
+    else
       t = setTimeout(() => {
         t = null;
         act(me);
@@ -120,50 +141,82 @@ export function mod(label, fn, shared, own) {
       }, 260);
   };
   into.appendChild(b);
+  starable(pages[pages.length - 1][1].textContent + '/' + label, b);
   return b;
 }
-/* who a double click is for: one friend, or -1 for all of them */
-let target = -1;
+/* who a click is for: -2 me, -1 all my friends, or one of them */
+let target = -2;
 function whoFor() {
-  const e = $('modwho'),
-    l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on);
-  if (!l.some(([i]) => i === target)) target = -1;
-  e.parentNode.hidden = l.length < 2;
-  e.textContent = '';
-  for (const [v, t] of [[-1, 'All my friends'], ...l.map(([i, p]) => [i, p.name || 'Friend'])]) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = t;
-    e.appendChild(o);
+  const l = P.map((p, i) => [i, p]).filter(([i, p]) => i !== me && p.on),
+    box = $('modwho');
+  if (target > -1 && !l.some(([i]) => i === target)) target = -2;
+  if (!l.length) target = -2;
+  box.hidden = !l.length;
+  box.textContent = '';
+  el('span', 'Give to', box);
+  for (const [v, t] of [[-2, 'Me'], ...l.map(([i, p]) => [i, p.name || 'Friend']), ...(l.length > 1 ? [[-1, 'All friends']] : [])]) {
+    const b = el('button', t, box, v === target ? 'on' : '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', v === target);
+    b.onclick = () => {
+      target = v;
+      whoFor();
+    };
   }
-  e.value = target;
 }
-/* a group you can fold. Everything made after it goes inside */
+/* one page for each kind of thing, its name down the left side. Everything made after it goes inside */
 let into = null;
-function section(title, open, kind, inside) {
-  const d = el('details', null, inside || $('modlist'), kind);
-  d.open = !!open;
-  el('summary', title, d);
+const pages = [];
+let at = null;
+function tab(title, kind) {
+  const d = el('section', null, $('modlist'), kind || ''),
+    b = el('button', title, $('modtabs'));
+  el('h3', title, d);
+  into = el('div', null, d);
+  b.type = 'button';
+  b.onclick = () => {
+    $('modfind').value = '';
+    at = d;
+    find();
+    $('modlist').scrollTop = 0;
+  };
+  pages.push([d, b]);
+  at = at || d;
+}
+/* a smaller group on the same page, with its name over it */
+function part(title, kind) {
+  const d = el('section', null, pages[pages.length - 1][0], kind || '');
+  el('h4', title, d);
   into = el('div', null, d);
 }
-/* typing narrows the list and opens every group with something in it */
+/* without a search you see one page. Typing looks through all of them and shows only what fits */
 function find() {
   const want = $('modfind').value.trim().toLowerCase();
   const within = d => {
     let any = false;
-    for (const b of d.lastChild.children) {
-      if (b.tagName === 'DETAILS') {
-        any = within(b) || any;
-        continue;
-      }
-      b.hidden = (b === share && !isHost) || (!!want && !b.textContent.toLowerCase().includes(want));
-      any = any || !b.hidden;
+    for (const b of d.children) {
+      if (b.tagName === 'SECTION') any = within(b) || any;
+      else if (b.tagName === 'DIV')
+        for (const q of b.children) {
+          q.hidden = (q === share && !isHost) || (!!want && !q.textContent.toLowerCase().includes(want));
+          any = any || !q.hidden;
+        }
     }
-    if (want) d.open = any;
     d.hidden = !!want && !any;
     return any;
   };
-  for (const d of $('modlist').children) within(d);
+  let all = false;
+  for (const [d, b] of pages) {
+    /* a search looks at the real buttons, not at the favorites as well */
+    const any = (!want || d !== pages[0][0]) && within(d),
+      here = !want && d === at;
+    d.hidden = want ? !any : !here;
+    all = all || any;
+    b.className = here ? 'on' : want && any ? 'has' : '';
+    b.setAttribute('aria-pressed', here);
+  }
+  $('mods').classList.toggle('finding', !!want);
+  $('modnote').textContent = all ? '' : 'Nothing is called that';
 }
 /* ---------- the easter egg. A click does that step and every step before it that is still open ---------- */
 /* [name, is it done, do it, is it on a road nobody took this game] */
@@ -240,6 +293,7 @@ function refresh() {
   /* only the host hands it out */
   share.hidden = !isHost;
   for (const [b, on] of lamps) b.className = on() ? 'on' : '';
+  copyFavs();
   gunLine();
 }
 /* the gun in your hands, in the head of the menu: what the two buttons below work on */
@@ -259,6 +313,49 @@ const flip = (label, on, fn, shared, own) => {
   lamps.push([b, on]);
   return b;
 };
+/* a name and under it, smaller, what it does. icon: a picture on the left */
+function card(b, name, what, icon) {
+  b.textContent = '';
+  if (icon) Object.assign(el('img', null, b), { src: icon, alt: '', loading: 'lazy' });
+  const t = el('span', null, b);
+  el('b', name, t);
+  el('small', what, t);
+  return b;
+}
+/* effects and rules by name: they stand in the list of modifiers, which everybody in the game gets */
+function setWild(k, on) {
+  const off = against(k);
+  extra.m = extra.m.filter(q => q !== k && !(on && off.includes(q)));
+  if (on) extra.m.push(k);
+  for (const p of P) p.hp = Math.min(p.hp, maxHp(p));
+}
+const wild = ([k, name, what]) =>
+  card(
+    flip(
+      name,
+      () => hasMod(k),
+      () => setWild(k, !hasMod(k)),
+      true,
+    ),
+    name,
+    what,
+  );
+/* hacks are for one player each, like god mode */
+const setHack = (i, k, on) => {
+  const l = (P[i].hk || []).filter(q => q !== k);
+  P[i].hk = on ? [...l, k] : l;
+};
+const hacks = ([k, name, what]) =>
+  card(
+    flip(
+      name,
+      () => hack(k),
+      i => setHack(i, k, !(P[i].hk || []).includes(k)),
+    ),
+    name,
+    what,
+  );
+const allOff = l => () => l.forEach(q => hasMod(q[0]) && setWild(q[0], false));
 const rule = k =>
   flip(
     TUNE.find(q => q.k === k).name,
@@ -269,6 +366,13 @@ const rule = k =>
   );
 let share;
 const shareAt = () => does.findIndex(q => q.fn === share.does);
+/* next to a place on this map */
+function bring(i, x, z) {
+  const go = freeNear(x, 0, z);
+  if (i === me) return warp(go);
+  Object.assign(P[i], { x: go[0], z: go[1], y: 0 });
+  sendTo(i, { t: 'warp', g: go });
+}
 const wipe = () => {
   for (const id of [...Z.keys()]) removeZombie(id);
 };
@@ -290,21 +394,9 @@ export function bootModmenu() {
   const all = (label, fn) => mod(label, fn, true),
     me_ = () => P[actor],
     self = () => P[me];
-  section('Easter egg steps. A click also does every step before it', true, 'steps');
-  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
-  section('Side jobs', false, 'steps');
-  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
-  section('Perks');
-  mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
-  mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
-  PERKS.forEach((q, k) =>
-    flip(
-      q.name + ': ' + q.what,
-      () => self().perks & (1 << k),
-      i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
-    ),
-  );
-  section('Players', true);
+  tab('Favorites', 'favs cards');
+  bootFavs(into, t => ($('modnote').textContent = t));
+  tab('Players');
   share = flip(
     'The others may use this menu too',
     () => extra.mo,
@@ -336,11 +428,38 @@ export function bootModmenu() {
     p.selfUp = 0;
     p.revive = 0;
   });
-  section('Easter egg parts', true);
-  for (const k of ['glow', 'ping']) rule(k);
-  section('Game rules', true);
-  for (const k of ['boxes', 'end']) rule(k);
-  section('Zombies and rounds');
+  tab('Guns', 'guns');
+  for (const [name, l] of gunKinds()) {
+    part(name, 'kind');
+    for (const id of l) mod(GUNS[id].name, i => giveGun(i, id));
+  }
+  part('More');
+  mod('Nutcase bombs', i => giveGun(i, 'monkey'));
+  mod('Upgrade the gun in your hands', upgradeHeld, false, true);
+  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
+  flip(
+    'Try every camo, until you refresh. You put them on in the menu, Your guns',
+    () => tryOut.on,
+    () => (tryOut.on = !tryOut.on),
+    false,
+    true,
+  );
+  tab('Perks', 'wide cards');
+  mod('All perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, true)));
+  mod('No perks', i => PERKS.forEach((_, k) => givePerk(P[i], k, false)));
+  PERKS.forEach((q, k) =>
+    card(
+      flip(
+        q.name,
+        () => self().perks & (1 << k),
+        i => givePerk(P[i], k, !(P[i].perks & (1 << k))),
+      ),
+      q.name,
+      q.what,
+      perkIcon(k),
+    ),
+  );
+  tab('Zombies and rounds');
   flip(
     'Freeze zombies',
     () => cheat.freeze,
@@ -360,27 +479,85 @@ export function bootModmenu() {
     true,
   );
   all('Kill all zombies', wipe);
-  all('Spawn five zombies', () => {
-    flow([P[0]]);
-    for (let i = 0; i < 5; i++) spawnZombie();
-  });
-  all('Spawn a brute', () => {
-    setBrutes(1);
-    const k = round;
-    setRound(Math.max(5, round));
-    flow([P[0]]);
-    for (let i = 0; i < 12 && brutes; i++) spawnZombie();
-    setRound(k);
-  });
-  for (const n of [1, 5, 10])
-    all(n === 1 ? 'Next round' : 'Skip ' + n + ' rounds', () => {
-      setSkipped(skipped + n);
-      setRound(round + n - 1);
-      wipe();
-      setToSpawn(0);
-      setBetween(0.1);
+  /* kind: nothing for whatever the round would send */
+  const call = (label, n, kind) =>
+    all(label, () => {
+      flow([P[0]]);
+      for (let i = 0; i < n && Z.size < 80; i++) spawnZombie(kind);
     });
-  section('Drops');
+  part('Call some');
+  call('Spawn five zombies', 5);
+  call('Spawn 20 zombies', 20);
+  call('Spawn five screamers', 5, SCREAMER);
+  call('Spawn three gas mask soldiers', 3, SMOKER);
+  call('Spawn a brute', 1, BRUTE);
+  call('Spawn five brutes', 5, BRUTE);
+  part('Do something to all of them');
+  const each = (label, fn) => all(label, () => [...Z.values()].forEach(z => z.kind < KEEPER && !z.st && fn(z)));
+  each('Knock them down', z => (z.knock = 2.5));
+  each('Set them on fire', z => ((z.burn = 8), (z.by = actor)));
+  each('Freeze them solid', z => (z.cold = 10));
+  each('Take their legs', z => z.kind === NORMAL && cripple(z));
+  each('Blow them up', z => hitZ(z, 1e6, P[actor], 0, false, 'blast'));
+  part('Rounds');
+  const jump = n => {
+    setSkipped(skipped + Math.max(1, Math.abs(n - round)));
+    setRound(Math.max(0, n - 1));
+    wipe();
+    extra.sp = 0;
+    setToSpawn(0);
+    setBetween(0.1);
+  };
+  all('Next round', () => jump(round + 1));
+  all('This round again', () => jump(round));
+  all('One round back', () => jump(Math.max(1, round - 1)));
+  for (const n of [5, 10]) all('Skip ' + n + ' rounds', () => jump(round + n));
+  for (const n of [1, 10, 20, 30, 50]) all('Go to round ' + n, () => jump(n));
+  all('Blood moon next round', callMoon);
+  part('Keep it like this', 'cards');
+  HORDES.forEach(wild);
+  tab('Hacks', 'cards');
+  mod(
+    'Cheater: all of them on, but no clip and rage bot',
+    i => (P[i].hk = ALLHACKS.map(q => q[0]).filter(k => k !== 'noclip' && k !== 'rage')),
+  );
+  mod('All hacks off', i => (P[i].hk = []));
+  for (const [name, l] of HACKS) {
+    part(name, 'cards');
+    l.forEach(hacks);
+  }
+  part('Once');
+  mod('Take me to the mystery box', i => bring(i, BOX.x, BOX.z));
+  all('Pull every zombie in front of you', () => {
+    const p = me_();
+    for (const z of Z.values())
+      if (z.kind < KEEPER && !z.st) {
+        const a = p.yaw + (Math.random() - 0.5) * 0.9,
+          d = 5 + Math.random() * 4,
+          q = { x: p.x - Math.sin(a) * d, z: p.z - Math.cos(a) * d, y: p.y };
+        collide(q, 0.4);
+        Object.assign(z, { x: q.x, z: q.z, tx: q.x, tz: q.z, y: Math.max(0, p.y) });
+      }
+  });
+  tab('Fun effects', 'cards');
+  all('Surprise me: three at once', () => {
+    const l = FUNS.flatMap(q => q[1]);
+    allOff(l)();
+    for (let i = 0; i < 3; i++) setWild(l.splice((Math.random() * l.length) | 0, 1)[0][0], true);
+  });
+  all('Everything here off', allOff(FUNS.flatMap(q => q[1])));
+  for (const [name, l] of FUNS) {
+    part(name, 'cards');
+    l.forEach(wild);
+  }
+  tab('Modifiers', 'cards');
+  all('All modifiers off', allOff(MODIFIERS));
+  for (const [name, l] of MODGROUPS) {
+    part(name, 'cards');
+    /* that one only counts at the start of a game */
+    l.filter(q => q[0] !== 'rich').forEach(wild);
+  }
+  tab('Drops');
   for (const k of FALLS)
     all(POWERS[k].split(':')[0], () => {
       const p = me_();
@@ -388,24 +565,7 @@ export function bootModmenu() {
       flow([p]);
       addDrop(p.x - Math.sin(p.yaw) * 3, p.z - Math.cos(p.yaw) * 3, k);
     });
-  section('Guns');
-  const guns = into;
-  for (const [name, l] of gunKinds()) {
-    section(name, false, 'kind', guns);
-    for (const id of l) mod(GUNS[id].name, i => giveGun(i, id));
-  }
-  into = guns;
-  mod('Nutcase bombs', i => giveGun(i, 'monkey'));
-  mod('Upgrade the gun in your hands', upgradeHeld, false, true);
-  mod('Next special ammo in this gun', () => (gunS.el = ((gunS.el || 0) % 4) + 1), false, true);
-  flip(
-    'Try every camo, until you refresh. You put them on in the menu, Your guns',
-    () => tryOut.on,
-    () => (tryOut.on = !tryOut.on),
-    false,
-    true,
-  );
-  section('Maps and doors');
+  tab('Maps and doors');
   all('Open all doors here', () => DOORS.forEach((d, i) => d.area === area && !d.quest && openDoor(i)));
   all('Go home', () => startTrip(0, 'tunnel'));
   all('Go to the war woods', () => go(2, 'truck'));
@@ -413,13 +573,25 @@ export function bootModmenu() {
   all('Go to Funland', () => go(3, 'gate'));
   all('Fog now', () => (haze.on = 40));
   all('Fill the soul pedestals', () => extra.j.forEach(q => q.p === 1 && ((q.n = q.m), (q.p = 2))));
+  tab('Easter egg', 'steps');
+  part('Steps in order. A click also does every step before it', 'steps');
+  EGG.forEach(([n], i) => eggs.push(all(n, () => doEgg(i))));
+  part('Side jobs', 'steps');
+  for (const [n, , go] of SIDE) sides.push(all(n, () => (ready(), go())));
+  part('Parts');
+  for (const k of ['glow', 'ping']) rule(k);
+  tab('Game rules');
+  for (const k of ['boxes', 'end']) rule(k);
+  part('House rules', 'cards');
+  HOUSE.forEach(wild);
+  /* the lists and sliders of the difficulty belong on this page */
+  pages[pages.length - 1][0].append($('modtune'));
   on('mod:asked', (i, who, from) => {
     const q = does[i];
     if (!q || q.own || !extra.mo || !P[who] || !P[who].on || !P[from]) return;
     if (i === shareAt()) return;
     run(i, who);
   });
-  $('modwho').onchange = e => (target = +e.target.value);
   $('modfind').oninput = find;
   on('gun:held', () => modOpen && gunLine());
   /* typing here is not playing */

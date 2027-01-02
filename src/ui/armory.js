@@ -2,17 +2,47 @@
 import { S } from '../audio/sounds.js';
 import { $, el } from '../core/dom.js';
 import { on } from '../core/events.js';
-import { gunS, running } from '../core/state.js';
-import { CAMOS, needs } from '../data/camos.js';
+import { gunS, mv, running } from '../core/state.js';
+import { BLADES } from '../data/blades.js';
+import { CAMOS, ONPAN, needs } from '../data/camos.js';
 import { FEATS, REAL } from '../data/feats.js';
 import { FITTINGS, bit } from '../data/fittings.js';
 import { GUNS } from '../data/guns.js';
 import { takes } from '../player/fittings.js';
-import { boltOn, camoOf, camoShare, feats, fitOf, fitShare, headless, wearCamo, with_ } from '../player/feats.js';
+import {
+  boltOn,
+  camoOf,
+  camoShare,
+  feats,
+  fitOf,
+  fitShare,
+  headless,
+  panOpen,
+  panShare,
+  panWear,
+  wearCamo,
+  wearPan,
+  with_,
+} from '../player/feats.js';
 import { camoTick, swatch } from '../render/camo.js';
 import { drawGun } from '../render/gunstage.js';
 
-const ids = () => Object.keys(GUNS).sort((a, b) => with_(b)[0] - with_(a)[0] || GUNS[a].name.localeCompare(GUNS[b].name));
+/* the frying pan is a secret: it has no place here before it is gold */
+const called = id => (id === 'pan' ? BLADES.pan : GUNS[id]).name;
+const ids = () =>
+  [...Object.keys(GUNS), ...(panOpen() ? ['pan'] : [])].sort((a, b) => with_(b)[0] - with_(a)[0] || called(a).localeCompare(called(b)));
+/* the looks of a gun go by the number of the camo. The pan has gold and platinum besides, and its camos start at ONPAN */
+const IRON = [
+  { name: 'Cast iron' },
+  { name: 'Golden pan', like: CAMOS.findIndex(q => q.id === 'gold'), say: '100 kills with the pan in one game' },
+  { name: 'Sunny side up', like: CAMOS.findIndex(q => q.id === 'chrome') },
+];
+const camoIn = v => (gun !== 'pan' ? v : v >= ONPAN ? v - ONPAN : 0),
+  worn_ = id => (id === 'pan' ? panWear() : camoOf(id)),
+  share = v => (gun === 'pan' ? panShare(v) : camoShare(gun, v)),
+  called_ = v => (gun === 'pan' && v < ONPAN ? IRON[v].name : CAMOS[camoIn(v)].name),
+  patch = (id, v) => swatch(id !== 'pan' ? v : v >= ONPAN ? v - ONPAN : IRON[v].like || 0),
+  put = (id, v) => (id === 'pan' ? wearPan(v) : wearCamo([id], v));
 const many = n => n.toLocaleString('en-US');
 let gun = 'pistol',
   /* the one you are looking at, worn or not */
@@ -28,26 +58,29 @@ function list() {
   l.textContent = '';
   for (const id of ids()) {
     const b = el('button', null, l),
-      n = camoOf(id);
+      n = worn_(id);
     b.type = 'button';
     b.dataset.gun = id;
     b.setAttribute('aria-pressed', String(id === gun));
     const s = el('i', null, b);
-    if (n) s.style.backgroundImage = 'url(' + swatch(n) + ')';
-    el('b', GUNS[id].name, b);
+    if (n) s.style.backgroundImage = 'url(' + patch(id, n) + ')';
+    el('b', called(id), b);
     el('small', with_(id)[0] ? many(with_(id)[0]) + ' kills' : '', b);
     b.onclick = () => pick(id);
   }
 }
 function pick(id) {
   gun = id;
-  look = camoOf(id);
+  look = worn_(id);
   for (const b of $('armguns').children) b.setAttribute('aria-pressed', String(b.dataset.gun === id));
   card();
 }
 /* what it takes, and how far you are */
-function price(n) {
-  const q = CAMOS[n];
+function price(v) {
+  const n = camoIn(v),
+    q = CAMOS[n];
+  if (gun === 'pan' && v === 1) return IRON[1].say;
+  if (gun === 'pan' && v === 2) return many(Math.min(1000, with_('pan')[0])) + ' of 1,000 kills with the pan';
   if (!n) return 'The way it left the factory';
   if (q.feat) {
     const f = REAL.find(o => o.id === q.feat);
@@ -58,20 +91,21 @@ function price(n) {
     l = [];
   if (w.kills) l.push(many(Math.min(a, w.kills)) + ' of ' + many(w.kills) + ' kills');
   if (w.heads) l.push(many(Math.min(b, w.heads)) + ' of ' + many(w.heads) + ' headshots');
-  return l.join(', ') + ' with this gun';
+  return l.join(', ') + (gun === 'pan' ? ' with the pan' : ' with this gun');
 }
 function card() {
   const [a, b] = with_(gun),
     box = $('armcamos'),
-    worn = camoOf(gun),
-    open = camoShare(gun, look) >= 1;
-  $('armname').textContent = GUNS[gun].name;
+    worn = worn_(gun),
+    open = share(look) >= 1;
+  $('armname').textContent = called(gun);
+  $('armup').parentElement.hidden = gun === 'pan';
   $('armstats').textContent = many(a) + ' kills' + (headless(gun) ? '' : ', ' + many(b) + ' headshots');
   const fits = $('armfits');
   fits.textContent = '';
   let slot_ = '';
   FITTINGS.forEach((q, n) => {
-    if (!takes(gun, n)) return;
+    if (gun === 'pan' || !takes(gun, n)) return;
     if (q.slot !== slot_) el('h3', (slot_ = q.slot), fits);
     const k = fitShare(gun, n),
       on_ = !!(fitOf(gun) & bit(n)),
@@ -86,28 +120,31 @@ function card() {
       card();
     };
   });
-  if (!slot_) el('p', 'Nothing fits on this one', fits);
+  if (!slot_ && gun !== 'pan') el('p', 'Nothing fits on this one', fits);
   box.textContent = '';
   let part = '';
   /* the ones you earn on this gun first, whatever place they have in the list */
-  const order = CAMOS.map((q, n) => n).sort((a, b) => !!CAMOS[a].feat - !!CAMOS[b].feat || a - b);
+  let order = CAMOS.map((q, n) => n).sort((a, b) => !!CAMOS[a].feat - !!CAMOS[b].feat || a - b);
+  /* it has a gold of its own */
+  if (gun === 'pan') order = [0, 1, 2, ...order.filter(n => n && CAMOS[n].id !== 'gold').map(n => n + ONPAN)];
   order.forEach(n => {
-    const q = CAMOS[n],
-      p = q.feat ? 'Every gun' : 'This gun';
+    const q = CAMOS[camoIn(n)],
+      name = called_(n),
+      p = q.feat ? 'Every gun' : gun === 'pan' ? 'The pan' : 'This gun';
     if (p !== part) el('h3', (part = p), box);
-    const k = camoShare(gun, n),
+    const k = share(n),
       c = el('button', null, box, k >= 1 ? '' : 'locked');
     c.type = 'button';
-    c.title = q.name;
+    c.title = name;
     c.setAttribute('aria-pressed', String(n === look));
     const s = el('i', null, c);
-    if (n) s.style.backgroundImage = 'url(' + swatch(n) + ')';
-    el('span', q.name, c);
+    if (n) s.style.backgroundImage = 'url(' + patch(gun, n) + ')';
+    el('span', name, c);
     if (n === worn) el('em', 'On', c);
     if (k < 1) el('u', null, c).style.width = k * 100 + '%';
     c.onclick = () => {
       look = n;
-      if (camoShare(gun, n) >= 1) wearCamo([gun], n);
+      if (share(n) >= 1) put(gun, n);
       list();
       card();
       const again = $('armcamos').querySelector('[aria-pressed=true]');
@@ -115,7 +152,7 @@ function card() {
     };
   });
   $('armsay').textContent = (open ? '' : 'Locked. ') + price(look);
-  $('armall').disabled = !open || !!(look && !CAMOS[look].feat);
+  $('armall').disabled = !open || !!(look && !CAMOS[camoIn(look)].feat);
 }
 function paint() {
   if ($('armory').hidden || $('armsee').hidden) return stop();
@@ -159,8 +196,9 @@ export function showArmory(open) {
   $('main').hidden = open;
   stop();
   if (!open) return;
-  if (running) gun = gunS.id;
-  look = camoOf(gun);
+  if (running) gun = mv.blade && mv.tool === 'pan' ? 'pan' : gunS.id;
+  if (gun === 'pan' && !panOpen()) gun = 'pistol';
+  look = worn_(gun);
   tab('see');
 }
 function tab(k) {
@@ -203,7 +241,9 @@ export function bootArmory() {
   for (const b of $('armtabs').children) b.onclick = () => tab(b.dataset.arm);
   $('armup').onchange = e => (up = e.target.checked);
   $('armall').onclick = () => {
-    wearCamo(Object.keys(GUNS), look);
+    const n = camoIn(look);
+    wearCamo(Object.keys(GUNS), n);
+    wearPan(n && n + ONPAN);
     list();
     card();
   };

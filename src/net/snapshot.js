@@ -1,7 +1,7 @@
 /* What the host tells the others thirty times a second */
 import { rulesOut } from '../economy/rules.js';
 import { mine } from '../core/hold.js';
-import { camoOf, fitOf, panShine } from '../player/feats.js';
+import { camoOf, fitOf, panWear } from '../player/feats.js';
 import { inHand } from '../player/inventory.js';
 import { r2 } from '../core/math.js';
 import {
@@ -72,6 +72,7 @@ export function snapshot() {
       mo: extra.mo,
       h: extra.h,
       sp: extra.sp,
+      bm: extra.bm,
       m: extra.m,
       j: extra.j,
       tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })),
@@ -95,6 +96,7 @@ export function snapshot() {
       vote: p.vote | 0,
       god: !!p.god,
       free: !!p.free,
+      hk: p.hk,
       spade: p.spade | 0,
       pan: p.pan | 0,
       hold: p === P[me] ? mine() : !!p.hold,
@@ -112,7 +114,7 @@ export function snapshot() {
       gun: p === P[me] ? inHand() : p.gun,
       gunUp: p === P[me] ? (gunS.up ? 1 : 0) : p.gunUp ? 1 : 0,
       camo: p === P[me] ? camoOf(gunS.id) : p.camo | 0,
-      pl: p === P[me] ? panShine() : p.pl | 0,
+      pl: p === P[me] ? panWear() : p.pl | 0,
       fit: p === P[me] ? fitOf(gunS.id) : p.fit | 0,
     })),
     z: [...Z.values()].map(z => [

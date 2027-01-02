@@ -6,10 +6,11 @@ import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBi
 import { KINDS, ac } from '../audio/engine.js';
 import { HITSOUNDS } from '../audio/hits.js';
 import { S } from '../audio/sounds.js';
-import { audioStart, mix } from '../audio/start.js';
+import { audioStart, mix, wake } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
+import { drawLittle, makeLittle } from './little.js';
 import { diff, keys, perkRule, setDiff, setPerkRule } from '../core/state.js';
 import { DIFF } from '../data/difficulty.js';
 
@@ -85,6 +86,7 @@ function drawSettings() {
   $('loud').value = cfg.loud;
   for (const k of KINDS) $('vol-' + k).value = cfg.vol[k];
   drawCross();
+  drawLittle();
 }
 /* the boxes for reloading, and the setting behind each */
 const RELOADS = [
@@ -186,7 +188,7 @@ export function showSettings(on) {
 function hearHit() {
   if (!ac) audioStart();
   /* a paused game holds the sound card still */
-  ac.resume();
+  wake(2.5);
   const id = ++hearHit.n;
   [() => S.tick(false), () => S.tick(false), () => S.tick(true), () => S.killed(false), () => S.killed(true)].forEach((f, i) =>
     setTimeout(() => id === hearHit.n && f(), 60 + i * 260),
@@ -196,6 +198,7 @@ hearHit.n = 0;
 
 export function bootSettings() {
   bootModifiers();
+  makeLittle();
   addEventListener('keydown', e => capture(e, e.code), true);
   addEventListener(
     'mousedown',

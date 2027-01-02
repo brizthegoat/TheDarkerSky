@@ -37,11 +37,17 @@ const menu = await R(() => {
   $('modluck').onclick();
   const three = chosen().length === 3;
   $('modclear').onclick();
+  /* some rule each other out, here as in the mod menu. What is picked is what the game starts with */
+  const tap = name => [...$('modpick').querySelectorAll('button')].find(b => b.firstChild.textContent === name).onclick();
+  ['Only crawlers', 'Only brutes', 'Dry spell', 'Piñata', 'Party hats'].forEach(tap);
+  const either = chosen().join() === 'allbrute,pinata,hats' && cleanMods([...chosen(), 'oneshot', 'purse', 'immortal']).length === 3;
+  $('modclear').onclick();
   return {
     three,
+    either,
     none: !chosen().length,
-    all: $('modpick').querySelectorAll('button').length === MODIFIERS.length,
-    names: new Set(MODIFIERS.map(q => q[0])).size === MODIFIERS.length,
+    all: $('modpick').querySelectorAll('button').length === PICKS.length,
+    names: new Set(PICKS.map(q => q[0])).size === PICKS.length,
     pairs: TOGETHER.every(q => MODIFIERS.some(m => m[0] === q[0]) && MODIFIERS.some(m => m[0] === q[1])),
     oneGroup: [...$('modpick').children].filter(e => !e.hidden).length === 1,
   };
@@ -346,7 +352,7 @@ const egg = await R(() => {
   setArea(0);
   hostStep(0.01);
   clean(0);
-  const [main, side] = [...document.querySelectorAll('#modlist .steps')].map(d => [...d.querySelectorAll('button')]),
+  const [main, side] = [...document.querySelectorAll('#modlist .steps .steps')].map(d => [...d.querySelectorAll('button')]),
     ok = b => b.textContent.startsWith('\u2713');
   for (const d of [0, 1])
     main.forEach((b, i) => {

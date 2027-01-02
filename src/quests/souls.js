@@ -25,14 +25,20 @@ export function jarPrompt(p) {
     j = JARS[i],
     s = extra.j[i],
     u = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') to ';
-  if (j.rule === 'gift') return clue('A strongbox. It is hungry', 'Kill near the strongbox: ' + Math.max(0, s.m - s.n) + ' more souls, and it gives up two power ups');
+  if (j.rule === 'gift')
+    return clue(
+      'A strongbox. It is hungry',
+      'Kill near the strongbox: ' + Math.max(0, s.m - s.n) + ' more souls, and it gives up two power ups',
+    );
   if (s.p === 2) return u + 'take the ' + j.what;
   if (s.p === 1) return clue('It is hungry', rule(j));
   return carried() ? u + 'set down the ' + j.what : 'A stone bowl, bone dry. Something belongs in it';
 }
 /* for the line on screen: what is left to do here, or nothing */
 export function jarGoal() {
-  const i = JARS.findIndex((j, i) => j.area === area && j.rule !== 'gift' && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried())));
+  const i = JARS.findIndex(
+    (j, i) => j.area === area && j.rule !== 'gift' && (extra.j[i].p === 1 || extra.j[i].p === 2 || (extra.j[i].p === 0 && carried())),
+  );
   if (i < 0) return '';
   const j = JARS[i],
     s = extra.j[i];
@@ -185,7 +191,8 @@ function strongbox(j, g, live, glow) {
   lid.rotation.x = -0.75;
   cyl(0.15, 0.15, 0.08, M.brass || M.chrome, 0, 0.48, 0.42, g, 20).rotation.x = Math.PI / 2;
   for (let k = 0; k < 5; k++) box(0.03, 0.24, 0.03, M.chrome, 0, 0.48, 0.48, g).rotation.z = (k / 5) * Math.PI;
-  for (let k = 0; k < 14; k++) cyl(0.05, 0.05, 0.014, M.cheese, Math.sin(k * 2.4) * (0.7 + k * 0.04), 0.03, 0.6 + Math.cos(k * 1.7) * 0.3, g, 12);
+  for (let k = 0; k < 14; k++)
+    cyl(0.05, 0.05, 0.014, M.cheese, Math.sin(k * 2.4) * (0.7 + k * 0.04), 0.03, 0.6 + Math.cos(k * 1.7) * 0.3, g, 12);
   const veins = [0, 1, 2, 3].map(k => {
       const v = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.56, 0.035).translate(0, 0.28, 0), glow);
       v.position.set(k % 2 ? 0.655 : -0.655, 0.18, k > 1 ? 0.405 : -0.405);

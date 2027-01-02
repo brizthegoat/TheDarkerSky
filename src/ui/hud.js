@@ -40,15 +40,17 @@ import {
   trip,
   hasMod,
   extra,
+  theRound,
 } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
 import { GUNS, refillCost } from '../data/guns.js';
 import { RUNNING } from '../data/powerups.js';
 import { PERKS } from '../data/perks.js';
 import { STORY, TITLES } from '../data/places.js';
-import { boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
+import { lidUp, boxCost, STAY, boxName, nearBox, otherBox } from '../economy/box.js';
 import { perkCost, perkNear } from '../economy/perks.js';
 import { perkIcon } from '../render/perkart.js';
+import { esp } from './esp.js';
 import { compass, placeTick } from './compass.js';
 import { wallCost, wallNear } from '../economy/wallguns.js';
 import { upNear, upPrompt } from '../economy/workshop.js';
@@ -105,7 +107,7 @@ export function hudTick(dt) {
   if (hudTick.t <= 0) {
     hudTick.t = 1 / 30;
     if (mapOpen) {
-      $('maptitle').textContent = TITLES[area] + ', round ' + Math.max(1, round);
+      $('maptitle').textContent = TITLES[area] + ', round ' + theRound();
       bigMap();
     } else miniMap();
     compass();
@@ -158,7 +160,7 @@ function tally(n, dt) {
   if (!n) return;
   const k = t < 3.6 ? 0.5 + 0.5 * Math.cos(t * 5.2) : 0,
     col = 'rgb(' + ((118 + k * 130) | 0) + ',' + ((8 + k * 225) | 0) + ',' + ((6 + k * 215) | 0) + ')';
-  let q = n * 77 + 5;
+  let q = (n === '?' ? 11 : n) * 77 + 5;
   const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
     slash = (x0, y0, x1, y1, W_) => {
       for (let i = 0; i < 16; i++) {
@@ -235,6 +237,7 @@ function bagIcons(p) {
 }
 /* "Press E (or X) to open the gate: 500 points" with the key as a key and the price in its own color */
 function showPrompt(t) {
+  if (!cfg.ui.pad) t = t.replace(/ \(or [^)]*\)/g, '');
   if (t === showPrompt.t) return;
   showPrompt.t = t;
   const box = $('prompt');
@@ -265,13 +268,14 @@ function showPrompt(t) {
   add('span', cost[3]);
 }
 export function hud() {
+  esp();
   /* modifiers that change the screen itself */
   for (const k of ['bare', 'film']) if (document.body.classList.contains(k) !== hasMod(k)) document.body.classList.toggle(k);
   $('stambox').style.opacity = mv.stam > 99 ? 0 : 1;
   $('stam').style.width = mv.stam + '%';
   $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
   const p = my();
-  tally(round, dt_());
+  tally(round && theRound(), dt_());
   $('points').textContent = p.points;
   {
     const e = !mv.blade && ELEMENTS[gunS.el];
@@ -430,8 +434,20 @@ export function hud() {
                 padName(cfg.pad.shield) +
                 ') to let it go'
               : ''
-          : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
-  else if (nearCrate()) t = 'Press ' + keyName(cfg.key.use) + ' (or ' + padName(cfg.pad.use) + ') for ammo for your ' + W().name + ': ' + refillCost(gunS.id).toLocaleString('en-US') + ' points';
+          : lidUp()
+            ? ''
+            : 'Press ' + keyName(cfg.key.use) + ' for the mystery box: ' + (boxCost() ? '950 points' : 'free');
+  else if (nearCrate())
+    t =
+      'Press ' +
+      keyName(cfg.key.use) +
+      ' (or ' +
+      padName(cfg.pad.use) +
+      ') for ammo for your ' +
+      W().name +
+      ': ' +
+      refillCost(gunS.id).toLocaleString('en-US') +
+      ' points';
   $('prompt').classList.toggle('small', small);
   showPrompt(mapOpen || over ? '' : t);
 }

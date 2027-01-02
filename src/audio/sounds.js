@@ -22,7 +22,7 @@ const LANE = {
   hits: 'tick killed',
   blasts: 'blast shatter pop roots freeze hollow guns',
   zombies: 'groan snarl die splat crawl walker roar ram scare alien wisp gasp',
-  voices: 'giggle hum',
+  voices: 'giggle hum ribbit siren',
 };
 export function bootSounds() {
   S = {
@@ -308,6 +308,75 @@ export function bootSounds() {
           },
           to,
         );
+    }),
+    /* an air raid siren far off: two horns a third apart that wind up, hold and sink, twice */
+    siren: quiet(() => {
+      const t = ac.currentTime;
+      for (const [k, vol] of [
+        [1, 0.16],
+        [1.19, 0.11],
+      ]) {
+        const o = ac.createOscillator(),
+          f = ac.createBiquadFilter(),
+          v = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(95 * k, t);
+        for (const d of [0, 3.6]) {
+          o.frequency.linearRampToValueAtTime(415 * k, t + d + 1.9);
+          o.frequency.setValueAtTime(415 * k, t + d + 2.3);
+          o.frequency.linearRampToValueAtTime((d ? 90 : 210) * k, t + d + (d ? 4.4 : 3.6));
+        }
+        f.type = 'lowpass';
+        f.frequency.value = 1150;
+        v.gain.setValueAtTime(0.0001, t);
+        v.gain.exponentialRampToValueAtTime(vol, t + 1.1);
+        v.gain.setValueAtTime(vol, t + 5.9);
+        v.gain.exponentialRampToValueAtTime(0.0001, t + 7.9);
+        o.connect(f);
+        f.connect(v);
+        v.connect(wet);
+        v.connect(dry);
+        o.start(t);
+        o.stop(t + 8);
+      }
+    }),
+    /* a plush frog with a squeaker in it: two short creaks, going up */
+    ribbit: quiet((x, z) => {
+      const to = from(x, z, 12),
+        t = ac.currentTime;
+      [
+        [0, 0.13, 105, 620],
+        [0.16, 0.17, 130, 980],
+      ].forEach(([d, long, hz, tone]) => {
+        const o = ac.createOscillator(),
+          beat = ac.createOscillator(),
+          depth = ac.createGain(),
+          chop = ac.createGain(),
+          f = ac.createBiquadFilter(),
+          v = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(jit(hz, 0.05), t + d);
+        o.frequency.linearRampToValueAtTime(hz * 1.25, t + d + long);
+        /* the creak: it is cut up some forty times a second */
+        beat.type = 'square';
+        beat.frequency.value = jit(42, 0.08);
+        depth.gain.value = 0.45;
+        chop.gain.value = 0.55;
+        f.type = 'bandpass';
+        f.frequency.value = tone;
+        f.Q.value = 2.2;
+        env(v, t + d, 0.9, 0.015, long);
+        beat.connect(depth);
+        depth.connect(chop.gain);
+        o.connect(chop);
+        chop.connect(f);
+        f.connect(v);
+        v.connect(to);
+        for (const q of [o, beat]) {
+          q.start(t + d);
+          q.stop(t + d + long + 0.1);
+        }
+      });
     }),
     splat: quiet((x, z, big) => {
       const to = from(x, z, 9);

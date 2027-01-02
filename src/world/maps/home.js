@@ -4,7 +4,7 @@ import { FLOORS } from '../../render/woods.js';
 import { settle, skin } from './land.js';
 import { wear } from '../../render/trail.js';
 import { thicken, roomFor, outside } from './thicker.js';
-import { model } from '../../render/models.js';
+import { model, thing } from '../../render/models.js';
 import { rock } from '../../render/models.js';
 import { buildRuin } from './ruin.js';
 import { beam } from '../../render/surface.js';
@@ -1001,11 +1001,22 @@ function house(x, z, f, o) {
     const [a, b] = at(-hw + 0.6, -0.15);
     if (K === 'study' || K === 'hunter') shelf(X(-hw + 0.42), Y(-0.35), 1.1, Math.PI / 2, 5);
     else {
-      prop(0.5, 0.5, 1.1, M.wood, a, b);
       collider(0.5, 0, 0.5, 1.1, a, b);
-      soft(0.42, 0.6, 0.8, M.dark, a, 0.82, b, null, 0.05);
-      const sc = box(0.02, 0.42, 0.55, lampOn ? M.night : M.pane, a + f * m * 0.22, 0.85, b);
-      sc.castShadow = false;
+      /* three real ones, so that not every house has the same */
+      const kind = Math.abs(Math.round(a + b)) % 3,
+        g = group(a, b, (f * m * Math.PI) / 2);
+      if (!kind) thing(g, 'tv_legs', 0.85, lampOn && M.night);
+      else {
+        soft(1.1, 0.5, 0.5, M.wood, 0, 0.25, 0, g, 0.09);
+        if (kind < 2) {
+          model('television_01', 0.85, 0.67, 0.5, 0, 0.5, 0, 0, g);
+          if (lampOn) box(0.54, 0.43, 0.02, M.night, -0.09, 0.86, 0.222, g).castShadow = false;
+        } else {
+          const q = group(0, 0, 0.25, 0.5);
+          g.add(q);
+          thing(q, 'tv_small', 0.62, lampOn && M.night);
+        }
+      }
       if (lampOn) glowAt(a + f * m * 0.7, 0.9, b, 0x6f9ad8, 0.4, 4, 0.4);
     }
   }
@@ -2431,7 +2442,7 @@ export function buildHome() {
   {
     const x = -9,
       z = 36;
-    if (!model('stone_fire_pit', 1.7, 0, 1.7, x, 0, z, 1))
+    if (!model('stone_fire_pit', 1.7, 0, 1.7, x, -0.19, z, 1))
       for (let i = 0; i < 9; i++) {
         const a = i * 0.7;
         orb(0.18, M.stone, x + Math.cos(a) * 0.7, 0.1, z + Math.sin(a) * 0.7);
@@ -2488,7 +2499,7 @@ export function buildHome() {
     plate(x + 2.2, 0.79, z + 1.55, 1);
     bottle(x + 1.95, 0.79, z + 1.75, M.green);
     crate(x + 2.3, z - 1.2, 0.8);
-    sign(['THEY COME UP', 'FROM THE GROUND'], 1.5, 0.7, '#5a4630', '#8a1410', x, 1.6, z + d / 2 - 0.2, Math.PI);
+    sign(['THEY COME UP', 'FROM THE GROUND'], 1.5, 0.7, '#5a4630', '#8a1410', x, 2.25, z + d / 2 - 0.2, Math.PI);
     for (let i = 0; i < 2; i++) rod(x - 2.7, 1.6 + i * 0.25, z - 1.2, x - 2.7, 1.6 + i * 0.25, z - 0.1, 0.02, M.metal);
     lantern(x + 1.3, 1.9, z - d / 2 - 0.35, 0.9, 9);
   }

@@ -1,12 +1,44 @@
 # What is next
 
-**0.61** is live since January 1, 13:36. **0.67** is behind Test: new looks for houses (0.66), real models for the cars, log truck and mower (0.67), the four new player characters (0.62), all voices, jingles, and Nutcase's speech (0.63), the 20 player symbols (0.64), new perk icons (0.65). Never live without his word.
+**0.67** is live since January 1, on his word (20:07). **0.73** is behind Test. Never live without his word.
 
-## Now: houses and objects look more real (his words January 1, 16:19, sample liked 17:01)
-- **In 0.66 and 0.67, behind Test.** Waiting for what he says, above all his frames per second on a real card
-- Only looks: no footprint, wall or thing on a wall moved. Walls, lamps, floors and the dice are the same as in 0.65 on all four maps
-- Houses: `world/maps/trims.js` (boards, eaves, porches, `panelDoor`, `ownTrims` for his own house). Pictures on walls: `tools/surfaces.py`. Cars, log truck and mower: in 0.66 they were made in code and he did not like them (17:44: "don't really make sense, please find models"). Real models from vinish.dev are in 0.67 (he liked the picture, 18:01): `assets/models/vehicles`, `vehicle()` in `render/models.js`, cut down by `tools/vehicles.mjs`. Lighter to draw than those of 0.66. Army truck: `assets/models/army_truck.glb`, `truck()` in `render/models.js`, made smaller by `tools/shrink.py`
-- Cost against 0.65, here without a graphics card: same draws, 8 to 11 percent more triangles on the street and about 7 percent more time per frame there, no change in the other maps, loading the same within the noise
+## Now: 0.73, the frogs, the song, favorite mods and gun sights (section AD, January 1, 23:14 to 23:27)
+- Where they sit: `FROGS` in `data/finds.js`, what they do: `quests/frogs.js`, the model: `tools/frog.py` (our own shapes, cloth of a vinish plush). Check: `tests/finds.mjs`
+- Favorites in the mod menu: `ui/favmods.js`, kept in `cfg.modFavs` as page/label. Rename a page or a button and its star is lost. Check: `tests/wild.mjs`
+- The song: `ui/song.js`. Seen in a real browser on January 1: YouTube put two ads before the song, 55 seconds together, and our page let clicks fall through the player, so Skip did not work. During an ad the player tells us its clock (`currentTime`) but never state 1, and that is how the game knows. Never hide the player or cover it: YouTube's rules, and ads need it. Real YouTube cannot be reached from the test machine, only from the browser on his computer
+- Sights of the odd guns: `aim` in `data/gunspecs.js` ('window' or 'ring', and how high the eye is), built by `ownSight` in `player/gunmodels.js`. Check: 'nothing of a gun hangs in front of its own sight' in `tests/solo.mjs`
+- Pause and sound: `hush` and `wake` in `audio/start.js`, the event `game:still`. Checks in `tests/solo.mjs` and `tests/coop.mjs`
+- Blood moon: `zombies/bloodmoon.js`, its own kinds `moonKind` in `zombies/spawner.js`, the red light `bloodMoon` in `render/lighting.js`. To see it at once: mod menu, Zombies and rounds, "Blood moon next round"
+- Modifiers of the lobby: `MODGROUPS` in `data/extras.js` plus `ALSO` in `data/funs.js` (those are in the mod menu as well). Never ending: `flowOn` in `zombies/wild.js`, `zombies/nonstop.js`. The hidden round: `unknown()` and `theRound()` in `core/state.js`, use those wherever a round is shown. Checks: `tests/wild.mjs`, `tests/fresh.mjs`
+- Waiting for what he says
+
+## 0.72, captions and small switches (section AC, January 1, 22:51)
+- One list, `GROUPS` in `ui/little.js`, kept in `cfg.ui`. A new switch: a line there, its default in `defaults()` in `core/config.js`, and what `no-NAME` hides in `styles/hud.css`. The page makes itself. Check: `tests/voices.mjs`
+- He wants a lot of these. If he names more, add them there. They only change what you see yourself, never the game
+
+## 0.71, the frying pan under Your guns (section AB, January 1, 22:14). "These seem to work" (22:51)
+- What the pan wears is one number, `panAt()` in `data/camos.js`: 0 iron, 1 gold, 2 platinum, from 10 on a camo. Picked and saved in `player/feats.js` (`panWear`, `wearPan`), painted in `player/bladework.js` (`dressPan`), menu in `ui/armory.js`
+- To look at it without 100 kills: mod menu, Guns, "Try every camo"
+
+## 0.70, the Hacks page (section AA, January 1, 21:34)
+- The list is `data/hacks.js`, each player has their own in `P[i].hk`, `hack()` asks for yours. What plays for you and no clip: `player/hacks.js`. What you see: `ui/esp.js`. Check: `tests/wild.mjs`
+- Waiting for what he says
+
+## 0.69, the fun mod menu (section Z, January 1, 20:54)
+- Effects and rules are in `data/funs.js`, by name in the same list as the lobby modifiers (`extra.m`), so `hasMod()` knows them and friends get them by themselves. Looks: `render/party.js` and the last pass of `render/post.js`. Over time: `zombies/wild.js`. Check: `tests/wild.mjs` (30 seconds)
+- A new effect: a line in `funs.js` and a `hasMod()` where it works. The button and the test come by themselves
+- Waiting for what he says
+
+## 0.68, his list from January 1, 19:35 to 19:53 (section Y of `docs/OWNER-LIST.md`)
+- In 0.69 too. He said "everything else looks good", but not yet that it may go live
+- Read from dictation: "draft struct" is the army truck, "subtract button" is the Friends button, the car with the terrible windshield is the green jeep at the Ranger Station
+- **After it, suggested and not yet asked for: an optimization build** for slower computers. His own PC: 75 to 140 frames per second in Funland with 45 to 50 zombies, the same on 0.61 and 0.67
+
+## Where the looks are
+- Houses: `world/maps/trims.js` (boards, eaves, porches, `panelDoor`, `ownTrims` for his own house). Pictures on walls: `tools/surfaces.py`
+- **Real found models, not shapes made in code** (his words, 17:44). Cars, log truck, mower: `assets/models/vehicles`, `vehicle()` in `render/models.js`, cut down by `tools/vehicles.mjs`. Jeep and TVs: `assets/models/things`, `thing()` in `render/models.js`, made smaller by `tools/shrink.py`. The one exception is the army truck: he wants the old one made in code (`cargoTruck`)
+- Every symbol of the easter egg stands at a measured spot (`MARKS`, x, z and the way it faces). Nothing works them out from the walls
+- The Screamer's track is ground to walk on: planks and colliders along `coast` in `funland.js`. `onTrack` in `world/collision.js`, `shutTrack` in `funland-rides.js` closes it at the fence until the yard gate is bought
 - Not done: the armored car and the tanks at the front, furniture models, and the menu video still shows the old street (`tools/backdrop.mjs`, 12 minutes)
 
 ## The plan from January 1, 11:52 (section X of `docs/OWNER-LIST.md`)

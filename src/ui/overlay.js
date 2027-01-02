@@ -46,7 +46,9 @@ export function drawCrosshair() {
     'a ' +
     cfg.cross.shape +
     (cfg.cross.dot || (dot && mv.ads > 0.6) ? ' dot' : '') +
-    (dot && mv.ads > 0.6 ? ' only' + (ring ? ' halo' : '') + (MODELS[gunS.id].userData.sightUp > 0 ? ' lit' : '') : '');
+    (dot && mv.ads > 0.6
+      ? ' only' + (ring ? ' halo' : '') + (MODELS[gunS.id].userData.dot || MODELS[gunS.id].userData.sightUp > 0 ? ' lit' : '')
+      : '');
   /* the cross opens up as you move, jump and keep firing */
   const wide = cfg.cross.gap - 1 + W().spread * 130 + Math.min(1, Math.hypot(mv.vx, mv.vz) / 6) * 5 + (mv.air ? 7 : 0) + (fx.hot || 0) * 9;
   $('cross').style.setProperty('--gap', Math.min(28 + cfg.cross.gap, wide).toFixed(1) + 'px');
@@ -109,16 +111,30 @@ function mark(look, ms) {
   clearTimeout(hitT);
   hitT = setTimeout(() => (e.className = 'a'), ms);
 }
+/* the caption: until when it stands there, and what was left of it when the game stopped */
+let quietAt = 0,
+  wordsEnd = 0,
+  wordsLeft = 0;
+function spoken(ms) {
+  wordsEnd = performance.now() + ms;
+  quietAt = setTimeout(() => ($('talk').hidden = true), ms);
+}
 export function bootOverlay() {
   /* a line somebody says: who, then the words, at the bottom for as long as it is said */
-  let quietAt = 0;
   on('voice', (who, words, ms) => {
     $('talk').hidden = false;
     $('talk').innerHTML = '<b></b><span></span>';
     $('talk').firstChild.textContent = who;
     $('talk').lastChild.textContent = words;
     clearTimeout(quietAt);
-    quietAt = setTimeout(() => ($('talk').hidden = true), ms || 2200 + words.length * 62);
+    spoken(ms || 2200 + words.length * 62);
+  });
+  /* the words wait together with the voice */
+  on('game:still', still => {
+    if ($('talk').hidden) return;
+    clearTimeout(quietAt);
+    if (still) wordsLeft = Math.max(300, wordsEnd - performance.now());
+    else spoken(wordsLeft);
   });
   on('message', (text, ms) => {
     const e = $('msg');

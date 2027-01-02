@@ -85,8 +85,16 @@ t.ok(
 );
 await G(() => (paused = true));
 t.ok('with everybody in the menu it stops', (await until(H, () => stopped())) && (await until(G, () => stopped())));
+/* longer than the watchman of the sound card takes to look */
+await new Promise(q => setTimeout(q, 2000));
+const asleep = [await H(() => ac.state), await G(() => ac.state)];
 await G(() => (paused = false));
 await H(() => (paused = false));
+t.ok(
+  'then the sound waits for both of them, and is back when one plays on',
+  asleep.every(q => q === 'suspended') && (await until(H, () => ac.state === 'running')) && (await until(G, () => ac.state === 'running')),
+  asleep,
+);
 t.ok(
   'a run that only one of them has comes over when they meet, somebody else\'s does not',
   await (async () => {
@@ -144,6 +152,21 @@ await H(() => {
 });
 await wait(300);
 t.ok('a double click of the host is only for the friend', (await H(n => P[0].points === n, mine0)) && (await H(() => P[1].points >= 2500)));
+/* hacks are for one player each */
+await H(() => {
+  openMods();
+  const q = [...$('modlist').querySelectorAll('button')].find(q => q.textContent.startsWith('Radar'));
+  q.click();
+  q.click();
+});
+t.ok('a hack given to the friend is on for the friend only', (await until(G, () => hack('radar'))) && !(await H(() => hack('radar'))));
+await G(() => {
+  openMods();
+  [...$('modlist').querySelectorAll('button')].find(q => q.textContent === 'All hacks off').click();
+});
+t.ok('and the friend can switch it off', await until(G, () => !hack('radar')));
+await G(() => closeMods());
+await H(() => closeMods());
 await H(() => (extra.mo = 0));
 /* stand somewhere, wait until the host agrees, press use */
 const use = async (F, x, z) => {

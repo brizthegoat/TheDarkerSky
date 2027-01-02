@@ -19,6 +19,7 @@ const PIECES = [
   ['powers', 'Power ups', 'Double points 30'],
   ['prompt', 'What you can use', 'Hold E for ammo'],
   ['msg', 'Messages', 'Round 5'],
+  ['talk', 'Captions', 'Scientist: this is where the words go'],
   ['boss', 'Boss bar', ''],
   ['fps', 'Frame counter', ''],
   ['timer', 'Timer', ''],
@@ -117,7 +118,7 @@ function pretend() {
     e[k] = v;
   };
   keep($('hud'), 'hidden', false);
-  for (const id of ['mates', 'boss', 'minibox']) keep($(id), 'hidden', false);
+  for (const id of ['mates', 'boss', 'minibox', 'talk']) keep($(id), 'hidden', false);
   for (const [id, , text] of PIECES) if (text && !$(id).textContent && !$(id).children.length) keep($(id), 'textContent', text);
   if (!$('mates').children.length) mateRow($('mates'), { name: 'Friend', points: 500, hp: 1 }, 1);
   if (!$('bossname').textContent) keep($('bossname'), 'textContent', 'Boss');

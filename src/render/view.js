@@ -56,7 +56,7 @@ import { shieldView, wearShield } from '../player/shield.js';
 import { thrownTick } from '../player/throwables.js';
 import { animGun, casingTick, gunLight } from '../player/viewmodel.js';
 import { lookAt, lookTick } from '../player/inspect.js';
-import { inFist, shinePan } from '../player/bladework.js';
+import { inFist, dressPan } from '../player/bladework.js';
 import { BLADES } from '../data/blades.js';
 import { manDraw } from '../quests/hideout.js';
 import { storyTick } from '../quests/draft.js';
@@ -83,10 +83,11 @@ import { drawTimer } from '../ui/stopwatch.js';
 import { boardTick } from '../ui/scoreboard.js';
 import { doorTick } from '../world/doors.js';
 import { camoTick } from './camo.js';
-import { camoOf, fitOf, panShine } from '../player/feats.js';
+import { camoOf, fitOf, panWear } from '../player/feats.js';
 import { lookOf } from '../ui/looks.js';
 import { platesDraw } from '../zombies/plates.js';
 import { dropCorpse } from '../zombies/zombies.js';
+import { partyBegins, partyCorpse, partyEnds, partyUp } from './party.js';
 
 function effects(dt) {
   goreTick(dt);
@@ -170,7 +171,7 @@ export function render(dt) {
   gun.visible = !third && !p.dead && !mv.blade;
   if (gun.userData.lh) gun.userData.lh.visible = !quick;
   for (const k in inFist) inFist[k].visible = false;
-  shinePan(inFist.pan, panShine());
+  dressPan(inFist.pan, panWear());
   const tool = quick ? 'knife' : mv.tool,
     fist = inFist[tool];
   fist.visible = !third && !p.dead && (mv.blade || quick) && !use_ && !(upT > 0) && !(mv.digT > 0);
@@ -412,13 +413,14 @@ export function render(dt) {
       q.gunUp = gunS.up;
       q.camo = camoOf(gunS.id);
       q.fit = fitOf(gunS.id);
-      q.pl = panShine();
+      q.pl = panWear();
     }
     if (a.root.visible) holdGun(a, q);
     wearShield(a, q);
   });
   const k = Math.min(1, dt * 12);
   zf++;
+  partyBegins();
   for (const z of Z.values()) {
     if (!isHost && z.buf) {
       const q = glide(z.buf);
@@ -500,7 +502,9 @@ export function render(dt) {
       z.c.root.position.z += Math.cos(z.face) * 0.75 * q;
       z.c.root.position.y += 0.2 * q;
     }
+    partyUp(z);
   }
+  partyEnds();
   for (const z of Z.values()) {
     const high = z.y > 2;
     if (!high && z.wasHigh) {
@@ -512,6 +516,14 @@ export function render(dt) {
   for (let i = corpses.length - 1; i >= 0; i--) {
     const d = corpses[i];
     d.t += dt;
+    const gone = partyCorpse(d, dt);
+    if (gone) {
+      if (gone > 1) {
+        dropCorpse(d.root);
+        corpses.splice(i, 1);
+      }
+      continue;
+    }
     const f = Math.min(1, d.t / 0.55);
     if (d.t < 0.75) crumple(d.c, Math.min(1, d.t / 0.45), d.dir, d.side);
     d.root.rotation.x = d.dir * 1.52 * f * f;

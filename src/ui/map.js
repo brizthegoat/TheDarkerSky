@@ -5,7 +5,8 @@ import { BANKS, JARS, TRAPS } from '../data/extras.js';
 import { $ } from '../core/dom.js';
 import { THREE } from '../core/lib.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, area, mapOpen, me, my, setMapOpen, track, walls, worldT, extra } from '../core/state.js';
+import { BRUTE } from '../data/zombies.js';
+import { AREAS, P, Z, area, hack, mapOpen, me, my, setMapOpen, track, walls, worldT, extra } from '../core/state.js';
 import { perkIcon } from '../render/perkart.js';
 import { glide } from '../net/smoothing.js';
 import { POOL } from '../render/lighting.js';
@@ -441,6 +442,17 @@ export function miniMap() {
     g.fill();
     g.stroke();
   }
+  if (hack('radar'))
+    for (const z of Z.values()) {
+      if (z.gone > 0) continue;
+      const [u, v, k] = toRim(z.x, z.z, R - 6);
+      g.fillStyle = z.kind >= BRUTE ? '#ff8a2a' : '#ff3020';
+      g.globalAlpha = k < 1 ? 0.55 : 1;
+      g.beginPath();
+      g.arc(R + u * k, R + v * k, z.kind >= BRUTE ? 5 : 3.2, 0, TAU);
+      g.fill();
+    }
+  g.globalAlpha = 1;
   P.forEach((q, i) => {
     if (!q.on || i === me) return;
     const s = seenAt(i);

@@ -1,6 +1,7 @@
 /* The score screen you hold open */
 import { clue } from '../core/config.js';
 import { MODIFIERS } from '../data/extras.js';
+import { ALLFUN } from '../data/funs.js';
 import { $, el } from '../core/dom.js';
 import { TAU } from '../core/math.js';
 import {
@@ -21,6 +22,7 @@ import {
   round,
   running,
   extra,
+  theRound,
 } from '../core/state.js';
 import { TITLES } from '../data/places.js';
 import { BUILDS } from '../quests/builds.js';
@@ -166,13 +168,14 @@ export function boardTick() {
   $('boardinfo').textContent =
     TITLES[area] +
     ', round ' +
-    Math.max(1, round) +
+    theRound() +
     ', ' +
     diff +
     ' difficulty' +
     (extra.m.length
       ? '. ' +
-        MODIFIERS.filter(q => extra.m.includes(q[0]))
+        [...MODIFIERS, ...ALLFUN]
+          .filter(q => extra.m.includes(q[0]))
           .map(q => q[1])
           .join(', ')
       : '');

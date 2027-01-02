@@ -598,12 +598,13 @@ export function bootMainquest() {
   });
   floodL = FLOODS.map(([x, z]) => {
     const l = {
-      x: x + (-32 - x) * 0.35,
-      y: 5,
-      z: z + (-24 - z) * 0.35,
+      /* a pool of light in front of each, dark in between */
+      x: x + (-32 - x) * 0.24,
+      y: 4.6,
+      z: z + (-24 - z) * 0.24,
       color: new THREE.Color(0xfff0c8),
-      power: 1.9,
-      range: 26,
+      power: 2.3,
+      range: 12,
       flicker: 0,
     };
     AREAS[2].lamps.push(l);

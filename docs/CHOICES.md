@@ -6,6 +6,9 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 |---|---|---|
 | GameRelay | Not used. Free plan is 16 players and 10 GB a month, this game sends about 1 GB an hour with three friends | Would replace `net/connection.js` and `net/send.js` only |
 | New clown and gas mask soldier | Both made from the vinish.dev models, he approved the pictures. Mister Grin and the other bosses keep their looks | `outfit` in `render/people/body.js`, clothes in `tools/costumes.py` |
+| Sights of the odd guns | Rivet and Hammer: a steel window with a red dot. Jester, Ironside, Gale, Hollow, Kettle, Thorn: a brass ring with a cross and a red dot. Gale's horn is smaller, so you see over it | `aim` in `data/gunspecs.js` |
+| The hidden round | Called Never ending and Lost count. "Beat it" is the round door under the big top, the last step there is. An achievement that names a round waits until the end too. Never ending also has no sound when the round changes | `unknown` in `core/state.js` |
+| Blood moon | Two brutes in the whole round up to round 9, three after that, one more with three or four players, never more than two at once, from round 5 on. Never the same twist twice in a row, never on a gas mask round or during a boss. With Never ending it is a surge of 40 seconds, every one to two minutes from round 3 on. Also a button in the mod menu | the top of `zombies/bloodmoon.js` |
 | Crawlers | The same zombie with torn legs, no other model (January 1, 13:06). One leg off at the thigh, one below the knee. Made by `tools/zombies.py` as other triangles on the same points and cloth, so the change costs nothing | `torn` in `render/people/horde.js`, `halve` in `render/people/body.js` |
 | Ordinary zombies | Three: nurse, butcher, sack. Everywhere, equally often, on the front too | `PLAIN` in `render/people/horde.js` |
 | Where shots count | Balls on the bones: head, chest, hips, knees, feet, elbows, hands. A hand in front of a face does not save it. Bosses as before | `PARTS`, `targets`, `struck` in `player/shooting.js`, check `tests/aim.mjs` |
@@ -29,7 +32,9 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Soul steps | Only the heart of the organ keeps souls | `JARS` in `data/extras.js`, `needs` in `quests/builds.js` |
 | Times and places of the new steps | Trees 26 s, cabin 60 s, organ 3, 4 and 5 notes | `data/finds.js` |
 | Shovel | Everybody takes their own, for the whole game. New patches every round, at most 7 at once | `DIGNOW`, `DIGODDS` in `data/finds.js` |
-| Bears | A set of three on every map, any set plays the song. No text on the screen, they hum. The host's link counts | `BEARS` in `data/finds.js`, `quests/bears.js` |
+| Frogs | One on each of the four maps, all four in one game play the song. No text on the screen: they hum, and croak once for every frog found. Red eyes until touched. The host's link counts | `FROGS` in `data/finds.js`, `quests/frogs.js` |
+| Favorite mods | The menu always opens there once something has a star, and on the last page while nothing has one. The order is changed by dragging, without a switch for it | `ui/favmods.js` |
+| Song and ads | The ad is never blocked, it can be skipped with a click. No answer from YouTube twice: the built-in tune | `ui/song.js` |
 | Trap door | One, in the south west of no man's land. A gun for everybody once, 1,500 points once, max ammo once | `PIT`, `PITGUNS`, `PITPAY` in `data/finds.js` |
 | The town's door | Four marks, one on each map, flashlight only. Behind it the cart stops: the town is the next map. Its name is a suggestion: Hollow Creek | `quests/mine.js` |
 | How often voices may be heard | His list of January 1: story once a game, down and up every time, small talk rarely | Numbers in `quests/voice.js`, story moments in `quests/cues.js` |
@@ -57,3 +62,4 @@ Each one is its own commit, or a value in one place, so it can be swapped.
 | Pies | Blind for 0.7 to 1.5 s, then they fall over | `quests/pies.js` |
 | Cold Snap and 48 shots | It is a stream, so a unit of ammo is five puffs: about 4 seconds a clip, 17 seconds in all | `sip` in `data/guns.js` |
 | Friends | Both have to say yes. Nobody sees where you are before that. No code is made until you open the page | `net/friends.js` |
+| Small switches on the screen | Everything starts as it was. Names over friends stay when one is down, so nobody is lost. Gameplay is never behind a switch | `GROUPS` in `ui/little.js` |
