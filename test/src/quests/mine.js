@@ -135,7 +135,16 @@ export const MINEWAY = {
         w = (x1 - x0) / 2;
       l.position.set(s < 0 ? x0 : x1, 0.05, (z0 + z1) / 2);
       for (let i = 0; i < 8; i++)
-        box(w - 0.02, 0.06, (z1 - z0) / 8 - 0.02, tint(M.wood, i % 2 ? 0x8a3028 : 0x9a8a70), (-s * w) / 2, 0, z0 + ((i + 0.5) * (z1 - z0)) / 8 - (z0 + z1) / 2, l);
+        box(
+          w - 0.02,
+          0.06,
+          (z1 - z0) / 8 - 0.02,
+          tint(M.wood, i % 2 ? 0x8a3028 : 0x9a8a70),
+          (-s * w) / 2,
+          0,
+          z0 + ((i + 0.5) * (z1 - z0)) / 8 - (z0 + z1) / 2,
+          l,
+        );
       for (const k of [-0.3, 0.3]) box(w - 0.1, 0.03, 0.12, M.rust, (-s * w) / 2, 0.045, k * (z1 - z0), l);
       const ring = put(new THREE.TorusGeometry(0.1, 0.02, 7, 18), M.metal, -s * (w - 0.2), 0.05, 0.6, l);
       ring.rotation.x = Math.PI / 2;

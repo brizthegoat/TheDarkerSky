@@ -2,11 +2,11 @@
    ask in one place. Each of them keeps its own state in extra.f, and the host decides */
 import { help } from '../core/config.js';
 import { P, extra } from '../core/state.js';
-import { BEARHUNT } from './bears.js';
 import { BIGGUN } from './biggun.js';
 import { BLEEDING } from './bleeding.js';
 import { STOPWATCH } from './clock.js';
 import { DIGGING } from './digging.js';
+import { FROGHUNT } from './frogs.js';
 import { LOCKIN } from './lockin.js';
 import { WALLMARKS } from './marks.js';
 import { MAINS } from './mains.js';
@@ -30,7 +30,7 @@ const ALL = [
   PITFALL,
   WALLMARKS,
   VOICE,
-  BEARHUNT,
+  FROGHUNT,
   PANHUNT,
   MAINS,
   STOPWATCH,

@@ -72,6 +72,7 @@ export function snapshot() {
       mo: extra.mo,
       h: extra.h,
       sp: extra.sp,
+      bm: extra.bm,
       m: extra.m,
       j: extra.j,
       tr: extra.tr.map(q => ({ t: r2(q.t), c: r2(q.c), by: q.by })),

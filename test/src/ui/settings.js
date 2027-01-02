@@ -6,7 +6,7 @@ import { ACTIONS, binding, pair, cfg, defaults, keyName, padName, saveCfg, setBi
 import { KINDS, ac } from '../audio/engine.js';
 import { HITSOUNDS } from '../audio/hits.js';
 import { S } from '../audio/sounds.js';
-import { audioStart, mix } from '../audio/start.js';
+import { audioStart, mix, wake } from '../audio/start.js';
 import { $ } from '../core/dom.js';
 import { songVolume } from './song.js';
 import { arrange } from './layout.js';
@@ -188,7 +188,7 @@ export function showSettings(on) {
 function hearHit() {
   if (!ac) audioStart();
   /* a paused game holds the sound card still */
-  ac.resume();
+  wake(2.5);
   const id = ++hearHit.n;
   [() => S.tick(false), () => S.tick(false), () => S.tick(true), () => S.killed(false), () => S.killed(true)].forEach((f, i) =>
     setTimeout(() => id === hearHit.n && f(), 60 + i * 260),

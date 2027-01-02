@@ -5,6 +5,7 @@ import { r2, rnd } from '../core/math.js';
 import {
   AREAS,
   P,
+  Z,
   area,
   bag,
   brutes,
@@ -121,6 +122,15 @@ function liveSpots(alive) {
 }
 /* want: the kind the mod menu asks for. Without it the round decides */
 const ONLY = { allscream: SCREAMER, allsmoke: SMOKER, allbrute: BRUTE, allcrawl: NORMAL };
+/* what a blood moon sends, as long as there are any left. Every third one is a brute, and never more than two walk about */
+const MOON = { scream: SCREAMER, smoke: SMOKER, heavy: BRUTE };
+function moonKind() {
+  const k = MOON[extra.bm];
+  if (k === undefined || !(extra.bl > 0)) return;
+  if (k === BRUTE && (Math.random() > 0.34 || [...Z.values()].filter(z => z.kind === BRUTE).length > 1)) return;
+  extra.bl--;
+  return k;
+}
 export function spawnZombie(want) {
   for (const k in ONLY) if (want === undefined && hasMod(k)) want = ONLY[k];
   const alive = P.filter(p => p.on && !p.dead);
@@ -137,6 +147,7 @@ export function spawnZombie(want) {
       break;
     }
   }
+  if (want === undefined) want = moonKind();
   const D = RULES,
     late = Math.max(1, round - D.later);
   let kind = NORMAL;

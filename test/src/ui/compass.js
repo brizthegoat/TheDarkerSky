@@ -2,7 +2,7 @@
 import { cfg } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { TAU } from '../core/math.js';
-import { AREAS, P, Z, area, draft, mapOpen, me, my, runId, toSpawn } from '../core/state.js';
+import { AREAS, P, Z, area, draft, mapOpen, me, my, runId, toSpawn, hasMod } from '../core/state.js';
 import { COGNAC } from '../data/perks.js';
 import { BRUTE } from '../data/zombies.js';
 import { TITLES, WHY } from '../data/places.js';
@@ -118,6 +118,6 @@ export function placeTick() {
   put($('place'), name);
   whyHere(name);
   const n = $('leftover');
-  n.hidden = !cfg.count;
+  n.hidden = !cfg.count || hasMod('endless');
   if (cfg.count) put(n, toSpawn + Z.size + ' left');
 }

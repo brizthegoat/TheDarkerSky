@@ -15,6 +15,8 @@ export const MODGROUPS = [
       ['night', 'Lights out', 'Hardly any light. You need your flashlight'],
       ['once', 'One life', 'Nobody can be picked up. You come back next round'],
       ['rush', 'No breaks', 'The next round starts right away'],
+      ['blood', 'Blood moon', 'Now and then a siren, a red sky, and a round with a twist. Get through it for a power up'],
+      ['blind', 'Lost count', 'You do not see what round it is. At the end you hear how far you got'],
       ['molasses', 'Molasses', 'Slow zombies that can take twice as much'],
       ['few', 'Few but mean', 'Half as many zombies, three times as tough'],
       ['statues', 'Do not blink', 'They stand still while you look at them. They run when you do not'],

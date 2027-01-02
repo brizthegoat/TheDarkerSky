@@ -1,3 +1,5 @@
+import { MODGROUPS } from './extras.js';
+
 /* The fun of the mod menu: effects and rules the host switches on and off in the middle of a game. They travel in the same list as
    the lobby modifiers (extra.m), so hasMod() knows them too. Names here may not be used in MODIFIERS. [name in the code, name, what it does] */
 export const FUNS = [
@@ -49,7 +51,7 @@ export const FUNS = [
 ];
 /* on the page of the zombies */
 export const HORDES = [
-  ['endless', 'The round never ends', 'They keep coming until you switch this off'],
+  ['endless', 'Never ending', 'No gap between rounds. They keep coming, harder and harder. How far you got you hear at the end'],
   ['horde', 'Horde', 'Three times as many, up to 50 at once'],
   ['allcrawl', 'Only crawlers', 'Nobody has legs'],
   ['allscream', 'Only screamers', 'Fast and loud'],
@@ -73,5 +75,17 @@ export const EITHER = [
   ['allcrawl', 'allscream', 'allsmoke', 'allbrute'],
   ['balloon', 'fling', 'confetti'],
   ['toon', 'pixel', 'nvg'],
+  ['dry', 'pinata'],
 ];
 export const ALLFUN = [...FUNS.flatMap(q => q[1]), ...HORDES, ...HOUSE];
+/* these can also be picked in the lobby, before the game, at the end of each group */
+const ALSO = [
+  ['endless', 'allcrawl', 'allscream', 'allsmoke', 'allbrute', 'horde'],
+  ['pockets', 'pinata', 'boom'],
+  ['hats', 'balloon', 'confetti', 'paper', 'rain', 'roulette', 'toon'],
+];
+/* what the modifier page of the lobby shows: [head, [[name in the code, name, what it does]]] */
+export const PICKGROUPS = MODGROUPS.map(([head, l], i) => [head, [...l, ...ALSO[i].map(k => ALLFUN.find(q => q[0] === k))]]);
+export const PICKS = PICKGROUPS.flatMap(q => q[1]);
+/* switching k on: which others go off */
+export const against = k => EITHER.filter(l => l.includes(k)).flatMap(l => l.filter(q => q !== k));

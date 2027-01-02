@@ -40,6 +40,7 @@ import {
   trip,
   hasMod,
   extra,
+  theRound,
 } from '../core/state.js';
 import { BLADES } from '../data/blades.js';
 import { GUNS, refillCost } from '../data/guns.js';
@@ -106,7 +107,7 @@ export function hudTick(dt) {
   if (hudTick.t <= 0) {
     hudTick.t = 1 / 30;
     if (mapOpen) {
-      $('maptitle').textContent = TITLES[area] + ', round ' + Math.max(1, round);
+      $('maptitle').textContent = TITLES[area] + ', round ' + theRound();
       bigMap();
     } else miniMap();
     compass();
@@ -159,7 +160,7 @@ function tally(n, dt) {
   if (!n) return;
   const k = t < 3.6 ? 0.5 + 0.5 * Math.cos(t * 5.2) : 0,
     col = 'rgb(' + ((118 + k * 130) | 0) + ',' + ((8 + k * 225) | 0) + ',' + ((6 + k * 215) | 0) + ')';
-  let q = n * 77 + 5;
+  let q = (n === '?' ? 11 : n) * 77 + 5;
   const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
     slash = (x0, y0, x1, y1, W_) => {
       for (let i = 0; i < 16; i++) {
@@ -274,7 +275,7 @@ export function hud() {
   $('stam').style.width = mv.stam + '%';
   $('stam').style.background = mv.tired ? '#c8452e' : '#dfe4de';
   const p = my();
-  tally(round, dt_());
+  tally(round && theRound(), dt_());
   $('points').textContent = p.points;
   {
     const e = !mv.blade && ELEMENTS[gunS.el];

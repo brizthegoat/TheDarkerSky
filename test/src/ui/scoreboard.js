@@ -22,6 +22,7 @@ import {
   round,
   running,
   extra,
+  theRound,
 } from '../core/state.js';
 import { TITLES } from '../data/places.js';
 import { BUILDS } from '../quests/builds.js';
@@ -167,7 +168,7 @@ export function boardTick() {
   $('boardinfo').textContent =
     TITLES[area] +
     ', round ' +
-    Math.max(1, round) +
+    theRound() +
     ', ' +
     diff +
     ' difficulty' +

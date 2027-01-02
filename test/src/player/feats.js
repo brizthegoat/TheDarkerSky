@@ -23,6 +23,7 @@ import {
   round,
   running,
   skipped,
+  unknown,
 } from '../core/state.js';
 import { CAMOS, ONPAN, camoAt, needs, panAt } from '../data/camos.js';
 import { FITTINGS, bit, swapIn } from '../data/fittings.js';
@@ -89,6 +90,8 @@ const best = (k, v) => v > (book.s[k] || 0) && ((book.s[k] = v), (changed = true
 function check() {
   for (const q of REAL) {
     if (book.got[q.id] || q.of(book.s) < q.goal) continue;
+    /* that would give away what round it is. It comes at the end */
+    if (unknown() && /\bround/i.test(q.say)) continue;
     book.got[q.id] = Date.now();
     changed = true;
     best('done', REAL.filter(o => o.id !== 'everything' && book.got[o.id]).length);

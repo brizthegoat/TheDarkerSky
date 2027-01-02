@@ -165,8 +165,7 @@ export function pipeShot(o, d) {
       k = d.x * d.x + d.z * d.z,
       t = ((x - o.x) * d.x + (z - o.z) * d.z) / (k || 1),
       y = o.y + d.y * t;
-    if (t > 0 && t < 40 && Math.hypot(o.x + d.x * t - x, o.z + d.z * t - z) < 0.26 && y > y0 - 0.1 && y < y1 + 0.25)
-{
+    if (t > 0 && t < 40 && Math.hypot(o.x + d.x * t - x, o.z + d.z * t - z) < 0.26 && y > y0 - 0.1 && y < y1 + 0.25) {
       /* one pull of the trigger is one note, however many bullets that was. The same pipe again needs a short rest */
       const t_ = performance.now(),
         rest = t_ - last.t;

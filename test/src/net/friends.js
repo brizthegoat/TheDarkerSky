@@ -3,7 +3,7 @@
    That exchange says who is calling, so a code cannot be faked in a message. Where you are is told only to people on
    your own list */
 import { Peer } from '../core/lib.js';
-import { P, round, running } from '../core/state.js';
+import { P, round, running, unknown } from '../core/state.js';
 import { BUILD, VERSION } from '../core/version.js';
 import { page } from '../ui/lobby.js';
 import { myName } from '../ui/session.js';
@@ -56,7 +56,7 @@ const here = () => {
     w: running ? 'game' : page === 'lobby' ? 'lobby' : 'menu',
     r: room,
     k: room ? P.filter(p => p.on).length : 0,
-    o: running ? round : 0,
+    o: running && !unknown() ? round : 0,
   };
 };
 const WHERE = ['menu', 'lobby', 'game'];

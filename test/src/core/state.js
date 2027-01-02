@@ -123,6 +123,9 @@ export let fun = {
 export const newExtra = () => ({
   f: null,
   m: [],
+  /* the blood moon: what it does now, and how many of its own kind are left */
+  bm: '',
+  bl: 0,
   /* the friend may use the mod menu */
   mo: 0,
   /* somebody used the mod menu: nothing counts for achievements any more */
@@ -131,7 +134,11 @@ export const newExtra = () => ({
   tr: [0, 1, 2, 3].map(() => ({ t: 0, c: 0, by: 0 })),
 });
 export let extra = newExtra();
-export const hasMod = k => extra.m.includes(k);
+/* a blood moon switches one on for a round: zombies/bloodmoon.js */
+export const hasMod = k => extra.m.includes(k) || extra.bm === k;
+/* nobody knows what round it is: until everybody is down, or the last door of the story is open. What is shown then is theRound() */
+export const unknown = () => (hasMod('blind') || hasMod('endless')) && !over && extra.f.mine.d !== 1;
+export const theRound = () => (unknown() ? '?' : Math.max(1, round));
 /* your own hacks, from the mod menu: data/hacks.js */
 export const hack = k => !!my().hk && my().hk.includes(k);
 /* two modifiers that do more together. The list is in data/extras.js */

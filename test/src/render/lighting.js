@@ -62,6 +62,26 @@ function smokeRound(a, at, dt) {
   hemi.intensity = a.hemi[2] * (1 - smoke * 0.51) * (1 - gloom * 0.25);
   moon.intensity = a.sun[1] * (1 - smoke * 0.66);
 }
+/* the blood moon: red light, red fog and a red sky, over whatever the three above have worked out */
+let blood = 0;
+const GORE = new THREE.Color(0x4c0f09),
+  REDMOON = new THREE.Color(0xff2a14),
+  REDSKY = new THREE.Color(0xff4a30),
+  ROSE = new THREE.Color(0xff5a42),
+  WHITE = new THREE.Color(0xffffff);
+function bloodMoon(a, at, dt) {
+  const under = (area === 1 && at.z > DEEP) || (area === 3 && at.z > 92);
+  if (!extra.bm && !blood) return;
+  blood = extra.bm ? Math.min(1, blood + dt / 4) : Math.max(0, blood - dt / 5);
+  const k = under ? 0 : blood;
+  moon.color.set(a.sun[0]).lerp(REDMOON, k * 0.9);
+  sky.material.color.copy(WHITE).lerp(REDSKY, k);
+  hemi.color.set(a.hemi[0]).lerp(ROSE, k * 0.75);
+  if (under) return;
+  if (!smoke && !gloom) scene.fog.color.set(a.fog);
+  scene.fog.color.lerp(GORE, k * 0.92);
+  scene.background.copy(scene.fog.color);
+}
 /* the lamps that are lit stay lit: find the same ones on the new map. old: what POOL held before the switch */
 export const lampsNow = () => POOL.map(p => [p.src, p.l.intensity]);
 export function carryLamps(old, dx, dz) {
@@ -134,6 +154,7 @@ export function ambience(dt, at) {
   underRoof(a, passDepth(at));
   yardDark(a, at);
   smokeRound(a, at, dt);
+  bloodMoon(a, at, dt);
   if (hasMod('day')) daylight(a);
   poolT -= dt;
   if (poolT <= 0) {

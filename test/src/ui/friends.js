@@ -14,7 +14,7 @@ const where = s =>
     ? 'In the menu'
     : s.w === 'lobby'
       ? 'In a lobby, ' + s.k + ' of ' + P.length
-      : 'Playing, round ' + s.o + ', ' + s.k + ' of ' + P.length;
+      : 'Playing, ' + (s.o ? 'round ' + s.o + ', ' : '') + s.k + ' of ' + P.length;
 function button(text, to, f, cls) {
   const b = el('button', text, to, cls);
   b.type = 'button';

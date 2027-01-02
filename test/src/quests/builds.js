@@ -273,7 +273,8 @@ export function takePart(pi, i, k) {
   both('scrap', p.x, p.z);
   if (s.g[k] === 2) return tellAll('You found the ' + b.parts[k].n + '. ' + clue(needs.hush, needs.told));
   /* with all of it in hand you are told where the bench is, help or no help */
-  if (!help.on) return tellAll('You found the ' + b.parts[k].n + (b.near && !missB(i).length ? '. That is all of it. Take it to ' + b.where : ''));
+  if (!help.on)
+    return tellAll('You found the ' + b.parts[k].n + (b.near && !missB(i).length ? '. That is all of it. Take it to ' + b.where : ''));
   const l = missB(i).length;
   tellAll(
     'You found the ' +

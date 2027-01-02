@@ -3,11 +3,12 @@
 import { $, el } from '../core/dom.js';
 import { emit } from '../core/events.js';
 import { P, isHost } from '../core/state.js';
-import { MODGROUPS, MODIFIERS, TOGETHER } from '../data/extras.js';
+import { TOGETHER } from '../data/extras.js';
+import { PICKGROUPS, PICKS, against } from '../data/funs.js';
 
-const real = k => MODIFIERS.some(q => q[0] === k);
+const real = k => PICKS.some(q => q[0] === k);
 /* only names that exist, each once: this comes over the line */
-export const cleanMods = l => (Array.isArray(l) ? [...new Set(l.slice(0, MODIFIERS.length))].filter(real) : []);
+export const cleanMods = l => (Array.isArray(l) ? [...new Set(l.slice(0, PICKS.length))].filter(real) : []);
 /* host: what is on. friend: what the host has on */
 const picked = new Set();
 /* friend: what you voted for */
@@ -64,7 +65,7 @@ export function bootModifiers() {
     } catch (e) {}
   };
   const flip = (set, k) => (set.has(k) ? set.delete(k) : set.add(k));
-  for (const [head, list] of MODGROUPS) {
+  for (const [head, list] of PICKGROUPS) {
     const tab = el('button', head, $('modgroups')),
       box = el('div', null, $('modpick'));
     tab.type = 'button';
@@ -82,6 +83,7 @@ export function bootModifiers() {
       b.onclick = () => {
         if (isHost) {
           flip(picked, k);
+          if (picked.has(k)) for (const q of against(k)) picked.delete(q);
           return change();
         }
         flip(wants, k);
@@ -98,7 +100,10 @@ export function bootModifiers() {
   /* one from every group */
   $('modluck').onclick = () => {
     picked.clear();
-    for (const [, list] of MODGROUPS) picked.add(list[(Math.random() * list.length) | 0][0]);
+    for (const [, list] of PICKGROUPS) {
+      const l = list.filter(([k]) => !against(k).some(q => picked.has(q)));
+      picked.add(l[(Math.random() * l.length) | 0][0]);
+    }
     change();
   };
   draw();
