@@ -24,9 +24,6 @@ function show() {
   }
   /* what the host set is what everybody has */
   help.on = !!RULES.clues;
-  const tick = $('clueson');
-  tick.checked = help.on;
-  tick.disabled = !isHost && page !== 'front';
   for (const [d, e] of others) e.className = d === diff ? 'on' : '';
   const hits = Math.ceil(RULES.body / RULES.hit),
     n = tuned();
@@ -82,6 +79,8 @@ export function bootTune() {
   for (const id of ['tune', 'tune2']) {
     const box = $(id);
     for (const q of TUNE) {
+      /* before the game these are in the easter egg guide, with everything else about it */
+      if (q.egg && id === 'tune') continue;
       const l = document.createElement('label'),
         i = document.createElement('input'),
         o = document.createElement('output');

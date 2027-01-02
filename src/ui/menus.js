@@ -5,7 +5,7 @@ import { ac } from '../audio/engine.js';
 import { audioStart } from '../audio/start.js';
 import { $, el } from '../core/dom.js';
 import { isHost, keys, modOpen, paused, running, setGuideLive, setMPrev, setPaused, others, me } from '../core/state.js';
-import { cfg } from '../core/config.js';
+import { cfg, saveCfg } from '../core/config.js';
 import { RULES } from '../economy/rules.js';
 import { TUNE } from '../data/difficulty.js';
 import { turn } from './tune.js';
@@ -18,41 +18,53 @@ import { guideSteps } from '../quests/guide.js';
 import { renderer } from '../render/renderer.js';
 import { showArmory } from './armory.js';
 import { arrange, arranging } from './layout.js';
+import { showTimer } from './stopwatch.js';
 import { showPerks } from './perklist.js';
 import { showReport } from './report.js';
 import { status } from './session.js';
 import { showSettings } from './settings.js';
 
-/* the first thing in the guide: help with finding the parts. What the host chose counts for everybody in the room */
-function partHelp(list) {
+/* the first thing in the guide: every switch about the easter egg. What the host chose counts for everybody in the room, the
+   last two are your own */
+function eggSwitches(list) {
   const mine = isHost || page === 'front',
     far = TUNE.find(q => q.k === 'glowFar');
-  el('p', 'Finding parts', list, 'part_');
+  el('p', 'Easter egg settings', list, 'part_');
   const box = el('div', null, list, 'parthelp');
-  const row = (k, type, say) => {
+  const row = (k, type, say, free) => {
     const l = el('label', say, box),
       i = el('input', null, box),
       o = type === 'range' && el('output', null, box);
     l.htmlFor = i.id = 'guide' + k;
     i.type = type;
-    i.disabled = !mine;
+    i.disabled = !mine && !free;
     return [i, o];
   };
-  const [glow] = row('glow', 'checkbox', 'Parts glow through walls'),
+  const [clues] = row('clues', 'checkbox', 'Easter egg help on screen'),
+    [glow] = row('glow', 'checkbox', 'Parts glow through walls'),
     [near, out] = row('glowFar', 'range', 'The glow starts at'),
     [maps] = row('ping', 'checkbox', 'Parts show on the mini map and the map');
   Object.assign(near, { min: far.min, max: far.max, step: far.step });
   const show = () => {
+    clues.checked = !!RULES.clues;
     glow.checked = !!RULES.glow;
     maps.checked = !!RULES.ping;
     near.value = RULES.glowFar;
     near.disabled = !mine || !RULES.glow;
     out.textContent = RULES.glowFar + far.unit;
   };
+  clues.onchange = () => (turn('clues', +clues.checked), show());
   glow.onchange = () => (turn('glow', +glow.checked), show());
   maps.onchange = () => (turn('ping', +maps.checked), show());
   near.oninput = () => (turn('glowFar', +near.value), show());
-  if (!mine) el('small', 'The host decides this for everybody in the game.', box);
+  el('small', mine ? 'The ones above count for everybody when you host.' : 'The host decides the ones above for everybody in the game.', box);
+  const own = (k, say, is, set) => {
+    const [i] = row(k, 'checkbox', say, true);
+    i.checked = is;
+    i.onchange = () => (set(i.checked), saveCfg());
+  };
+  own('timer', 'Timer of the run and its steps', cfg.timer, showTimer);
+  own('stop', 'The guide key pauses the game', cfg.guidePause, v => (cfg.guidePause = v));
   show();
 }
 export function showGuide(on) {
@@ -61,7 +73,7 @@ export function showGuide(on) {
   if (!on) return;
   const l = $('guidelist');
   l.textContent = '';
-  partHelp(l);
+  eggSwitches(l);
   let next = true,
     n = 0;
   guideSteps().forEach(([t, d, ok, c]) => {

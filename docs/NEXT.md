@@ -1,8 +1,11 @@
 # What is next
 
-**0.73** is live since January 2, on his word (00:29 UTC). **0.75** is behind Test. Never live without his word.
+**0.73** is live since January 2, on his word (00:29 UTC). **0.76** is behind Test. Never live without his word.
 
-## Now: 0.75, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
+## Now: 0.76, easter egg settings in the guide (section AF, January 2, 02:19 UTC)
+- `eggSwitches` in `ui/menus.js`. A rule about the easter egg gets `egg: true` in `data/difficulty.js`, then it stays out of the lobby's fine tuning
+
+## 0.75, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
 - The folder: `audio/musicfolder.js`, its handle is kept in the store `dn-song`. Never asks by itself: `look()` without `may` only looks where it is already allowed. Chrome and Edge only
 - The app: not in the repository yet, on his word. Source, program and how to build it: project files, `jukebox/1.1/` (1.1 adds a README, also behind the "Read me" button; change the app, then check the README still tells the truth). One C# file for the .NET that every Windows has. It gets yt-dlp and Deno from their own GitHub pages and checks their fingerprints. No FFmpeg: YouTube's own M4A plays in the game. Never tried with the real YouTube or on a real Windows before he does
 - Waiting for what he says about both
