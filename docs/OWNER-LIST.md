@@ -14,7 +14,7 @@ Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challen
 - [x] AE2 The game remembers the file (not asked, done anyway)
 - [x] AE3 Friends hear the host's file too (not asked, done anyway)
 - [x] AE4 Choose a music folder in the settings, only asked for when you click (he also plays at work), a refresh button, and the songs in a drop down
-- [ ] AE5 A little downloader app for Windows, YouTube link to a song in that folder, slight look of the game. Made, he tries it first. On GitHub only when he says so
+- [x] AE5 A little downloader app for Windows, YouTube link to a song in that folder, slight look of the game. Tried by him, songs play in the game (January 2, 02:30). On GitHub in `jukebox/`
 
 ## AD. Asked on January 1, 23:14 (0.73, live since January 2)
 - [x] AD1 One on each of the four maps instead of three per map. All four play the musical easter egg (changes J5)

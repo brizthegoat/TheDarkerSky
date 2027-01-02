@@ -81,3 +81,5 @@ Plush frog (assets/models/things/frog_body, frog_head): shapes made for this gam
 https://creativecommons.org/licenses/by/4.0/. Changed: dyed in other colors.
 
 Croak of the frog: made for this game in code (src/audio/sounds.js).
+
+The jukebox app (jukebox/): our own code. Its picture is the menu picture of the game, its title uses the fonts above. It fetches yt-dlp (github.com/yt-dlp/yt-dlp) and Deno (github.com/denoland/deno) itself, neither is included.
