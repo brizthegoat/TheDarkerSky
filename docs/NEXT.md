@@ -1,6 +1,6 @@
 # What is next
 
-**0.76** is live since January 2, on his word (02:30 UTC). Nothing is behind Test. Never live without his word.
+**0.76** is live since January 2, on his word (02:30 UTC). **0.77** is behind Test: one line about the jukebox under Your song (section AG). Never live without his word.
 
 ## 0.76, live, easter egg settings in the guide (section AF, January 2, 02:19 UTC)
 - `eggSwitches` in `ui/menus.js`. A rule about the easter egg gets `egg: true` in `data/difficulty.js`, then it stays out of the lobby's fine tuning

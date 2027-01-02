@@ -285,6 +285,13 @@ const way = await R(async () => {
 });
 t.ok('the song of the host reaches a friend, and only that', !way.length, way);
 t.ok(
+  'the jukebox is only a link to read about it',
+  await R(() => {
+    const l = [...document.querySelectorAll('a[href]')].filter(a => /jukebox/i.test(a.href));
+    return l.length === 1 && !l[0].download && !/\.(zip|exe)$/.test(l[0].href) && !performance.getEntriesByType('resource').some(r => /jukebox|github/.test(r.name));
+  }),
+);
+t.ok(
   'only web links to sound files',
   await R(
     () => readLink('https://a.b/c.mp3?x=1') && !readLink('javascript:alert(1)') && !readLink('https://evil.example/x.html') && !readLink(''),

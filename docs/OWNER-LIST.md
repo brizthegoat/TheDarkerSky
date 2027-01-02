@@ -6,6 +6,9 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
+## AG. Asked on January 2, 02:31 UTC (0.77, behind Test)
+- [x] AG1 The game tells about the jukebox, without asking or downloading anything: one line under Your song with a link to its page on GitHub. The website itself leaves the folder out (`_config.yml`), so the game's address never serves a program. Keep it safe for work
+
 ## AF. Asked on January 2, 02:19 UTC (0.76, live since January 2)
 - [x] AF1 Every easter egg switch at the top of the Easter egg guide: help on screen, glow, parts on the map, the timer, the guide key. Gone from Settings, Screen and from the lobby's fine tuning. The host's mod menu still has its own copies
 

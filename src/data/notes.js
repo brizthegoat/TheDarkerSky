@@ -3,6 +3,12 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.77',
+    'The jukebox',
+    'January 2, 2027',
+    ['Settings, Sound, Your song: a line about the Jukebox, a small separate Windows app that saves songs for the game. It is optional, and nothing is downloaded unless you go and get it'],
+  ],
+  [
     '0.76',
     'All in the guide',
     'January 2, 2027',
