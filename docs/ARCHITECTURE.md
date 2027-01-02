@@ -320,6 +320,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `engine.js` The sound card, and the simple noises everything is made of
 - `gunfire.js` Turns a gun's numbers into its shot
 - `hits.js` Hit markers: ten sets to choose from
+- `musicfolder.js` The music folder on your computer, for the list in Settings
 - `organ.js` The steam organ in Funland
 - `ownsong.js` Your own song for the frogs, kept in the browser
 - `rounds.js` What you hear when a round ends and when the next one starts

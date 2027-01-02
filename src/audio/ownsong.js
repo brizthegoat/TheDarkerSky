@@ -7,7 +7,7 @@ export const KEEPMAX = 200 * MB;
 /* what still goes to friends, see net/songshare.js */
 export const SENDMAX = 25 * MB;
 /* files without a kind of their own, by the end of the name */
-const KINDS = {
+export const KINDS = {
   mp3: 'audio/mpeg',
   mp4: 'video/mp4',
   m4a: 'audio/mp4',
@@ -24,7 +24,7 @@ export const ownSong = () => own;
 /* what the host tells everybody to play: 'file' (friends were sent it), a link, or nothing for the built-in tune */
 export const songNow = () => (own ? 'file' : cfg.song);
 
-const store = (how, use) =>
+export const store = (how, use) =>
   new Promise((done, no) => {
     const ask = indexedDB.open('dn-song', 1);
     ask.onupgradeneeded = () => ask.result.createObjectStore('song');

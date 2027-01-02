@@ -3,6 +3,14 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.75',
+    'The music folder',
+    'January 2, 2027',
+    [
+      'Settings, Sound: choose a music folder on your computer and pick your song from a list. The button next to it looks for new songs. The browser only asks for the folder when you click (Chrome and Edge)',
+    ],
+  ],
+  [
     '0.74',
     'Your record',
     'January 2, 2027',

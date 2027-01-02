@@ -178,24 +178,55 @@ const song = await R(async () => {
   await pickSong(new File(['words'], 'broken.mp3'));
   must('no broken files', !ownSong() && /cannot play/.test($('songnote').textContent));
   await pickSong(new File([wav(1)], 'mine.wav'));
-  must('picked and shown', ownSong().name === 'mine.wav' && !$('songown').hidden && songNow() === 'file');
+  must('picked and shown', ownSong().name === 'mine.wav' && $('songlist').value === 'own' && songNow() === 'file');
   playSong(songNow());
   must('plays', /Now playing: mine.wav/.test(name()));
   for (let i = 0; i < 50 && !$('songbox').hidden; i++) await nap(100);
   must('and is over at its end', $('songbox').hidden);
   /* paste box */
   const type = async v => (($('songlink').value = v), $('songlink').onchange(), await nap(150), $('songnote').textContent);
-  must('a path', /folder/.test(await type('"C:\\Music\\song.mp3"')) && ownSong());
+  must('a path', /music folder/.test(await type('"C:\\Music\\song.mp3"')) && ownSong());
   must('youtube', /ads/.test(await type('https://youtu.be/dQw4w9WgXcQ')) && ownSong());
   await type('https://a.b/c.mp3');
-  must('a link takes its place', !ownSong() && $('songown').hidden && songNow() === 'https://a.b/c.mp3');
+  must('a link takes its place', !ownSong() && $('songlist').value === 'link' && songNow() === 'https://a.b/c.mp3');
   await type('');
   must('empty', !songNow());
   playSong('https://127.0.0.1:1/x.mp3');
   for (let i = 0; i < 50 && !/built-in/.test(name()); i++) await nap(100);
   must('a dead link: our own tune', /did not load.*built-in/.test(name()));
   stopSong();
-  await pickSong(new File([wav(2)], 'kept.wav'));
+  /* the music folder: the browser's own little disk stands in for it */
+  const disk = await (await navigator.storage.getDirectory()).getDirectoryHandle('Songs', { create: true }),
+    put = async (n, d) => {
+      const w = await (await disk.getFileHandle(n, { create: true })).createWritable();
+      await w.write(d);
+      await w.close();
+    };
+  let may = 'prompt',
+    asked = 0;
+  FileSystemHandle.prototype.queryPermission = async () => may;
+  FileSystemHandle.prototype.requestPermission = async () => (asked++, (may = 'granted'));
+  window.showDirectoryPicker = async () => disk;
+  const names = () => [...$('songlist').options].map(o => o.textContent).join();
+  await put('one.wav', wav(1));
+  await put('notes.txt', 'no');
+  $('settings').hidden = false;
+  dispatchEvent(new Event('focus'));
+  await nap(100);
+  must('nothing is asked by itself', !asked);
+  await $('songfolder').onclick();
+  must('the folder is listed', asked === 1 && names() === 'The built-in tune,one' && $('songfoldername').textContent === 'Songs');
+  await put('kept.wav', wav(2));
+  await $('songlook').onclick();
+  must('refresh', names() === 'The built-in tune,kept,one');
+  $('songlist').value = 'in kept.wav';
+  await $('songlist').onchange({ target: $('songlist') });
+  must('picked from the list', ownSong().name === 'kept.wav' && $('songlist').value === 'in kept.wav');
+  await disk.removeEntry('one.wav');
+  dispatchEvent(new Event('focus'));
+  await nap(150);
+  must('back in the window: looked again', names() === 'The built-in tune,kept');
+  $('settings').hidden = true;
   return bad;
 });
 t.ok('your own song: a file, a link, and never just silence', !song.length, song);
@@ -505,7 +536,7 @@ await p.reload();
 t.ok(
   'your song is still there next time',
   await p
-    .waitForFunction(() => /^kept\.wav/.test((document.getElementById('songownname') || {}).textContent), null, { timeout: 60000, polling: 200 })
+    .waitForFunction(() => /^kept$/.test(((document.getElementById('songlist') || {}).selectedOptions || [{}])[0]?.textContent), null, { timeout: 60000, polling: 200 })
     .then(
       () => true,
       () => false,

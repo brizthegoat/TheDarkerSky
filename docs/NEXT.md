@@ -1,8 +1,13 @@
 # What is next
 
-**0.73** is live since January 2, on his word (00:29 UTC). **0.74** is behind Test. Never live without his word.
+**0.73** is live since January 2, on his word (00:29 UTC). **0.75** is behind Test. Never live without his word.
 
-## Now: 0.74, your own song from a file (section AE, January 2, 00:28 UTC)
+## Now: 0.75, the music folder and the jukebox app (section AE, January 2, 00:49 to 00:53 UTC)
+- The folder: `audio/musicfolder.js`, its handle is kept in the store `dn-song`. Never asks by itself: `look()` without `may` only looks where it is already allowed. Chrome and Edge only
+- The app: not in the repository yet, on his word. Source, program and how to build it: project files, `jukebox/1.0/`. One C# file for the .NET that every Windows has. It gets yt-dlp and Deno from their own GitHub pages and checks their fingerprints. No FFmpeg: YouTube's own M4A plays in the game. Never tried with the real YouTube or on a real Windows before he does
+- Waiting for what he says about both
+
+## 0.74, your own song from a file (January 2, 00:28 UTC)
 - The file: `audio/ownsong.js`, kept in the browser's store `dn-song`. Playing and the settings: `ui/song.js`. `songNow()` says what the frogs play: 'file', a link, or nothing
 - To friends: `net/songshare.js`, over a second PeerJS line with the label `song`, from the host to the friend, so the game's own line never waits. Fast in the lobby, about 160 KB a second while you play. Tried with two real players over the real PeerJS: 4.6 MB in a second in the lobby
 - Checks: `tests/finds.mjs`

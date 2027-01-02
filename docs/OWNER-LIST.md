@@ -6,10 +6,12 @@ Tick a line when it is in a test build. Work top to bottom. 0.28 is A, 0.29 is B
 
 Plan for tickets (D3): rides give two (carousel, Screamer), the rest are challenges: strongman bell, five scares in the haunted house, balloon stall, bumper cars (run over ten), ducks. The prize booth stops selling.
 
-## AE. Asked on January 2, 00:28 UTC (0.74, behind Test)
+## AE. Asked on January 2, 00:28 to 00:53 UTC (0.74 and 0.75, behind Test)
 - [x] AE1 Your own song from a file instead of YouTube: a folder button for an MP3 or MP4, and a box. A web page may not open a typed path, so the box takes web links to a sound file
 - [x] AE2 The game remembers the file (not asked, done anyway)
 - [x] AE3 Friends hear the host's file too (not asked, done anyway)
+- [x] AE4 Choose a music folder in the settings, only asked for when you click (he also plays at work), a refresh button, and the songs in a drop down
+- [ ] AE5 A little downloader app for Windows, YouTube link to a song in that folder, slight look of the game. Made, he tries it first. On GitHub only when he says so
 
 ## AD. Asked on January 1, 23:14 (0.73, live since January 2)
 - [x] AD1 One on each of the four maps instead of three per map. All four play the musical easter egg (changes J5)
