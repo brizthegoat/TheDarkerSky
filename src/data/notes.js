@@ -3,6 +3,16 @@
 /* ---------- patch notes: newest first. Bump VERSION with every update ---------- */
 export const NOTES = [
   [
+    '0.74',
+    'Your record',
+    'January 2, 2027',
+    [
+      'Settings, Sound: pick your own song as a file. Click the folder and choose an MP3 or MP4 from your computer. The game remembers it, and there are never ads',
+      'When you host, your friends hear your file too. It is sent to them in the background, up to 25 MB',
+      'You can still paste a web link to a sound file. YouTube links are gone, because of the ads',
+    ],
+  ],
+  [
     '0.73',
     'Ribbit',
     'January 1, 2027',

@@ -156,68 +156,107 @@ t.ok(
     return on_ && was.every(q => !q) && extra.f.frog.every(q => q === 1) && $('songbox').hidden;
   }),
 );
-/* YouTube itself is not there in a test: we speak for its player */
-const tube = await R(() => {
+/* a second of silence is a song too */
+const song = await R(async () => {
   const bad = [],
     must = (what, ok) => ok || bad.push(what),
-    box = $('songbox'),
-    frame = () => $('songframe').firstChild,
-    from = d =>
-      dispatchEvent(
-        new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: frame().contentWindow, data: JSON.stringify(d) }),
-      ),
-    sec = n => {
-      for (let i = 0; i < n; i++) ticks.forEach(f => f());
-    },
-    ticks = new Set(),
-    old = [window.setInterval, window.clearInterval];
-  window.setInterval = f => (ticks.add(f), f);
-  window.clearInterval = f => ticks.delete(f);
-  const link = 'https://youtu.be/dQw4w9WgXcQ';
-  playSong(link);
-  must('can be clicked', getComputedStyle(frame()).pointerEvents === 'auto' && box.className === 'wide' && !$('songagain').hidden);
-  from({ event: 'onReady' });
-  from({ event: 'infoDelivery', info: { playerState: -1, currentTime: 0 } });
-  must('nothing yet', /Asking/.test($('songname').textContent));
-  /* an ad, as the real player tells it: the clock runs, the song has not started */
-  from({ event: 'infoDelivery', info: { currentTime: 1.2 } });
-  const first = frame();
-  sec(300);
-  must('a long ad is left alone', frame() === first && /ad first/.test($('songname').textContent));
-  from({ event: 'infoDelivery', info: { playerState: 0 } });
-  must('the end of an ad is not the end of the song', !box.hidden);
-  from({ event: 'infoDelivery', info: { playerState: 1 } });
-  must('then the song', $('songname').textContent === 'Now playing' && box.className === '');
-  from({ event: 'infoDelivery', info: { playerState: 0 } });
-  must('over', box.hidden && !ticks.size);
-  playSong(link);
-  const one = frame();
-  sec(12);
-  must('silence: once more', frame() && frame() !== one);
-  sec(12);
-  must('still silence: our own tune', !frame() && /built-in/.test($('songname').textContent) && !box.hidden);
-  playSong(link);
-  from({ event: 'onError', info: 150 });
-  must('not allowed outside YouTube: our own tune', !frame() && /built-in/.test($('songname').textContent));
+    name = () => $('songname').textContent,
+    nap = ms => new Promise(f => setTimeout(f, ms)),
+    wav = s => {
+      const n = 8000 * s,
+        v = new DataView(new ArrayBuffer(44 + n)),
+        t = (o, w) => [...w].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      t(0, 'RIFF'), v.setUint32(4, 36 + n, true), t(8, 'WAVEfmt '), v.setUint32(16, 16, true), v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true), v.setUint32(24, 8000, true), v.setUint32(28, 8000, true), v.setUint16(32, 1, true);
+      v.setUint16(34, 8, true), t(36, 'data'), v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      return v.buffer;
+    };
+  cfg.song = '';
+  await pickSong(new File(['words'], 'letter.txt', { type: 'text/plain' }));
+  must('no letters', !ownSong() && /not a sound/.test($('songnote').textContent));
+  await pickSong(new File(['words'], 'broken.mp3'));
+  must('no broken files', !ownSong() && /cannot play/.test($('songnote').textContent));
+  await pickSong(new File([wav(1)], 'mine.wav'));
+  must('picked and shown', ownSong().name === 'mine.wav' && !$('songown').hidden && songNow() === 'file');
+  playSong(songNow());
+  must('plays', /Now playing: mine.wav/.test(name()));
+  for (let i = 0; i < 50 && !$('songbox').hidden; i++) await nap(100);
+  must('and is over at its end', $('songbox').hidden);
+  /* paste box */
+  const type = async v => (($('songlink').value = v), $('songlink').onchange(), await nap(150), $('songnote').textContent);
+  must('a path', /folder/.test(await type('"C:\\Music\\song.mp3"')) && ownSong());
+  must('youtube', /ads/.test(await type('https://youtu.be/dQw4w9WgXcQ')) && ownSong());
+  await type('https://a.b/c.mp3');
+  must('a link takes its place', !ownSong() && $('songown').hidden && songNow() === 'https://a.b/c.mp3');
+  await type('');
+  must('empty', !songNow());
+  playSong('https://127.0.0.1:1/x.mp3');
+  for (let i = 0; i < 50 && !/built-in/.test(name()); i++) await nap(100);
+  must('a dead link: our own tune', /did not load.*built-in/.test(name()));
   stopSong();
-  must('stopped', box.hidden);
-  [window.setInterval, window.clearInterval] = old;
+  await pickSong(new File([wav(2)], 'kept.wav'));
   return bad;
 });
-t.ok('the song gets past an ad, and never just stops', !tube.length, tube);
+t.ok('your own song: a file, a link, and never just silence', !song.length, song);
+/* two ends of a line, by hand. Slow is fine here, lost is not */
+const way = await R(async () => {
+  const line = () => {
+      const c = { f: {}, open: true, dataChannel: { bufferedAmount: 0 }, label: 'song', peer: 'host', shut: 0 };
+      c.on = (k, f) => (c.f[k] = f);
+      c.send = d => c.to.f.data && c.to.f.data(d);
+      c.close = () => c.shut++;
+      return c;
+    },
+    bad = [],
+    must = (what, ok) => ok || bad.push(what),
+    calls = [];
+  const peer = {
+    connect(id, o) {
+      const a = line(),
+        b = line();
+      calls.push([id, o.label]);
+      (a.to = b), (b.to = a);
+      takeSong(b, 'host');
+      return a;
+    },
+  };
+  const was = lines[1];
+  lines[1] = { open: true, peer: 'friend', send() {} };
+  P[1].on = true;
+  await shareSong(peer);
+  await shareSong(peer);
+  must('sent once', calls.join() === 'friend,song');
+  const a = new Uint8Array(await ownSong().blob.arrayBuffer()),
+    b = new Uint8Array(hostSong() ? await hostSong().arrayBuffer() : 0);
+  must('the same bytes', a.length === b.length && a.every((q, i) => q === b[i]) && hostSong().type === 'audio/wav');
+  isHost = false;
+  playSong('file');
+  must('a friend hears it', $('songname').textContent === 'Now playing');
+  stopSong();
+  isHost = true;
+  const other = line();
+  other.peer = 'somebody';
+  takeSong(other, 'host');
+  must('not from a stranger', other.shut === 1 && !other.f.data);
+  const page = line();
+  takeSong(page, 'host');
+  page.f.data('{"size":5,"type":"text/html"}');
+  must('nothing but sound', page.shut === 1);
+  const big = line();
+  takeSong(big, 'host');
+  big.f.data('{"size":5,"type":"audio/mpeg"}');
+  big.f.data(new ArrayBuffer(6));
+  must('not more than it said', big.shut === 1);
+  lines[1] = was;
+  P[1].on = false;
+  return bad;
+});
+t.ok('the song of the host reaches a friend, and only that', !way.length, way);
 t.ok(
-  'links: YouTube in every shape, sound files, and nothing else',
+  'only web links to sound files',
   await R(
-    () =>
-      [
-        'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4',
-        'https://youtu.be/dQw4w9WgXcQ?si=x',
-        'https://music.youtube.com/watch?v=dQw4w9WgXcQ',
-      ].every(u => readLink(u).tube === 'dQw4w9WgXcQ') &&
-      readLink('https://a.b/c.mp3').file &&
-      !readLink('javascript:alert(1)') &&
-      !readLink('https://evil.example/x.html') &&
-      !readLink(''),
+    () => readLink('https://a.b/c.mp3?x=1') && !readLink('javascript:alert(1)') && !readLink('https://evil.example/x.html') && !readLink(''),
   ),
 );
 t.ok(
@@ -462,7 +501,19 @@ t.ok(
   }),
   await R(() => window.mi),
 );
-t.ok('no errors', !errors.length, errors.slice(0, 4));
+await p.reload();
+t.ok(
+  'your song is still there next time',
+  await p
+    .waitForFunction(() => /^kept\.wav/.test((document.getElementById('songownname') || {}).textContent), null, { timeout: 60000, polling: 200 })
+    .then(
+      () => true,
+      () => false,
+    ),
+);
+/* the dead link of the song check is allowed to complain */
+const bad = errors.filter(e => !/UNSAFE_PORT/.test(e));
+t.ok('no errors', !bad.length, bad.slice(0, 4));
 t.end();
 await b.close();
 web.close();

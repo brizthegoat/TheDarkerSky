@@ -151,7 +151,7 @@ t.ok('73 messages and the snapshot, all in the docs', handled.size === 74 && [..
 t.ok(
   'saved settings keep their names',
   String([...new Set([...all.matchAll(/'(dn-[a-z]+)'/g)].map(m => m[1]))].sort()) ===
-    'dn-back,dn-bank,dn-controls,dn-diff,dn-feats,dn-friends,dn-gfx,dn-last,dn-look,dn-me,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen,dn-symbol,dn-tab',
+    'dn-back,dn-bank,dn-controls,dn-diff,dn-feats,dn-friends,dn-gfx,dn-last,dn-look,dn-me,dn-mods,dn-more,dn-name,dn-perkrule,dn-reports,dn-room,dn-rules,dn-runs,dn-seen,dn-song,dn-symbol,dn-tab',
 );
 /* a gun handed out by a chest, a wall or a quest has to be a real one */
 const { GUNS } = await import('../src/data/guns.js'),

@@ -646,20 +646,6 @@ input[type='color'] {
   background: rgba(11, 16, 19, 0.86);
   border-left: 3px solid var(--ember);
 }
-#songframe iframe {
-  display: block;
-  border: 0;
-  width: 220px;
-  height: 200px;
-}
-/* while YouTube shows an ad: big enough to find Skip */
-#songbox.wide,
-#songbox.wide iframe {
-  width: 400px;
-}
-#songbox.wide iframe {
-  height: 225px;
-}
 .songline button {
   flex: none;
 }
@@ -722,6 +708,31 @@ textarea:focus-visible {
 .linkrow input {
   flex: 1 1 240px;
   width: auto;
+}
+#songpick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+}
+#songpick svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+#songown {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+#songown[hidden] {
+  display: none;
+}
+#songownname,
+#songname {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 button:disabled {
   opacity: 0.45;

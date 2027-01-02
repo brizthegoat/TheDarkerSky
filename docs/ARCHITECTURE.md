@@ -277,7 +277,7 @@ Handled in `src/net/messages.js`. The host runs the game; the guest asks, the ho
 
 - **Both ways:** `runs` (best runs the two of you played together, when a friend says who he is) · `kit` (guest: the guns and bombs I carry, when they change. Host: here they are again, after you dropped out) · `shot` (gun) · `ping` · `bolt` (Storm coil, from and to) · `throw` (anything thrown) · `took` (box gun taken) · `up` (workshop) · `pied` (a pie hit someone) · `pop` (somebody shot one of the clown's balloons)
 - **Host to one guest:** `slew` (you killed one: with what, how, how far) · `lobby` (who is there and what the host picked, before the game) · `you` (the game is on, and which of the four you are) · `full` · `dig` (your shovel strokes) · `zip` (you hang on the zip line) · `lift` (you ride a lift under the front) 
-- **Host to all:** `song` (the link the frogs play)
+- **Host to all:** `song` (what the frogs play: 'file', a link, or nothing). The file itself goes over a line of its own, `net/songshare.js`
 - **Guest to host, small finds:** `find` (use whatever of `quests/finds.js` is in front of you) · `report` (a bug report, kept by the host)
 - **Guest to host:** `i` (position, pose, gun, 30 a second) · `hit` · `bump` (knife, bash, slide, dive) · `door` · `truck` · `perk` · `wall` · `link` · `part` · `rig` · `quest` · `build` · `oak` · `fair` · `target` · `jar` · `snare` · `bank` · `deep` · `fun` · `ticket` · `duck` · `slam` · `shock` · `name` · `look` (another soldier) · `want` (the modifiers you vote for, in the lobby) · `box` · `fall` · `buy` · `mod` (a button of the mod menu, once the host allows it) · `vote` (accept or dodge the draft)
 - **Host to guest:** `s` (the snapshot, 30 a second) · `ammo` · `roll` · `ride` · `warp` · `gib` · `nades` · `gift` · `sfx` · `boom` · `spark` · `scav` · `scrap` · `roar` · `say` · `talk` (somebody says a line: which, who, where) · `respawn` · `power` · `soul` · `banked` · `again` (the host restarts in the same room) · `end` (the host ended the game)
@@ -321,6 +321,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `gunfire.js` Turns a gun's numbers into its shot
 - `hits.js` Hit markers: ten sets to choose from
 - `organ.js` The steam organ in Funland
+- `ownsong.js` Your own song for the frogs, kept in the browser
 - `rounds.js` What you hear when a round ends and when the next one starts
 - `samples.js` Real recordings: boots on eight kinds of ground, and the flamethrower
 - `sounds.js` S: every sound in the game by name
@@ -378,6 +379,7 @@ Add a folder to `solo` or `coop` to run them on another copy of the game.
 - `connection.js` Room codes and the connection itself, restarting and leaving
 - `messages.js` Every message in both directions
 - `send.js` One way to send a message to the other side
+- `songshare.js` The host's song file to friends, over a line of its own
 - `smoothing.js` Other players and zombies are drawn a tenth of a second in the past, so late messages do not stutter
 - `snapshot.js` What the host tells the friend thirty times a second
 - `tell.js` Tell a player something, or everybody at once

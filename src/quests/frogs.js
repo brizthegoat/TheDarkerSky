@@ -1,6 +1,6 @@
 /* A plush frog on every map. Nobody tells you about them. Touch all four and there is music */
+import { songNow } from '../audio/ownsong.js';
 import { S } from '../audio/sounds.js';
-import { cfg } from '../core/config.js';
 import { emit } from '../core/events.js';
 import { THREE } from '../core/lib.js';
 import { AREAS, area, extra, my } from '../core/state.js';
@@ -28,7 +28,7 @@ export const FROGHUNT = {
     const n = f.filter(Boolean).length;
     for (let i = 0; i < n; i++) setTimeout(() => both('ribbit', x, z), i * 480);
     if (n < FROGS.length) return;
-    const u = cfg.song;
+    const u = songNow();
     send({ t: 'song', u });
     emit('song', u);
     tellAll('Somewhere, somebody puts a record on');

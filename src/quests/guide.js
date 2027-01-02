@@ -401,7 +401,7 @@ export function guideSteps() {
       'Four frogs',
       'A plush frog with red eyes sits on every map, and it hums when you are close. Press use on all four in one game and there is music. ' +
         FROGS.map((q, a) => TITLES[a] + ': ' + (running && f.frog && f.frog[a] ? 'you have it' : spot(a, q)) + '.').join(' ') +
-        ' You can set your own song in Settings, Sound.',
+        ' You can pick your own song in Settings, Sound.',
       false,
     ],
     [

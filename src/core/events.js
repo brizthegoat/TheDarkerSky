@@ -20,7 +20,7 @@ const EVENTS = {
   'mouse:loose': [] /* () back in the game, but the browser keeps the mouse until you click */,
   'menu:join': [] /* () a link or a lost connection: point at joining */,
   report: [] /* (report, who) host: a friend wrote a bug report */,
-  song: [] /* (link) the four frogs were found. No link: the built-in tune */,
+  song: [] /* (what) the four frogs were found. 'file': the host's own file, or a link. Nothing: the built-in tune */,
   'host:gone': [] /* (again) friend: the host ended the game, or starts it over */,
   'host:seat': [] /* (place) friend: the game is on, and this is which of the four you are. 0: the game is full */,
   'host:lobby': [] /* (message) friend: you are in the lobby. Who is there and what the host picked */,
